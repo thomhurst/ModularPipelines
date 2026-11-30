@@ -39,6 +39,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+env:
+  # Experimental TUnit adaptive parallelism: every test process, including those the build
+  # pipeline starts, tunes its concurrency limit to CPU and memory load.
+  # https://tunit.dev/docs/execution/parallelism#adaptive-parallelism
+  TUNIT_ADAPTIVE_PARALLELISM: '1'
+
 jobs:
   fast-fail:
     name: Fast fail
