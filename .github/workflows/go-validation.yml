@@ -11,6 +11,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Called workflows do not inherit the caller's workflow-level env; keep this in step with
+  # TUNIT_ADAPTIVE_PARALLELISM in dotnet.yml.
+  TUNIT_ADAPTIVE_PARALLELISM: '1'
+
 jobs:
   validate:
     name: Go build, tests and formatting
