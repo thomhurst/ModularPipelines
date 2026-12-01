@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "git",
-  "toolVersion": "2.56.0",
+  "toolVersion": "2.56.1",
   "commandTreeSha256": "1ab83cbe4f80f929aacf215a04286b93029a5a49c4b62046aa09238639c4ace9",
-  "generatorSourceSha256": "6b67ff783f3877b18c32de52b44adf1386ee7ee0b347fbfde97b9a5bdf6d2fa1"
+  "generatorSourceSha256": "72acd1b08dadc5903bfe3484caff6ca682374d2b6e67d3cf2e59e2d62ad68eea"
 }
