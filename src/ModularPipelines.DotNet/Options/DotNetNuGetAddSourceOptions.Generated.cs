@@ -89,6 +89,12 @@ public record DotNetNuGetAddSourceOptions : DotNetOptions
     public bool? AllowInsecureConnections { get; set; }
 
     /// <summary>
+    /// The minimum number of hours after a package is published before it can be selected for update. Set to 0 to remove the value.
+    /// </summary>
+    [CliOption("--min-publish-age-hours")]
+    public int? MinPublishAgeHours { get; set; }
+
+    /// <summary>
     /// Forces the application to run using an invariant, English-based culture.
     /// </summary>
     [CliFlag("--force-english-output")]

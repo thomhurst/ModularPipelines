@@ -148,7 +148,7 @@ public record DotNetTestOptions : DotNetOptions
     public bool? NoBuild { get; set; }
 
     /// <summary>
-    /// Run test(s), without displaying Microsoft Testplatform banner [default: True]
+    /// Run test(s), without displaying Microsoft.Testing.Platform (MTP) banner [default: True]
     /// </summary>
     [CliOption("--no-banner", ShortForm = "-nologo")]
     public bool? NoBanner { get; set; }

@@ -20,6 +20,7 @@ namespace ModularPipelines.DotNet.Services;
 public class DotNetPackage : IDotNetPackage
 {
     private readonly ICommandContext _command;
+    private DotNetPackageStage? _stage;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DotNetPackage"/> class.
@@ -28,6 +29,15 @@ public class DotNetPackage : IDotNetPackage
     {
         _command = command;
     }
+
+    #region Sub-command Groups
+
+    /// <summary>
+    /// dotnet package stage sub-commands.
+    /// </summary>
+    public DotNetPackageStage Stage => _stage ??= new DotNetPackageStage(_command);
+
+    #endregion
 
     #region Commands
 

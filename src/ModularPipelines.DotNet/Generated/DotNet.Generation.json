@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "dotnet",
-  "toolVersion": "11.0.100-rc.1.26425.128",
-  "commandTreeSha256": "eed537b73d9d73bb7a6de99960f507f14cdb627e7e78c64ef4318fd828a9147e",
-  "generatorSourceSha256": "7954805a7f1824cbd970b95ecfc0d63f504fab2aa652f4567ac1f23caf59310c"
+  "toolVersion": "11.0.100",
+  "commandTreeSha256": "b1b62905dfd91a310620f78224236f61e207e5d588b7da7eb1f54113870b7648",
+  "generatorSourceSha256": "1334d7e14075c34217c91229c2e6db6ae1e6330e244c1c06c742dbd99cd3817c"
 }
