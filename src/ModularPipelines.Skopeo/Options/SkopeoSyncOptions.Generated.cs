@@ -80,13 +80,13 @@ public record SkopeoSyncOptions : SkopeoOptions
     public string? AppendSuffix { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--authfile", Format = OptionFormat.EqualsSeparated)]
     public string? Authfile { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--dest-authfile", Format = OptionFormat.EqualsSeparated)]
     public string? DestAuthfile { get; set; }
@@ -137,13 +137,19 @@ public record SkopeoSyncOptions : SkopeoOptions
     public string? DestUsername { get; set; }
 
     /// <summary>
+    /// Write the digests and Image References of the resulting images to the specified file, separated by newlines
+    /// </summary>
+    [CliOption("--digestfile", Format = OptionFormat.EqualsSeparated)]
+    public string? Digestfile { get; set; }
+
+    /// <summary>
     /// Run without actually copying data
     /// </summary>
     [CliFlag("--dry-run")]
     public bool? DryRun { get; set; }
 
     /// <summary>
-    /// MANIFEST TYPE (oci, v2s1, or v2s2) to use when syncing image(s) to a destination (default is manifest type of source, with fallbacks)
+    /// MANIFEST TYPE (oci, v2s1, or v2s2) to use in the destination (default is manifest type of source, with fallbacks)
     /// </summary>
     [CliOption("--format", ShortForm = "-f", Format = OptionFormat.EqualsSeparated)]
     public SkopeoSyncFormat? Format { get; set; }
@@ -161,10 +167,16 @@ public record SkopeoSyncOptions : SkopeoOptions
     public bool? PreserveDigests { get; set; }
 
     /// <summary>
-    /// Do not copy signatures from SOURCE images
+    /// Do not copy signatures from source
     /// </summary>
     [CliFlag("--remove-signatures")]
     public bool? RemoveSignatures { get; set; }
+
+    /// <summary>
+    /// Fixed delay between retries. If not set, retry uses an exponential backoff delay.
+    /// </summary>
+    [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
+    public string? RetryDelay { get; set; }
 
     /// <summary>
     /// the number of times to possibly retry
@@ -198,13 +210,19 @@ public record SkopeoSyncOptions : SkopeoOptions
     public string? SignBySigstorePrivateKey { get; set; }
 
     /// <summary>
-    /// File that contains a passphrase for the --sign-by key
+    /// Sign the image using a Sequoia-PGP key with the specified FINGERPRINT
+    /// </summary>
+    [CliOption("--sign-by-sq-fingerprint", Format = OptionFormat.EqualsSeparated)]
+    public string? SignBySqFingerprint { get; set; }
+
+    /// <summary>
+    /// Read a passphrase for signing an image from PATH
     /// </summary>
     [CliOption("--sign-passphrase-file", Format = OptionFormat.EqualsSeparated)]
     public string? SignPassphraseFile { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--src-authfile", Format = OptionFormat.EqualsSeparated)]
     public string? SrcAuthfile { get; set; }

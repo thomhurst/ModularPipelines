@@ -45,6 +45,7 @@ Global options are rendered before the selected subcommand.
 | `--policy` | `Policy` | All editions | Path to a trust policy file |
 | `--registries.d` | `RegistriesD` | All editions | use registry configuration files in DIR (e.g. for container signature storage) |
 | `--tmpdir` | `Tmpdir` | All editions | directory used to store temporary files |
+| `--user-agent-prefix` | `UserAgentPrefix` | All editions | prefix to add to the user agent string |
 
 ## Commands
 

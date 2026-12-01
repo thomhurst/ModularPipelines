@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "skopeo",
-  "toolVersion": "1.13.3",
+  "toolVersion": "1.21.0-dev",
   "commandTreeSha256": "71df545926b8f3395c60d1ed9e037569395c16b401bff0417eacdfb16d3d7908",
-  "generatorSourceSha256": "5af20c5a8878ce0264039475faa6f665af10eac66bc1fa0432c8f4325f23b722"
+  "generatorSourceSha256": "92f4770b3160b564cd039bdfbb76011f3404084a70eae3fedd9855ba8306c692"
 }
