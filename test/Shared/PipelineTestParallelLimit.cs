@@ -9,5 +9,5 @@ namespace ModularPipelines.TestHelpers;
 // own concurrent operations, with unchanged cancellation and timeout budgets.
 public sealed class PipelineTestParallelLimit : TUnit.Core.Interfaces.IParallelLimit
 {
-    public int Limit => 2;
+    public int Limit => 4;
 }
