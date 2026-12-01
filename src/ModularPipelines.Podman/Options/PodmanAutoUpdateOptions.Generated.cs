@@ -33,6 +33,12 @@ public record PodmanAutoUpdateOptions : PodmanOptions
     public bool? DryRun { get; set; }
 
     /// <summary>
+    /// Filter containers based on conditions given
+    /// </summary>
+    [CliOption("--filter", ShortForm = "-f", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Filter { get; set; }
+
+    /// <summary>
     /// Change the output format to JSON or a Go template
     /// </summary>
     [CliOption("--format", Format = OptionFormat.EqualsSeparated)]

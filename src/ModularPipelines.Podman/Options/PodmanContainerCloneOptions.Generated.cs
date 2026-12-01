@@ -62,18 +62,6 @@ public record PodmanContainerCloneOptions : PodmanOptions
     public int? CpuQuota { get; set; }
 
     /// <summary>
-    /// Limit the CPU real-time period in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-period", Format = OptionFormat.EqualsSeparated)]
-    public ulong? CpuRtPeriod { get; set; }
-
-    /// <summary>
-    /// Limit the CPU real-time runtime in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-runtime", Format = OptionFormat.EqualsSeparated)]
-    public int? CpuRtRuntime { get; set; }
-
-    /// <summary>
     /// CPU shares (relative weight)
     /// </summary>
     [CliOption("--cpu-shares", ShortForm = "-c", Format = OptionFormat.EqualsSeparated)]

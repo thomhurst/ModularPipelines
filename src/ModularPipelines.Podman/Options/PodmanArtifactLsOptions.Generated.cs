@@ -38,6 +38,12 @@ public record PodmanArtifactLsOptions : PodmanOptions
     [CliFlag("--noheading", ShortForm = "-n")]
     public bool? Noheading { get; set; }
 
+    /// <summary>
+    /// Display only artifact digests
+    /// </summary>
+    [CliFlag("--quiet", ShortForm = "-q")]
+    public bool? Quiet { get; set; }
+
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
     /// <returns>True because a redaction marker was appended.</returns>

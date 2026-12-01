@@ -38,6 +38,18 @@ public record PodmanImageScpOptions : PodmanOptions
     }
 
     /// <summary>
+    /// Compress the transfer archive with the given algorithm (gzip, zstd, none). Default is none.
+    /// </summary>
+    [CliOption("--compression-format", Format = OptionFormat.EqualsSeparated)]
+    public string? CompressionFormat { get; set; }
+
+    /// <summary>
+    /// Compression level to use
+    /// </summary>
+    [CliOption("--compression-level", Format = OptionFormat.EqualsSeparated)]
+    public int? CompressionLevel { get; set; }
+
+    /// <summary>
     /// Suppress the output
     /// </summary>
     [CliFlag("--quiet", ShortForm = "-q")]

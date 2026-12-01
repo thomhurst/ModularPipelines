@@ -62,18 +62,6 @@ public record PodmanContainerUpdateOptions : PodmanOptions
     public int? CpuQuota { get; set; }
 
     /// <summary>
-    /// Limit the CPU real-time period in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-period", Format = OptionFormat.EqualsSeparated)]
-    public ulong? CpuRtPeriod { get; set; }
-
-    /// <summary>
-    /// Limit the CPU real-time runtime in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-runtime", Format = OptionFormat.EqualsSeparated)]
-    public int? CpuRtRuntime { get; set; }
-
-    /// <summary>
     /// CPU shares (relative weight)
     /// </summary>
     [CliOption("--cpu-shares", ShortForm = "-c", Format = OptionFormat.EqualsSeparated)]
@@ -170,6 +158,12 @@ public record PodmanContainerUpdateOptions : PodmanOptions
     public ulong? HealthRetries { get; set; }
 
     /// <summary>
+    /// The alias of --health-startup-interval option (default "0s")
+    /// </summary>
+    [CliOption("--health-start-interval", Format = OptionFormat.EqualsSeparated)]
+    public string? HealthStartInterval { get; set; }
+
+    /// <summary>
     /// the initialization time needed for a container to bootstrap (default "0s")
     /// </summary>
     [CliOption("--health-start-period", Format = OptionFormat.EqualsSeparated)]
@@ -182,7 +176,7 @@ public record PodmanContainerUpdateOptions : PodmanOptions
     public string? HealthStartupCmd { get; set; }
 
     /// <summary>
-    /// Set an interval for the startup healthcheck. Changing this setting resets the timer, depending on the state of the container. (default "30s")
+    /// Set an interval for the startup healthcheck. Changing this setting resets the timer, depending on the state of the container. (default "0s")
     /// </summary>
     [CliOption("--health-startup-interval", Format = OptionFormat.EqualsSeparated)]
     public string? HealthStartupInterval { get; set; }
