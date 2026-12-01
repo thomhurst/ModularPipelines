@@ -102,15 +102,15 @@ public record GcloudDatabaseMigrationMigrationJobsGenerateSshScriptOptions : Gcl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(VmZone) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) || (VmZone is not null ? 1 : 0) + ((Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of VmZone or (Subnet, VmMachineType, or VmZoneCreate) must be specified.", [nameof(VmZone), nameof(Subnet), nameof(VmMachineType), nameof(VmZoneCreate)]);
         }
-        if ((!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) && (!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) && (!(!string.IsNullOrWhiteSpace(Subnet))))
+        if ((VmZone is not null || Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("Subnet must be specified when other arguments in this group are specified.", [nameof(Subnet)]);
         }
-        if ((!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) && (!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) && (!(!string.IsNullOrWhiteSpace(VmMachineType))))
+        if ((VmZone is not null || Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (!(!string.IsNullOrWhiteSpace(VmMachineType))))
         {
             yield return new ValidationResult("VmMachineType must be specified when other arguments in this group are specified.", [nameof(VmMachineType)]);
         }

@@ -44,15 +44,15 @@ public record GcloudLoggingLogsListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Bucket) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(View)) && (!(!string.IsNullOrWhiteSpace(Bucket))))
+        if ((Bucket is not null || Location is not null || View is not null) && (!(!string.IsNullOrWhiteSpace(Bucket))))
         {
             yield return new ValidationResult("Bucket must be specified when other arguments in this group are specified.", [nameof(Bucket)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Bucket) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(View)) && (!(!string.IsNullOrWhiteSpace(Location))))
+        if ((Bucket is not null || Location is not null || View is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {
             yield return new ValidationResult("Location must be specified when other arguments in this group are specified.", [nameof(Location)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Bucket) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(View)) && (!(!string.IsNullOrWhiteSpace(View))))
+        if ((Bucket is not null || Location is not null || View is not null) && (!(!string.IsNullOrWhiteSpace(View))))
         {
             yield return new ValidationResult("View must be specified when other arguments in this group are specified.", [nameof(View)]);
         }

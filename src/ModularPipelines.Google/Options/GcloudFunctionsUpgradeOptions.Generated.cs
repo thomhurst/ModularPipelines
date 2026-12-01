@@ -109,7 +109,7 @@ public record GcloudFunctionsUpgradeOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Abort == true ? 1 : 0) + (RedirectTraffic == true ? 1 : 0) + (RollbackTraffic == true ? 1 : 0) + ((Commit == true || SkipDetach == true) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(Runtime) || SetupConfig == true || !string.IsNullOrWhiteSpace(TriggerServiceAccount)) ? 1 : 0) > 1)
+        if ((Abort == true ? 1 : 0) + (RedirectTraffic == true ? 1 : 0) + (RollbackTraffic == true ? 1 : 0) + ((Commit == true || SkipDetach == true) ? 1 : 0) + ((MaxInstances is not null || Runtime is not null || SetupConfig == true || TriggerServiceAccount is not null) ? 1 : 0) > 1 || ((Abort == true || RedirectTraffic == true || RollbackTraffic == true || Commit == true || SkipDetach == true || MaxInstances is not null || Runtime is not null || SetupConfig == true || TriggerServiceAccount is not null) && !(Abort == true || RedirectTraffic == true || RollbackTraffic == true || Commit == true || SkipDetach == true || !string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(Runtime) || SetupConfig == true || !string.IsNullOrWhiteSpace(TriggerServiceAccount))))
         {
             yield return new ValidationResult("At most one of Abort, RedirectTraffic, RollbackTraffic, (Commit or SkipDetach), or (MaxInstances, Runtime, SetupConfig, or TriggerServiceAccount) may be specified.", [nameof(Abort), nameof(RedirectTraffic), nameof(RollbackTraffic), nameof(Commit), nameof(SkipDetach), nameof(MaxInstances), nameof(Runtime), nameof(SetupConfig), nameof(TriggerServiceAccount)]);
         }

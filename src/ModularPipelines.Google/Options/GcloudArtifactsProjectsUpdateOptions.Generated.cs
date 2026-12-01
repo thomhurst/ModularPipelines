@@ -56,7 +56,7 @@ public record GcloudArtifactsProjectsUpdateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearPlatformLogs == true ? 1 : 0) + (DisablePlatformLogs == true ? 1 : 0) + (EnablePlatformLogs == true ? 1 : 0) > 1)
+        if ((ClearPlatformLogs == true ? 1 : 0) + (DisablePlatformLogs == true ? 1 : 0) + (EnablePlatformLogs == true ? 1 : 0) > 1 || ((ClearPlatformLogs == true || DisablePlatformLogs == true || EnablePlatformLogs == true) && !(ClearPlatformLogs == true || DisablePlatformLogs == true || EnablePlatformLogs == true)))
         {
             yield return new ValidationResult("At most one of ClearPlatformLogs, DisablePlatformLogs, or EnablePlatformLogs may be specified.", [nameof(ClearPlatformLogs), nameof(DisablePlatformLogs), nameof(EnablePlatformLogs)]);
         }

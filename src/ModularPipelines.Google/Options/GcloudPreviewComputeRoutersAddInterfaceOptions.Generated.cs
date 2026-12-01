@@ -126,7 +126,7 @@ public record GcloudPreviewComputeRoutersAddInterfaceOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)) || ((InterconnectAttachment is not null || InterconnectAttachmentRegion is not null) ? 1 : 0) + ((Subnetwork is not null || SubnetworkRegion is not null) ? 1 : 0) + ((VpnTunnel is not null || VpnTunnelRegion is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (InterconnectAttachment or InterconnectAttachmentRegion), (Subnetwork or SubnetworkRegion), or (VpnTunnel or VpnTunnelRegion) must be specified.", [nameof(InterconnectAttachment), nameof(InterconnectAttachmentRegion), nameof(Subnetwork), nameof(SubnetworkRegion), nameof(VpnTunnel), nameof(VpnTunnelRegion)]);
         }

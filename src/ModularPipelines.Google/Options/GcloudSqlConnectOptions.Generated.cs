@@ -109,11 +109,11 @@ public record GcloudSqlConnectOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AutoIamAuthn == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(User) ? 1 : 0) > 1)
+        if ((AutoIamAuthn == true ? 1 : 0) + (User is not null ? 1 : 0) > 1 || ((AutoIamAuthn == true || User is not null) && !(AutoIamAuthn == true || !string.IsNullOrWhiteSpace(User))))
         {
             yield return new ValidationResult("At most one of AutoIamAuthn or User may be specified.", [nameof(AutoIamAuthn), nameof(User)]);
         }
-        if ((AutoIp == true ? 1 : 0) + (PrivateIp == true ? 1 : 0) + (Psc == true ? 1 : 0) > 1)
+        if ((AutoIp == true ? 1 : 0) + (PrivateIp == true ? 1 : 0) + (Psc == true ? 1 : 0) > 1 || ((AutoIp == true || PrivateIp == true || Psc == true) && !(AutoIp == true || PrivateIp == true || Psc == true)))
         {
             yield return new ValidationResult("At most one of AutoIp, PrivateIp, or Psc may be specified.", [nameof(AutoIp), nameof(PrivateIp), nameof(Psc)]);
         }

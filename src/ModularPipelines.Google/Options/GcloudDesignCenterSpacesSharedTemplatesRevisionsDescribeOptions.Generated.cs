@@ -83,7 +83,7 @@ public record GcloudDesignCenterSpacesSharedTemplatesRevisionsDescribeOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GoogleCatalog == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(Space)) ? 1 : 0) > 1)
+        if ((GoogleCatalog == true ? 1 : 0) + ((Project is not null || Space is not null) ? 1 : 0) > 1 || ((GoogleCatalog == true || Project is not null || Space is not null) && !(GoogleCatalog == true || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(Space))))
         {
             yield return new ValidationResult("At most one of GoogleCatalog or (Project or Space) may be specified.", [nameof(GoogleCatalog), nameof(Project), nameof(Space)]);
         }

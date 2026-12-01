@@ -126,11 +126,11 @@ public record GcloudNetworkSecurityFirewallEndpointAssociationsCreateOptions : G
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Location) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Zone)) || (Location is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Location or Zone must be specified.", [nameof(Location), nameof(Zone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(TlsInspectionPolicy) || !string.IsNullOrWhiteSpace(TlsInspectionPolicyProject) || !string.IsNullOrWhiteSpace(TlsInspectionPolicyRegion)) && (!(!string.IsNullOrWhiteSpace(TlsInspectionPolicy))))
+        if ((TlsInspectionPolicy is not null || TlsInspectionPolicyProject is not null || TlsInspectionPolicyRegion is not null) && (!(!string.IsNullOrWhiteSpace(TlsInspectionPolicy))))
         {
             yield return new ValidationResult("TlsInspectionPolicy must be specified when other arguments in this group are specified.", [nameof(TlsInspectionPolicy)]);
         }

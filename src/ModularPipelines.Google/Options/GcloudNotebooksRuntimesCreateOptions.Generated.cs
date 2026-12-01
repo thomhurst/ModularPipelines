@@ -143,11 +143,11 @@ public record GcloudNotebooksRuntimesCreateOptions : GcloudOptions, IValidatable
         {
             yield return new ValidationResult("At least one of RuntimeAccessType or RuntimeOwner must be specified.", [nameof(RuntimeAccessType), nameof(RuntimeOwner)]);
         }
-        if ((!string.IsNullOrWhiteSpace(RuntimeType) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)) || (RuntimeType is not null ? 1 : 0) + ((MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of RuntimeType or (MachineType, Interface, Mode, Source, or Type) must be specified.", [nameof(RuntimeType), nameof(MachineType), nameof(Interface), nameof(Mode), nameof(Source), nameof(Type)]);
         }
-        if ((!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)) && (!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)) && (!(!string.IsNullOrWhiteSpace(MachineType))))
+        if ((RuntimeType is not null || MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) && (MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {
             yield return new ValidationResult("MachineType must be specified when other arguments in this group are specified.", [nameof(MachineType)]);
         }

@@ -50,7 +50,7 @@ public record GcloudInfoOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ShowLog == true ? 1 : 0) + ((RunDiagnostics == true || !string.IsNullOrWhiteSpace(CheckCerts)) ? 1 : 0) > 1)
+        if ((ShowLog == true ? 1 : 0) + ((RunDiagnostics == true || CheckCerts is not null) ? 1 : 0) > 1 || ((ShowLog == true || RunDiagnostics == true || CheckCerts is not null) && !(ShowLog == true || RunDiagnostics == true || !string.IsNullOrWhiteSpace(CheckCerts))))
         {
             yield return new ValidationResult("At most one of ShowLog or (RunDiagnostics or CheckCerts) may be specified.", [nameof(ShowLog), nameof(RunDiagnostics), nameof(CheckCerts)]);
         }

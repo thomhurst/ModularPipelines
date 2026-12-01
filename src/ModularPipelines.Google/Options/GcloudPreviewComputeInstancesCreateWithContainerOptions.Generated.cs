@@ -623,39 +623,39 @@ public record GcloudPreviewComputeInstancesCreateWithContainerOptions : GcloudOp
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Address) ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1)
+        if ((Address is not null ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1 || ((Address is not null || NoAddress == true) && !(!string.IsNullOrWhiteSpace(Address) || NoAddress == true)))
         {
             yield return new ValidationResult("At most one of Address or NoAddress may be specified.", [nameof(Address), nameof(NoAddress)]);
         }
-        if ((ConfidentialCompute == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(ConfidentialComputeType) ? 1 : 0) > 1)
+        if ((ConfidentialCompute == true ? 1 : 0) + (ConfidentialComputeType is not null ? 1 : 0) > 1 || ((ConfidentialCompute == true || ConfidentialComputeType is not null) && !(ConfidentialCompute == true || !string.IsNullOrWhiteSpace(ConfidentialComputeType))))
         {
             yield return new ValidationResult("At most one of ConfidentialCompute or ConfidentialComputeType may be specified.", [nameof(ConfidentialCompute), nameof(ConfidentialComputeType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
         {
             yield return new ValidationResult("CustomCpu must be specified when other arguments in this group are specified.", [nameof(CustomCpu)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
         {
             yield return new ValidationResult("CustomMemory must be specified when other arguments in this group are specified.", [nameof(CustomMemory)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Image) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ImageFamily) ? 1 : 0) > 1)
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) > 1 || ((Image is not null || ImageFamily is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily))))
         {
             yield return new ValidationResult("At most one of Image or ImageFamily may be specified.", [nameof(Image), nameof(ImageFamily)]);
         }
-        if ((PublicPtr == true ? 1 : 0) + (NoPublicPtr == true ? 1 : 0) > 1)
+        if ((PublicPtr == true ? 1 : 0) + (NoPublicPtr == true ? 1 : 0) > 1 || ((PublicPtr == true || NoPublicPtr == true) && !(PublicPtr == true || NoPublicPtr == true)))
         {
             yield return new ValidationResult("At most one of PublicPtr or NoPublicPtr may be specified.", [nameof(PublicPtr), nameof(NoPublicPtr)]);
         }
-        if ((!string.IsNullOrWhiteSpace(PublicPtrDomain) ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1)
+        if ((PublicPtrDomain is not null ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1 || ((PublicPtrDomain is not null || NoPublicPtrDomain == true) && !(!string.IsNullOrWhiteSpace(PublicPtrDomain) || NoPublicPtrDomain == true)))
         {
             yield return new ValidationResult("At most one of PublicPtrDomain or NoPublicPtrDomain may be specified.", [nameof(PublicPtrDomain), nameof(NoPublicPtrDomain)]);
         }
-        if ((((object?)Scopes is global::System.Collections.Generic.IEnumerable<char> ? (object?)Scopes is not string || !string.IsNullOrWhiteSpace(Scopes?.ToString()) : ((object?)Scopes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Scopes, static item => item is not null) : (Scopes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Scopes), static item => item is not null)))) ? 1 : 0) + (NoScopes == true ? 1 : 0) > 1)
+        if ((((object?)Scopes is global::System.Collections.Generic.IEnumerable<char> ? (object?)Scopes is not string || !string.IsNullOrWhiteSpace(Scopes?.ToString()) : ((object?)Scopes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Scopes, static item => item is not null) : (Scopes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Scopes), static item => item is not null)))) ? 1 : 0) + (NoScopes == true ? 1 : 0) > 1 || ((((object?)Scopes is global::System.Collections.Generic.IEnumerable<char> ? (object?)Scopes is not string || !string.IsNullOrWhiteSpace(Scopes?.ToString()) : ((object?)Scopes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Scopes, static item => item is not null) : (Scopes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Scopes), static item => item is not null)))) || NoScopes == true) && !(((object?)Scopes is global::System.Collections.Generic.IEnumerable<char> ? (object?)Scopes is not string || !string.IsNullOrWhiteSpace(Scopes?.ToString()) : ((object?)Scopes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Scopes, static item => item is not null) : (Scopes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Scopes), static item => item is not null)))) || NoScopes == true)))
         {
             yield return new ValidationResult("At most one of Scopes or NoScopes may be specified.", [nameof(Scopes), nameof(NoScopes)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceAccount) ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1)
+        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1 || ((ServiceAccount is not null || NoServiceAccount == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true)))
         {
             yield return new ValidationResult("At most one of ServiceAccount or NoServiceAccount may be specified.", [nameof(ServiceAccount), nameof(NoServiceAccount)]);
         }

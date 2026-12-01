@@ -197,31 +197,31 @@ public record GcloudContainerVmwareClustersUpdateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) ? 1 : 0) > 1)
+        if ((MetalLbConfigAddressPools is not null ? 1 : 0) > 1 || ((MetalLbConfigAddressPools is not null) && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools))))
         {
             yield return new ValidationResult("At most one of MetalLbConfigAddressPools may be specified.", [nameof(MetalLbConfigAddressPools)]);
         }
-        if ((!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks) ? 1 : 0) > 1)
+        if ((StaticIpConfigIpBlocks is not null ? 1 : 0) > 1 || ((StaticIpConfigIpBlocks is not null) && !(!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks))))
         {
             yield return new ValidationResult("At most one of StaticIpConfigIpBlocks may be specified.", [nameof(StaticIpConfigIpBlocks)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AddAnnotations) ? 1 : 0) + (((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))) ? 1 : 0) > 1)
+        if ((AddAnnotations is not null ? 1 : 0) + (((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))) ? 1 : 0) > 1 || ((AddAnnotations is not null || ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(AddAnnotations) || ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))))))
         {
             yield return new ValidationResult("At most one of AddAnnotations or RemoveAnnotations may be specified.", [nameof(AddAnnotations), nameof(RemoveAnnotations)]);
         }
-        if ((DisableAutoResize == true ? 1 : 0) + (EnableAutoResize == true ? 1 : 0) > 1)
+        if ((DisableAutoResize == true ? 1 : 0) + (EnableAutoResize == true ? 1 : 0) > 1 || ((DisableAutoResize == true || EnableAutoResize == true) && !(DisableAutoResize == true || EnableAutoResize == true)))
         {
             yield return new ValidationResult("At most one of DisableAutoResize or EnableAutoResize may be specified.", [nameof(DisableAutoResize), nameof(EnableAutoResize)]);
         }
-        if ((DisableAagConfig == true ? 1 : 0) + (EnableAagConfig == true ? 1 : 0) > 1)
+        if ((DisableAagConfig == true ? 1 : 0) + (EnableAagConfig == true ? 1 : 0) > 1 || ((DisableAagConfig == true || EnableAagConfig == true) && !(DisableAagConfig == true || EnableAagConfig == true)))
         {
             yield return new ValidationResult("At most one of DisableAagConfig or EnableAagConfig may be specified.", [nameof(DisableAagConfig), nameof(EnableAagConfig)]);
         }
-        if ((DisableAutoRepair == true ? 1 : 0) + (EnableAutoRepair == true ? 1 : 0) > 1)
+        if ((DisableAutoRepair == true ? 1 : 0) + (EnableAutoRepair == true ? 1 : 0) > 1 || ((DisableAutoRepair == true || EnableAutoRepair == true) && !(DisableAutoRepair == true || EnableAutoRepair == true)))
         {
             yield return new ValidationResult("At most one of DisableAutoRepair or EnableAutoRepair may be specified.", [nameof(DisableAutoRepair), nameof(EnableAutoRepair)]);
         }
-        if ((DisableVsphereCsi == true ? 1 : 0) + (EnableVsphereCsi == true ? 1 : 0) > 1)
+        if ((DisableVsphereCsi == true ? 1 : 0) + (EnableVsphereCsi == true ? 1 : 0) > 1 || ((DisableVsphereCsi == true || EnableVsphereCsi == true) && !(DisableVsphereCsi == true || EnableVsphereCsi == true)))
         {
             yield return new ValidationResult("At most one of DisableVsphereCsi or EnableVsphereCsi may be specified.", [nameof(DisableVsphereCsi), nameof(EnableVsphereCsi)]);
         }

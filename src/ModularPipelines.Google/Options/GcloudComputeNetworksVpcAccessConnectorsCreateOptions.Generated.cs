@@ -115,11 +115,11 @@ public record GcloudComputeNetworksVpcAccessConnectorsCreateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput)) ? 1 : 0) > 1)
+        if (((MaxInstances is not null || MinInstances is not null) ? 1 : 0) + ((MaxThroughput is not null || MinThroughput is not null) ? 1 : 0) > 1 || ((MaxInstances is not null || MinInstances is not null || MaxThroughput is not null || MinThroughput is not null) && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput))))
         {
             yield return new ValidationResult("At most one of (MaxInstances or MinInstances) or (MaxThroughput or MinThroughput) may be specified.", [nameof(MaxInstances), nameof(MinInstances), nameof(MaxThroughput), nameof(MinThroughput)]);
         }
-        if (((!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject)) ? 1 : 0) > 1)
+        if (((Network is not null || Range is not null) ? 1 : 0) + ((Subnet is not null || SubnetProject is not null) ? 1 : 0) > 1 || ((Network is not null || Range is not null || Subnet is not null || SubnetProject is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject))))
         {
             yield return new ValidationResult("At most one of (Network or Range) or (Subnet or SubnetProject) may be specified.", [nameof(Network), nameof(Range), nameof(Subnet), nameof(SubnetProject)]);
         }

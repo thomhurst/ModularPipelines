@@ -186,7 +186,7 @@ public record GcloudDataflowJobsRunOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(WorkerRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(WorkerZone) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((WorkerRegion is not null ? 1 : 0) + (WorkerZone is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((WorkerRegion is not null || WorkerZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(WorkerRegion) || !string.IsNullOrWhiteSpace(WorkerZone) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of WorkerRegion, WorkerZone, or Zone may be specified.", [nameof(WorkerRegion), nameof(WorkerZone), nameof(Zone)]);
         }

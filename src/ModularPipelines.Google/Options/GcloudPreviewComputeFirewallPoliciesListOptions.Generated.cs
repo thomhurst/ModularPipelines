@@ -50,7 +50,7 @@ public record GcloudPreviewComputeFirewallPoliciesListOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder or Organization must be specified.", [nameof(Folder), nameof(Organization)]);
         }

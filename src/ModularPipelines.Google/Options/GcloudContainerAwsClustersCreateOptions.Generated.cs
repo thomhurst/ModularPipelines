@@ -350,11 +350,11 @@ public record GcloudContainerAwsClustersCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ProxySecretArn) || !string.IsNullOrWhiteSpace(ProxySecretVersionId)) && (!(!string.IsNullOrWhiteSpace(ProxySecretArn))))
+        if ((ProxySecretArn is not null || ProxySecretVersionId is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretArn))))
         {
             yield return new ValidationResult("ProxySecretArn must be specified when other arguments in this group are specified.", [nameof(ProxySecretArn)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxySecretArn) || !string.IsNullOrWhiteSpace(ProxySecretVersionId)) && (!(!string.IsNullOrWhiteSpace(ProxySecretVersionId))))
+        if ((ProxySecretArn is not null || ProxySecretVersionId is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretVersionId))))
         {
             yield return new ValidationResult("ProxySecretVersionId must be specified when other arguments in this group are specified.", [nameof(ProxySecretVersionId)]);
         }

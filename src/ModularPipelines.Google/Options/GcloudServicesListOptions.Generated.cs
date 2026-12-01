@@ -38,7 +38,7 @@ public record GcloudServicesListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Available == true ? 1 : 0) + (Enabled == true ? 1 : 0) > 1)
+        if ((Available == true ? 1 : 0) + (Enabled == true ? 1 : 0) > 1 || ((Available == true || Enabled == true) && !(Available == true || Enabled == true)))
         {
             yield return new ValidationResult("At most one of Available or Enabled may be specified.", [nameof(Available), nameof(Enabled)]);
         }

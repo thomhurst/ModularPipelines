@@ -78,7 +78,7 @@ public record GcloudArtifactsAptImportOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Repository) || !string.IsNullOrWhiteSpace(Location)) && (!(!string.IsNullOrWhiteSpace(Location))))
+        if ((Repository is not null || Location is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {
             yield return new ValidationResult("Location must be specified when other arguments in this group are specified.", [nameof(Location)]);
         }

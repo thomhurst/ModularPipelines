@@ -234,11 +234,11 @@ public record GcloudArtifactsRepositoriesCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AllowVulnerabilityScanning == true ? 1 : 0) + (DisableVulnerabilityScanning == true ? 1 : 0) > 1)
+        if ((AllowVulnerabilityScanning == true ? 1 : 0) + (DisableVulnerabilityScanning == true ? 1 : 0) > 1 || ((AllowVulnerabilityScanning == true || DisableVulnerabilityScanning == true) && !(AllowVulnerabilityScanning == true || DisableVulnerabilityScanning == true)))
         {
             yield return new ValidationResult("At most one of AllowVulnerabilityScanning or DisableVulnerabilityScanning may be specified.", [nameof(AllowVulnerabilityScanning), nameof(DisableVulnerabilityScanning)]);
         }
-        if ((ClearPlatformLogs == true ? 1 : 0) + (DisablePlatformLogs == true ? 1 : 0) + (EnablePlatformLogs == true ? 1 : 0) > 1)
+        if ((ClearPlatformLogs == true ? 1 : 0) + (DisablePlatformLogs == true ? 1 : 0) + (EnablePlatformLogs == true ? 1 : 0) > 1 || ((ClearPlatformLogs == true || DisablePlatformLogs == true || EnablePlatformLogs == true) && !(ClearPlatformLogs == true || DisablePlatformLogs == true || EnablePlatformLogs == true)))
         {
             yield return new ValidationResult("At most one of ClearPlatformLogs, DisablePlatformLogs, or EnablePlatformLogs may be specified.", [nameof(ClearPlatformLogs), nameof(DisablePlatformLogs), nameof(EnablePlatformLogs)]);
         }

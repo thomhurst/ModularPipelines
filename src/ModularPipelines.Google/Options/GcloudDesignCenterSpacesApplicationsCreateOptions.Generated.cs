@@ -227,27 +227,27 @@ public record GcloudDesignCenterSpacesApplicationsCreateOptions : GcloudOptions,
         {
             yield return new ValidationResult("At least one of ScopeType must be specified.", [nameof(ScopeType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceApplicationTemplateRevision) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceSharedTemplateRevisionUri) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SourceApplicationTemplateRevision) || !string.IsNullOrWhiteSpace(SourceSharedTemplateRevisionUri)) || (SourceApplicationTemplateRevision is not null ? 1 : 0) + (SourceSharedTemplateRevisionUri is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceApplicationTemplateRevision or SourceSharedTemplateRevisionUri must be specified.", [nameof(SourceApplicationTemplateRevision), nameof(SourceSharedTemplateRevisionUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CriticalityType) || !string.IsNullOrWhiteSpace(CriticalityLevel) || CriticalityMissionCritical == true) && (!(!string.IsNullOrWhiteSpace(CriticalityType))))
+        if ((CriticalityType is not null || CriticalityLevel is not null || CriticalityMissionCritical == true) && (!(!string.IsNullOrWhiteSpace(CriticalityType))))
         {
             yield return new ValidationResult("CriticalityType must be specified when other arguments in this group are specified.", [nameof(CriticalityType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EnvironmentType) || !string.IsNullOrWhiteSpace(Environment)) && (!(!string.IsNullOrWhiteSpace(EnvironmentType))))
+        if ((EnvironmentType is not null || Environment is not null) && (!(!string.IsNullOrWhiteSpace(EnvironmentType))))
         {
             yield return new ValidationResult("EnvironmentType must be specified when other arguments in this group are specified.", [nameof(EnvironmentType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GkeDeploymentTargetClusterSelfLink) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetKubernetesServiceAccount) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetNamespace) || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetClusterSelfLink))))
+        if ((GkeDeploymentTargetClusterSelfLink is not null || GkeDeploymentTargetKubernetesServiceAccount is not null || GkeDeploymentTargetNamespace is not null || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetClusterSelfLink))))
         {
             yield return new ValidationResult("GkeDeploymentTargetClusterSelfLink must be specified when other arguments in this group are specified.", [nameof(GkeDeploymentTargetClusterSelfLink)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GkeDeploymentTargetClusterSelfLink) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetKubernetesServiceAccount) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetNamespace) || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetKubernetesServiceAccount))))
+        if ((GkeDeploymentTargetClusterSelfLink is not null || GkeDeploymentTargetKubernetesServiceAccount is not null || GkeDeploymentTargetNamespace is not null || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetKubernetesServiceAccount))))
         {
             yield return new ValidationResult("GkeDeploymentTargetKubernetesServiceAccount must be specified when other arguments in this group are specified.", [nameof(GkeDeploymentTargetKubernetesServiceAccount)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GkeDeploymentTargetClusterSelfLink) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetKubernetesServiceAccount) || !string.IsNullOrWhiteSpace(GkeDeploymentTargetNamespace) || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetNamespace))))
+        if ((GkeDeploymentTargetClusterSelfLink is not null || GkeDeploymentTargetKubernetesServiceAccount is not null || GkeDeploymentTargetNamespace is not null || GkeDeploymentTargetKubernetesServiceAccountCreation == true) && (!(!string.IsNullOrWhiteSpace(GkeDeploymentTargetNamespace))))
         {
             yield return new ValidationResult("GkeDeploymentTargetNamespace must be specified when other arguments in this group are specified.", [nameof(GkeDeploymentTargetNamespace)]);
         }

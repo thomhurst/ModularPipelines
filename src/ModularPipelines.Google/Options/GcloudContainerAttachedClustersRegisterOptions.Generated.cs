@@ -208,19 +208,19 @@ public record GcloudContainerAttachedClustersRegisterOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((HasPrivateIssuer == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IssuerUrl) ? 1 : 0) != 1)
+        if (!(HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(IssuerUrl)) || (HasPrivateIssuer == true ? 1 : 0) + (IssuerUrl is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of HasPrivateIssuer or IssuerUrl must be specified.", [nameof(HasPrivateIssuer), nameof(IssuerUrl)]);
         }
-        if ((DisableCloudMonitoring == true ? 1 : 0) + (EnableCloudMonitoring == true ? 1 : 0) > 1)
+        if ((DisableCloudMonitoring == true ? 1 : 0) + (EnableCloudMonitoring == true ? 1 : 0) > 1 || ((DisableCloudMonitoring == true || EnableCloudMonitoring == true) && !(DisableCloudMonitoring == true || EnableCloudMonitoring == true)))
         {
             yield return new ValidationResult("At most one of DisableCloudMonitoring or EnableCloudMonitoring may be specified.", [nameof(DisableCloudMonitoring), nameof(EnableCloudMonitoring)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxySecretName) || !string.IsNullOrWhiteSpace(ProxySecretNamespace)) && (!(!string.IsNullOrWhiteSpace(ProxySecretName))))
+        if ((ProxySecretName is not null || ProxySecretNamespace is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretName))))
         {
             yield return new ValidationResult("ProxySecretName must be specified when other arguments in this group are specified.", [nameof(ProxySecretName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxySecretName) || !string.IsNullOrWhiteSpace(ProxySecretNamespace)) && (!(!string.IsNullOrWhiteSpace(ProxySecretNamespace))))
+        if ((ProxySecretName is not null || ProxySecretNamespace is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretNamespace))))
         {
             yield return new ValidationResult("ProxySecretNamespace must be specified when other arguments in this group are specified.", [nameof(ProxySecretNamespace)]);
         }

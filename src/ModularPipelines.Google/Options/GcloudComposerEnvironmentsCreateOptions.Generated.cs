@@ -600,55 +600,55 @@ public record GcloudComposerEnvironmentsCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AirflowVersion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ImageVersion) ? 1 : 0) > 1)
+        if ((AirflowVersion is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1 || ((AirflowVersion is not null || ImageVersion is not null) && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion))))
         {
             yield return new ValidationResult("At most one of AirflowVersion or ImageVersion may be specified.", [nameof(AirflowVersion), nameof(ImageVersion)]);
         }
-        if ((DisableCloudDataLineageIntegration == true ? 1 : 0) + (EnableCloudDataLineageIntegration == true ? 1 : 0) > 1)
+        if ((DisableCloudDataLineageIntegration == true ? 1 : 0) + (EnableCloudDataLineageIntegration == true ? 1 : 0) > 1 || ((DisableCloudDataLineageIntegration == true || EnableCloudDataLineageIntegration == true) && !(DisableCloudDataLineageIntegration == true || EnableCloudDataLineageIntegration == true)))
         {
             yield return new ValidationResult("At most one of DisableCloudDataLineageIntegration or EnableCloudDataLineageIntegration may be specified.", [nameof(DisableCloudDataLineageIntegration), nameof(EnableCloudDataLineageIntegration)]);
         }
-        if ((DisablePrivateBuildsOnly == true ? 1 : 0) + (EnablePrivateBuildsOnly == true ? 1 : 0) > 1)
+        if ((DisablePrivateBuildsOnly == true ? 1 : 0) + (EnablePrivateBuildsOnly == true ? 1 : 0) > 1 || ((DisablePrivateBuildsOnly == true || EnablePrivateBuildsOnly == true) && !(DisablePrivateBuildsOnly == true || EnablePrivateBuildsOnly == true)))
         {
             yield return new ValidationResult("At most one of DisablePrivateBuildsOnly or EnablePrivateBuildsOnly may be specified.", [nameof(DisablePrivateBuildsOnly), nameof(EnablePrivateBuildsOnly)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(EnableScheduledSnapshotCreation == true)))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(EnableScheduledSnapshotCreation == true)))
         {
             yield return new ValidationResult("EnableScheduledSnapshotCreation must be specified when other arguments in this group are specified.", [nameof(EnableScheduledSnapshotCreation)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotCreationSchedule))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotCreationSchedule))))
         {
             yield return new ValidationResult("SnapshotCreationSchedule must be specified when other arguments in this group are specified.", [nameof(SnapshotCreationSchedule)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotLocation))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotLocation))))
         {
             yield return new ValidationResult("SnapshotLocation must be specified when other arguments in this group are specified.", [nameof(SnapshotLocation)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotScheduleTimezone))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotScheduleTimezone))))
         {
             yield return new ValidationResult("SnapshotScheduleTimezone must be specified when other arguments in this group are specified.", [nameof(SnapshotScheduleTimezone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowEnd))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowEnd))))
         {
             yield return new ValidationResult("MaintenanceWindowEnd must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowEnd)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence))))
         {
             yield return new ValidationResult("MaintenanceWindowRecurrence must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowRecurrence)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowStart))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowStart))))
         {
             yield return new ValidationResult("MaintenanceWindowStart must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowStart)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnetwork)) && (!(!string.IsNullOrWhiteSpace(Network))))
+        if ((Network is not null || Subnetwork is not null) && (!(!string.IsNullOrWhiteSpace(Network))))
         {
             yield return new ValidationResult("Network must be specified when other arguments in this group are specified.", [nameof(Network)]);
         }
-        if ((WebServerAllowAll == true ? 1 : 0) + (((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)WebServerAllowIp, static item => item is not null) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<char> ? (object?)WebServerAllowIp is not string || !string.IsNullOrWhiteSpace(WebServerAllowIp?.ToString()) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)WebServerAllowIp, static item => item is not null) : (WebServerAllowIp is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)WebServerAllowIp), static item => item is not null))))) ? 1 : 0) + (WebServerDenyAll == true ? 1 : 0) > 1)
+        if ((WebServerAllowAll == true ? 1 : 0) + (((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)WebServerAllowIp, static item => item is not null) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<char> ? (object?)WebServerAllowIp is not string || !string.IsNullOrWhiteSpace(WebServerAllowIp?.ToString()) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)WebServerAllowIp, static item => item is not null) : (WebServerAllowIp is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)WebServerAllowIp), static item => item is not null))))) ? 1 : 0) + (WebServerDenyAll == true ? 1 : 0) > 1 || ((WebServerAllowAll == true || ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)WebServerAllowIp, static item => item is not null) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<char> ? (object?)WebServerAllowIp is not string || !string.IsNullOrWhiteSpace(WebServerAllowIp?.ToString()) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)WebServerAllowIp, static item => item is not null) : (WebServerAllowIp is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)WebServerAllowIp), static item => item is not null))))) || WebServerDenyAll == true) && !(WebServerAllowAll == true || ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)WebServerAllowIp, static item => item is not null) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<char> ? (object?)WebServerAllowIp is not string || !string.IsNullOrWhiteSpace(WebServerAllowIp?.ToString()) : ((object?)WebServerAllowIp is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)WebServerAllowIp, static item => item is not null) : (WebServerAllowIp is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)WebServerAllowIp), static item => item is not null))))) || WebServerDenyAll == true)))
         {
             yield return new ValidationResult("At most one of WebServerAllowAll, WebServerAllowIp, or WebServerDenyAll may be specified.", [nameof(WebServerAllowAll), nameof(WebServerAllowIp), nameof(WebServerDenyAll)]);
         }

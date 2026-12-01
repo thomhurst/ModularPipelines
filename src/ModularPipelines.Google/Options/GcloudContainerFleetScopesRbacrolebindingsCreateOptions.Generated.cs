@@ -92,11 +92,11 @@ public record GcloudContainerFleetScopesRbacrolebindingsCreateOptions : GcloudOp
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CustomRole) ? 1 : 0) + ((object?)Role is not null ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(CustomRole) || (object?)Role is not null) || (CustomRole is not null ? 1 : 0) + ((object?)Role is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CustomRole or Role must be specified.", [nameof(CustomRole), nameof(Role)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Group) ? 1 : 0) + (!string.IsNullOrWhiteSpace(User) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)) || (Group is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Group or User must be specified.", [nameof(Group), nameof(User)]);
         }

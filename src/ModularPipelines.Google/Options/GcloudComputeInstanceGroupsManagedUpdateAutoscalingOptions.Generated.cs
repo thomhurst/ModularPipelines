@@ -163,15 +163,15 @@ public record GcloudComputeInstanceGroupsManagedUpdateAutoscalingOptions : Gclou
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearScaleInControl == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(ScaleInControl) ? 1 : 0) > 1)
+        if ((ClearScaleInControl == true ? 1 : 0) + (ScaleInControl is not null ? 1 : 0) > 1 || ((ClearScaleInControl == true || ScaleInControl is not null) && !(ClearScaleInControl == true || !string.IsNullOrWhiteSpace(ScaleInControl))))
         {
             yield return new ValidationResult("At most one of ClearScaleInControl or ScaleInControl may be specified.", [nameof(ClearScaleInControl), nameof(ScaleInControl)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DisableSchedule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(EnableSchedule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(RemoveSchedule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SetSchedule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(UpdateSchedule) ? 1 : 0) > 1)
+        if ((DisableSchedule is not null ? 1 : 0) + (EnableSchedule is not null ? 1 : 0) + (RemoveSchedule is not null ? 1 : 0) + (SetSchedule is not null ? 1 : 0) + (UpdateSchedule is not null ? 1 : 0) > 1 || ((DisableSchedule is not null || EnableSchedule is not null || RemoveSchedule is not null || SetSchedule is not null || UpdateSchedule is not null) && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule))))
         {
             yield return new ValidationResult("At most one of DisableSchedule, EnableSchedule, RemoveSchedule, SetSchedule, or UpdateSchedule may be specified.", [nameof(DisableSchedule), nameof(EnableSchedule), nameof(RemoveSchedule), nameof(SetSchedule), nameof(UpdateSchedule)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }

@@ -205,7 +205,7 @@ public record GcloudDataflowFlexTemplateRunOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(WorkerRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(WorkerZone) ? 1 : 0) > 1)
+        if ((WorkerRegion is not null ? 1 : 0) + (WorkerZone is not null ? 1 : 0) > 1 || ((WorkerRegion is not null || WorkerZone is not null) && !(!string.IsNullOrWhiteSpace(WorkerRegion) || !string.IsNullOrWhiteSpace(WorkerZone))))
         {
             yield return new ValidationResult("At most one of WorkerRegion or WorkerZone may be specified.", [nameof(WorkerRegion), nameof(WorkerZone)]);
         }

@@ -73,7 +73,7 @@ public record GcloudLoggingMetricsUpdateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)) || (ConfigFromFile is not null ? 1 : 0) + ((BucketName is not null || Description is not null || LogFilter is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConfigFromFile or (BucketName, Description, or LogFilter) must be specified.", [nameof(ConfigFromFile), nameof(BucketName), nameof(Description), nameof(LogFilter)]);
         }

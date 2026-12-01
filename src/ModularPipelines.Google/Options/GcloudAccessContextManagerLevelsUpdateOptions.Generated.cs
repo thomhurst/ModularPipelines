@@ -86,7 +86,7 @@ public record GcloudAccessContextManagerLevelsUpdateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(CustomLevelSpec)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(BasicLevelSpec) || (object?)CombineFunction is not null) ? 1 : 0) > 1)
+        if (((CustomLevelSpec is not null) ? 1 : 0) + ((BasicLevelSpec is not null || (object?)CombineFunction is not null) ? 1 : 0) > 1 || ((CustomLevelSpec is not null || BasicLevelSpec is not null || (object?)CombineFunction is not null) && !(!string.IsNullOrWhiteSpace(CustomLevelSpec) || !string.IsNullOrWhiteSpace(BasicLevelSpec) || (object?)CombineFunction is not null)))
         {
             yield return new ValidationResult("At most one of (CustomLevelSpec) or (BasicLevelSpec or CombineFunction) may be specified.", [nameof(CustomLevelSpec), nameof(BasicLevelSpec), nameof(CombineFunction)]);
         }

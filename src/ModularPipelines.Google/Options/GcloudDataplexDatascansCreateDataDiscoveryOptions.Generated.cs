@@ -198,11 +198,11 @@ public record GcloudDataplexDatascansCreateDataDiscoveryOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1)
+        if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1 || ((Async == true || ValidateOnly == true) && !(Async == true || ValidateOnly == true)))
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OnDemand) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Schedule) ? 1 : 0) + ((OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)) ? 1 : 0) > 1)
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null || OneTime == true || TtlAfterScanCompletion is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion))))
         {
             yield return new ValidationResult("At most one of OnDemand, Schedule, or (OneTime or TtlAfterScanCompletion) may be specified.", [nameof(OnDemand), nameof(Schedule), nameof(OneTime), nameof(TtlAfterScanCompletion)]);
         }

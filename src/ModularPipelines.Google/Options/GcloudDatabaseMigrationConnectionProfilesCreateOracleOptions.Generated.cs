@@ -225,35 +225,35 @@ public record GcloudDatabaseMigrationConnectionProfilesCreateOracleOptions : Gcl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Password) ? 1 : 0) + (PromptForPassword == true ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true) || (Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Password or PromptForPassword must be specified.", [nameof(Password), nameof(PromptForPassword)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AsmHost) || !string.IsNullOrWhiteSpace(AsmPassword) || !string.IsNullOrWhiteSpace(AsmPort) || !string.IsNullOrWhiteSpace(AsmServiceName) || !string.IsNullOrWhiteSpace(AsmUser)) && (!(!string.IsNullOrWhiteSpace(AsmHost))))
+        if ((AsmHost is not null || AsmPassword is not null || AsmPort is not null || AsmServiceName is not null || AsmUser is not null) && (!(!string.IsNullOrWhiteSpace(AsmHost))))
         {
             yield return new ValidationResult("AsmHost must be specified when other arguments in this group are specified.", [nameof(AsmHost)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AsmHost) || !string.IsNullOrWhiteSpace(AsmPassword) || !string.IsNullOrWhiteSpace(AsmPort) || !string.IsNullOrWhiteSpace(AsmServiceName) || !string.IsNullOrWhiteSpace(AsmUser)) && (!(!string.IsNullOrWhiteSpace(AsmPassword))))
+        if ((AsmHost is not null || AsmPassword is not null || AsmPort is not null || AsmServiceName is not null || AsmUser is not null) && (!(!string.IsNullOrWhiteSpace(AsmPassword))))
         {
             yield return new ValidationResult("AsmPassword must be specified when other arguments in this group are specified.", [nameof(AsmPassword)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AsmHost) || !string.IsNullOrWhiteSpace(AsmPassword) || !string.IsNullOrWhiteSpace(AsmPort) || !string.IsNullOrWhiteSpace(AsmServiceName) || !string.IsNullOrWhiteSpace(AsmUser)) && (!(!string.IsNullOrWhiteSpace(AsmPort))))
+        if ((AsmHost is not null || AsmPassword is not null || AsmPort is not null || AsmServiceName is not null || AsmUser is not null) && (!(!string.IsNullOrWhiteSpace(AsmPort))))
         {
             yield return new ValidationResult("AsmPort must be specified when other arguments in this group are specified.", [nameof(AsmPort)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AsmHost) || !string.IsNullOrWhiteSpace(AsmPassword) || !string.IsNullOrWhiteSpace(AsmPort) || !string.IsNullOrWhiteSpace(AsmServiceName) || !string.IsNullOrWhiteSpace(AsmUser)) && (!(!string.IsNullOrWhiteSpace(AsmServiceName))))
+        if ((AsmHost is not null || AsmPassword is not null || AsmPort is not null || AsmServiceName is not null || AsmUser is not null) && (!(!string.IsNullOrWhiteSpace(AsmServiceName))))
         {
             yield return new ValidationResult("AsmServiceName must be specified when other arguments in this group are specified.", [nameof(AsmServiceName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AsmHost) || !string.IsNullOrWhiteSpace(AsmPassword) || !string.IsNullOrWhiteSpace(AsmPort) || !string.IsNullOrWhiteSpace(AsmServiceName) || !string.IsNullOrWhiteSpace(AsmUser)) && (!(!string.IsNullOrWhiteSpace(AsmUser))))
+        if ((AsmHost is not null || AsmPassword is not null || AsmPort is not null || AsmServiceName is not null || AsmUser is not null) && (!(!string.IsNullOrWhiteSpace(AsmUser))))
         {
             yield return new ValidationResult("AsmUser must be specified when other arguments in this group are specified.", [nameof(AsmUser)]);
         }
-        if (((!string.IsNullOrWhiteSpace(PrivateConnection)) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)) ? 1 : 0) > 1)
+        if (((PrivateConnection is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) + ((ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) ? 1 : 0) > 1 || ((PrivateConnection is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && !(!string.IsNullOrWhiteSpace(PrivateConnection) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey))))
         {
             yield return new ValidationResult("At most one of (PrivateConnection), (StaticIpConnectivity), or (ForwardSshHostname, ForwardSshUsername, ForwardSshPort, ForwardSshPassword, or ForwardSshPrivateKey) may be specified.", [nameof(PrivateConnection), nameof(StaticIpConnectivity), nameof(ForwardSshHostname), nameof(ForwardSshUsername), nameof(ForwardSshPort), nameof(ForwardSshPassword), nameof(ForwardSshPrivateKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(PrivateConnection) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)) && (!string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)) && (!string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)) && ((!string.IsNullOrWhiteSpace(ForwardSshPassword) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ForwardSshPrivateKey) ? 1 : 0) > 1))
+        if ((PrivateConnection is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && ((ForwardSshPassword is not null ? 1 : 0) + (ForwardSshPrivateKey is not null ? 1 : 0) > 1 || ((ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && !(!string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))))
         {
             yield return new ValidationResult("At most one of ForwardSshPassword or ForwardSshPrivateKey may be specified.", [nameof(ForwardSshPassword), nameof(ForwardSshPrivateKey)]);
         }

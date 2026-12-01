@@ -193,7 +193,7 @@ public record GcloudComputeMigrationMachineImageImportsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((SkipOsAdaptation == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid)) ? 1 : 0) > 1)
+        if ((SkipOsAdaptation == true ? 1 : 0) + ((AdaptationModifiers is not null || BootConversion is not null || Generalize == true || LicenseType is not null || RootfsUuid is not null) ? 1 : 0) > 1 || ((SkipOsAdaptation == true || AdaptationModifiers is not null || BootConversion is not null || Generalize == true || LicenseType is not null || RootfsUuid is not null) && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid))))
         {
             yield return new ValidationResult("At most one of SkipOsAdaptation or (AdaptationModifiers, BootConversion, Generalize, LicenseType, or RootfsUuid) may be specified.", [nameof(SkipOsAdaptation), nameof(AdaptationModifiers), nameof(BootConversion), nameof(Generalize), nameof(LicenseType), nameof(RootfsUuid)]);
         }

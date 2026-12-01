@@ -62,7 +62,7 @@ public record GcloudRunComposeUpOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Build == true ? 1 : 0) + (NoBuild == true ? 1 : 0) > 1)
+        if ((Build == true ? 1 : 0) + (NoBuild == true ? 1 : 0) > 1 || ((Build == true || NoBuild == true) && !(Build == true || NoBuild == true)))
         {
             yield return new ValidationResult("At most one of Build or NoBuild may be specified.", [nameof(Build), nameof(NoBuild)]);
         }

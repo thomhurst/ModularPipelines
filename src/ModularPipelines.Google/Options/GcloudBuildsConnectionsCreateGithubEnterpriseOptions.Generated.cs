@@ -114,23 +114,23 @@ public record GcloudBuildsConnectionsCreateGithubEnterpriseOptions : GcloudOptio
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AppId) || !string.IsNullOrWhiteSpace(AppSlug) || !string.IsNullOrWhiteSpace(PrivateKeySecretVersion) || !string.IsNullOrWhiteSpace(WebhookSecretSecretVersion) || !string.IsNullOrWhiteSpace(AppInstallationId)) && (!(!string.IsNullOrWhiteSpace(AppId))))
+        if ((AppId is not null || AppSlug is not null || PrivateKeySecretVersion is not null || WebhookSecretSecretVersion is not null || AppInstallationId is not null) && (!(!string.IsNullOrWhiteSpace(AppId))))
         {
             yield return new ValidationResult("AppId must be specified when other arguments in this group are specified.", [nameof(AppId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AppId) || !string.IsNullOrWhiteSpace(AppSlug) || !string.IsNullOrWhiteSpace(PrivateKeySecretVersion) || !string.IsNullOrWhiteSpace(WebhookSecretSecretVersion) || !string.IsNullOrWhiteSpace(AppInstallationId)) && (!(!string.IsNullOrWhiteSpace(AppSlug))))
+        if ((AppId is not null || AppSlug is not null || PrivateKeySecretVersion is not null || WebhookSecretSecretVersion is not null || AppInstallationId is not null) && (!(!string.IsNullOrWhiteSpace(AppSlug))))
         {
             yield return new ValidationResult("AppSlug must be specified when other arguments in this group are specified.", [nameof(AppSlug)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AppId) || !string.IsNullOrWhiteSpace(AppSlug) || !string.IsNullOrWhiteSpace(PrivateKeySecretVersion) || !string.IsNullOrWhiteSpace(WebhookSecretSecretVersion) || !string.IsNullOrWhiteSpace(AppInstallationId)) && (!(!string.IsNullOrWhiteSpace(PrivateKeySecretVersion))))
+        if ((AppId is not null || AppSlug is not null || PrivateKeySecretVersion is not null || WebhookSecretSecretVersion is not null || AppInstallationId is not null) && (!(!string.IsNullOrWhiteSpace(PrivateKeySecretVersion))))
         {
             yield return new ValidationResult("PrivateKeySecretVersion must be specified when other arguments in this group are specified.", [nameof(PrivateKeySecretVersion)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AppId) || !string.IsNullOrWhiteSpace(AppSlug) || !string.IsNullOrWhiteSpace(PrivateKeySecretVersion) || !string.IsNullOrWhiteSpace(WebhookSecretSecretVersion) || !string.IsNullOrWhiteSpace(AppInstallationId)) && (!(!string.IsNullOrWhiteSpace(WebhookSecretSecretVersion))))
+        if ((AppId is not null || AppSlug is not null || PrivateKeySecretVersion is not null || WebhookSecretSecretVersion is not null || AppInstallationId is not null) && (!(!string.IsNullOrWhiteSpace(WebhookSecretSecretVersion))))
         {
             yield return new ValidationResult("WebhookSecretSecretVersion must be specified when other arguments in this group are specified.", [nameof(WebhookSecretSecretVersion)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceDirectoryService) || !string.IsNullOrWhiteSpace(SslCaFile)) && (!(!string.IsNullOrWhiteSpace(ServiceDirectoryService))))
+        if ((ServiceDirectoryService is not null || SslCaFile is not null) && (!(!string.IsNullOrWhiteSpace(ServiceDirectoryService))))
         {
             yield return new ValidationResult("ServiceDirectoryService must be specified when other arguments in this group are specified.", [nameof(ServiceDirectoryService)]);
         }

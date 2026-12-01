@@ -85,7 +85,7 @@ public record GcloudArtifactsAttachmentsDownloadOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Attachment) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)) && (!(!string.IsNullOrWhiteSpace(Attachment))))
+        if ((Attachment is not null || Location is not null || Repository is not null) && (!(!string.IsNullOrWhiteSpace(Attachment))))
         {
             yield return new ValidationResult("Attachment must be specified when other arguments in this group are specified.", [nameof(Attachment)]);
         }

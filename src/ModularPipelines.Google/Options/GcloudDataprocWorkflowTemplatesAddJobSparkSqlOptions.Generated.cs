@@ -120,7 +120,7 @@ public record GcloudDataprocWorkflowTemplatesAddJobSparkSqlOptions : GcloudOptio
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Execute) ? 1 : 0) + (!string.IsNullOrWhiteSpace(File) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Execute) || !string.IsNullOrWhiteSpace(File)) || (Execute is not null ? 1 : 0) + (File is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Execute or File must be specified.", [nameof(Execute), nameof(File)]);
         }

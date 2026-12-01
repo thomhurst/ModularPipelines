@@ -151,7 +151,7 @@ public record GcloudContainerVmwareNodePoolsUpdateOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((DisableLoadBalancer == true ? 1 : 0) + (EnableLoadBalancer == true ? 1 : 0) > 1)
+        if ((DisableLoadBalancer == true ? 1 : 0) + (EnableLoadBalancer == true ? 1 : 0) > 1 || ((DisableLoadBalancer == true || EnableLoadBalancer == true) && !(DisableLoadBalancer == true || EnableLoadBalancer == true)))
         {
             yield return new ValidationResult("At most one of DisableLoadBalancer or EnableLoadBalancer may be specified.", [nameof(DisableLoadBalancer), nameof(EnableLoadBalancer)]);
         }

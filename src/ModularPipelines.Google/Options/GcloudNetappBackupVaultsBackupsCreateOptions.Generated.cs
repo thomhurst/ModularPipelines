@@ -97,7 +97,7 @@ public record GcloudNetappBackupVaultsBackupsCreateOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(OntapSource) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(OntapSource) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)) || (OntapSource is not null ? 1 : 0) + ((SourceSnapshot is not null || SourceVolume is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of OntapSource or (SourceSnapshot or SourceVolume) must be specified.", [nameof(OntapSource), nameof(SourceSnapshot), nameof(SourceVolume)]);
         }

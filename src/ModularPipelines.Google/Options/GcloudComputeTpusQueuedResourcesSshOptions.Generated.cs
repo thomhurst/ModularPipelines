@@ -152,15 +152,15 @@ public record GcloudComputeTpusQueuedResourcesSshOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Command) || !string.IsNullOrWhiteSpace(OutputDirectory)) && (!(!string.IsNullOrWhiteSpace(Command))))
+        if ((Command is not null || OutputDirectory is not null) && (!(!string.IsNullOrWhiteSpace(Command))))
         {
             yield return new ValidationResult("Command must be specified when other arguments in this group are specified.", [nameof(Command)]);
         }
-        if ((InternalIp == true ? 1 : 0) + (TunnelThroughIap == true ? 1 : 0) > 1)
+        if ((InternalIp == true ? 1 : 0) + (TunnelThroughIap == true ? 1 : 0) > 1 || ((InternalIp == true || TunnelThroughIap == true) && !(InternalIp == true || TunnelThroughIap == true)))
         {
             yield return new ValidationResult("At most one of InternalIp or TunnelThroughIap may be specified.", [nameof(InternalIp), nameof(TunnelThroughIap)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SshKeyExpiration) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SshKeyExpireAfter) ? 1 : 0) > 1)
+        if ((SshKeyExpiration is not null ? 1 : 0) + (SshKeyExpireAfter is not null ? 1 : 0) > 1 || ((SshKeyExpiration is not null || SshKeyExpireAfter is not null) && !(!string.IsNullOrWhiteSpace(SshKeyExpiration) || !string.IsNullOrWhiteSpace(SshKeyExpireAfter))))
         {
             yield return new ValidationResult("At most one of SshKeyExpiration or SshKeyExpireAfter may be specified.", [nameof(SshKeyExpiration), nameof(SshKeyExpireAfter)]);
         }

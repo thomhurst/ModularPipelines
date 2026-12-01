@@ -48,7 +48,7 @@ public record GcloudStorageIntelligenceConfigsEnableOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SubFolder) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder)) || (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) + (SubFolder is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Organization, Project, or SubFolder must be specified.", [nameof(Organization), nameof(Project), nameof(SubFolder)]);
         }

@@ -67,7 +67,7 @@ public record GcloudFunctionsCallOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CloudEvent) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Data) ? 1 : 0) > 1)
+        if ((CloudEvent is not null ? 1 : 0) + (Data is not null ? 1 : 0) > 1 || ((CloudEvent is not null || Data is not null) && !(!string.IsNullOrWhiteSpace(CloudEvent) || !string.IsNullOrWhiteSpace(Data))))
         {
             yield return new ValidationResult("At most one of CloudEvent or Data may be specified.", [nameof(CloudEvent), nameof(Data)]);
         }

@@ -277,23 +277,23 @@ public record GcloudComputeDisksCreateOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Image) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ImageFamily) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PrimaryDisk) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceDisk) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceInstantSnapshot) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceSnapshot) ? 1 : 0) > 1)
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) + (PrimaryDisk is not null ? 1 : 0) + (SourceDisk is not null ? 1 : 0) + (SourceInstantSnapshot is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) > 1 || ((Image is not null || ImageFamily is not null || PrimaryDisk is not null || SourceDisk is not null || SourceInstantSnapshot is not null || SourceSnapshot is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot))))
         {
             yield return new ValidationResult("At most one of Image, ImageFamily, PrimaryDisk, SourceDisk, SourceInstantSnapshot, or SourceSnapshot may be specified.", [nameof(Image), nameof(ImageFamily), nameof(PrimaryDisk), nameof(SourceDisk), nameof(SourceInstantSnapshot), nameof(SourceSnapshot)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(PrimaryDiskRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PrimaryDiskZone) ? 1 : 0) > 1)
+        if ((PrimaryDiskRegion is not null ? 1 : 0) + (PrimaryDiskZone is not null ? 1 : 0) > 1 || ((PrimaryDiskRegion is not null || PrimaryDiskZone is not null) && !(!string.IsNullOrWhiteSpace(PrimaryDiskRegion) || !string.IsNullOrWhiteSpace(PrimaryDiskZone))))
         {
             yield return new ValidationResult("At most one of PrimaryDiskRegion or PrimaryDiskZone may be specified.", [nameof(PrimaryDiskRegion), nameof(PrimaryDiskZone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceDiskRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceDiskZone) ? 1 : 0) > 1)
+        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1 || ((SourceDiskRegion is not null || SourceDiskZone is not null) && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone))))
         {
             yield return new ValidationResult("At most one of SourceDiskRegion or SourceDiskZone may be specified.", [nameof(SourceDiskRegion), nameof(SourceDiskZone)]);
         }

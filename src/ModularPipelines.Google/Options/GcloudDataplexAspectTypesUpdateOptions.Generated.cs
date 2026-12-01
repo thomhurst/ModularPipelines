@@ -97,7 +97,7 @@ public record GcloudDataplexAspectTypesUpdateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1)
+        if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1 || ((Async == true || ValidateOnly == true) && !(Async == true || ValidateOnly == true)))
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }

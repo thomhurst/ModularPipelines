@@ -107,15 +107,15 @@ public record GcloudContainerBinauthzAttestationsCreateOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject)) ? 1 : 0) + ((Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) ? 1 : 0) > 1)
+        if (((Note is not null || NoteProject is not null) ? 1 : 0) + ((Validate == true || Attestor is not null || AttestorProject is not null) ? 1 : 0) > 1 || ((Note is not null || NoteProject is not null || Validate == true || Attestor is not null || AttestorProject is not null) && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject))))
         {
             yield return new ValidationResult("At most one of (Note or NoteProject) or (Validate, Attestor, or AttestorProject) may be specified.", [nameof(Note), nameof(NoteProject), nameof(Validate), nameof(Attestor), nameof(AttestorProject)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) && (!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject)) && (!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject)) && (!(!string.IsNullOrWhiteSpace(Note))))
+        if ((Note is not null || NoteProject is not null || Validate == true || Attestor is not null || AttestorProject is not null) && (Note is not null || NoteProject is not null) && (Note is not null || NoteProject is not null) && (!(!string.IsNullOrWhiteSpace(Note))))
         {
             yield return new ValidationResult("Note must be specified when other arguments in this group are specified.", [nameof(Note)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) && (Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) && (!string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) && (!(!string.IsNullOrWhiteSpace(Attestor))))
+        if ((Note is not null || NoteProject is not null || Validate == true || Attestor is not null || AttestorProject is not null) && (Validate == true || Attestor is not null || AttestorProject is not null) && (Attestor is not null || AttestorProject is not null) && (!(!string.IsNullOrWhiteSpace(Attestor))))
         {
             yield return new ValidationResult("Attestor must be specified when other arguments in this group are specified.", [nameof(Attestor)]);
         }

@@ -109,7 +109,7 @@ public record GcloudIamWorkloadIdentityPoolsUpdateOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InlineCertificateIssuanceConfigFile) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(CertificateLifetime) || !string.IsNullOrWhiteSpace(KeyAlgorithm) || !string.IsNullOrWhiteSpace(RotationWindowPercentage) || (object?)UseDefaultSharedCa is not null) ? 1 : 0) > 1)
+        if ((InlineCertificateIssuanceConfigFile is not null ? 1 : 0) + ((CertificateLifetime is not null || KeyAlgorithm is not null || RotationWindowPercentage is not null || (object?)UseDefaultSharedCa is not null) ? 1 : 0) > 1 || ((InlineCertificateIssuanceConfigFile is not null || CertificateLifetime is not null || KeyAlgorithm is not null || RotationWindowPercentage is not null || (object?)UseDefaultSharedCa is not null) && !(!string.IsNullOrWhiteSpace(InlineCertificateIssuanceConfigFile) || !string.IsNullOrWhiteSpace(CertificateLifetime) || !string.IsNullOrWhiteSpace(KeyAlgorithm) || !string.IsNullOrWhiteSpace(RotationWindowPercentage) || (object?)UseDefaultSharedCa is not null)))
         {
             yield return new ValidationResult("At most one of InlineCertificateIssuanceConfigFile or (CertificateLifetime, KeyAlgorithm, RotationWindowPercentage, or UseDefaultSharedCa) may be specified.", [nameof(InlineCertificateIssuanceConfigFile), nameof(CertificateLifetime), nameof(KeyAlgorithm), nameof(RotationWindowPercentage), nameof(UseDefaultSharedCa)]);
         }

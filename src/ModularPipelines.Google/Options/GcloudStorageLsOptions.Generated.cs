@@ -128,7 +128,7 @@ public record GcloudStorageLsOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Full == true ? 1 : 0) + (Json == true ? 1 : 0) + (Long == true ? 1 : 0) > 1)
+        if ((Full == true ? 1 : 0) + (Json == true ? 1 : 0) + (Long == true ? 1 : 0) > 1 || ((Full == true || Json == true || Long == true) && !(Full == true || Json == true || Long == true)))
         {
             yield return new ValidationResult("At most one of Full, Json, or Long may be specified.", [nameof(Full), nameof(Json), nameof(Long)]);
         }

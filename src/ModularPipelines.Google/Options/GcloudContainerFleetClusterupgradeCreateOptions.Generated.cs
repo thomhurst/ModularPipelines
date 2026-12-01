@@ -50,11 +50,11 @@ public record GcloudContainerFleetClusterupgradeCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DefaultUpgradeSoaking) || !string.IsNullOrWhiteSpace(UpstreamFleet) || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride))))
+        if ((DefaultUpgradeSoaking is not null || UpstreamFleet is not null || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride))))
         {
             yield return new ValidationResult("AddUpgradeSoakingOverride must be specified when other arguments in this group are specified.", [nameof(AddUpgradeSoakingOverride)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DefaultUpgradeSoaking) || !string.IsNullOrWhiteSpace(UpstreamFleet) || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!(!string.IsNullOrWhiteSpace(UpgradeSelector))))
+        if ((DefaultUpgradeSoaking is not null || UpstreamFleet is not null || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(UpgradeSelector))))
         {
             yield return new ValidationResult("UpgradeSelector must be specified when other arguments in this group are specified.", [nameof(UpgradeSelector)]);
         }

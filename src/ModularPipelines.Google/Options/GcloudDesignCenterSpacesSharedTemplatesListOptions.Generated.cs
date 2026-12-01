@@ -54,11 +54,11 @@ public record GcloudDesignCenterSpacesSharedTemplatesListOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GoogleCatalog == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Space) || !string.IsNullOrWhiteSpace(Project)) ? 1 : 0) != 1)
+        if (!(GoogleCatalog == true || !string.IsNullOrWhiteSpace(Space) || !string.IsNullOrWhiteSpace(Project)) || (GoogleCatalog == true ? 1 : 0) + ((Space is not null || Project is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GoogleCatalog or (Space or Project) must be specified.", [nameof(GoogleCatalog), nameof(Space), nameof(Project)]);
         }
-        if ((GoogleCatalog == true || !string.IsNullOrWhiteSpace(Space) || !string.IsNullOrWhiteSpace(Project)) && (!string.IsNullOrWhiteSpace(Space) || !string.IsNullOrWhiteSpace(Project)) && (!string.IsNullOrWhiteSpace(Space) || !string.IsNullOrWhiteSpace(Project)) && (!(!string.IsNullOrWhiteSpace(Space))))
+        if ((GoogleCatalog == true || Space is not null || Project is not null) && (Space is not null || Project is not null) && (Space is not null || Project is not null) && (!(!string.IsNullOrWhiteSpace(Space))))
         {
             yield return new ValidationResult("Space must be specified when other arguments in this group are specified.", [nameof(Space)]);
         }

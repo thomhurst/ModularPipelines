@@ -102,15 +102,15 @@ public record GcloudDatastreamPrivateConnectionsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(NetworkAttachment) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) || (NetworkAttachment is not null ? 1 : 0) + ((Subnet is not null || Vpc is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NetworkAttachment or (Subnet or Vpc) must be specified.", [nameof(NetworkAttachment), nameof(Subnet), nameof(Vpc)]);
         }
-        if ((!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) && (!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) && (!(!string.IsNullOrWhiteSpace(Subnet))))
+        if ((NetworkAttachment is not null || Subnet is not null || Vpc is not null) && (Subnet is not null || Vpc is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("Subnet must be specified when other arguments in this group are specified.", [nameof(Subnet)]);
         }
-        if ((!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) && (!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) && (!(!string.IsNullOrWhiteSpace(Vpc))))
+        if ((NetworkAttachment is not null || Subnet is not null || Vpc is not null) && (Subnet is not null || Vpc is not null) && (!(!string.IsNullOrWhiteSpace(Vpc))))
         {
             yield return new ValidationResult("Vpc must be specified when other arguments in this group are specified.", [nameof(Vpc)]);
         }

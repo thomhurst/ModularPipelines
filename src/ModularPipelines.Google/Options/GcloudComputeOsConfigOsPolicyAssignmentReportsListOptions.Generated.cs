@@ -50,7 +50,7 @@ public record GcloudComputeOsConfigOsPolicyAssignmentReportsListOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AssignmentId) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Instance) ? 1 : 0) > 1)
+        if ((AssignmentId is not null ? 1 : 0) + (Instance is not null ? 1 : 0) > 1 || ((AssignmentId is not null || Instance is not null) && !(!string.IsNullOrWhiteSpace(AssignmentId) || !string.IsNullOrWhiteSpace(Instance))))
         {
             yield return new ValidationResult("At most one of AssignmentId or Instance may be specified.", [nameof(AssignmentId), nameof(Instance)]);
         }

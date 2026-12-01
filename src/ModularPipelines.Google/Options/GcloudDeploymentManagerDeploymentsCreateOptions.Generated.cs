@@ -103,11 +103,11 @@ public record GcloudDeploymentManagerDeploymentsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CompositeType) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Config) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Template) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(CompositeType) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Template)) || (CompositeType is not null ? 1 : 0) + (Config is not null ? 1 : 0) + (Template is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CompositeType, Config, or Template must be specified.", [nameof(CompositeType), nameof(Config), nameof(Template)]);
         }
-        if ((Async == true ? 1 : 0) + (AutomaticRollbackOnError == true ? 1 : 0) > 1)
+        if ((Async == true ? 1 : 0) + (AutomaticRollbackOnError == true ? 1 : 0) > 1 || ((Async == true || AutomaticRollbackOnError == true) && !(Async == true || AutomaticRollbackOnError == true)))
         {
             yield return new ValidationResult("At most one of Async or AutomaticRollbackOnError may be specified.", [nameof(Async), nameof(AutomaticRollbackOnError)]);
         }

@@ -56,11 +56,11 @@ public record GcloudContainerHubCloudrunApplyOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(GkeCluster) ? 1 : 0) + (!string.IsNullOrWhiteSpace(GkeUri) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) || (GkeCluster is not null ? 1 : 0) + (GkeUri is not null ? 1 : 0) + ((Context is not null || KubeConfig is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GkeCluster, GkeUri, or (Context or KubeConfig) must be specified.", [nameof(GkeCluster), nameof(GkeUri), nameof(Context), nameof(KubeConfig)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) && (!string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) && (!string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) && (!(!string.IsNullOrWhiteSpace(Context))))
+        if ((GkeCluster is not null || GkeUri is not null || Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (!(!string.IsNullOrWhiteSpace(Context))))
         {
             yield return new ValidationResult("Context must be specified when other arguments in this group are specified.", [nameof(Context)]);
         }

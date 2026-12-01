@@ -44,7 +44,7 @@ public record GcloudNetworkServicesRouteViewsListOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Gateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Mesh) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Gateway) || !string.IsNullOrWhiteSpace(Mesh)) || (Gateway is not null ? 1 : 0) + (Mesh is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Gateway or Mesh must be specified.", [nameof(Gateway), nameof(Mesh)]);
         }

@@ -127,11 +127,11 @@ public record GcloudContainerBareMetalNodePoolsUpdateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(NodeConfigs) ? 1 : 0) > 1)
+        if ((NodeConfigs is not null ? 1 : 0) > 1 || ((NodeConfigs is not null) && !(!string.IsNullOrWhiteSpace(NodeConfigs))))
         {
             yield return new ValidationResult("At most one of NodeConfigs may be specified.", [nameof(NodeConfigs)]);
         }
-        if ((DisableSerializeImagePulls == true ? 1 : 0) + (EnableSerializeImagePulls == true ? 1 : 0) > 1)
+        if ((DisableSerializeImagePulls == true ? 1 : 0) + (EnableSerializeImagePulls == true ? 1 : 0) > 1 || ((DisableSerializeImagePulls == true || EnableSerializeImagePulls == true) && !(DisableSerializeImagePulls == true || EnableSerializeImagePulls == true)))
         {
             yield return new ValidationResult("At most one of DisableSerializeImagePulls or EnableSerializeImagePulls may be specified.", [nameof(DisableSerializeImagePulls), nameof(EnableSerializeImagePulls)]);
         }

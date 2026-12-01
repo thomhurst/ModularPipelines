@@ -56,11 +56,11 @@ public record GcloudPrivatecaCertificatesRevokeOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Certificate) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SerialNumber) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Certificate) || !string.IsNullOrWhiteSpace(SerialNumber)) || (Certificate is not null ? 1 : 0) + (SerialNumber is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Certificate or SerialNumber must be specified.", [nameof(Certificate), nameof(SerialNumber)]);
         }
-        if ((!string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)) && (!(!string.IsNullOrWhiteSpace(IssuerPool))))
+        if ((IssuerPool is not null || IssuerLocation is not null) && (!(!string.IsNullOrWhiteSpace(IssuerPool))))
         {
             yield return new ValidationResult("IssuerPool must be specified when other arguments in this group are specified.", [nameof(IssuerPool)]);
         }

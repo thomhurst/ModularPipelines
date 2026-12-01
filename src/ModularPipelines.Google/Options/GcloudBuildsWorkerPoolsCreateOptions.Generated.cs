@@ -97,7 +97,7 @@ public record GcloudBuildsWorkerPoolsCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) ? 1 : 0) + (((object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true) ? 1 : 0) > 1)
+        if ((ConfigFromFile is not null ? 1 : 0) + (((object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null || PeeredNetwork is not null || PeeredNetworkIpRange is not null || NoPublicEgress == true) ? 1 : 0) > 1 || ((ConfigFromFile is not null || (object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null || PeeredNetwork is not null || PeeredNetworkIpRange is not null || NoPublicEgress == true) && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true)))
         {
             yield return new ValidationResult("At most one of ConfigFromFile or (WorkerDiskSize, WorkerMachineType, WorkerRelease, PeeredNetwork, PeeredNetworkIpRange, or NoPublicEgress) may be specified.", [nameof(ConfigFromFile), nameof(WorkerDiskSize), nameof(WorkerMachineType), nameof(WorkerRelease), nameof(PeeredNetwork), nameof(PeeredNetworkIpRange), nameof(NoPublicEgress)]);
         }

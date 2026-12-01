@@ -229,11 +229,11 @@ public record GcloudPreviewComputeInstanceGroupsManagedSetAutoscalingOptions : G
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)) ? 1 : 0) > 1)
+        if ((CpuUtilizationPredictiveMethod is not null ? 1 : 0) + ((MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1 || ((CpuUtilizationPredictiveMethod is not null || MaxCpuUtilization is not null || MinCpuUtilization is not null) && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization))))
         {
             yield return new ValidationResult("At most one of CpuUtilizationPredictiveMethod or (MaxCpuUtilization or MinCpuUtilization) may be specified.", [nameof(CpuUtilizationPredictiveMethod), nameof(MaxCpuUtilization), nameof(MinCpuUtilization)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }

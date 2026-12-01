@@ -84,7 +84,7 @@ public record GcloudStorageHashOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((SkipCrc32c == true ? 1 : 0) + (SkipMd5 == true ? 1 : 0) > 1)
+        if ((SkipCrc32c == true ? 1 : 0) + (SkipMd5 == true ? 1 : 0) > 1 || ((SkipCrc32c == true || SkipMd5 == true) && !(SkipCrc32c == true || SkipMd5 == true)))
         {
             yield return new ValidationResult("At most one of SkipCrc32c or SkipMd5 may be specified.", [nameof(SkipCrc32c), nameof(SkipMd5)]);
         }

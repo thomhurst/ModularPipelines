@@ -344,23 +344,23 @@ public record GcloudWorkbenchInstancesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BootDiskKmsKey) || !string.IsNullOrWhiteSpace(BootDiskEncryptionKeyKeyring) || !string.IsNullOrWhiteSpace(BootDiskEncryptionKeyLocation) || !string.IsNullOrWhiteSpace(BootDiskEncryptionKeyProject)) && (!(!string.IsNullOrWhiteSpace(BootDiskKmsKey))))
+        if ((BootDiskKmsKey is not null || BootDiskEncryptionKeyKeyring is not null || BootDiskEncryptionKeyLocation is not null || BootDiskEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(BootDiskKmsKey))))
         {
             yield return new ValidationResult("BootDiskKmsKey must be specified when other arguments in this group are specified.", [nameof(BootDiskKmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ContainerRepository) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ContainerTag) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VmImageProject) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)) ? 1 : 0) > 1)
+        if ((ContainerRepository is not null ? 1 : 0) + (ContainerTag is not null ? 1 : 0) + (VmImageProject is not null ? 1 : 0) + ((VmImageFamily is not null || VmImageName is not null) ? 1 : 0) > 1 || ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName))))
         {
             yield return new ValidationResult("At most one of ContainerRepository, ContainerTag, VmImageProject, or (VmImageFamily or VmImageName) may be specified.", [nameof(ContainerRepository), nameof(ContainerTag), nameof(VmImageProject), nameof(VmImageFamily), nameof(VmImageName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)) && ((!string.IsNullOrWhiteSpace(VmImageFamily) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VmImageName) ? 1 : 0) > 1))
+        if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && ((VmImageFamily is not null ? 1 : 0) + (VmImageName is not null ? 1 : 0) > 1 || ((VmImageFamily is not null || VmImageName is not null) && !(!string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))))
         {
             yield return new ValidationResult("At most one of VmImageFamily or VmImageName may be specified.", [nameof(VmImageFamily), nameof(VmImageName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DataDiskKmsKey) || !string.IsNullOrWhiteSpace(DataDiskEncryptionKeyKeyring) || !string.IsNullOrWhiteSpace(DataDiskEncryptionKeyLocation) || !string.IsNullOrWhiteSpace(DataDiskEncryptionKeyProject)) && (!(!string.IsNullOrWhiteSpace(DataDiskKmsKey))))
+        if ((DataDiskKmsKey is not null || DataDiskEncryptionKeyKeyring is not null || DataDiskEncryptionKeyLocation is not null || DataDiskEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(DataDiskKmsKey))))
         {
             yield return new ValidationResult("DataDiskKmsKey must be specified when other arguments in this group are specified.", [nameof(DataDiskKmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetRegion)) && (!(!string.IsNullOrWhiteSpace(Subnet))))
+        if ((Subnet is not null || SubnetRegion is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("Subnet must be specified when other arguments in this group are specified.", [nameof(Subnet)]);
         }

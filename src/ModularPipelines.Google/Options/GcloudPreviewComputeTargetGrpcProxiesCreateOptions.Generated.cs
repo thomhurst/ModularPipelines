@@ -84,7 +84,7 @@ public record GcloudPreviewComputeTargetGrpcProxiesCreateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GlobalUrlMap == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(UrlMapRegion) ? 1 : 0) > 1)
+        if ((GlobalUrlMap == true ? 1 : 0) + (UrlMapRegion is not null ? 1 : 0) > 1 || ((GlobalUrlMap == true || UrlMapRegion is not null) && !(GlobalUrlMap == true || !string.IsNullOrWhiteSpace(UrlMapRegion))))
         {
             yield return new ValidationResult("At most one of GlobalUrlMap or UrlMapRegion may be specified.", [nameof(GlobalUrlMap), nameof(UrlMapRegion)]);
         }

@@ -199,23 +199,23 @@ public record GcloudPreviewComputeInstancesSetSchedulingOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearDiscardLocalSsdsAtTerminationTimestamp == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DiscardLocalSsdsAtTerminationTimestamp) ? 1 : 0) > 1)
+        if ((ClearDiscardLocalSsdsAtTerminationTimestamp == true ? 1 : 0) + (DiscardLocalSsdsAtTerminationTimestamp is not null ? 1 : 0) > 1 || ((ClearDiscardLocalSsdsAtTerminationTimestamp == true || DiscardLocalSsdsAtTerminationTimestamp is not null) && !(ClearDiscardLocalSsdsAtTerminationTimestamp == true || !string.IsNullOrWhiteSpace(DiscardLocalSsdsAtTerminationTimestamp))))
         {
             yield return new ValidationResult("At most one of ClearDiscardLocalSsdsAtTerminationTimestamp or DiscardLocalSsdsAtTerminationTimestamp may be specified.", [nameof(ClearDiscardLocalSsdsAtTerminationTimestamp), nameof(DiscardLocalSsdsAtTerminationTimestamp)]);
         }
-        if ((ClearInstanceTerminationAction == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(InstanceTerminationAction) ? 1 : 0) > 1)
+        if ((ClearInstanceTerminationAction == true ? 1 : 0) + (InstanceTerminationAction is not null ? 1 : 0) > 1 || ((ClearInstanceTerminationAction == true || InstanceTerminationAction is not null) && !(ClearInstanceTerminationAction == true || !string.IsNullOrWhiteSpace(InstanceTerminationAction))))
         {
             yield return new ValidationResult("At most one of ClearInstanceTerminationAction or InstanceTerminationAction may be specified.", [nameof(ClearInstanceTerminationAction), nameof(InstanceTerminationAction)]);
         }
-        if ((ClearMaxRunDuration == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxRunDuration) ? 1 : 0) > 1)
+        if ((ClearMaxRunDuration == true ? 1 : 0) + (MaxRunDuration is not null ? 1 : 0) > 1 || ((ClearMaxRunDuration == true || MaxRunDuration is not null) && !(ClearMaxRunDuration == true || !string.IsNullOrWhiteSpace(MaxRunDuration))))
         {
             yield return new ValidationResult("At most one of ClearMaxRunDuration or MaxRunDuration may be specified.", [nameof(ClearMaxRunDuration), nameof(MaxRunDuration)]);
         }
-        if ((ClearNodeAffinities == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Node) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NodeAffinityFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NodeGroup) ? 1 : 0) > 1)
+        if ((ClearNodeAffinities == true ? 1 : 0) + (Node is not null ? 1 : 0) + (NodeAffinityFile is not null ? 1 : 0) + (NodeGroup is not null ? 1 : 0) > 1 || ((ClearNodeAffinities == true || Node is not null || NodeAffinityFile is not null || NodeGroup is not null) && !(ClearNodeAffinities == true || !string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup))))
         {
             yield return new ValidationResult("At most one of ClearNodeAffinities, Node, NodeAffinityFile, or NodeGroup may be specified.", [nameof(ClearNodeAffinities), nameof(Node), nameof(NodeAffinityFile), nameof(NodeGroup)]);
         }
-        if ((ClearTerminationTime == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(TerminationTime) ? 1 : 0) > 1)
+        if ((ClearTerminationTime == true ? 1 : 0) + (TerminationTime is not null ? 1 : 0) > 1 || ((ClearTerminationTime == true || TerminationTime is not null) && !(ClearTerminationTime == true || !string.IsNullOrWhiteSpace(TerminationTime))))
         {
             yield return new ValidationResult("At most one of ClearTerminationTime or TerminationTime may be specified.", [nameof(ClearTerminationTime), nameof(TerminationTime)]);
         }

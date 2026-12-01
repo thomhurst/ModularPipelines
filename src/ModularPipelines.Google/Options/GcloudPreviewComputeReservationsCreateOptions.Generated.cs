@@ -137,11 +137,11 @@ public record GcloudPreviewComputeReservationsCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SourceInstanceTemplate) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) || (SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceInstanceTemplate or (MachineType, Accelerator, LocalSsd, or MinCpuPlatform) must be specified.", [nameof(SourceInstanceTemplate), nameof(MachineType), nameof(Accelerator), nameof(LocalSsd), nameof(MinCpuPlatform)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) && (!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) && (!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) && (!(!string.IsNullOrWhiteSpace(MachineType))))
+        if ((SourceInstanceTemplate is not null || MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {
             yield return new ValidationResult("MachineType must be specified when other arguments in this group are specified.", [nameof(MachineType)]);
         }

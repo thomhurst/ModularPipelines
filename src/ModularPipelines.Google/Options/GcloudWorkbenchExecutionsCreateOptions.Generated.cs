@@ -197,19 +197,19 @@ public record GcloudWorkbenchExecutionsCreateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DirectContent) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) || (DirectContent is not null ? 1 : 0) + ((GcsNotebookUri is not null || Generation is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DirectContent or (GcsNotebookUri or Generation) must be specified.", [nameof(DirectContent), nameof(GcsNotebookUri), nameof(Generation)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) && (!string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) && (!string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
+        if ((DirectContent is not null || GcsNotebookUri is not null || Generation is not null) && (GcsNotebookUri is not null || Generation is not null) && (GcsNotebookUri is not null || Generation is not null) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
         {
             yield return new ValidationResult("GcsNotebookUri must be specified when other arguments in this group are specified.", [nameof(GcsNotebookUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion)) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
+        if ((Subnetwork is not null || SubnetworkRegion is not null) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
         {
             yield return new ValidationResult("Subnetwork must be specified when other arguments in this group are specified.", [nameof(Subnetwork)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }

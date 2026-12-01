@@ -144,7 +144,7 @@ public record GcloudEventarcPipelinesCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) ? 1 : 0) + (!string.IsNullOrWhiteSpace(InputPayloadFormatJson) ? 1 : 0) + (!string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition) ? 1 : 0) > 1)
+        if ((InputPayloadFormatAvroSchemaDefinition is not null ? 1 : 0) + (InputPayloadFormatJson is not null ? 1 : 0) + (InputPayloadFormatProtobufSchemaDefinition is not null ? 1 : 0) > 1 || ((InputPayloadFormatAvroSchemaDefinition is not null || InputPayloadFormatJson is not null || InputPayloadFormatProtobufSchemaDefinition is not null) && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition))))
         {
             yield return new ValidationResult("At most one of InputPayloadFormatAvroSchemaDefinition, InputPayloadFormatJson, or InputPayloadFormatProtobufSchemaDefinition may be specified.", [nameof(InputPayloadFormatAvroSchemaDefinition), nameof(InputPayloadFormatJson), nameof(InputPayloadFormatProtobufSchemaDefinition)]);
         }

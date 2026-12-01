@@ -274,11 +274,11 @@ public record GcloudComputeInstanceGroupsManagedCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(HealthCheck) ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpHealthCheck) ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpsHealthCheck) ? 1 : 0) > 1)
+        if ((HealthCheck is not null ? 1 : 0) + (HttpHealthCheck is not null ? 1 : 0) + (HttpsHealthCheck is not null ? 1 : 0) > 1 || ((HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck))))
         {
             yield return new ValidationResult("At most one of HealthCheck, HttpHealthCheck, or HttpsHealthCheck may be specified.", [nameof(HealthCheck), nameof(HttpHealthCheck), nameof(HttpsHealthCheck)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }

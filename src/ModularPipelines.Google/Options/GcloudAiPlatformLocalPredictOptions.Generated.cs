@@ -80,7 +80,7 @@ public record GcloudAiPlatformLocalPredictOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(JsonInstances) ? 1 : 0) + (!string.IsNullOrWhiteSpace(JsonRequest) ? 1 : 0) + (!string.IsNullOrWhiteSpace(TextInstances) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(JsonInstances) || !string.IsNullOrWhiteSpace(JsonRequest) || !string.IsNullOrWhiteSpace(TextInstances)) || (JsonInstances is not null ? 1 : 0) + (JsonRequest is not null ? 1 : 0) + (TextInstances is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of JsonInstances, JsonRequest, or TextInstances must be specified.", [nameof(JsonInstances), nameof(JsonRequest), nameof(TextInstances)]);
         }

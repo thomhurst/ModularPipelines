@@ -80,7 +80,7 @@ public record GcloudRunJobsExecuteOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Async == true ? 1 : 0) + (Wait == true ? 1 : 0) > 1)
+        if ((Async == true ? 1 : 0) + (Wait == true ? 1 : 0) > 1 || ((Async == true || Wait == true) && !(Async == true || Wait == true)))
         {
             yield return new ValidationResult("At most one of Async or Wait may be specified.", [nameof(Async), nameof(Wait)]);
         }

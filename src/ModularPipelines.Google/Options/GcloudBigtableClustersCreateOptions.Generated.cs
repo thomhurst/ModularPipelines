@@ -133,23 +133,23 @@ public record GcloudBigtableClustersCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if (((!string.IsNullOrWhiteSpace(NumNodes)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) ? 1 : 0) > 1)
+        if (((NumNodes is not null) ? 1 : 0) + ((AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) ? 1 : 0) > 1 || ((NumNodes is not null || AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && !(!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget))))
         {
             yield return new ValidationResult("At most one of (NumNodes) or (AutoscalingCpuTarget, AutoscalingMaxNodes, AutoscalingMinNodes, or AutoscalingStorageTarget) may be specified.", [nameof(NumNodes), nameof(AutoscalingCpuTarget), nameof(AutoscalingMaxNodes), nameof(AutoscalingMinNodes), nameof(AutoscalingStorageTarget)]);
         }
-        if ((!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!(!string.IsNullOrWhiteSpace(AutoscalingCpuTarget))))
+        if ((NumNodes is not null || AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (!(!string.IsNullOrWhiteSpace(AutoscalingCpuTarget))))
         {
             yield return new ValidationResult("AutoscalingCpuTarget must be specified when other arguments in this group are specified.", [nameof(AutoscalingCpuTarget)]);
         }
-        if ((!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!(!string.IsNullOrWhiteSpace(AutoscalingMaxNodes))))
+        if ((NumNodes is not null || AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (!(!string.IsNullOrWhiteSpace(AutoscalingMaxNodes))))
         {
             yield return new ValidationResult("AutoscalingMaxNodes must be specified when other arguments in this group are specified.", [nameof(AutoscalingMaxNodes)]);
         }
-        if ((!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) && (!(!string.IsNullOrWhiteSpace(AutoscalingMinNodes))))
+        if ((NumNodes is not null || AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) && (!(!string.IsNullOrWhiteSpace(AutoscalingMinNodes))))
         {
             yield return new ValidationResult("AutoscalingMinNodes must be specified when other arguments in this group are specified.", [nameof(AutoscalingMinNodes)]);
         }

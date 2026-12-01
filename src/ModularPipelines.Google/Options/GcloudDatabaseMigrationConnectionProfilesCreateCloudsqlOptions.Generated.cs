@@ -248,11 +248,11 @@ public record GcloudDatabaseMigrationConnectionProfilesCreateCloudsqlOptions : G
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DatabaseVersion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DatabaseVersionName) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DatabaseVersion) || !string.IsNullOrWhiteSpace(DatabaseVersionName)) || (DatabaseVersion is not null ? 1 : 0) + (DatabaseVersionName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DatabaseVersion or DatabaseVersionName must be specified.", [nameof(DatabaseVersion), nameof(DatabaseVersionName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CmekKey) || !string.IsNullOrWhiteSpace(CmekKeyring) || !string.IsNullOrWhiteSpace(CmekProject)) && (!(!string.IsNullOrWhiteSpace(CmekKey))))
+        if ((CmekKey is not null || CmekKeyring is not null || CmekProject is not null) && (!(!string.IsNullOrWhiteSpace(CmekKey))))
         {
             yield return new ValidationResult("CmekKey must be specified when other arguments in this group are specified.", [nameof(CmekKey)]);
         }

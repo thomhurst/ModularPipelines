@@ -199,15 +199,15 @@ public record GcloudComputeTpusTpuVmCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(AcceleratorType)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) ? 1 : 0) > 1)
+        if (((AcceleratorType is not null) ? 1 : 0) + ((Topology is not null || (object?)Type is not null) ? 1 : 0) > 1 || ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null)))
         {
             yield return new ValidationResult("At most one of (AcceleratorType) or (Topology or Type) may be specified.", [nameof(AcceleratorType), nameof(Topology), nameof(Type)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) && (!string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) && (!(!string.IsNullOrWhiteSpace(Topology))))
+        if ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && (Topology is not null || (object?)Type is not null) && (!(!string.IsNullOrWhiteSpace(Topology))))
         {
             yield return new ValidationResult("Topology must be specified when other arguments in this group are specified.", [nameof(Topology)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) && (!string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) && (!((object?)Type is not null)))
+        if ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && (Topology is not null || (object?)Type is not null) && (!((object?)Type is not null)))
         {
             yield return new ValidationResult("Type must be specified when other arguments in this group are specified.", [nameof(Type)]);
         }

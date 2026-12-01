@@ -151,7 +151,7 @@ public record GcloudNetworkManagementVpcFlowLogsConfigsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InterconnectAttachment) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Network) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Subnet) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpnTunnel) ? 1 : 0) > 1)
+        if ((InterconnectAttachment is not null ? 1 : 0) + (Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) > 1 || ((InterconnectAttachment is not null || Network is not null || Subnet is not null || VpnTunnel is not null) && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel))))
         {
             yield return new ValidationResult("At most one of InterconnectAttachment, Network, Subnet, or VpnTunnel may be specified.", [nameof(InterconnectAttachment), nameof(Network), nameof(Subnet), nameof(VpnTunnel)]);
         }

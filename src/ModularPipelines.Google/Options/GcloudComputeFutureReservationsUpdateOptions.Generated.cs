@@ -246,27 +246,27 @@ public record GcloudComputeFutureReservationsUpdateOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) ? 1 : 0) + (!string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration) ? 1 : 0) > 1)
+        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1 || ((AutoCreatedReservationsDeleteTime is not null || AutoCreatedReservationsDuration is not null) && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration))))
         {
             yield return new ValidationResult("At most one of AutoCreatedReservationsDeleteTime or AutoCreatedReservationsDuration may be specified.", [nameof(AutoCreatedReservationsDeleteTime), nameof(AutoCreatedReservationsDuration)]);
         }
-        if ((ClearNamePrefix == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(NamePrefix) ? 1 : 0) > 1)
+        if ((ClearNamePrefix == true ? 1 : 0) + (NamePrefix is not null ? 1 : 0) > 1 || ((ClearNamePrefix == true || NamePrefix is not null) && !(ClearNamePrefix == true || !string.IsNullOrWhiteSpace(NamePrefix))))
         {
             yield return new ValidationResult("At most one of ClearNamePrefix or NamePrefix may be specified.", [nameof(ClearNamePrefix), nameof(NamePrefix)]);
         }
-        if ((ClearShareSettings == true ? 1 : 0) + (((object?)ShareSetting is not null || ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<char> ? (object?)ShareWith is not string || !string.IsNullOrWhiteSpace(ShareWith?.ToString()) : ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ShareWith, static item => item is not null) : (ShareWith is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ShareWith), static item => item is not null))))) ? 1 : 0) > 1)
+        if ((ClearShareSettings == true ? 1 : 0) + (((object?)ShareSetting is not null || ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<char> ? (object?)ShareWith is not string || !string.IsNullOrWhiteSpace(ShareWith?.ToString()) : ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ShareWith, static item => item is not null) : (ShareWith is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ShareWith), static item => item is not null))))) ? 1 : 0) > 1 || ((ClearShareSettings == true || (object?)ShareSetting is not null || ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<char> ? (object?)ShareWith is not string || !string.IsNullOrWhiteSpace(ShareWith?.ToString()) : ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ShareWith, static item => item is not null) : (ShareWith is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ShareWith), static item => item is not null))))) && !(ClearShareSettings == true || (object?)ShareSetting is not null || ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<char> ? (object?)ShareWith is not string || !string.IsNullOrWhiteSpace(ShareWith?.ToString()) : ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ShareWith, static item => item is not null) : (ShareWith is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ShareWith), static item => item is not null)))))))
         {
             yield return new ValidationResult("At most one of ClearShareSettings or (ShareSetting or ShareWith) may be specified.", [nameof(ClearShareSettings), nameof(ShareSetting), nameof(ShareWith)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Accelerator) ? 1 : 0) + (ClearAccelerator == true ? 1 : 0) > 1)
+        if ((Accelerator is not null ? 1 : 0) + (ClearAccelerator == true ? 1 : 0) > 1 || ((Accelerator is not null || ClearAccelerator == true) && !(!string.IsNullOrWhiteSpace(Accelerator) || ClearAccelerator == true)))
         {
             yield return new ValidationResult("At most one of Accelerator or ClearAccelerator may be specified.", [nameof(Accelerator), nameof(ClearAccelerator)]);
         }
-        if ((ClearLocalSsd == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LocalSsd) ? 1 : 0) > 1)
+        if ((ClearLocalSsd == true ? 1 : 0) + (LocalSsd is not null ? 1 : 0) > 1 || ((ClearLocalSsd == true || LocalSsd is not null) && !(ClearLocalSsd == true || !string.IsNullOrWhiteSpace(LocalSsd))))
         {
             yield return new ValidationResult("At most one of ClearLocalSsd or LocalSsd may be specified.", [nameof(ClearLocalSsd), nameof(LocalSsd)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Duration) ? 1 : 0) + (!string.IsNullOrWhiteSpace(EndTime) ? 1 : 0) > 1)
+        if ((Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) > 1 || ((Duration is not null || EndTime is not null) && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime))))
         {
             yield return new ValidationResult("At most one of Duration or EndTime may be specified.", [nameof(Duration), nameof(EndTime)]);
         }

@@ -212,11 +212,11 @@ public record GcloudPreviewComputeVpnTunnelsCreateOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(PeerAddress) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PeerExternalGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PeerGcpGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PeerGcpGatewayRegion) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)) || (PeerAddress is not null ? 1 : 0) + (PeerExternalGateway is not null ? 1 : 0) + (PeerGcpGateway is not null ? 1 : 0) + (PeerGcpGatewayRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PeerAddress, PeerExternalGateway, PeerGcpGateway, or PeerGcpGatewayRegion must be specified.", [nameof(PeerAddress), nameof(PeerExternalGateway), nameof(PeerGcpGateway), nameof(PeerGcpGatewayRegion)]);
         }
-        if ((!string.IsNullOrWhiteSpace(TargetVpnGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpnGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpnGatewayRegion) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)) || (TargetVpnGateway is not null ? 1 : 0) + (TargetVpnGatewayRegion is not null ? 1 : 0) + (VpnGateway is not null ? 1 : 0) + (VpnGatewayRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of TargetVpnGateway, TargetVpnGatewayRegion, VpnGateway, or VpnGatewayRegion must be specified.", [nameof(TargetVpnGateway), nameof(TargetVpnGatewayRegion), nameof(VpnGateway), nameof(VpnGatewayRegion)]);
         }

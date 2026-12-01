@@ -112,7 +112,7 @@ public record GcloudBuildsConnectionsCreateGitlabOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ServiceDirectoryService) || !string.IsNullOrWhiteSpace(SslCaFile)) && (!(!string.IsNullOrWhiteSpace(ServiceDirectoryService))))
+        if ((ServiceDirectoryService is not null || SslCaFile is not null) && (!(!string.IsNullOrWhiteSpace(ServiceDirectoryService))))
         {
             yield return new ValidationResult("ServiceDirectoryService must be specified when other arguments in this group are specified.", [nameof(ServiceDirectoryService)]);
         }
