@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "toolName": "buildah",
-  "toolVersion": "1.33.7",
+  "toolVersion": "1.42.1",
   "commandCount": 38,
   "commandTreeSha256": "6e05611b293df560d3677b63b74487fe09cd87c09e0aeb7c85a94a72202e5e19",
   "commands": [

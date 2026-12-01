@@ -33,6 +33,12 @@ public record BuildahManifestCreateOptions : BuildahOptions
     public bool? Amend { get; set; }
 
     /// <summary>
+    /// set an annotation for the image index
+    /// </summary>
+    [CliOption("--annotation", Format = OptionFormat.EqualsSeparated)]
+    public string? Annotation { get; set; }
+
+    /// <summary>
     /// require HTTPS and verify certificates when accessing the registry. TLS verification cannot be used when talking to an insecure registry. (default true)
     /// </summary>
     [CliOption("--tls-verify", Format = OptionFormat.EqualsSeparated)]

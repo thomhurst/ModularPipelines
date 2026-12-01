@@ -31,7 +31,7 @@ public interface IBuildahManifest
     public Task<CommandResult> ExecuteAsync(BuildahManifestOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds an image to a manifest list or image index.
+    /// Adds an image or artifact to a manifest list or image index.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
@@ -40,7 +40,7 @@ public interface IBuildahManifest
     public Task<CommandResult> AddAsync(BuildahManifestAddOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Adds or updates information about an entry in a manifest list or image index.
+    /// Adds or updates information about an image index or an entry in a manifest list or image index.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
@@ -85,7 +85,7 @@ public interface IBuildahManifest
     public Task<CommandResult> PushAsync(BuildahManifestPushOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Removes an image from a manifest list or image index.
+    /// Removes an image or artifact from a manifest list or image index.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>

@@ -10,6 +10,7 @@ using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
 using ModularPipelines.Buildah.Options;
+using ModularPipelines;
 
 namespace ModularPipelines.Buildah.Options;
 
@@ -21,6 +22,18 @@ namespace ModularPipelines.Buildah.Options;
 [CliSubCommand("commit")]
 public record BuildahCommitOptions : BuildahOptions
 {
+    /// <summary>
+    /// add contents of a file to the image at a specified path (source:destination)
+    /// </summary>
+    [CliOption("--add-file", Format = OptionFormat.EqualsSeparated)]
+    public string? AddFile { get; set; }
+
+    /// <summary>
+    /// set metadata for an image (default [])
+    /// </summary>
+    [CliOption("--annotation", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Annotation { get; set; }
+
     /// <summary>
     /// path of the authentication file. Use REGISTRY_AUTH_FILE environment variable to override
     /// </summary>
@@ -44,6 +57,12 @@ public record BuildahCommitOptions : BuildahOptions
     /// </summary>
     [CliOption("--config", Format = OptionFormat.EqualsSeparated)]
     public string? Config { get; set; }
+
+    /// <summary>
+    /// set an "org.opencontainers.image.created" annotation in the image (default true)
+    /// </summary>
+    [CliOption("--created-annotation", Format = OptionFormat.EqualsSeparated)]
+    public bool? CreatedAnnotation { get; set; }
 
     /// <summary>
     /// use [username[:password]] for accessing the registry
@@ -107,10 +126,22 @@ public record BuildahCommitOptions : BuildahOptions
     public bool? OmitHistory { get; set; }
 
     /// <summary>
+    /// pull SBOM scanner images from the registry if newer or not present in store, if false, only pull SBOM scanner images if not present, if always, pull SBOM scanner images even if the named images are present in store, if never, only use images present in store if available (default "true")
+    /// </summary>
+    [CliOption("--pull", Format = OptionFormat.EqualsSeparated, ValueArity = CliOptionValueArity.Optional)]
+    public CliOptionValue? Pull { get; set; }
+
+    /// <summary>
     /// don't output progress information when writing images
     /// </summary>
     [CliFlag("--quiet", ShortForm = "-q")]
     public bool? Quiet { get; set; }
+
+    /// <summary>
+    /// set timestamps in layer to no later than the value for --source-date-epoch
+    /// </summary>
+    [CliFlag("--rewrite-timestamp")]
+    public bool? RewriteTimestamp { get; set; }
 
     /// <summary>
     /// remove the container and its content after committing it to an image. Default leaves the container and its content in place.
@@ -119,10 +150,64 @@ public record BuildahCommitOptions : BuildahOptions
     public bool? Rm { get; set; }
 
     /// <summary>
+    /// scan working container using preset configuration
+    /// </summary>
+    [CliOption("--sbom", Format = OptionFormat.EqualsSeparated)]
+    public string? Sbom { get; set; }
+
+    /// <summary>
+    /// add scan results to image as path
+    /// </summary>
+    [CliOption("--sbom-image-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomImageOutput { get; set; }
+
+    /// <summary>
+    /// add scan results to image as path
+    /// </summary>
+    [CliOption("--sbom-image-purl-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomImagePurlOutput { get; set; }
+
+    /// <summary>
+    /// merge scan results using strategy
+    /// </summary>
+    [CliOption("--sbom-merge-strategy", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomMergeStrategy { get; set; }
+
+    /// <summary>
+    /// save scan results to file
+    /// </summary>
+    [CliOption("--sbom-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomOutput { get; set; }
+
+    /// <summary>
+    /// save scan results to file`
+    /// </summary>
+    [CliOption("--sbom-purl-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomPurlOutput { get; set; }
+
+    /// <summary>
+    /// scan working container using command in scanner image
+    /// </summary>
+    [CliOption("--sbom-scanner-command", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomScannerCommand { get; set; }
+
+    /// <summary>
+    /// scan working container using scanner command from image
+    /// </summary>
+    [CliOption("--sbom-scanner-image", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomScannerImage { get; set; }
+
+    /// <summary>
     /// sign the image using a GPG key with the specified FINGERPRINT
     /// </summary>
     [CliOption("--sign-by", Format = OptionFormat.EqualsSeparated)]
     public string? SignBy { get; set; }
+
+    /// <summary>
+    /// set new timestamps in image info to seconds after the epoch, defaults to current time
+    /// </summary>
+    [CliOption("--source-date-epoch", Format = OptionFormat.EqualsSeparated)]
+    public string? SourceDateEpoch { get; set; }
 
     /// <summary>
     /// produce an image with only one layer
@@ -131,16 +216,22 @@ public record BuildahCommitOptions : BuildahOptions
     public bool? Squash { get; set; }
 
     /// <summary>
-    /// set created timestamp to epoch seconds to allow for deterministic builds, defaults to current time
+    /// set new timestamps in image info and layer to seconds after the epoch, defaults to current times
     /// </summary>
     [CliOption("--timestamp", Format = OptionFormat.EqualsSeparated)]
-    public int? Timestamp { get; set; }
+    public string? Timestamp { get; set; }
 
     /// <summary>
     /// require HTTPS and verify certificates when accessing the registry. TLS verification cannot be used when talking to an insecure registry. (default true)
     /// </summary>
     [CliOption("--tls-verify", Format = OptionFormat.EqualsSeparated)]
     public bool? TlsVerify { get; set; }
+
+    /// <summary>
+    /// unset annotation when inheriting annotations from base image
+    /// </summary>
+    [CliOption("--unsetannotation", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Unsetannotation { get; set; }
 
     /// <summary>
     /// unset env from final image

@@ -22,6 +22,12 @@ namespace ModularPipelines.Buildah.Options;
 public record BuildahMkcwOptions : BuildahOptions
 {
     /// <summary>
+    /// add contents of a file to the image at a specified path (source:destination)
+    /// </summary>
+    [CliOption("--add-file", Format = OptionFormat.EqualsSeparated)]
+    public string? AddFile { get; set; }
+
+    /// <summary>
     /// attestation server URL
     /// </summary>
     [CliOption("--attestation-url", ShortForm = "-u", Format = OptionFormat.EqualsSeparated)]

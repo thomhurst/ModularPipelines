@@ -87,6 +87,12 @@ public record BuildahConfigOptions : BuildahOptions
     public int? HealthcheckRetries { get; set; }
 
     /// <summary>
+    /// set the time between health checks during the start period. Only available with format docker
+    /// </summary>
+    [CliOption("--healthcheck-start-interval", Format = OptionFormat.EqualsSeparated)]
+    public string? HealthcheckStartInterval { get; set; }
+
+    /// <summary>
     /// set the amount of time to wait after starting a container before a failed `healthcheck` command will count as a failure
     /// </summary>
     [CliOption("--healthcheck-start-period", Format = OptionFormat.EqualsSeparated)]
@@ -145,6 +151,12 @@ public record BuildahConfigOptions : BuildahOptions
     /// </summary>
     [CliOption("--shell", Format = OptionFormat.EqualsSeparated)]
     public string? Shell { get; set; }
+
+    /// <summary>
+    /// remove image configuration annotation
+    /// </summary>
+    [CliOption("--unsetannotation", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Unsetannotation { get; set; }
 
     /// <summary>
     /// remove image configuration label

@@ -108,13 +108,13 @@ public record BuildahPushOptions : BuildahOptions
     public bool? RemoveSignatures { get; set; }
 
     /// <summary>
-    /// number of times to retry in case of failure when performing push/pull (default 3)
+    /// number of times to retry in case of failure when performing push (default 3)
     /// </summary>
     [CliOption("--retry", Format = OptionFormat.EqualsSeparated)]
     public int? Retry { get; set; }
 
     /// <summary>
-    /// delay between retries in case of push/pull failures (default "2s")
+    /// delay between retries in case of push failures
     /// </summary>
     [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
     public string? RetryDelay { get; set; }

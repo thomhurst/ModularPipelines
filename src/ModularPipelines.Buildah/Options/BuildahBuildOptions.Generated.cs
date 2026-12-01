@@ -119,6 +119,12 @@ public record BuildahBuildOptions : BuildahOptions
     public string? Cgroupns { get; set; }
 
     /// <summary>
+    /// preserve the contents of VOLUMEs during RUN instructions
+    /// </summary>
+    [CliFlag("--compat-volumes")]
+    public bool? CompatVolumes { get; set; }
+
+    /// <summary>
     /// this is a legacy option, which has no effect on the image
     /// </summary>
     [CliFlag("--compress")]
@@ -161,6 +167,12 @@ public record BuildahBuildOptions : BuildahOptions
     public string? CpuSetMems { get; set; }
 
     /// <summary>
+    /// set an "org.opencontainers.image.created" annotation in the image (default true)
+    /// </summary>
+    [CliOption("--created-annotation", Format = OptionFormat.EqualsSeparated)]
+    public bool? CreatedAnnotation { get; set; }
+
+    /// <summary>
     /// use [username[:password]] for accessing the registry
     /// </summary>
     [SecretValue]
@@ -180,7 +192,7 @@ public record BuildahBuildOptions : BuildahOptions
     public IEnumerable<string>? DecryptionKey { get; set; }
 
     /// <summary>
-    /// additional devices to be used within containers (default [])
+    /// additional devices to provide
     /// </summary>
     [CliOption("--device", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? Device { get; set; }
@@ -274,6 +286,18 @@ public record BuildahBuildOptions : BuildahOptions
     /// </summary>
     [CliOption("--iidfile", Format = OptionFormat.EqualsSeparated)]
     public string? Iidfile { get; set; }
+
+    /// <summary>
+    /// inherit the annotations from the base image or base stages. (default true)
+    /// </summary>
+    [CliOption("--inherit-annotations", Format = OptionFormat.EqualsSeparated)]
+    public bool? InheritAnnotations { get; set; }
+
+    /// <summary>
+    /// inherit the labels from the base image or base stages. (default true)
+    /// </summary>
+    [CliOption("--inherit-labels", Format = OptionFormat.EqualsSeparated)]
+    public bool? InheritLabels { get; set; }
 
     /// <summary>
     /// 'private', path of IPC namespace to join, or 'host'
@@ -393,7 +417,7 @@ public record BuildahBuildOptions : BuildahOptions
     /// output destination (format: type=local,dest=path)
     /// </summary>
     [CliOption("--output", ShortForm = "-o", Format = OptionFormat.EqualsSeparated)]
-    public string? Output { get; set; }
+    public IEnumerable<string>? Output { get; set; }
 
     /// <summary>
     /// private, path of PID namespace to join, or 'host'
@@ -408,7 +432,7 @@ public record BuildahBuildOptions : BuildahOptions
     public string? Platform { get; set; }
 
     /// <summary>
-    /// pull the image from the registry if newer or not present in store, if false, only pull the image if not present, if always, pull the image even if the named image is present in store, if never, only use the image present in store if available (default "true")
+    /// pull base and SBOM scanner images from the registry. Values: always:  pull base and SBOM scanner images even if the named images are present in store. missing: pull base and SBOM scanner images if the named images are not present in store. never:   only use images present in store if available. newer:   only pull base and SBOM scanner images when newer images exist on the registry than those in the store. (default "missing")
     /// </summary>
     [CliOption("--pull", Format = OptionFormat.EqualsSeparated, ValueArity = CliOptionValueArity.Optional)]
     public CliOptionValue? Pull { get; set; }
@@ -426,10 +450,16 @@ public record BuildahBuildOptions : BuildahOptions
     public int? Retry { get; set; }
 
     /// <summary>
-    /// delay between retries in case of push/pull failures (default "2s")
+    /// delay between retries in case of push/pull failures
     /// </summary>
     [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
     public string? RetryDelay { get; set; }
+
+    /// <summary>
+    /// set timestamps in layers to no later than the value for --source-date-epoch
+    /// </summary>
+    [CliFlag("--rewrite-timestamp")]
+    public bool? RewriteTimestamp { get; set; }
 
     /// <summary>
     /// remove intermediate containers after a successful build (default true)
@@ -448,6 +478,54 @@ public record BuildahBuildOptions : BuildahOptions
     /// </summary>
     [CliOption("--runtime-flag", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? RuntimeFlag { get; set; }
+
+    /// <summary>
+    /// scan working container using preset configuration
+    /// </summary>
+    [CliOption("--sbom", Format = OptionFormat.EqualsSeparated)]
+    public string? Sbom { get; set; }
+
+    /// <summary>
+    /// add scan results to image as path
+    /// </summary>
+    [CliOption("--sbom-image-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomImageOutput { get; set; }
+
+    /// <summary>
+    /// add scan results to image as path
+    /// </summary>
+    [CliOption("--sbom-image-purl-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomImagePurlOutput { get; set; }
+
+    /// <summary>
+    /// merge scan results using strategy
+    /// </summary>
+    [CliOption("--sbom-merge-strategy", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomMergeStrategy { get; set; }
+
+    /// <summary>
+    /// save scan results to file
+    /// </summary>
+    [CliOption("--sbom-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomOutput { get; set; }
+
+    /// <summary>
+    /// save scan results to file`
+    /// </summary>
+    [CliOption("--sbom-purl-output", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomPurlOutput { get; set; }
+
+    /// <summary>
+    /// scan working container using command in scanner image
+    /// </summary>
+    [CliOption("--sbom-scanner-command", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomScannerCommand { get; set; }
+
+    /// <summary>
+    /// scan working container using scanner command from image
+    /// </summary>
+    [CliOption("--sbom-scanner-image", Format = OptionFormat.EqualsSeparated)]
+    public string? SbomScannerImage { get; set; }
 
     /// <summary>
     /// secret file to expose to the build
@@ -481,6 +559,12 @@ public record BuildahBuildOptions : BuildahOptions
     public bool? SkipUnusedStages { get; set; }
 
     /// <summary>
+    /// set new timestamps in image info to seconds after the epoch, defaults to current time
+    /// </summary>
+    [CliOption("--source-date-epoch", Format = OptionFormat.EqualsSeparated)]
+    public string? SourceDateEpoch { get; set; }
+
+    /// <summary>
     /// squash all image layers into a single layer
     /// </summary>
     [CliFlag("--squash")]
@@ -511,10 +595,10 @@ public record BuildahBuildOptions : BuildahOptions
     public string? Target { get; set; }
 
     /// <summary>
-    /// set created timestamp to the specified epoch seconds to allow for deterministic builds, defaults to current time
+    /// set new timestamps in image info and layer to seconds after the epoch, defaults to current times
     /// </summary>
     [CliOption("--timestamp", Format = OptionFormat.EqualsSeparated)]
-    public int? Timestamp { get; set; }
+    public string? Timestamp { get; set; }
 
     /// <summary>
     /// require HTTPS and verify certificates when accessing the registry (default true)
@@ -527,6 +611,12 @@ public record BuildahBuildOptions : BuildahOptions
     /// </summary>
     [CliOption("--ulimit", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? Ulimit { get; set; }
+
+    /// <summary>
+    /// unset annotation when inheriting annotations from base image
+    /// </summary>
+    [CliOption("--unsetannotation", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Unsetannotation { get; set; }
 
     /// <summary>
     /// unset environment variable from final image

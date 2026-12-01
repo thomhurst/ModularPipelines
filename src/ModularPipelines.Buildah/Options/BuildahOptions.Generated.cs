@@ -30,6 +30,12 @@ public abstract record BuildahOptions : CommandLineToolOptions
     public virtual string? CgroupManager { get; set; }
 
     /// <summary>
+    /// storage imagestore
+    /// </summary>
+    [CliOption("--imagestore", Format = OptionFormat.EqualsSeparated)]
+    public virtual string? Imagestore { get; set; }
+
+    /// <summary>
     /// the log level to be used, one of "trace", "debug", "info", "warn", "error", "fatal", or "panic" (default "warn")
     /// </summary>
     [CliOption("--log-level", Format = OptionFormat.EqualsSeparated)]
@@ -76,6 +82,12 @@ public abstract record BuildahOptions : CommandLineToolOptions
     /// </summary>
     [CliOption("--storage-opt", Format = OptionFormat.EqualsSeparated)]
     public virtual IEnumerable<string>? StorageOpt { get; set; }
+
+    /// <summary>
+    /// store some information in transient storage
+    /// </summary>
+    [CliFlag("--transient-store")]
+    public virtual bool? TransientStore { get; set; }
 
     /// <summary>
     /// default ctrID:hostID:length GID mapping to use

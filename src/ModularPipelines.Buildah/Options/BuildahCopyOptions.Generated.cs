@@ -27,6 +27,18 @@ public record BuildahCopyOptions : BuildahOptions
     public bool? AddHistory { get; set; }
 
     /// <summary>
+    /// use certificates at the specified path to access registries and sources in HTTPS locations
+    /// </summary>
+    [CliOption("--cert-dir", Format = OptionFormat.EqualsSeparated)]
+    public string? CertDir { get; set; }
+
+    /// <summary>
+    /// checksum the HTTP source content
+    /// </summary>
+    [CliOption("--checksum", Format = OptionFormat.EqualsSeparated)]
+    public string? Checksum { get; set; }
+
+    /// <summary>
     /// set the access permissions of the destination content
     /// </summary>
     [CliOption("--chmod", Format = OptionFormat.EqualsSeparated)]
@@ -45,6 +57,12 @@ public record BuildahCopyOptions : BuildahOptions
     public string? Contextdir { get; set; }
 
     /// <summary>
+    /// exclude pattern when copying files
+    /// </summary>
+    [CliOption("--exclude", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Exclude { get; set; }
+
+    /// <summary>
     /// use the specified container's or image's root directory as the source root directory
     /// </summary>
     [CliOption("--from", Format = OptionFormat.EqualsSeparated)]
@@ -55,6 +73,18 @@ public record BuildahCopyOptions : BuildahOptions
     /// </summary>
     [CliOption("--ignorefile", Format = OptionFormat.EqualsSeparated)]
     public string? Ignorefile { get; set; }
+
+    /// <summary>
+    /// enable layer caching for this operation (creates an independent layer)
+    /// </summary>
+    [CliFlag("--link")]
+    public bool? Link { get; set; }
+
+    /// <summary>
+    /// preserve leading directories in the paths of items being copied
+    /// </summary>
+    [CliFlag("--parents")]
+    public bool? Parents { get; set; }
 
     /// <summary>
     /// don't output a digest of the newly-added/copied content
@@ -73,6 +103,18 @@ public record BuildahCopyOptions : BuildahOptions
     /// </summary>
     [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
     public string? RetryDelay { get; set; }
+
+    /// <summary>
+    /// set timestamps on new content to seconds after the epoch
+    /// </summary>
+    [CliOption("--timestamp", Format = OptionFormat.EqualsSeparated)]
+    public string? Timestamp { get; set; }
+
+    /// <summary>
+    /// require HTTPS and verify certificates when accessing registries when pulling images, and when retrieving sources from HTTPS URLs. TLS verification cannot be used when talking to an insecure registry. (default true)
+    /// </summary>
+    [CliOption("--tls-verify", Format = OptionFormat.EqualsSeparated)]
+    public bool? TlsVerify { get; set; }
 
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
