@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "brew",
-  "toolVersion": "7.0.10",
+  "toolVersion": "7.0.15",
   "commandTreeSha256": "b97ddd8650aaeae4adfa6c751d8bcd12bb50a54fcf686b06fbb19682c1287d8b",
-  "generatorSourceSha256": "938623e28e6c1fb3af09ac5f8f779db15dfc291cc4cfe725c93ddd9f652dd7f0"
+  "generatorSourceSha256": "c62864654dc5e9a9fc82fd83633a5a3d6cd643f431caeb23631613e87ffe7dad"
 }

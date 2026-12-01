@@ -55,6 +55,12 @@ public record BrewUninstallOptions : BrewOptions
     public bool? Force { get; set; }
 
     /// <summary>
+    /// Show what would be uninstalled and autoremoved, but do not actually remove anything.
+    /// </summary>
+    [CliFlag("--dry-run", ShortForm = "-n")]
+    public bool? DryRun { get; set; }
+
+    /// <summary>
     /// Remove all files associated with a cask. May remove files which are shared between applications.
     /// </summary>
     [CliFlag("--zap")]
