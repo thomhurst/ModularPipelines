@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "go",
-  "toolVersion": "1.27.3",
+  "toolVersion": "1.27.4",
   "commandTreeSha256": "548eeaf55d8f76eaffb8b5deb06e1abb41e16c60a69466a4358433d5ecd3df4f",
-  "generatorSourceSha256": "ee0886374a908ea9a9dce22f1cc9e99b855f4e64233e35ffb53c13fd1a225441"
+  "generatorSourceSha256": "38af0c0523eba4b5bc2c8aa109a7972b72dc8f1b9993b7617297e874400007c0"
 }
