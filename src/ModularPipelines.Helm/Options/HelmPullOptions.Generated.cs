@@ -10,6 +10,8 @@ using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
 using ModularPipelines.Helm.Options;
+using ModularPipelines;
+using System.ComponentModel.DataAnnotations;
 
 namespace ModularPipelines.Helm.Options;
 
@@ -19,7 +21,7 @@ namespace ModularPipelines.Helm.Options;
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
 [CliSubCommand("pull")]
-public record HelmPullOptions : HelmOptions
+public record HelmPullOptions : HelmOptions, IValidatableObject
 {
     /// <summary>
     /// verify certificates of HTTPS-enabled servers using this CA bundle
@@ -125,10 +127,62 @@ public record HelmPullOptions : HelmOptions
     public string? Version { get; set; }
 
     /// <summary>
-    /// The chart URL operand.
+    /// The chart operand.
     /// </summary>
     [CliArgument(0, Phase = CommandLinePhase.EarlyOperand)]
-    public IEnumerable<string>? ChartUrl { get; set; }
+    public string? Chart { get; set; }
+
+    /// <summary>
+    /// The URL operand.
+    /// </summary>
+    [CliArgument(1, Phase = CommandLinePhase.EarlyOperand)]
+    public string? Url { get; set; }
+
+    /// <summary>
+    /// The repo Or chartname operand.
+    /// </summary>
+    [CliArgument(2, Phase = CommandLinePhase.EarlyOperand)]
+    public IEnumerable<string>? RepoOrChartname
+    {
+        get;
+        set => field = value is { } values ? (object)values is global::System.Collections.Generic.IEnumerable<char> ? values : ((object)values is global::System.Collections.Generic.IEnumerable<KeyValue> keyValues ? new __RepoOrChartnameSnapshotKeyValue(values, default(global::System.Collections.Immutable.ImmutableArray<KeyValue>).Equals((object)keyValues) ? global::System.Array.Empty<KeyValue>() : keyValues) : (default(global::System.Collections.Immutable.ImmutableArray<string>).Equals((object)values) ? global::System.Array.Empty<string>() : global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Cast<string>(values)))) : default;
+    }
+
+    private sealed class __RepoOrChartnameSnapshotKeyValue(
+        IEnumerable<string> source,
+        global::System.Collections.Generic.IEnumerable<KeyValue> values)
+        : IEnumerable<string>, global::System.Collections.Generic.IEnumerable<KeyValue>
+    {
+        private readonly KeyValue[] _values = global::System.Linq.Enumerable.ToArray(values);
+
+        global::System.Collections.Generic.IEnumerator<string>
+            global::System.Collections.Generic.IEnumerable<string>.GetEnumerator() => source.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() =>
+            ((global::System.Collections.IEnumerable)source).GetEnumerator();
+
+        global::System.Collections.Generic.IEnumerator<KeyValue>
+            global::System.Collections.Generic.IEnumerable<KeyValue>.GetEnumerator() =>
+                ((global::System.Collections.Generic.IEnumerable<KeyValue>)_values).GetEnumerator();
+    }
+
+    /// <inheritdoc />
+    IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
+    {
+        if ((((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<char> ? (object?)RepoOrChartname is not string || !string.IsNullOrWhiteSpace(RepoOrChartname?.ToString()) : ((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RepoOrChartname, static item => item is not null) : (RepoOrChartname is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RepoOrChartname), static item => item is not null)))) ? 1 : 0) + ((Chart is not null || Url is not null) ? 1 : 0) > 1 || ((((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<char> ? (object?)RepoOrChartname is not string || !string.IsNullOrWhiteSpace(RepoOrChartname?.ToString()) : ((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RepoOrChartname, static item => item is not null) : (RepoOrChartname is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RepoOrChartname), static item => item is not null)))) || Chart is not null || Url is not null) && !(((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<char> ? (object?)RepoOrChartname is not string || !string.IsNullOrWhiteSpace(RepoOrChartname?.ToString()) : ((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RepoOrChartname, static item => item is not null) : (RepoOrChartname is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RepoOrChartname), static item => item is not null)))) || !string.IsNullOrWhiteSpace(Chart) || !string.IsNullOrWhiteSpace(Url))))
+        {
+            yield return new ValidationResult("At most one of RepoOrChartname or (Chart or Url) may be specified.", [nameof(RepoOrChartname), nameof(Chart), nameof(Url)]);
+        }
+        if ((((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<char> ? (object?)RepoOrChartname is not string || !string.IsNullOrWhiteSpace(RepoOrChartname?.ToString()) : ((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RepoOrChartname, static item => item is not null) : (RepoOrChartname is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RepoOrChartname), static item => item is not null)))) || Chart is not null || Url is not null) && (Chart is not null || Url is not null) && (!(!string.IsNullOrWhiteSpace(Chart))))
+        {
+            yield return new ValidationResult("Chart must be specified when other arguments in this group are specified.", [nameof(Chart)]);
+        }
+        if ((((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<char> ? (object?)RepoOrChartname is not string || !string.IsNullOrWhiteSpace(RepoOrChartname?.ToString()) : ((object?)RepoOrChartname is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RepoOrChartname, static item => item is not null) : (RepoOrChartname is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RepoOrChartname), static item => item is not null)))) || Chart is not null || Url is not null) && (Chart is not null || Url is not null) && (!(!string.IsNullOrWhiteSpace(Url))))
+        {
+            yield return new ValidationResult("Url must be specified when other arguments in this group are specified.", [nameof(Url)]);
+        }
+        yield break;
+    }
 
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
