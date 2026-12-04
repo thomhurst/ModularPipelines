@@ -172,11 +172,11 @@ internal class GitHubMarkdownSummaryGenerator(
         return status switch
         {
             ModuleStatus.Succeeded or ModuleStatus.RestoredFromHistory or ModuleStatus.RestoredFromCache =>
-                $$$"""${\textsf{\color{lightgreen}{{{status}}}}}$""",
+                $"🟢 {status}",
             ModuleStatus.NotStarted or ModuleStatus.FailureIgnored or ModuleStatus.Running or ModuleStatus.Skipped =>
-                $$$"""${\textsf{\color{orange}{{{status}}}}}$""",
+                $"🟠 {status}",
             ModuleStatus.Canceled or ModuleStatus.TimedOut or ModuleStatus.Failed or ModuleStatus.DependencyFailed or ModuleStatus.Unknown =>
-                $$$"""${\textsf{\color{red}{{{status}}}}}$""",
+                $"🔴 {status}",
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
     }
