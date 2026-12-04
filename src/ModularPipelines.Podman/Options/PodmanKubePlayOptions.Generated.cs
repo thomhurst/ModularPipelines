@@ -94,6 +94,12 @@ public record PodmanKubePlayOptions : PodmanOptions
     public IEnumerable<string>? Ip { get; set; }
 
     /// <summary>
+    /// Add labels to resources created by podman kube play (key=value)
+    /// </summary>
+    [CliOption("--label", ShortForm = "-l", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Label { get; set; }
+
+    /// <summary>
     /// Logging driver for the container
     /// </summary>
     [CliOption("--log-driver", Format = OptionFormat.EqualsSeparated)]
@@ -110,6 +116,12 @@ public record PodmanKubePlayOptions : PodmanOptions
     /// </summary>
     [CliOption("--mac-address", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? MacAddress { get; set; }
+
+    /// <summary>
+    /// Allow creation of multiple pod replicas from a Deployment
+    /// </summary>
+    [CliFlag("--multiple-pods")]
+    public bool? MultiplePods { get; set; }
 
     /// <summary>
     /// Connect pod to network(s) or network mode
@@ -182,6 +194,12 @@ public record PodmanKubePlayOptions : PodmanOptions
     /// </summary>
     [CliOption("--userns", Format = OptionFormat.EqualsSeparated)]
     public string? Userns { get; set; }
+
+    /// <summary>
+    /// How to handle unrecognized YAML fields and objects: ignore, warn, strict (default ignore)
+    /// </summary>
+    [CliOption("--validate", Format = OptionFormat.EqualsSeparated)]
+    public string? Validate { get; set; }
 
     /// <summary>
     /// Clean up all objects created when a SIGTERM is received or pods exit

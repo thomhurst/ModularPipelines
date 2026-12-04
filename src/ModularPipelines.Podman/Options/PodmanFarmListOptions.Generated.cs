@@ -26,6 +26,18 @@ public record PodmanFarmListOptions : PodmanOptions
     [CliOption("--format", Format = OptionFormat.EqualsSeparated)]
     public string? Format { get; set; }
 
+    /// <summary>
+    /// Do not print headers
+    /// </summary>
+    [CliFlag("--noheading", ShortForm = "-n")]
+    public bool? Noheading { get; set; }
+
+    /// <summary>
+    /// Print farm names only
+    /// </summary>
+    [CliFlag("--quiet", ShortForm = "-q")]
+    public bool? Quiet { get; set; }
+
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
     /// <returns>True because a redaction marker was appended.</returns>

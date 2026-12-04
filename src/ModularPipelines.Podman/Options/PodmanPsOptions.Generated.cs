@@ -93,7 +93,7 @@ public record PodmanPsOptions : PodmanOptions
     public bool? Size { get; set; }
 
     /// <summary>
-    /// Sort output by: command, created, id, image, names, runningfor, size, status
+    /// Sort output by: command, created, id, image, names, pod, runningfor, size, status
     /// </summary>
     [CliOption("--sort", Format = OptionFormat.EqualsSeparated)]
     public string? Sort { get; set; }

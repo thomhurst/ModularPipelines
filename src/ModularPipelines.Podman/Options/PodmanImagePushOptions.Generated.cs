@@ -113,6 +113,12 @@ public record PodmanImagePushOptions : PodmanOptions
     public PodmanImagePushFormat? Format { get; set; }
 
     /// <summary>
+    /// Specify the platform for selecting the image from a manifest list
+    /// </summary>
+    [CliOption("--platform", Format = OptionFormat.EqualsSeparated)]
+    public string? Platform { get; set; }
+
+    /// <summary>
     /// Suppress output information when pushing images
     /// </summary>
     [CliFlag("--quiet", ShortForm = "-q")]

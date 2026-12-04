@@ -154,18 +154,6 @@ public record PodmanRunOptions : PodmanOptions
     public int? CpuQuota { get; set; }
 
     /// <summary>
-    /// Limit the CPU real-time period in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-period", Format = OptionFormat.EqualsSeparated)]
-    public ulong? CpuRtPeriod { get; set; }
-
-    /// <summary>
-    /// Limit the CPU real-time runtime in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-runtime", Format = OptionFormat.EqualsSeparated)]
-    public int? CpuRtRuntime { get; set; }
-
-    /// <summary>
     /// CPU shares (relative weight)
     /// </summary>
     [CliOption("--cpu-shares", ShortForm = "-c", Format = OptionFormat.EqualsSeparated)]
@@ -209,7 +197,7 @@ public record PodmanRunOptions : PodmanOptions
     public bool? Detach { get; set; }
 
     /// <summary>
-    /// Override the key sequence for detaching a container. Format is a single character [a-Z] or a comma separated sequence of `ctrl-&lt;value&gt;`, where `&lt;value&gt;` is one of: `a-cf`, `@`, `^`, `[`, `\`, `]`, `^` or `_` (default "ctrl-p,ctrl-q")
+    /// Override the key sequence for detaching a container. Format is a single character [a-Z] or a comma separated sequence of `ctrl-&lt;value&gt;`, where `&lt;value&gt;` is one of: `a-z`, `@`, `[`, `\`, `]`, `^` or `_` (default "ctrl-p,ctrl-q")
     /// </summary>
     [CliOption("--detach-keys", Format = OptionFormat.EqualsSeparated)]
     public string? DetachKeys { get; set; }
@@ -377,6 +365,12 @@ public record PodmanRunOptions : PodmanOptions
     public ulong? HealthRetries { get; set; }
 
     /// <summary>
+    /// The alias of --health-startup-interval option (default "0s")
+    /// </summary>
+    [CliOption("--health-start-interval", Format = OptionFormat.EqualsSeparated)]
+    public string? HealthStartInterval { get; set; }
+
+    /// <summary>
     /// the initialization time needed for a container to bootstrap (default "0s")
     /// </summary>
     [CliOption("--health-start-period", Format = OptionFormat.EqualsSeparated)]
@@ -389,7 +383,7 @@ public record PodmanRunOptions : PodmanOptions
     public string? HealthStartupCmd { get; set; }
 
     /// <summary>
-    /// Set an interval for the startup healthcheck.  (default "30s")
+    /// Set an interval for the startup healthcheck.  (default "0s")
     /// </summary>
     [CliOption("--health-startup-interval", Format = OptionFormat.EqualsSeparated)]
     public string? HealthStartupInterval { get; set; }
@@ -443,7 +437,7 @@ public record PodmanRunOptions : PodmanOptions
     public bool? HttpProxy { get; set; }
 
     /// <summary>
-    /// Tells podman how to handle the builtin image volumes ("bind"|"tmpfs"|"ignore") (default "anonymous")
+    /// Tells podman how to handle the builtin image volumes ("anonymous"|"tmpfs"|"ignore") (default "anonymous")
     /// </summary>
     [CliOption("--image-volume", Format = OptionFormat.EqualsSeparated)]
     public string? ImageVolume { get; set; }

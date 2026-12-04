@@ -154,18 +154,6 @@ public record PodmanCreateOptions : PodmanOptions
     public int? CpuQuota { get; set; }
 
     /// <summary>
-    /// Limit the CPU real-time period in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-period", Format = OptionFormat.EqualsSeparated)]
-    public ulong? CpuRtPeriod { get; set; }
-
-    /// <summary>
-    /// Limit the CPU real-time runtime in microseconds
-    /// </summary>
-    [CliOption("--cpu-rt-runtime", Format = OptionFormat.EqualsSeparated)]
-    public int? CpuRtRuntime { get; set; }
-
-    /// <summary>
     /// CPU shares (relative weight)
     /// </summary>
     [CliOption("--cpu-shares", ShortForm = "-c", Format = OptionFormat.EqualsSeparated)]
@@ -365,6 +353,12 @@ public record PodmanCreateOptions : PodmanOptions
     public ulong? HealthRetries { get; set; }
 
     /// <summary>
+    /// The alias of --health-startup-interval option (default "0s")
+    /// </summary>
+    [CliOption("--health-start-interval", Format = OptionFormat.EqualsSeparated)]
+    public string? HealthStartInterval { get; set; }
+
+    /// <summary>
     /// the initialization time needed for a container to bootstrap (default "0s")
     /// </summary>
     [CliOption("--health-start-period", Format = OptionFormat.EqualsSeparated)]
@@ -377,7 +371,7 @@ public record PodmanCreateOptions : PodmanOptions
     public string? HealthStartupCmd { get; set; }
 
     /// <summary>
-    /// Set an interval for the startup healthcheck.  (default "30s")
+    /// Set an interval for the startup healthcheck.  (default "0s")
     /// </summary>
     [CliOption("--health-startup-interval", Format = OptionFormat.EqualsSeparated)]
     public string? HealthStartupInterval { get; set; }
@@ -431,7 +425,7 @@ public record PodmanCreateOptions : PodmanOptions
     public bool? HttpProxy { get; set; }
 
     /// <summary>
-    /// Tells podman how to handle the builtin image volumes ("bind"|"tmpfs"|"ignore") (default "anonymous")
+    /// Tells podman how to handle the builtin image volumes ("anonymous"|"tmpfs"|"ignore") (default "anonymous")
     /// </summary>
     [CliOption("--image-volume", Format = OptionFormat.EqualsSeparated)]
     public string? ImageVolume { get; set; }
@@ -591,6 +585,12 @@ public record PodmanCreateOptions : PodmanOptions
     /// </summary>
     [CliOption("--os", Format = OptionFormat.EqualsSeparated)]
     public string? Os { get; set; }
+
+    /// <summary>
+    /// add entries to /etc/passwd and /etc/group (default true)
+    /// </summary>
+    [CliOption("--passwd", Format = OptionFormat.EqualsSeparated)]
+    public bool? Passwd { get; set; }
 
     /// <summary>
     /// Entry to write to /etc/passwd
