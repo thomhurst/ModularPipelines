@@ -67,6 +67,12 @@ public record BrewInstallOptions : BrewOptions
     public bool? DryRun { get; set; }
 
     /// <summary>
+    /// Install formula or cask as a dependency without marking it as installed on request. Previously requested packages retain their status.
+    /// </summary>
+    [CliFlag("--as-dependency")]
+    public bool? AsDependency { get; set; }
+
+    /// <summary>
     /// Do not ask for confirmation before downloading and installing. Ask mode is the default. Enabled by default if $HOMEBREW_NO_ASK is set.
     /// </summary>
     [CliFlag("--no-ask", ShortForm = "-y")]
@@ -155,12 +161,6 @@ public record BrewInstallOptions : BrewOptions
     /// </summary>
     [CliFlag("--skip-link")]
     public bool? SkipLink { get; set; }
-
-    /// <summary>
-    /// Install but mark as installed as a dependency and not installed on request.
-    /// </summary>
-    [CliFlag("--as-dependency")]
-    public bool? AsDependency { get; set; }
 
     /// <summary>
     /// Optimise bottles for the specified architecture rather than the oldest architecture supported by the version of macOS the bottles are built on.

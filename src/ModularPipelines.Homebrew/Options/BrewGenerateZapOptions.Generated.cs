@@ -38,7 +38,7 @@ public record BrewGenerateZapOptions : BrewOptions
     }
 
     /// <summary>
-    /// Treat the argument as a raw application name instead of a cask token.
+    /// Treat the argument as a raw application name instead of a cask token. Also matches the app's bundle identifier if it is installed in /Applications.
     /// </summary>
     [CliFlag("--name")]
     public bool? Name { get; set; }

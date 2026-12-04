@@ -635,7 +635,7 @@ public partial interface IBrew
     public Task<CommandResult> MigrateAsync(BrewMigrateOptions options, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Check the given formula kegs and cask installations for missing dependencies. If no formula or cask are provided, check all kegs and casks. Will exit with a non-zero status if any kegs or casks are found to be missing dependencies.
+    /// Check the given formula kegs and cask installations for missing dependencies. If no formula or cask are provided, check all kegs and casks. Will exit with a non-zero status if any kegs or casks are found to be missing dependencies. Print installation instructions to standard error unless --hide is used.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>

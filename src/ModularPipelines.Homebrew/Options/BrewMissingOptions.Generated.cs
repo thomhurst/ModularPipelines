@@ -13,7 +13,7 @@ using ModularPipelines.Homebrew.Options;
 namespace ModularPipelines.Homebrew.Options;
 
 /// <summary>
-/// Check the given formula kegs and cask installations for missing dependencies. If no formula or cask are provided, check all kegs and casks. Will exit with a non-zero status if any kegs or casks are found to be missing dependencies.
+/// Check the given formula kegs and cask installations for missing dependencies. If no formula or cask are provided, check all kegs and casks. Will exit with a non-zero status if any kegs or casks are found to be missing dependencies. Print installation instructions to standard error unless --hide is used.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
