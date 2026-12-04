@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using ModularPipelines.Attributes;
 using ModularPipelines.Engine;
+using ModularPipelines.Engine.BuildSystemFormatters;
 using ModularPipelines.Logging;
 using ModularPipelines.Options;
 using ModularPipelines.Secrets;
@@ -98,14 +99,98 @@ public class MultilineSecretMaskingTests
         await Assert.That(obfuscator.Obfuscate("xy", commandOptions)).IsEqualTo("xy");
     }
 
+    [Test]
+    public async Task RegisteredJsonCredential_PreservesStatusMarkupAndMasksCredential()
+    {
+        const string credential = "{\n  \"key\": \"synthetic-token\"\n  }";
+        const string status = @"${\textsf{\color{red}Failed}}$";
+        var options = new SecretMaskingOptions();
+        var provider = CreateGitHubProvider(options, []);
+        provider.AddSecret(credential);
+        var obfuscator = new SecretObfuscator(provider, Microsoft.Extensions.Options.Options.Create(options));
+
+        await Assert.That(obfuscator.Obfuscate(status, null)).IsEqualTo(status);
+        await Assert.That(obfuscator.Obfuscate(credential, null)).IsEqualTo("**********");
+        await Assert.That(obfuscator.Obfuscate("  \"key\": \"synthetic-token\"", null)).IsEqualTo("**********");
+    }
+
+    [Test]
+    public async Task JsonArrayInCommandOptions_PreservesDelimiterLinesAndMasksData()
+    {
+        const string data = "\"synthetic-token\"";
+        var commandOptions = new SecretOptions { Value = $"[\r\n  [\r\n{data}\r\n  ],\r\n  []\r\n]" };
+        var options = new SecretMaskingOptions();
+        var obfuscator = new SecretObfuscator(CreateProvider(out _, options), Microsoft.Extensions.Options.Options.Create(options));
+
+        await Assert.That(obfuscator.Obfuscate("  [], [status]  ],", commandOptions)).IsEqualTo("  [], [status]  ],");
+        await Assert.That(obfuscator.Obfuscate(data, commandOptions)).IsEqualTo("**********");
+    }
+
+    [Test]
+    [Arguments("{")]
+    [Arguments("{\nopaque-token\n}")]
+    public async Task LiteralPunctuationInOpaqueSecret_RemainsMasked(string credential)
+    {
+        var options = new SecretMaskingOptions();
+        var provider = CreateProvider(out _, options);
+        provider.AddSecret(credential);
+        var obfuscator = new SecretObfuscator(provider, Microsoft.Extensions.Options.Options.Create(options));
+
+        await Assert.That(obfuscator.Obfuscate("{", null)).IsEqualTo("**********");
+    }
+
+    [Test]
+    public async Task GitHubMaskCommands_RegisterJsonDataWithoutReintroducingDelimiterMasks()
+    {
+        const string credential = "[\n  {\n    \"key\": \"synthetic-token\"\n  },\n7\n]";
+        var github = new GitHubActionsFormatter();
+        var commands = new List<string>();
+        var provider = CreateGitHubProvider(new SecretMaskingOptions { MinimumSecretLength = 4 }, commands);
+        provider.AddSecret(credential);
+
+        foreach (var line in new[] { "    \"key\": \"synthetic-token\"", "7" })
+        {
+            await Assert.That(commands).Contains(github.GetMaskSecretCommand(line));
+        }
+
+        var bytes = System.Text.Encoding.UTF8.GetBytes(credential);
+        for (var offset = 0; offset < 3; offset++)
+        {
+            await Assert.That(commands).Contains(github.GetMaskSecretCommand(Convert.ToBase64String(bytes.AsSpan(offset))));
+        }
+
+        await Assert.That(commands.Any(command => command.Contains("%0A") || command.Contains("%0D"))).IsFalse();
+        foreach (var line in new[] { "[", "  {", "  },", "]" })
+        {
+            foreach (var pattern in SecretMaskingPatternGenerator.Generate(line))
+            {
+                await Assert.That(commands).DoesNotContain(github.GetMaskSecretCommand(pattern));
+            }
+        }
+    }
+
+    private static SecretProvider CreateGitHubProvider(SecretMaskingOptions options, List<string> commands)
+    {
+        var writer = new Mock<IBuildSystemCommandWriter>();
+        writer.Setup(x => x.WriteLine(It.IsAny<string>())).Callback<string>(commands.Add);
+        var formatters = new Mock<IBuildSystemFormatterProvider>();
+        formatters.Setup(x => x.GetFormatter()).Returns(new GitHubActionsFormatter());
+        return CreateProvider(new BuildSystemSecretMasker(formatters.Object, writer.Object), options);
+    }
+
     private static SecretProvider CreateProvider(out Mock<IBuildSystemSecretMasker> nativeMasker, SecretMaskingOptions options)
     {
         nativeMasker = new Mock<IBuildSystemSecretMasker>();
+        return CreateProvider(nativeMasker.Object, options);
+    }
+
+    private static SecretProvider CreateProvider(IBuildSystemSecretMasker nativeMasker, SecretMaskingOptions options)
+    {
         var optionsProvider = new Mock<IOptionsProvider>();
         optionsProvider.Setup(x => x.GetOptions()).Returns([]);
         return new SecretProvider(
             optionsProvider.Object,
-            nativeMasker.Object,
+            nativeMasker,
             Microsoft.Extensions.Options.Options.Create(options),
             Mock.Of<ILogger<SecretProvider>>());
     }

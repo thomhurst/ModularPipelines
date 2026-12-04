@@ -5,6 +5,8 @@ namespace ModularPipelines.Secrets;
 /// </summary>
 internal interface IBuildSystemSecretMasker
 {
+    bool SplitsMultilineValues { get; }
+
     /// <summary>
     /// Sends commands to the build system to mask the specified secrets in logs.
     /// Prevents sensitive values from appearing in plain text in CI/CD output.

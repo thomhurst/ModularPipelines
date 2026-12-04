@@ -61,7 +61,8 @@ public record SecretMaskingOptions
     /// </para>
     /// <para>
     /// For multiline secrets, non-blank lines meeting this length are also masked separately,
-    /// including by the native build-system masker. Shorter lines are not registered separately.
+    /// except lines consisting only of JSON delimiters and whitespace in a valid JSON object or array.
+    /// Native build systems can also mask individual lines independently of this length.
     /// </para>
     /// <para>
     /// The default value of 1 ensures all non-empty secrets are masked, maintaining backward

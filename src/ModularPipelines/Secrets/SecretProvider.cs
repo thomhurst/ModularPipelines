@@ -102,8 +102,18 @@ internal class SecretProvider : ISecretProvider, ISecretEmissionGuard, ISecretRe
         }
 
         var minimumLength = Math.Max(1, _maskingOptions.Value.MinimumSecretLength);
-        var patterns = SecretMaskingPatternGenerator.Generate(secret, minimumLength);
-        RegisterNativeMaskPatterns(patterns);
+        var patterns = SecretMaskingPatternGenerator.Generate(secret, minimumLength, out var excludedJsonDelimiters);
+        if (excludedJsonDelimiters && _buildSystemSecretMasker.SplitsMultilineValues)
+        {
+            // Actions splits every multiline add-mask payload, including escaped command-line forms.
+            // Supply the data lines directly. The runner previously masked even lines below our local minimum.
+            var nativePatterns = minimumLength == 1 ? patterns : SecretMaskingPatternGenerator.Generate(secret);
+            RegisterNativeMaskPatterns(SecretMaskingPatternGenerator.ForGitHubLineMasking(nativePatterns));
+        }
+        else
+        {
+            RegisterNativeMaskPatterns(patterns);
+        }
 
         if (secret.Length < minimumLength)
         {
