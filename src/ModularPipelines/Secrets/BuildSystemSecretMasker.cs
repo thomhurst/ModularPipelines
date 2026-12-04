@@ -1,4 +1,5 @@
 using ModularPipelines.Engine;
+using ModularPipelines.Engine.BuildSystemFormatters;
 
 namespace ModularPipelines.Secrets;
 
@@ -51,6 +52,8 @@ internal class BuildSystemSecretMasker : IBuildSystemSecretMasker
         _formatterProvider = formatterProvider;
         _commandWriter = commandWriter;
     }
+
+    public bool SplitsMultilineValues => _formatterProvider.GetFormatter() is GitHubActionsFormatter;
 
     public void MaskSecrets(IEnumerable<string> secrets)
     {
