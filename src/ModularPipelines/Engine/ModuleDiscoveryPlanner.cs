@@ -137,7 +137,7 @@ internal sealed class ModuleDiscoveryPlanner(
                     runnableModules.Select(async module => new RunnableModule(
                         module,
                         await estimatedTimeProvider
-                            .GetModuleEstimatedTimeAsync(module.GetType())
+                            .GetAvailableModuleEstimateAsync(module.GetType())
                             .ConfigureAwait(false))))
                 .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();

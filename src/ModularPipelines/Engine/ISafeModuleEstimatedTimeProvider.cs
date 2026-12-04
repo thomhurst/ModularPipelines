@@ -4,7 +4,11 @@ namespace ModularPipelines.Engine;
 
 internal interface ISafeModuleEstimatedTimeProvider
 {
-    Task<TimeSpan> GetModuleEstimatedTimeAsync(Type moduleType, CancellationToken cancellationToken = default);
+    Task<TimeSpan?> GetAvailableModuleEstimateAsync(Type moduleType, CancellationToken cancellationToken = default);
+
+    async Task<TimeSpan> GetModuleEstimatedTimeAsync(Type moduleType, CancellationToken cancellationToken = default) =>
+        await GetAvailableModuleEstimateAsync(moduleType, cancellationToken).ConfigureAwait(false)
+        ?? FileSystemModuleEstimatedTimeProvider.DefaultEstimate;
 
     Task SaveModuleTimeAsync(Type moduleType, TimeSpan duration, CancellationToken cancellationToken = default);
 
