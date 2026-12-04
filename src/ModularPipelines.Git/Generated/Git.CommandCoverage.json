@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "toolName": "git",
-  "toolVersion": "2.56.0",
+  "toolVersion": "2.56.1",
   "commandCount": 187,
   "commandTreeSha256": "1ab83cbe4f80f929aacf215a04286b93029a5a49c4b62046aa09238639c4ace9",
   "commands": [
