@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "ansible",
-  "toolVersion": "2.21.5",
+  "toolVersion": "2.22.0",
   "commandTreeSha256": "0cb87f727f31e5f5a59cca8a10c8f9b55622be05305d4e7e92c334f5911e1034",
-  "generatorSourceSha256": "560b80854348adef32bf2673c857dd007d963e81981f68de3a58da7a2016fd1d"
+  "generatorSourceSha256": "aaf309f0fbef4676c07c4d6786b4dd09f14a4081e52f1cf41432a7c25fb40fe2"
 }
