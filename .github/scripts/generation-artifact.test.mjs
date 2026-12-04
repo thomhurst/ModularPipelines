@@ -319,21 +319,23 @@ test('workflow keeps credentials and execution on opposite sides of handoff', ()
   assert.match(workflow, /os: \[ubuntu-latest, windows-latest\]/);
 });
 
-test('generated pull requests require review-gated auto-merge and clear inherited auto-merge', () => {
+test('only the publisher enables auto-merge for its exact default-branch PR head', () => {
   const workflow = readFileSync(path.join(repositoryRoot, '.github/workflows/generate-cli-options.yml'), 'utf8');
-  assert.doesNotMatch(workflow, /enable-auto-merge:|gh pr merge[^\n]*--auto\b|github\.event_name == 'push'/);
   const disableStart = workflow.indexOf('      - name: Disable inherited auto-merge');
   const createStart = workflow.indexOf('      - name: Create Pull Request');
-  assert.ok(disableStart >= 0 && disableStart < createStart);
+  const enableStart = workflow.indexOf('      - name: Enable auto-merge for the published options');
+  assert.ok(disableStart >= 0 && disableStart < createStart && createStart < enableStart);
+  assert.doesNotMatch(workflow.slice(0, enableStart), /gh pr merge[^\n]*--auto\b/);
   const disable = workflow.slice(disableStart, createStart);
   assert.match(disable, /if: steps\.handoff\.outputs\.has_changes == 'true' && github\.event\.inputs\.create-pr != 'false'/);
   assert.match(disable, /gh pr list --state open --head "\$GENERATED_OPTIONS_BRANCH"/);
   assert.match(disable, /gh pr view "\$pr_number" --json autoMergeRequest/);
   assert.match(disable, /gh pr merge "\$pr_number" --disable-auto/);
-  assert.match(workflow, /Auto-merge arms once Claude and Codex clear this head/);
-  assert.match(workflow, /an owner or collaborator posts `<!-- generated-options-conversation-clear:<full-head-SHA> -->` after dispositioning all conversation findings/);
-  assert.match(workflow, /GitHub then merges after the required checks pass/);
-  assert.match(workflow, /A later conversation update requires fresh clearance; a PR with findings is not armed/);
+  const enable = workflow.slice(enableStart, workflow.indexOf('  report-scheduled-failure:', enableStart));
+  assert.ok(enable.includes("if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.create-pr.outputs.pull-request-number != ''"));
+  assert.match(enable, /PR_NUMBER: \$\{\{ steps\.create-pr\.outputs\.pull-request-number \}\}/);
+  assert.match(enable, /PUBLISHED_SHA: \$\{\{ steps\.create-pr\.outputs\.pull-request-head-sha \}\}/);
+  assert.match(enable, /gh pr merge "\$PR_NUMBER" --auto --squash --match-head-commit "\$PUBLISHED_SHA"/);
 });
 
 test('handoff selection uses the latest tool job and preserves publisher-only retries', () => {

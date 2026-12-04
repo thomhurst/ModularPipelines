@@ -1,8 +1,6 @@
 name: Disarm auto-merge
 
-# Auto-merge is armed only for a reviewed head (scripts/Enable-AutoMerge.ps1). A later
-# push would otherwise merge once the required CI passes, without a review of the new
-# head, so every push to an armed PR disarms it. Re-arm after the new head's review.
+# Each new head needs its own decision from the options publisher or the review gate.
 #
 # A standalone workflow, not a job in claude-code-review.yml: that workflow serializes
 # runs per PR, and a disarm queued behind a running review could lose the race to CI.
@@ -31,4 +29,4 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh pr merge "$PR_NUMBER" --disable-auto
-          echo "::notice::Auto-merge disarmed by a push; re-arm with scripts/Enable-AutoMerge.ps1 after this head's review."
+          echo "::notice::A push changed the PR head and disabled auto-merge."
