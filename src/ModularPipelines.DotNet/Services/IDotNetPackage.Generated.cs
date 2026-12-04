@@ -21,6 +21,11 @@ namespace ModularPipelines.DotNet.Services;
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 public interface IDotNetPackage
 {
+    /// <summary>
+    /// dotnet package stage sub-commands.
+    /// </summary>
+    DotNetPackageStage Stage { get; }
+
     public Task<CommandResult> ExecuteAsync(DotNetPackageOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>

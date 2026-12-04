@@ -142,7 +142,7 @@ public record DotNetTestVstestOptions : DotNetOptions
     public string? BlameHangTimeout { get; set; }
 
     /// <summary>
-    /// Run test(s), without displaying Microsoft Testplatform banner [default: True]
+    /// Run test(s), without displaying the Microsoft Test Platform banner [default: True]
     /// </summary>
     [CliOption("--no-logo", ShortForm = "-nologo")]
     public bool? NoLogo { get; set; }

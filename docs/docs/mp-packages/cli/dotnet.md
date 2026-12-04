@@ -113,6 +113,8 @@ Global options are rendered before the selected subcommand.
 | `dotnet package list` | `DotNetPackageListOptions` |
 | `dotnet package remove` | `DotNetPackageRemoveOptions` |
 | `dotnet package search` | `DotNetPackageSearchOptions` |
+| `dotnet package stage` | `DotNetPackageStageOptions` |
+| `dotnet package stage push` | `DotNetPackageStagePushOptions` |
 | `dotnet package update` | `DotNetPackageUpdateOptions` |
 | `dotnet publish` | `DotNetPublishOptions` |
 | `dotnet reference` | `DotNetReferenceOptions` |
