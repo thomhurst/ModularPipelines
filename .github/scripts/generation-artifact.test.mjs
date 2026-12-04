@@ -338,6 +338,38 @@ test('only the publisher enables auto-merge for its exact default-branch PR head
   assert.match(enable, /gh pr merge "\$PR_NUMBER" --auto --squash --match-head-commit "\$PUBLISHED_SHA"/);
 });
 
+test('publisher only requests a merge for the eligible published commit', t => {
+  const bash = process.platform === 'win32' ? path.join(process.env.ProgramFiles, 'Git/bin/bash.exe') : 'bash';
+  if (process.platform === 'win32' && spawnSync(bash, ['-c', 'command -v jq']).status !== 0) {
+    return t.skip('The Ubuntu publisher step requires jq on PATH');
+  }
+  const workflow = readFileSync(path.join(repositoryRoot, '.github/workflows/generate-cli-options.yml'), 'utf8').replaceAll('\r\n', '\n');
+  const step = workflow.split('      - name: Enable auto-merge for the published options\n')[1].split('\n  report-scheduled-failure:')[0];
+  const script = step.split('        run: |\n')[1].replace(/^ {10}/gm, '');
+  const sha = 'a'.repeat(40);
+  const branch = 'automated/update-cli-options-git';
+  const eligible = { state: 'OPEN', isDraft: false, isCrossRepository: false, baseRefName: 'main', headRefName: branch, headRefOid: sha };
+  const mock = `gh() {
+    case "$1 $2" in
+      'pr view') printf '%s\\n' "$TEST_PR" ;;
+      'pr merge') printf 'merge call: %s\\n' "$*" ;;
+      *) return 1 ;;
+    esac
+  }`;
+  for (const overrides of [{}, { state: 'CLOSED' }, { isDraft: true }, { isCrossRepository: true },
+    { baseRefName: 'release' }, { headRefName: 'other' }, { headRefOid: 'b'.repeat(40) }]) {
+    const output = run(bash, ['-e', '-c', `${mock}\n${script}`], {
+      env: { ...process.env, PR_NUMBER: '7', PUBLISHED_SHA: sha, GENERATED_OPTIONS_BRANCH: branch,
+        DEFAULT_BRANCH: 'main', TEST_PR: JSON.stringify({ ...eligible, ...overrides }) },
+    });
+    if (Object.keys(overrides).length === 0) {
+      assert.equal(output, `merge call: pr merge 7 --auto --squash --match-head-commit ${sha}`);
+    } else {
+      assert.doesNotMatch(output, /merge call:/, JSON.stringify(overrides));
+    }
+  }
+});
+
 test('handoff selection uses the latest tool job and preserves publisher-only retries', () => {
   const successful = { id: 10, name: 'Generate fake', run_attempt: 1, conclusion: 'success' };
   const artifact = { id: 20, name: 'generated-fake-publication-1', expired: false };
