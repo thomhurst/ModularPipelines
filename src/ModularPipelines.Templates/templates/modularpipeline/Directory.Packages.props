@@ -7,7 +7,7 @@
     <PackageVersion Include="ModularPipelines.DotNet" Version="__MODULAR_PIPELINES_VERSION__" />
     <!--#if (tests)-->
     <PackageVersion Include="ModularPipelines.Testing" Version="__MODULAR_PIPELINES_VERSION__" />
-    <PackageVersion Include="TUnit" Version="1.90.3" />
+    <PackageVersion Include="TUnit" Version="1.90.4" />
     <!--#endif-->
   </ItemGroup>
 </Project>
