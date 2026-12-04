@@ -45,10 +45,13 @@ internal class FileSystemModuleEstimatedTimeProvider : IModuleEstimatedTimeProvi
     }
 
     public async Task<TimeSpan> GetModuleEstimatedTimeAsync(ModuleId moduleId, CancellationToken cancellationToken = default)
+        => await GetStoredModuleTimeAsync(moduleId, cancellationToken).ConfigureAwait(false) ?? DefaultEstimate;
+
+    internal async Task<TimeSpan?> GetStoredModuleTimeAsync(ModuleId moduleId, CancellationToken cancellationToken)
     {
         var fileName = $"{GetStorageKey(moduleId)}.txt";
         var entry = await ReadEntryAsync(fileName, cancellationToken).ConfigureAwait(false);
-        return entry?.Duration ?? DefaultEstimate;
+        return entry?.Duration;
     }
 
     public async Task SaveModuleTimeAsync(ModuleId moduleId, TimeSpan duration, CancellationToken cancellationToken = default)

@@ -272,16 +272,14 @@ internal sealed class DependencyGraphExporter(
         IReadOnlyDictionary<Type, GraphNodeExecutionState> states,
         IModuleMetadataRegistry graphMetadataRegistry)
     {
-        var estimatedDurations = organizedModules.RunnableModules.ToDictionary(
-            runnable => runnable.Module.GetType(),
-            runnable => runnable.EstimatedDuration);
+        var runnableModules = organizedModules.RunnableModules.ToDictionary(runnable => runnable.Module.GetType());
         var identifiers = models
             .Select((model, index) => (model.Module, Identifier: $"n{index}"))
             .ToDictionary(item => item.Module.GetType(), item => item.Identifier);
         var nodes = models.Select(model =>
         {
             var moduleType = model.Module.GetType();
-            estimatedDurations.TryGetValue(moduleType, out var estimatedDuration);
+            runnableModules.TryGetValue(moduleType, out var runnable);
             var state = states[moduleType];
             return new DependencyGraphNode(
                 identifiers[moduleType],
@@ -290,7 +288,8 @@ internal sealed class DependencyGraphExporter(
                 graphMetadataRegistry.GetCategory(moduleType),
                 state.Skipped,
                 state.SkipReason,
-                estimatedDuration);
+                runnable?.EstimatedDuration ?? TimeSpan.Zero,
+                runnable?.ProviderEstimatedDuration is not null);
         }).ToArray();
         var edges = models
             .SelectMany(dependent => dependent.IsDependentOn.Select(dependency =>
@@ -642,7 +641,7 @@ internal sealed class DependencyGraphExporter(
             parts.Add($"Category: {node.Category}");
         }
 
-        if (node.EstimatedDuration > TimeSpan.Zero)
+        if (node.HasProviderEstimate && node.EstimatedDuration > TimeSpan.Zero)
         {
             parts.Add($"Estimated: {node.EstimatedDuration:c}");
         }
@@ -692,7 +691,8 @@ internal sealed class DependencyGraphExporter(
         string? Category,
         bool? Skipped,
         string? SkipReason,
-        TimeSpan EstimatedDuration);
+        TimeSpan EstimatedDuration,
+        bool HasProviderEstimate);
 
     private sealed record DependencyGraphEdge(string From, string To);
 

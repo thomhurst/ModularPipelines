@@ -21,16 +21,22 @@ internal class SafeModuleEstimatedTimeProvider : ISafeModuleEstimatedTimeProvide
         _logger = scope.ServiceProvider.GetRequiredService<IModuleLoggerAccessor>().Logger;
     }
 
-    public async Task<TimeSpan> GetModuleEstimatedTimeAsync(Type moduleType, CancellationToken cancellationToken = default)
+    public async Task<TimeSpan?> GetAvailableModuleEstimateAsync(Type moduleType, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await _moduleEstimatedTimeProvider.GetModuleEstimatedTimeAsync(ModuleId.FromType(moduleType), cancellationToken).ConfigureAwait(false);
+            var id = ModuleId.FromType(moduleType);
+            if (_moduleEstimatedTimeProvider is FileSystemModuleEstimatedTimeProvider fileSystem)
+            {
+                return await fileSystem.GetStoredModuleTimeAsync(id, cancellationToken).ConfigureAwait(false);
+            }
+
+            return await _moduleEstimatedTimeProvider.GetModuleEstimatedTimeAsync(id, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception e) when (e is not (OutOfMemoryException or StackOverflowException))
         {
             _logger.LogWarning(e, "Error retrieving module estimated time for {Module}", moduleType.Name);
-            return TimeSpan.FromMinutes(2);
+            return null;
         }
     }
 

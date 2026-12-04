@@ -28,7 +28,7 @@ public class ModuleRetrieverTests
         var allLookupsStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var startedLookupCount = 0;
         estimatedTimeProvider
-            .Setup(x => x.GetModuleEstimatedTimeAsync(It.IsAny<Type>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetAvailableModuleEstimateAsync(It.IsAny<Type>(), It.IsAny<CancellationToken>()))
             .Returns(async () =>
             {
                 if (Interlocked.Increment(ref startedLookupCount) == modules.Length)
