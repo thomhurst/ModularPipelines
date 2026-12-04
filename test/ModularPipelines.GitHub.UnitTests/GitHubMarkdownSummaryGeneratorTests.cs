@@ -141,6 +141,7 @@ public class GitHubMarkdownSummaryGeneratorTests
             CancellationToken cancellationToken)
         {
             context.Security.Secrets.AddSecret(SummarySecret);
+            context.Security.Secrets.AddSecret("{\n  \"key\": \"sample\"\n}");
             context.Summary.KeyValue("Token", SummarySecret);
             throw new InvalidOperationException($"Outer failure {SummarySecret}",
                 new ArgumentException($"Inner failure {SummarySecret}"));
@@ -166,6 +167,8 @@ public class GitHubMarkdownSummaryGeneratorTests
             var summary = await File.ReadAllTextAsync(path);
             using (Assert.Multiple())
             {
+                await Assert.That(summary).Contains("| SecretFailureModule | 🔴 Failed |");
+                await Assert.That(summary).Contains("| **Total** | **🔴 Failed** |");
                 await Assert.That(summary).Contains("Token: **********");
                 await Assert.That(summary).Contains("Outer failure **********");
                 await Assert.That(summary).Contains("Inner failure **********");
