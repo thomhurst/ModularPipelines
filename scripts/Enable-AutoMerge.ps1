@@ -9,7 +9,7 @@
 #
 # Use it right after `gh pr ready`: readiness starts build/test CI, and GitHub merges once
 # branch protection's required checks pass. A later push to the PR disarms auto-merge
-# (the `disarm-auto-merge` job in claude-code-review.yml), so each new head needs its own
+# (disarm-auto-merge.yml), so each new head needs its own
 # review cycle and a new call to this script.
 #
 # The caller must read and disposition every review body, inline finding, and issue
