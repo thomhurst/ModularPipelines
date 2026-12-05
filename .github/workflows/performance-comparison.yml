@@ -1,51 +1,45 @@
-name: Engine performance comparison
-
-on:
-  workflow_dispatch:
-    inputs:
-      repetitions:
-        description: Fresh-process samples per scenario and version (3 or more for regression candidates)
-        default: '5'
-        required: true
-        type: string
-
+name: Generator test timings
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  compare:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  timings:
+    runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: pwsh
     env:
-      REPETITIONS: ${{ inputs.repetitions }}
+      TUNIT_ADAPTIVE_PARALLELISM: '1'
+      TEST_PROJECT: tools/ModularPipelines.OptionsGenerator/src/ModularPipelines.OptionsGenerator.Tests/ModularPipelines.OptionsGenerator.Tests.csproj
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: 887e1526c3211604732572d5d307ee28b250e599
+          path: control
           persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          global-json-file: global.json
-      - name: Compare 3.2.8 with this commit
+          ref: f3fbef776d68d4fc58745dc4bc32b1c297f3b9cf
+          path: trial
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: control/global.json
+      - name: Build both test executables
         run: |
-          $output = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'ModularPipelines-evidence/issue-7322/performance'
-          "PERFORMANCE_OUTPUT=$output" >> $env:GITHUB_ENV
-          & benchmarks/EngineComparison/Run-Comparison.ps1 -OutputDirectory $output `
-            -Repetitions ([int]$env:REPETITIONS) -EnvironmentDescription "GitHub-hosted $env:RUNNER_OS runner"
-          Get-Content (Join-Path $output 'summary.md') >> $env:GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
-        with:
-          name: engine-comparison-${{ matrix.os }}
-          path: |
-            ${{ env.PERFORMANCE_OUTPUT }}/*.json
-            ${{ env.PERFORMANCE_OUTPUT }}/*.log
-            ${{ env.PERFORMANCE_OUTPUT }}/summary.md
-          if-no-files-found: warn
-          retention-days: 30
+          for variant in control trial; do
+            (cd "$variant" && dotnet build "$TEST_PROJECT" -c Release -f net11.0)
+          done
+          dotnet build-server shutdown
+          nproc
+          free -h
+      - name: Run three comparisons on this runner
+        run: |
+          versions=(control trial trial control control trial)
+          for i in "${!versions[@]}"; do
+            variant="${versions[$i]}"
+            echo "::group::Sample $((i+1)) ($variant)"
+            (cd "$variant" && dotnet run --project "$TEST_PROJECT" -c Release -f net11.0 --no-build --no-restore -- \
+              --coverage --coverage-output-format cobertura --hangdump --hangdump-timeout 20m \
+              --results-directory "$RUNNER_TEMP/generator-results/$i" \
+              --report-trx --report-trx-filename test-results.trx --minimum-expected-tests 6150)
+            echo "::endgroup::"
+          done
