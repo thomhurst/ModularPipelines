@@ -12,7 +12,7 @@ Read [AGENTS.md](../../../../AGENTS.md) for guarded build/test commands, formatt
 | PR review lifecycle | [draft-review.md](draft-review.md), with [Draft review lifecycle](#draft-review-lifecycle) below |
 | Validation and shipping | [Repository rules](#repository-rules) and [Shipping](#shipping) below |
 
-Lock owner variable: `MODULARPIPELINES_AGENT_LOCK_OWNER_ID` (read by `scripts/AgentLocks.ps1` after `-OwnerId`, before `CODEX_THREAD_ID`).
+Lock owner variable: `MODULARPIPELINES_AGENT_LOCK_OWNER_ID` (read by `scripts/AgentLocks.ps1` after `-OwnerId`, before `CODEX_THREAD_ID` and `CLAUDE_CODE_SESSION_ID`).
 
 Lock deployment: [AgentLocks.md](../../../../scripts/AgentLocks.md). The default local mode coordinates workers on one machine only. Workers on several machines must all opt into shared mode with the same Redis endpoint; drain workers before changing backends.
 

@@ -44,16 +44,19 @@ function Invoke-AgentLocks {
 
         [AllowNull()]
         [string]$CodexThreadId = $null,
+        [string]$ClaudeSessionId = $null,
 
         [string]$ScriptPath = $agentLocks
     )
 
     $previousOwnerId = [Environment]::GetEnvironmentVariable('MODULARPIPELINES_AGENT_LOCK_OWNER_ID', 'Process')
     $previousThreadId = [Environment]::GetEnvironmentVariable('CODEX_THREAD_ID', 'Process')
+    $previousClaudeId = [Environment]::GetEnvironmentVariable('CLAUDE_CODE_SESSION_ID', 'Process')
 
     try {
         [Environment]::SetEnvironmentVariable('MODULARPIPELINES_AGENT_LOCK_OWNER_ID', $EnvironmentOwnerId, 'Process')
         [Environment]::SetEnvironmentVariable('CODEX_THREAD_ID', $CodexThreadId, 'Process')
+        [Environment]::SetEnvironmentVariable('CLAUDE_CODE_SESSION_ID', $ClaudeSessionId, 'Process')
 
         Push-Location $WorkingDirectory
         try {
@@ -67,6 +70,7 @@ function Invoke-AgentLocks {
     finally {
         [Environment]::SetEnvironmentVariable('MODULARPIPELINES_AGENT_LOCK_OWNER_ID', $previousOwnerId, 'Process')
         [Environment]::SetEnvironmentVariable('CODEX_THREAD_ID', $previousThreadId, 'Process')
+        [Environment]::SetEnvironmentVariable('CLAUDE_CODE_SESSION_ID', $previousClaudeId, 'Process')
     }
 
     [pscustomobject]@{
@@ -214,7 +218,9 @@ try {
         throw "Expected release to preserve the untracked stale script: $($release.Output)"
     }
 
-    # Non-Codex callers must provide stable identity instead of falling back machine-wide.
+    Assert-Result (Invoke-AgentLocks $repo @('status', '-LockName', $missingIdentityLock) -ClaudeSessionId $ownerA) 0 'FREE' 'Claude session identity'
+
+    # Automation without an explicit or session identity must fail closed.
     $missingIdentity = Invoke-AgentLocks $repo @('status', '-LockName', $missingIdentityLock)
     if ($missingIdentity.ExitCode -ne 2 -or $missingIdentity.Output -notmatch '^cannot resolve lock owner identity:') {
         throw "missing identity returned exit $($missingIdentity.ExitCode) / '$($missingIdentity.Output)'"

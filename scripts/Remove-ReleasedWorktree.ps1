@@ -12,9 +12,9 @@ function Remove-ReleasedWorktree {
     # preserve aliases such as macOS /var, while Git reports physical paths.
     function Resolve-PhysicalDirectory([string]$Path) {
         $directory = [IO.DirectoryInfo]::new([IO.Path]::GetFullPath($Path))
+        if ($null -eq $directory.Parent) { return $directory.FullName }
         $linkTarget = if ($directory.Exists) { $directory.ResolveLinkTarget($true) } else { $null }
         if ($null -ne $linkTarget) { return Resolve-PhysicalDirectory $linkTarget.FullName }
-        if ($null -eq $directory.Parent) { return $directory.FullName }
         return Join-Path (Resolve-PhysicalDirectory $directory.Parent.FullName) $directory.Name
     }
 
