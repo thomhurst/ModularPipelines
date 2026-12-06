@@ -137,11 +137,11 @@ internal partial class Helm : IHelm
 
     /// <inheritdoc />
     public virtual async Task<CommandResult> PullAsync(
-        HelmPullOptions? options = null,
+        HelmPullOptions options,
         CommandExecutionOptions? executionOptions = null,
         CancellationToken cancellationToken = default)
     {
-        return await _command.ExecuteCommandLineToolAsync(options ?? new HelmPullOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
+        return await _command.ExecuteCommandLineToolAsync(options, executionOptions, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
