@@ -10,6 +10,64 @@ namespace ModularPipelines.OptionsGenerator.Tests.Generators;
 public partial class RequiredConstructorValidationTests
 {
     [Test]
+    [Arguments("compute instances network-interfaces add", "Address", "NoAddress")]
+    [Arguments("preview compute instances network-interfaces add", "Address", "NoAddress")]
+    [Arguments("dataproc clusters update", "AutoscalingPolicy", "DisableAutoscaling")]
+    public async Task Gcloud_Optional_Choices_Accept_Documented_Empty_Values(
+        string path, string valuePropertyName, string flagPropertyName)
+    {
+        var command = await ScrapeGcloudOptionalChoiceFixture(path);
+        var group = command.RequiredAlternativeGroups.Single(group => group.PropertyNames.Contains(valuePropertyName));
+        var generated = await Generate([.. command.Options.Where(option => group.PropertyNames.Contains(option.PropertyName))],
+            alternativeGroups: [group]);
+        var optionsType = Compile(generated).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
+        var instance = Activator.CreateInstance(optionsType)!;
+        var valueProperty = optionsType.GetProperty(valuePropertyName)!;
+        var flagProperty = optionsType.GetProperty(flagPropertyName)!;
+        foreach (var (value, flag, valid) in new (string?, bool?, bool)[]
+                 { (null, null, true), ("", null, true), ("named", null, true), (" \t", null, false),
+                     (null, true, true), ("", true, false), ("named", true, false) })
+        {
+            valueProperty.SetValue(instance, value);
+            flagProperty.SetValue(instance, flag);
+            await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsEqualTo(valid)
+                .Because($"{valuePropertyName} '{value ?? "<omitted>"}', {flagPropertyName} '{flag}'.");
+        }
+
+        valueProperty.SetValue(instance, "");
+        flagProperty.SetValue(instance, null);
+        var valueOption = command.Options.Single(option => option.PropertyName == valuePropertyName);
+        await Assert.That(RenderGcloudOption(instance, valueProperty)).IsEquivalentTo([$"{valueOption.SwitchName}="]);
+    }
+
+    [Test]
+    public async Task Gcloud_Optional_Collection_Choices_Only_Check_Cardinality()
+    {
+        var command = await ScrapeGcloudOptionalChoiceFixture("access-context-manager authorized-orgs update");
+        var group = command.RequiredAlternativeGroups.Single(group => group.PropertyNames.Contains("AddOrgs"));
+        var generated = await Generate([.. command.Options.Where(option => group.PropertyNames.Contains(option.PropertyName))],
+            alternativeGroups: [group]);
+        await Assert.That(generated).Contains("> 1)");
+        await Assert.That(generated).DoesNotContain("> 1 ||");
+
+        var optionsType = Compile(generated).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
+        var instance = Activator.CreateInstance(optionsType)!;
+        await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsTrue();
+        string[] organizations = ["organizations/123"];
+        optionsType.GetProperty("AddOrgs")!.SetValue(instance, organizations);
+        await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsTrue();
+        optionsType.GetProperty("ClearOrgs")!.SetValue(instance, true);
+        await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsFalse();
+    }
+
+    private static async Task<CliCommandDefinition> ScrapeGcloudOptionalChoiceFixture(string path)
+    {
+        var file = $"gcloud-{path.Replace(' ', '-')}.txt";
+        var help = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Gcloud", "589.0.0", file));
+        return (await GcloudResourceArgumentTests.ScrapeFixture(path, help)).Single();
+    }
+
+    [Test]
     [Arguments("585.0.0")]
     [Arguments("586.0.0")]
     public async Task Gcloud_Kafka_Empty_Mapping_Rules_Count_As_An_Update(string version)
@@ -38,14 +96,18 @@ public partial class RequiredConstructorValidationTests
         await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsFalse();
 
         mappingRules.SetValue(instance, "");
-        var attribute = mappingRules.GetCustomAttributesData().Single(attribute => attribute.AttributeType.Name == nameof(CliOptionAttribute));
+        await Assert.That(RenderGcloudOption(instance, mappingRules)).IsEquivalentTo(["--ssl-principal-mapping-rules="]);
+    }
+
+    private static IReadOnlyList<string> RenderGcloudOption(object instance, System.Reflection.PropertyInfo property)
+    {
+        var attribute = property.GetCustomAttributesData().Single(attribute => attribute.AttributeType.Name == nameof(CliOptionAttribute));
         var optionAttribute = new CliOptionAttribute((string) attribute.ConstructorArguments.Single().Value!)
         {
             Format = (OptionFormat) attribute.NamedArguments.Single(argument => argument.MemberName == nameof(CliOptionAttribute.Format)).TypedValue.Value!,
         };
-        var arguments = new CommandArgumentBuilder().BuildArguments(
-            [new OptionPart(mappingRules.Name, mappingRules.GetValue, optionAttribute)], instance);
-        await Assert.That(arguments).IsEquivalentTo(["--ssl-principal-mapping-rules="]);
+        return new CommandArgumentBuilder().BuildArguments(
+            [new OptionPart(property.Name, property.GetValue, optionAttribute)], instance);
     }
 
     [Test]

@@ -10,3 +10,13 @@ official Google Cloud CLI 589.0.0 Windows archive. It retains the complete
 
 Help was captured with an isolated `CLOUDSDK_CONFIG`, prompts disabled, and
 the pager disabled. No cloud operation ran.
+
+## Command help for optional choices
+
+The command fixtures for #7710 and #7711 come from Google Cloud CLI 589.0.0
+(core 2026.10.09), using the Linux archive and SHA-256 in
+[provenance.txt](provenance.txt). The preview command used the matching 589.0.0 component.
+
+Each filename gives the command run with `--help`. The captures omit the
+gcloud-wide flags and any sections following them. The captures also normalize
+line endings and remove trailing whitespace. No cloud operation ran.

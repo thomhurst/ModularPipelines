@@ -643,10 +643,13 @@ public class OptionsClassGenerator : ICodeGenerator
                 .Concat(group.Groups.Select(nested =>
                     $"({FormatChoice([.. nested.PropertyNames.Distinct(StringComparer.Ordinal)])})")).ToArray();
             var cardinality = required ? "Exactly one" : "At most one";
-            // Blank strings still render argv tokens, but cannot satisfy a required input.
-            var invalid = required
-                ? $"!{presence} || {count} != 1"
-                : $"{count} > 1 || ({renderedPresence} && !{presence})";
+            var invalid = required ? $"!{presence} || {count} != 1" : $"{count} > 1";
+            // Optional choices only need an extra check when a rendered value can fail presence validation.
+            if (!required && !string.Equals(renderedPresence, presence, StringComparison.Ordinal))
+            {
+                invalid += $" || ({renderedPresence} && !{presence})";
+            }
+
             WriteValidationFailure(sb, invalid, activation,
                 $"{cardinality} of {FormatChoice(branchNames)} {(required ? "must" : "may")} be specified.", propertyNames);
         }
