@@ -13,7 +13,7 @@ $null = New-Item -ItemType Directory -Force $LogDirectory
 $project = 'test/ModularPipelines.Cmd.UnitTests/ModularPipelines.Cmd.UnitTests.csproj'
 $results = Join-Path $LogDirectory 'results'
 $phases = @(
-    @{ Name = 'restore'; Timeout = 180; SingleNode = $false; Arguments = @('restore', $project, '--disable-parallel') },
+    @{ Name = 'restore'; Timeout = 180; SingleNode = $false; Arguments = @('restore', $project, '--disable-parallel', '--verbosity', 'detailed') },
     @{ Name = 'build'; Timeout = 300; SingleNode = $true; Arguments = @('build', $project, '-c', 'Release', '--framework', 'net11.0', '--no-restore') },
     @{ Name = 'test'; Timeout = 120; SingleNode = $false; Arguments = @('run', '--project', $project, '-c', 'Release', '--framework', 'net11.0', '--no-build', '--no-restore', '--', '--results-directory', $results, '--report-trx', '--report-trx-filename', 'test-results.trx') }
 )
