@@ -156,7 +156,7 @@ internal class ModuleRetriever
             .SelectAsync(async module =>
             {
                 var estimatedTime = await _estimatedTimeProvider
-                    .GetModuleEstimatedTimeAsync(module.GetType(), cancellationToken)
+                    .GetAvailableModuleEstimateAsync(module.GetType(), cancellationToken)
                     .ConfigureAwait(false);
 
                 return new RunnableModule(module, estimatedTime);

@@ -143,8 +143,8 @@ public class ModuleSchedulerCriticalPathTests
     private sealed class FixedEstimatedTimeProvider(IReadOnlyDictionary<Type, TimeSpan> estimates)
         : ISafeModuleEstimatedTimeProvider
     {
-        public Task<TimeSpan> GetModuleEstimatedTimeAsync(Type moduleType, CancellationToken cancellationToken) =>
-            Task.FromResult(estimates[moduleType]);
+        public Task<TimeSpan?> GetAvailableModuleEstimateAsync(Type moduleType, CancellationToken cancellationToken) =>
+            Task.FromResult<TimeSpan?>(estimates[moduleType]);
 
         public Task SaveModuleTimeAsync(Type moduleType, TimeSpan duration, CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -159,10 +159,10 @@ public class ModuleSchedulerCriticalPathTests
     {
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public Task<TimeSpan> GetModuleEstimatedTimeAsync(Type moduleType, CancellationToken cancellationToken)
+        public Task<TimeSpan?> GetAvailableModuleEstimateAsync(Type moduleType, CancellationToken cancellationToken)
         {
             Started.TrySetResult();
-            return new TaskCompletionSource<TimeSpan>(TaskCreationOptions.RunContinuationsAsynchronously).Task;
+            return new TaskCompletionSource<TimeSpan?>(TaskCreationOptions.RunContinuationsAsynchronously).Task;
         }
 
         public Task SaveModuleTimeAsync(Type moduleType, TimeSpan duration, CancellationToken cancellationToken) => Task.CompletedTask;

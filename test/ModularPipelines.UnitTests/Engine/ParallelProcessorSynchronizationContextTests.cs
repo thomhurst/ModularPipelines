@@ -38,7 +38,7 @@ public class ParallelProcessorSynchronizationContextTests
         conditionHandler.Setup(x => x.ShouldIgnoreByCategory(It.IsAny<IModule>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((false, null));
         var estimatedTimeProvider = new Mock<ISafeModuleEstimatedTimeProvider>();
-        estimatedTimeProvider.Setup(x => x.GetModuleEstimatedTimeAsync(It.IsAny<Type>(), It.IsAny<CancellationToken>()))
+        estimatedTimeProvider.Setup(x => x.GetAvailableModuleEstimateAsync(It.IsAny<Type>(), It.IsAny<CancellationToken>()))
             .Returns(async () =>
             {
                 await release.Task.ConfigureAwait(false);

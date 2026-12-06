@@ -2212,6 +2212,45 @@ public class DependencyGraphExporterTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Graph_Labels_Show_Two_Minutes_Only_When_Provided(bool hasStoredDuration)
+    {
+        var directory = Directory.CreateTempSubdirectory("modular-pipelines-estimates-");
+        try
+        {
+            var provider = new FileSystemModuleEstimatedTimeProvider(directory.FullName, TimeProvider.System);
+            if (hasStoredDuration)
+            {
+                await provider.SaveModuleTimeAsync(ModuleId.FromType(typeof(DependencyModule)), TimeSpan.FromMinutes(2));
+            }
+
+            var builder = Pipeline.CreateBuilder();
+            builder.Services.AddSingleton<IModuleEstimatedTimeProvider>(provider);
+            builder.AddModule<DependencyModule>();
+            await using var pipeline = await builder.BuildAsync();
+            var exporter = pipeline.Services.GetRequiredService<IDependencyGraphExporter>();
+            var preview = await exporter.RenderAsync(DependencyGraphFormat.Dot);
+            var summary = await pipeline.RunAsync();
+            var mermaid = await exporter.RenderSummaryAsync(DependencyGraphFormat.Mermaid, summary);
+            var json = await exporter.RenderSummaryAsync(DependencyGraphFormat.Json, summary);
+            using var document = JsonDocument.Parse(json);
+
+            using (Assert.Multiple())
+            {
+                await Assert.That(preview.Contains("Estimated:", StringComparison.Ordinal)).IsEqualTo(hasStoredDuration);
+                await Assert.That(mermaid.Contains("Estimated:", StringComparison.Ordinal)).IsEqualTo(hasStoredDuration);
+                await Assert.That(document.RootElement.GetProperty("nodes")[0].GetProperty("estimatedDuration").GetString())
+                    .IsEqualTo("00:02:00");
+            }
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Test]
     public async Task Builder_Exports_Graph_Without_Executing_Modules()
     {
         var directory = Directory.CreateTempSubdirectory("modular-pipelines-graph-");
