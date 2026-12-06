@@ -20,8 +20,10 @@ internal static class RedisCapabilityNames
             source.AsSpan().ToUpperInvariant(destination);
             for (var index = 0; index < source.Length;)
             {
-                var length = char.IsHighSurrogate(source[index])
-                    && index + 1 < source.Length && char.IsLowSurrogate(source[index + 1]) ? 2 : 1;
+                var isSurrogatePair = char.IsHighSurrogate(source[index])
+                    && index + 1 < source.Length
+                    && char.IsLowSurrogate(source[index + 1]);
+                var length = isSurrogatePair ? 2 : 1;
                 var original = source.AsSpan(index, length);
                 var upper = destination.Slice(index, length);
                 // OrdinalIgnoreCase excludes some invariant case mappings, such as long s to ASCII S.

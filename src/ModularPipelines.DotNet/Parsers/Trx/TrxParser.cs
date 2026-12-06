@@ -51,11 +51,14 @@ public class TrxParser : ITrxParser
 
     private static List<UnitTestResult> GetUnitTestResults(XDocument xDocument)
     {
-        return [.. xDocument.Descendants()
-            .Where(d => d.Name.LocalName == "Results")
-            .Elements()
-            .Where(d => d.Name.LocalName == "UnitTestResult")
-            .Select(ParseUnitTestResult)];
+        return
+        [
+            .. xDocument.Descendants()
+                .Where(d => d.Name.LocalName == "Results")
+                .Elements()
+                .Where(d => d.Name.LocalName == "UnitTestResult")
+                .Select(ParseUnitTestResult),
+        ];
     }
 
     private static UnitTestResult ParseUnitTestResult(XElement element)
@@ -80,20 +83,21 @@ public class TrxParser : ITrxParser
             {
                 StdOut = output?.Elements().FirstOrDefault(x => x.Name.LocalName == "StdOut")?.Value,
                 DebugTrace = output?.Elements().FirstOrDefault(x => x.Name.LocalName == "DebugTrace")?.Value,
-                ErrorInfo = errorInfo == null ? null : new ErrorInfo
-                {
-                    Message = errorInfo.Elements().FirstOrDefault(x => x.Name.LocalName == "Message")?.Value,
-                    StackTrace = errorInfo.Elements().FirstOrDefault(x => x.Name.LocalName == "StackTrace")?.Value,
-                },
+                ErrorInfo = errorInfo == null
+                    ? null
+                    : new ErrorInfo
+                    {
+                        Message = errorInfo.Elements().FirstOrDefault(x => x.Name.LocalName == "Message")?.Value,
+                        StackTrace = errorInfo.Elements().FirstOrDefault(x => x.Name.LocalName == "StackTrace")?.Value,
+                    },
             },
         };
     }
 
     private static TestOutcome ParseTestOutcome(string? value)
     {
-        return Enum.TryParse<TestOutcome>(value, ignoreCase: true, out var outcome)
-               && Enum.IsDefined(outcome)
-            ? outcome
-            : TestOutcome.Unknown;
+        var isDefined = Enum.TryParse<TestOutcome>(value, ignoreCase: true, out var outcome)
+            && Enum.IsDefined(outcome);
+        return isDefined ? outcome : TestOutcome.Unknown;
     }
 }

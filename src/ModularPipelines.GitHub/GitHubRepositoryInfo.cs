@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Initialization.Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -53,15 +53,11 @@ internal record GitHubRepositoryInfo : IGitHubRepositoryInfo, IInitializer
                 Arguments = ["get-url", "origin"],
             };
 
+            var logLevel = scope.ServiceProvider.GetRequiredService<IOptions<LoggerFilterOptions>>().Value.MinLevel;
             var executionOptions = new CommandExecutionOptions
             {
                 ThrowOnNonZeroExitCode = false,
-                Logging = scope.ServiceProvider
-                .GetRequiredService<IOptions<LoggerFilterOptions>>()
-                .Value
-                .MinLevel == LogLevel.Debug
-                ? CommandLoggingOptions.Diagnostic
-                : CommandLoggingOptions.Silent,
+                Logging = logLevel == LogLevel.Debug ? CommandLoggingOptions.Diagnostic : CommandLoggingOptions.Silent,
             };
 
             var remote = await git.Commands.Remotes.RemoteAsync(options, executionOptions).ConfigureAwait(false);

@@ -30,20 +30,22 @@ internal abstract class GitHubPipelineFileWriter : IBuildSystemPipelineFileWrite
 
                     Steps = new object?[]
                     {
-                        maskEnvironment.Count == 0 ? null : new
-                        {
-                          Name = "Mask Secret Values",
-                          Shell = "bash",
-                          Run = $$"""
-                                for value in {{string.Join(" ", maskEnvironment.Keys.Select(key => $"\"${{{key}}}\""))}}; do
-                                  value="${value//'%'/'%25'}"
-                                  value="${value//$'\r'/'%0D'}"
-                                  value="${value//$'\n'/'%0A'}"
-                                  printf '::add-mask::%s\n' "$value"
-                                done
-                                """,
-                          Env = maskEnvironment,
-                        },
+                        maskEnvironment.Count == 0
+                            ? null
+                            : new
+                            {
+                                Name = "Mask Secret Values",
+                                Shell = "bash",
+                                Run = $$"""
+                                    for value in {{string.Join(" ", maskEnvironment.Keys.Select(key => $"\"${{{key}}}\""))}}; do
+                                      value="${value//'%'/'%25'}"
+                                      value="${value//$'\r'/'%0D'}"
+                                      value="${value//$'\n'/'%0A'}"
+                                      printf '::add-mask::%s\n' "$value"
+                                    done
+                                    """,
+                                Env = maskEnvironment,
+                            },
                         new
                         {
                             Name = "Checkout",
@@ -63,17 +65,19 @@ internal abstract class GitHubPipelineFileWriter : IBuildSystemPipelineFileWrite
                               DotnetVersion = options.DotNetVersion,
                             },
                         },
-                        !options.CacheNuGet ? null : new
-                        {
-                            Name = "Cache NuGet",
-                            Uses = GitHubActionVersions.Cache,
-                            With = new
+                        !options.CacheNuGet
+                            ? null
+                            : new
                             {
-                                Path = "~/.nuget/packages",
-                                Key = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
-                                RestoreKeys = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
+                                Name = "Cache NuGet",
+                                Uses = GitHubActionVersions.Cache,
+                                With = new
+                                {
+                                    Path = "~/.nuget/packages",
+                                    Key = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
+                                    RestoreKeys = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
+                                },
                             },
-                        },
                         new
                         {
                             Name = "Run Pipeline",

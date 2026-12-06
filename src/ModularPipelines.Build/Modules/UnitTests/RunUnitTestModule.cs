@@ -63,10 +63,22 @@ public abstract partial class RunUnitTestModule(IOptions<PipelineSettings> pipel
         // Static instrumentation of large generated assemblies can outlast MTP's startup
         // handshake timeout. Dynamic instrumentation is supported on our Linux x64 runners;
         // other architectures retain the collector's default instrumentation settings.
-        string[] coverageArguments = RuntimeInformation.ProcessArchitecture == Architecture.X64
-            ? ["--coverage", "--coverage-output-format", "cobertura",
-                "--coverage-settings", repositoryInfo.Root.GetFile("test/coverage-linux-x64.config").Path]
-            : ["--coverage", "--coverage-output-format", "cobertura"];
+        string[] coverageArguments;
+        if (RuntimeInformation.ProcessArchitecture == Architecture.X64)
+        {
+            coverageArguments =
+            [
+                "--coverage",
+                "--coverage-output-format",
+                "cobertura",
+                "--coverage-settings",
+                repositoryInfo.Root.GetFile("test/coverage-linux-x64.config").Path,
+            ];
+        }
+        else
+        {
+            coverageArguments = ["--coverage", "--coverage-output-format", "cobertura"];
+        }
 
         return await RunTestProjectAsync(
             context,

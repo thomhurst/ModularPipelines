@@ -119,9 +119,11 @@ internal sealed class GitChanges(
 
             cacheEntry.Snapshot = new ChangedPathSnapshot(
                 IsKnown: true,
-                [.. SplitPaths(await diffOutputTask.ConfigureAwait(false))
-                    .Concat(await untrackedPathsTask.ConfigureAwait(false))
-                    .Distinct(StringComparer.Ordinal)]);
+                [
+                    .. SplitPaths(await diffOutputTask.ConfigureAwait(false))
+                        .Concat(await untrackedPathsTask.ConfigureAwait(false))
+                        .Distinct(StringComparer.Ordinal),
+                ]);
             return cacheEntry.Snapshot;
         }
         finally
@@ -192,7 +194,7 @@ internal sealed class GitChanges(
                             || path.StartsWith(pattern.TrimEnd('/') + '/', StringComparison.Ordinal));
     }
 
-    private static IEnumerable<string> SplitPaths(string output) =>
+    private static string[] SplitPaths(string output) =>
         output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
 
     private static Task<string> RunCommandsUntrimmed(
