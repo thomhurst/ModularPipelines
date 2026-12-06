@@ -13,7 +13,8 @@ Categories to run or ignore are configured by replacing the immutable `PipelineO
 `PipelineBuilder.ConfigureOptions(...)`.
 
 ## Run-Only Categories
-If `RunOnlyCategories` has been set with some values, only modules whose category is one of those values will run. A module with a different category, or no category, will not run.
+A nonempty `RunOnlyCategories` filter makes modules in the listed categories eligible to run.
+It skips modules in other categories and modules without a category.
 
 ## Ignore Categories
 If `IgnoreCategories` has been set with some values, a module whose category is one of those values will not run.
@@ -25,6 +26,26 @@ Assigning `PipelineOptions.RunOnlyCategories` or `PipelineOptions.IgnoreCategori
 value, including values supplied through command-line options. Pass the complete filter when configuring
 either property.
 
+
+## Category Filters and Dependencies
+
+If a category filter skips a required dependency, ModularPipelines also skips modules that
+require it, including transitive dependents. The pipeline can still report success.
+
+For example, suppose `TestModule` is in the `test` category and requires `CompileModule`
+from the `compile` category. With `RunOnlyCategories = ["test"]`, the filter skips
+`CompileModule`, so ModularPipelines also skips `TestModule`. Include both categories
+to keep both modules eligible.
+
+```csharp
+builder.ConfigureOptions(options => options with { RunOnlyCategories = ["compile", "test"] });
+```
+
+If the consumer can run without the dependency's output, declare it with
+`[DependsOn<CompileModule>(Optional = true)]`. Use `context.GetModuleIfRegistered<CompileModule>()`
+and handle a `null` return when the dependency is absent. If it is registered, await its result
+and check `SkipDecisionOrDefault` before reading the value. Use a fallback when the result is
+skipped. See the [optional dependency example](execution-and-dependencies#category-filters-and-skipped-dependencies).
 
 ## Example of Running Specific Categories
 
