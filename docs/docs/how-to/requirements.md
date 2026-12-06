@@ -36,14 +36,19 @@ public sealed class HasDotNetSdkRequirement : PipelineRequirement
         var result = await context.Shell.RunAsync(
             "dotnet",
             ["--version"],
+            executionOptions: new CommandExecutionOptions { ThrowOnNonZeroExitCode = false },
             cancellationToken: cancellationToken);
 
         return result.ExitCode == 0
             ? RequirementDecision.Passed
-            : RequirementDecision.Failed(".NET SDK is not installed");
+            : RequirementDecision.Failed(".NET SDK version probe failed");
     }
 }
 ```
+
+The example uses `CommandExecutionOptions` from `ModularPipelines.Options` to read the exit
+code even when `dotnet --version` exits unsuccessfully. If the executable fails to launch,
+`RunAsync` still throws.
 
 For synchronous checks, return a completed task from `EvaluateAsync`:
 

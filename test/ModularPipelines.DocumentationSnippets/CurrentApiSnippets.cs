@@ -297,10 +297,11 @@ public static class CurrentApiSnippets
             var result = await context.Shell.RunAsync(
                     "dotnet",
                     ["--version"],
+                    executionOptions: new CommandExecutionOptions { ThrowOnNonZeroExitCode = false },
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
-            return result.ExitCode == 0 ? Pass() : Fail(".NET SDK is not installed");
+            return result.ExitCode == 0 ? Pass() : Fail(".NET SDK version probe failed");
         }
     }
 
