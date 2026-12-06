@@ -84,6 +84,7 @@ function run(script, { releases = [], tags = [], release = {}, releaseAfterNotes
       .map(call => call.split('\x1f').slice(0, -1));
     const releaseWrite = join(directory, 'release-write.json');
     return { ...result, calls, output: readFileSync(join(directory, 'output'), 'utf8'),
+      summary: readFileSync(join(directory, 'summary'), 'utf8'),
       updatedRelease: existsSync(releaseWrite) ? JSON.parse(readFileSync(releaseWrite, 'utf8')) : undefined };
   }
   finally {
@@ -186,6 +187,29 @@ test('freeze replaces the ownership marker and preserves the draft the owner wil
     ...draft, body: draft.body.replace(marker, frozenMarker), html_url: 'https://example.test/release',
   });
   assert.match(result.stdout, /ready to edit and publish/);
+});
+
+test('a repeated freeze links the frozen draft without updating it', () => {
+  const frozen = release(77, 'v4.0.5', { draft: true, body: frozenMarker });
+  const url = 'https://example.test/releases/tag/v4.0.5';
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: [frozen, ...published], release: { ...frozen, html_url: url },
+    env: { FREEZE_DRAFT: 'true' },
+  });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.ok(result.summary.includes(url), result.summary);
+  assert.deepEqual(releaseWrites(result.calls), []);
+});
+
+test('a repeated freeze fails when the frozen draft was already published', () => {
+  const frozen = release(77, 'v4.0.5', { draft: true, body: frozenMarker });
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: [frozen, ...published], release: { ...frozen, draft: false },
+    env: { FREEZE_DRAFT: 'true' },
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /no longer a frozen draft/);
+  assert.deepEqual(releaseWrites(result.calls), []);
 });
 
 test('a freeze request fails when the selected draft was already published', () => {

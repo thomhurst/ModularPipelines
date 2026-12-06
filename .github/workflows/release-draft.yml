@@ -69,9 +69,23 @@ jobs:
               ((.body // "") | contains(env.DRAFT_MARKER)),
               ((.body // "") | contains(env.FROZEN_DRAFT_MARKER))] | @tsv')
 
+          report_frozen_draft() {
+            echo "Draft $1 is frozen and ready to edit and publish: $2" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+
           frozen_ids=$(awk -F '\t' '$2 == "true" && $6 == "true" { print $1 }' <<< "$releases")
           if [ -n "$frozen_ids" ]; then
-            echo "A draft is already frozen for publication. Leaving all drafts unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$FREEZE_DRAFT" = true ]; then
+              frozen_id=$(sort -n <<< "$frozen_ids" | tail -n 1)
+              release=$(gh api "$repo/releases/$frozen_id")
+              if ! url=$(jq -er 'select(.draft == true and ((.body // "") | contains(env.FROZEN_DRAFT_MARKER))) | .html_url' <<< "$release"); then
+                echo "::error::Release $frozen_id is no longer a frozen draft. Nothing was changed."
+                exit 1
+              fi
+              report_frozen_draft "$frozen_id" "$url"
+            else
+              echo "A draft is already frozen for publication. Leaving all drafts unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
             exit 0
           fi
 
@@ -94,7 +108,7 @@ jobs:
               exit 1
             fi
             url=$(gh api -X PATCH "$repo/releases/$draft_id" --input - --jq .html_url <<< "$payload")
-            echo "Draft $draft_id is frozen and ready to edit and publish: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+            report_frozen_draft "$draft_id" "$url"
             exit 0
           fi
 
