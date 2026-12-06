@@ -541,16 +541,11 @@ public class OptionsClassGenerator : ICodeGenerator
         var shortFlagPattern = string.Join(" or ", shortFlags.DefaultIfEmpty("null"));
 
         sb.AppendLine($$"""
-                private static bool HasManualUsageInput(IEnumerable<string>? arguments)
+                private bool HasManualUsageInput()
                 {
-                    if (arguments is null)
-                    {
-                        return false;
-                    }
-
                     // Recognize target tokens without trying to validate the full CLI syntax.
                     var optionsEnded = false;
-                    using var tokens = arguments.GetEnumerator();
+                    using var tokens = GetManualUsageTokens().GetEnumerator();
                     while (tokens.MoveNext())
                     {
                         var argument = tokens.Current;
@@ -601,6 +596,33 @@ public class OptionsClassGenerator : ICodeGenerator
 
                     return false;
                 }
+
+                private IEnumerable<string> GetManualUsageTokens()
+                {
+                    if (AdditionalArguments is null)
+                    {
+                        return Arguments ?? [];
+                    }
+
+                    var additional = AdditionalArguments
+                        .Where(static argument => argument is { IsGlobalOption: false })
+                        .OrderBy(static argument => argument.Phase == CommandLinePhase.Terminal)
+                        .ThenBy(static argument => argument.Phase)
+                        .ToList();
+
+                    // An explicit manual terminator moves Arguments ahead of late operands.
+                    var manualIndex = additional.FindIndex(argument =>
+                        argument.Phase == CommandLinePhase.Terminal
+                        || (ArgumentsContainOptionTerminator && argument.Phase == CommandLinePhase.LateOperand));
+                    if (manualIndex < 0)
+                    {
+                        manualIndex = additional.Count;
+                    }
+
+                    return additional.Take(manualIndex).Select(static argument => argument.Value)
+                        .Concat(Arguments ?? [])
+                        .Concat(additional.Skip(manualIndex).Select(static argument => argument.Value));
+                }
             """);
         sb.AppendLine();
     }
@@ -632,9 +654,7 @@ public class OptionsClassGenerator : ICodeGenerator
                 var missingUsage = $"!{completeUsage}";
                 if (group.AllowManualArguments)
                 {
-                    missingUsage += " && !HasManualUsageInput(Arguments)"
-                        + " && !HasManualUsageInput(AdditionalArguments?"
-                        + ".Where(static argument => argument is { IsGlobalOption: false }).Select(static argument => argument.Value))";
+                    missingUsage += " && !HasManualUsageInput()";
                 }
 
                 WriteValidationFailure(sb, missingUsage, activation,

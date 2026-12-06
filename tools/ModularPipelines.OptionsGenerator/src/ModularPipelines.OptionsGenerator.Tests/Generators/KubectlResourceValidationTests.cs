@@ -48,6 +48,7 @@ public partial class RequiredConstructorValidationTests
                 public partial record ToolOptions
                 {
                     public IEnumerable<string>? Arguments { get; init; }
+                    public bool ArgumentsContainOptionTerminator { get; init; }
                     public IEnumerable<ModularPipelines.Options.AdditionalCommandLineArgument>? AdditionalArguments { get; init; }
                 }
             }
@@ -131,6 +132,8 @@ public partial class RequiredConstructorValidationTests
             (["--context", "staging", "deployment/web"], true),
             (["--", "deployment/web"], true),
             (ManualFilenameArguments, true),
+            (["--filename", "-"], true),
+            (["-"], false),
             (["--filename=manifest.yaml"], true),
             (["-fmanifest.yaml"], true),
             (["-Rfmanifest.yaml"], true),
@@ -151,6 +154,22 @@ public partial class RequiredConstructorValidationTests
             arguments.SetValue(target, tokens);
             await Assert.That(Validator.TryValidateObject(target, new(target), [], true))
                 .IsEqualTo(valid).Because(string.Join(" ", tokens));
+        }
+
+        (AdditionalCommandLineArgument Additional, string[] Tokens, bool Valid)[] splitCases =
+        [
+            (new("--filename"), ["-"], true),
+            (new("--filename", IsGlobalOption: true), ["-"], false),
+            (new("--filename", CommandLinePhase.Terminal), ["-"], false),
+            (new("--selector"), ["app=web"], false),
+            (new("--selector"), ["app=web", "deployment/web"], true),
+        ];
+        foreach (var (additional, tokens, valid) in splitCases)
+        {
+            additionalArguments.SetValue(target, new[] { additional });
+            arguments.SetValue(target, tokens);
+            await Assert.That(Validator.TryValidateObject(target, new(target), [], true))
+                .IsEqualTo(valid).Because($"{additional} and {string.Join(" ", tokens)}");
         }
 
         arguments.SetValue(target, ManualRolloutTarget);
