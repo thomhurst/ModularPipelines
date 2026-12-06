@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 
+using ModularPipelines.Helpers.Internal;
+
 namespace ModularPipelines.Engine;
 
 internal sealed class CommandExecutionCounter : ICommandExecutionCounter
@@ -11,13 +13,16 @@ internal sealed class CommandExecutionCounter : ICommandExecutionCounter
     private int _totalCount;
     private int _unattributedCount;
 
-    public void RecordResourceUsage(Type? moduleType, TimeSpan? totalProcessorTime, long? peakWorkingSetBytes)
+    public void RecordResourceUsage(Type? moduleType, TimeSpan? totalProcessorTime, long? peakWorkingSetBytes,
+        ProcessTreeResourceUsage treeResourceUsage = default)
     {
         var usage = new Reporting.CommandResourceUsage
         {
             ModuleId = moduleType is null ? null : ModuleId.FromType(moduleType),
             TotalProcessorTime = totalProcessorTime,
             PeakWorkingSetBytes = peakWorkingSetBytes,
+            ProcessTreeTotalProcessorTime = treeResourceUsage.TotalProcessorTime,
+            PeakProcessTreeCommittedMemoryBytes = treeResourceUsage.PeakCommittedMemoryBytes,
         };
         _resourceUsage.Enqueue(usage);
         if (moduleType is not null)

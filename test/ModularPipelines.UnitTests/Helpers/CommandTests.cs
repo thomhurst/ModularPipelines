@@ -209,15 +209,20 @@ public class CommandTests : TestBase
     [RequiresTool("pwsh")]
     [Arguments(0)]
     [Arguments(7)]
-    public async Task Command_Records_Direct_Process_Resource_Usage(int exitCode)
+    public async Task Command_Records_Process_Resource_Usage(int exitCode)
     {
         var (command, pipeline) = await GetService<ICommandContext>(_ => { });
         var counter = pipeline.Services.GetRequiredService<ICommandExecutionCounter>();
         CommandResult result;
         try
         {
-            result = await command.ExecuteCommandLineToolAsync(
-                new PowerShellScriptOptions($"$data = New-Object byte[] 1048576; for ($i = 0; $i -lt 100000; $i++) {{ $data[0] = 1 }}; exit {exitCode}"));
+            result = await command.ExecuteCommandLineToolAsync(new PowerShellScriptOptions($$"""
+                $data = New-Object byte[] 1048576
+                for ($i = 0; $i -lt 100000; $i++) { $data[0] = 1 }
+                & (Get-Process -Id $PID).Path -NoProfile -Command 'for ($i = 0; $i -lt 500000; $i++) { $value = $i * 2 }'
+                Start-Sleep -Milliseconds 750
+                exit {{exitCode}}
+                """));
         }
         catch (CommandException exception)
         {
@@ -228,10 +233,24 @@ public class CommandTests : TestBase
         var usage = counter.GetResourceUsage().Single();
         await Assert.That(usage.TotalProcessorTime).IsEqualTo(result.TotalProcessorTime);
         await Assert.That(usage.PeakWorkingSetBytes).IsEqualTo(result.PeakWorkingSetBytes);
+        await Assert.That(result.TotalProcessorTime).IsNotNull();
+        await Assert.That(result.PeakWorkingSetBytes).IsNotNull();
+        await Assert.That(result.TotalProcessorTime!.Value).IsGreaterThan(TimeSpan.Zero);
+        await Assert.That(result.PeakWorkingSetBytes!.Value).IsGreaterThan(0);
+        await Assert.That(usage.ProcessTreeTotalProcessorTime).IsEqualTo(result.ProcessTreeTotalProcessorTime);
+        await Assert.That(usage.PeakProcessTreeCommittedMemoryBytes).IsEqualTo(result.PeakProcessTreeCommittedMemoryBytes);
+
         if (OperatingSystem.IsWindows())
         {
-            await Assert.That(result.TotalProcessorTime!.Value).IsGreaterThan(TimeSpan.Zero);
-            await Assert.That(result.PeakWorkingSetBytes!.Value).IsGreaterThan(0);
+            await Assert.That(result.ProcessTreeTotalProcessorTime).IsNotNull();
+            await Assert.That(result.ProcessTreeTotalProcessorTime!.Value).IsGreaterThan(result.TotalProcessorTime.Value);
+            await Assert.That(result.PeakProcessTreeCommittedMemoryBytes).IsNotNull();
+            await Assert.That(result.PeakProcessTreeCommittedMemoryBytes!.Value).IsGreaterThan(0);
+        }
+        else
+        {
+            await Assert.That(result.ProcessTreeTotalProcessorTime).IsNull();
+            await Assert.That(result.PeakProcessTreeCommittedMemoryBytes).IsNull();
         }
     }
 
@@ -1258,6 +1277,8 @@ public class CommandTests : TestBase
 
         await Assert.That(result.ExitCode).IsEqualTo(exitCode);
         await Assert.That(result.OutputMayBeIncomplete).IsTrue();
+        await Assert.That(result.ProcessTreeTotalProcessorTime).IsNull();
+        await Assert.That(result.PeakProcessTreeCommittedMemoryBytes).IsNull();
         if (drainMilliseconds > 0)
         {
             await Assert.That(result.StandardOutput).IsEqualTo("parent output");

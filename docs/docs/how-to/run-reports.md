@@ -272,13 +272,22 @@ query operation and `SaveAsync`.
 
 `CommandResult.TotalProcessorTime` records the direct command process's total CPU time,
 and `PeakWorkingSetBytes` records its peak resident memory in bytes. These measurements
-exclude child processes started by the command. They are nullable: simulated and dry-run
-results have no measurements, and operating systems that cannot query a metric after
-process exit report `null`, rather than zero. Resource collection never fails a command.
+exclude child processes started by the command. On Linux and macOS, the measurements
+are sampled while the direct process runs. CPU time can omit work after the last sample.
+macOS peak working set is the largest observed resident set. Short commands that exit
+before a sample can be collected report `null`. Simulated and dry-run results have no
+measurements. Resource collection never fails a command.
+
+On Windows, `ProcessTreeTotalProcessorTime` and `PeakProcessTreeCommittedMemoryBytes`
+include processes in the command's job. Committed memory measures the job's commit
+charge, while working set measures resident memory. Tree metrics are `null` when whole-tree
+accounting is unavailable, including on Linux and macOS or when a descendant remains
+active at command completion.
 
 The JSON run report's `commandResourceUsage` array contains one entry per locally completed
 external command, including commands with nonzero exit codes. Each entry contains
-`moduleId` (null outside a module), `totalProcessorTime`, and `peakWorkingSetBytes`.
+`moduleId` (null outside a module), `totalProcessorTime`, `peakWorkingSetBytes`,
+`processTreeTotalProcessorTime`, and `peakProcessTreeCommittedMemoryBytes`.
 Each module also has its own `commandResourceUsage` array. Command text and environment
 variables are excluded. Worker measurements remain in the worker's report; the distributed
 master does not aggregate these arrays. Canceled executions that do not produce a command

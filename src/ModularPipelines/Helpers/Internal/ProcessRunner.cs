@@ -10,7 +10,11 @@ namespace ModularPipelines.Helpers.Internal;
 internal readonly record struct ProcessRunResult(int ExitCode, DateTimeOffset StartTime, DateTimeOffset ExitTime, bool OutputMayBeIncomplete, TimeSpan? TotalProcessorTime, long? PeakWorkingSetBytes)
 {
     public TimeSpan RunTime => ExitTime - StartTime;
+
+    public ProcessTreeResourceUsage TreeResourceUsage { get; init; }
 }
+
+internal readonly record struct ProcessTreeResourceUsage(TimeSpan? TotalProcessorTime, long? PeakCommittedMemoryBytes);
 
 /// <summary>
 /// Starts a command, streams its output to the targets, and waits for the process to exit, then drains its output for a bounded period.
@@ -18,6 +22,7 @@ internal readonly record struct ProcessRunResult(int ExitCode, DateTimeOffset St
 internal static class ProcessRunner
 {
     private const int BufferSize = 4096;
+    private static readonly TimeSpan ResourceSampleInterval = TimeSpan.FromMilliseconds(250);
 
     /// <summary>
     /// Runs the command to completion.
@@ -82,11 +87,22 @@ internal static class ProcessRunner
             process);
         await using (interruptRegistration.ConfigureAwait(false))
         {
-            await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
-            totalProcessorTime = ReadResourceUsage(() => process.TotalProcessorTime);
-            peakWorkingSetBytes = OperatingSystem.IsWindows()
-                ? ReadResourceUsage(() => ReadWindowsPeakWorkingSet(process))
-                : ReadResourceUsage(() => process.PeakWorkingSet64);
+            var exitTask = process.WaitForExitAsync(CancellationToken.None);
+            if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            {
+                (totalProcessorTime, peakWorkingSetBytes) =
+                    await SampleUnixResourceUsageAsync(process, exitTask).ConfigureAwait(false);
+                await exitTask.ConfigureAwait(false);
+            }
+            else
+            {
+                await exitTask.ConfigureAwait(false);
+                totalProcessorTime = ReadResourceUsage(() => process.TotalProcessorTime);
+                peakWorkingSetBytes = OperatingSystem.IsWindows()
+                    ? ReadResourceUsage(() => ReadWindowsPeakWorkingSet(process))
+                    : ReadResourceUsage(() => process.PeakWorkingSet64);
+            }
+
             // Stop a blocked write even if a descendant still holds the stdin pipe open.
             inputCancellation.Cancel();
             // A descendant can inherit either pipe and outlive the direct child. Cancel and join the
@@ -108,6 +124,50 @@ internal static class ProcessRunner
 
         return new ProcessRunResult(process.ExitCode, startTime, exitTime, outputMayBeIncomplete,
             totalProcessorTime, peakWorkingSetBytes);
+    }
+
+    private static async Task<(TimeSpan? CpuTime, long? PeakWorkingSet)> SampleUnixResourceUsageAsync(Process process, Task exitTask)
+    {
+        TimeSpan? cpuTime = null;
+        long? peakWorkingSet = null;
+        if (exitTask.IsCompleted)
+        {
+            return (cpuTime, peakWorkingSet);
+        }
+
+        try
+        {
+            // Refresh only the sampling instance. The original Process owns exit monitoring and pipes.
+            using var sampler = Process.GetProcessById(process.Id);
+            while (!exitTask.IsCompleted)
+            {
+                sampler.Refresh();
+                var sampledCpuTime = ReadResourceUsage(() => sampler.TotalProcessorTime);
+                var sampledWorkingSet = ReadResourceUsage(() => OperatingSystem.IsLinux()
+                    ? sampler.PeakWorkingSet64
+                    : sampler.WorkingSet64);
+
+                // Check the original child after reading, so PID reuse cannot contribute a sample.
+                if (process.HasExited)
+                {
+                    break;
+                }
+
+                cpuTime = sampledCpuTime ?? cpuTime;
+                if (sampledWorkingSet is > 0 && (peakWorkingSet is null || sampledWorkingSet > peakWorkingSet))
+                {
+                    peakWorkingSet = sampledWorkingSet;
+                }
+
+                await Task.WhenAny(exitTask, Task.Delay(ResourceSampleInterval)).ConfigureAwait(false);
+            }
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
+        {
+            // The child can disappear before the sampling instance is opened.
+        }
+
+        return (cpuTime, peakWorkingSet);
     }
 
     private static long ReadWindowsPeakWorkingSet(Process process)

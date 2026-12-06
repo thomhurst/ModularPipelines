@@ -74,6 +74,8 @@ public record CommandResult
         OutputMayBeIncomplete = false;
         TotalProcessorTime = null;
         PeakWorkingSetBytes = null;
+        ProcessTreeTotalProcessorTime = null;
+        PeakProcessTreeCommittedMemoryBytes = null;
         EnvironmentVariables = environmentVariables;
         StartTime = startTime;
         EndTime = endTime;
@@ -99,6 +101,8 @@ public record CommandResult
         OutputMayBeIncomplete = false;
         TotalProcessorTime = null;
         PeakWorkingSetBytes = null;
+        ProcessTreeTotalProcessorTime = null;
+        PeakProcessTreeCommittedMemoryBytes = null;
         ExitCode = 0;
         StartTime = completedAt;
         EndTime = completedAt;
@@ -135,14 +139,26 @@ public record CommandResult
     public required bool OutputMayBeIncomplete { get; init; }
 
     /// <summary>
-    /// Gets the direct process's total CPU time, or null when unavailable. Descendants are excluded.
+    /// Gets the direct process's total CPU time, or null when unavailable. Unix values are sampled before exit.
     /// </summary>
     public required TimeSpan? TotalProcessorTime { get; init; }
 
     /// <summary>
-    /// Gets the direct process's peak working set in bytes, or null when unavailable. Descendants are excluded.
+    /// Gets the direct process's peak working set in bytes, or null when unavailable. Unix values are sampled before exit.
     /// </summary>
     public required long? PeakWorkingSetBytes { get; init; }
+
+    /// <summary>
+    /// Gets total CPU time of the completed Windows command job, including descendants,
+    /// or null when whole-tree accounting is unavailable.
+    /// </summary>
+    public required TimeSpan? ProcessTreeTotalProcessorTime { get; init; }
+
+    /// <summary>
+    /// Gets peak committed memory in bytes for the completed Windows command job,
+    /// including descendants, or null when whole-tree accounting is unavailable.
+    /// </summary>
+    public required long? PeakProcessTreeCommittedMemoryBytes { get; init; }
 
     /// <summary>
     /// Gets exit code set by the underlying process.
