@@ -12,6 +12,7 @@
 #     or a trusted exact-head Claude recovery replaced
 #   - no current-head top-level review has actionable finding headings, unless
 #     the trusted review workflow posts an exact-head CLEAR verdict
+#   - a trusted CLEAR Claude Code Review verdict for the current head
 #   - no unresolved review threads
 #
 # -ForAutoMerge mode is the gate for arming native auto-merge (Enable-AutoMerge.ps1).
@@ -104,12 +105,13 @@ $headCommittedAt = if ($headCommit) { ConvertTo-UtcDateTimeOffset $headCommit.co
 
 # gh pr view's latestReviews selection leaves commit.oid empty. Request it
 # explicitly and paginate the connection before authenticating workflow verdicts.
-$reviewQuery = 'query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){latestReviews(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id author{login} submittedAt body state commit{oid}}}}}}'
+$reviewQuery = 'query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){defaultBranchRef{name} pullRequest(number:$pr){latestReviews(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id author{login} submittedAt body state commit{oid}}}}}}'
 $reviewsRaw = gh api graphql --paginate --slurp -f "query=$reviewQuery" -F "owner=$owner" -F "repo=$name" -F "pr=$Pr" 2>$null
 if ($LASTEXITCODE -ne 0) { Deny "could not fetch latest reviews (exit $LASTEXITCODE)" }
 try {
     $reviewPages = @($reviewsRaw | ConvertFrom-Json)
     if ($reviewPages.Count -eq 0) { throw 'Latest-review response contained no pages.' }
+    $defaultBranch = $reviewPages[0].data.repository.defaultBranchRef.name
     $latestReviews = @(
         foreach ($page in $reviewPages) {
             $connection = $page.data.repository.pullRequest.latestReviews
@@ -133,57 +135,79 @@ if ($requestedChanges.Count -gt 0) {
     Deny "latest review requests changes from: $authors"
 }
 
-$actionableReviews = @()
+# Dispatch and pull_request_target checks can belong to the base ref.
+# Fetch its actual workflow jobs before deciding whether its verdict is trusted.
 $workflowRuns = $null
 $workflowChecks = @()
 $reviewChecks = @($checks)
-$needsReviewRecovery = @($checks | Where-Object { $_.name -eq 'claude-review' -and $_.conclusion -eq 'CANCELLED' }).Count -gt 0
+foreach ($review in $latestReviews) {
+    if ($review.state -ne 'COMMENTED') { continue }
+    if ($review.author.login -notmatch '^github-actions(?:\[bot\])?$' -or
+        [string]$review.commit.oid -ne [string]$view.headRefOid -or
+        (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
+        continue
+    }
+    try {
+        if ($null -eq $workflowRuns) {
+            $workflowRuns = @(
+                foreach ($workflowEvent in @('workflow_dispatch', 'pull_request_target')) {
+                    $runsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/workflows/claude-code-review.yml/runs?event=$workflowEvent&status=success&per_page=100" 2>$null
+                    if ($LASTEXITCODE -ne 0) { throw "Could not fetch $workflowEvent runs (exit $LASTEXITCODE)." }
+                    ($runsRaw | ConvertFrom-Json).workflow_runs
+                }
+            )
+        }
+        $submittedAt = ConvertTo-UtcDateTimeOffset $review.submittedAt
+        foreach ($run in $workflowRuns) {
+            if ($run.display_title -cne "Claude review #$Pr") { continue }
+            if ($run.event -eq 'workflow_dispatch' -and
+                (-not $defaultBranch -or $run.head_branch -cne $defaultBranch -or
+                    $run.head_repository.full_name -ne "$owner/$name")) { continue }
+            if ($run.event -eq 'pull_request_target' -and $run.head_sha -ne $view.headRefOid) { continue }
+            $createdAt = ConvertTo-UtcDateTimeOffset $run.created_at
+            $updatedAt = ConvertTo-UtcDateTimeOffset $run.updated_at
+            if ($null -eq $submittedAt -or $null -eq $createdAt -or $null -eq $updatedAt -or
+                $createdAt -gt $submittedAt -or $updatedAt -lt $submittedAt) { continue }
+            $jobsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/runs/$($run.id)/jobs?per_page=100" 2>$null
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch review jobs (exit $LASTEXITCODE)." }
+            $jobs = @(($jobsRaw | ConvertFrom-Json).jobs)
+            $verifiedChecks = @(ConvertTo-WorkflowReviewChecks -Run $run -Jobs $jobs)
+            $workflowChecks += $verifiedChecks
+            $reviewChecks += $verifiedChecks
+        }
+    }
+    catch {
+        Deny "could not verify workflow review: $($_.Exception.Message)"
+    }
+}
+
+# Authenticate dispatched reviews before checking cancelled statuses: recovery jobs
+# can live on main and therefore never appear in this PR head's check rollup.
+$checks = @(Restore-RecoveredReviewChecks -Checks $checks -Runs $runs -Reviews $latestReviews `
+        -WorkflowChecks $workflowChecks -HeadSha $view.headRefOid)
+# Dispatch jobs report against the default branch. Accept their review check
+# when the PR rollup has none, while still evaluating every check it does have.
+if (-not @($checks | Where-Object { $_.name -eq 'claude-review' })) {
+    foreach ($workflowCheck in $workflowChecks) {
+        if (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks @($workflowCheck)) {
+            $checks += $workflowCheck
+            break
+        }
+    }
+}
+
+$actionableReviews = @()
 foreach ($review in $latestReviews) {
     if ($review.state -ne 'COMMENTED') { continue }
     if (Test-StaleBotReviewCanBeIgnored -Review $review -HeadCommitCommittedAt $headCommittedAt -Checks $checks) {
         continue
     }
 
-    $body = [string]$review.body
-    $reason = Get-ActionableReviewBodyReason -Body $body
-    # Dispatch and pull_request_target checks can belong to the base ref.
-    # Fetch its actual workflow jobs before deciding whether its verdict is trusted.
-    # Clean review bodies also need provenance when replacing a cancelled check.
-    if (($reason -or $needsReviewRecovery) -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
-        [string]$review.commit.oid -eq [string]$view.headRefOid -and
-        -not (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
-        try {
-            if ($null -eq $workflowRuns) {
-                $workflowRuns = @(
-                    foreach ($workflowEvent in @('workflow_dispatch', 'pull_request_target')) {
-                        $runsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/workflows/claude-code-review.yml/runs?event=$workflowEvent&status=success&per_page=100" 2>$null
-                        if ($LASTEXITCODE -ne 0) { throw "Could not fetch $workflowEvent runs (exit $LASTEXITCODE)." }
-                        ($runsRaw | ConvertFrom-Json).workflow_runs
-                    }
-                )
-            }
-            $submittedAt = ConvertTo-UtcDateTimeOffset $review.submittedAt
-            foreach ($run in $workflowRuns) {
-                $createdAt = ConvertTo-UtcDateTimeOffset $run.created_at
-                $updatedAt = ConvertTo-UtcDateTimeOffset $run.updated_at
-                if ($null -eq $submittedAt -or $null -eq $createdAt -or $null -eq $updatedAt -or
-                    $createdAt -gt $submittedAt -or $updatedAt -lt $submittedAt) { continue }
-                $jobsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/runs/$($run.id)/jobs?per_page=100" 2>$null
-                if ($LASTEXITCODE -ne 0) { throw "Could not fetch review jobs (exit $LASTEXITCODE)." }
-                $jobs = @(($jobsRaw | ConvertFrom-Json).jobs)
-                $verifiedChecks = @(ConvertTo-WorkflowReviewChecks -Run $run -Jobs $jobs)
-                $workflowChecks += $verifiedChecks
-                $reviewChecks += $verifiedChecks
-            }
-        }
-        catch {
-            Deny "could not verify workflow review: $($_.Exception.Message)"
-        }
-    }
+    $reason = Get-ActionableReviewBodyReason -Body ([string]$review.body)
     if ($reason -and -not (Test-TrustedBotClearVerdict `
             -Review $review `
             -HeadSha ([string]$view.headRefOid) `
-            -Checks $reviewChecks)) {
+            -Checks $checks)) {
         $actionableReviews += "$($review.author.login): $reason"
     }
 }
@@ -191,18 +215,13 @@ if ($actionableReviews.Count -gt 0) {
     Deny ("latest top-level review comment has actionable finding(s): " + ($actionableReviews -join '; '))
 }
 
-# Authenticate dispatched reviews before checking cancelled statuses: recovery jobs
-# can live on main and therefore never appear in this PR head's check rollup.
-$checks = @(Restore-RecoveredReviewChecks -Checks $checks -Runs $runs -Reviews $latestReviews `
-        -WorkflowChecks $workflowChecks -HeadSha $view.headRefOid)
 $bad = @(Get-CheckGateFailures -Checks $checks -ForAutoMerge:$ForAutoMerge)
 if ($bad.Count -gt 0) {
     Deny ("checks not green: " + ($bad -join '; '))
 }
 
-# Arming hands the merge to GitHub, which cannot read review bodies. Require the
-# current head's own CLEAR verdict; readiness does not re-run the review.
-if ($ForAutoMerge -and -not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid)) {
+# Both merge modes require a trusted CLEAR verdict for the current head.
+if (-not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks $checks)) {
     Deny "no CLEAR Claude Code Review verdict for head $($view.headRefOid); dispatch claude-code-review.yml with pr_number=$Pr if the review run failed"
 }
 

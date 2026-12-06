@@ -108,6 +108,7 @@ function Test-StaleBotReviewCanBeIgnored {
 
 # Dispatch and pull_request_target checks may belong to the base ref, not the PR.
 # Normalize only jobs returned by this repository's trusted review workflow.
+# GitHub can put the per-run title in name. Identify the workflow by its file path.
 function ConvertTo-WorkflowReviewChecks {
     [CmdletBinding()]
     param(
@@ -116,7 +117,7 @@ function ConvertTo-WorkflowReviewChecks {
     )
 
     if ($Run.path -ne '.github/workflows/claude-code-review.yml' -or
-        $Run.name -ne 'Claude Code Review' -or $Run.event -notin @('workflow_dispatch', 'pull_request_target') -or
+        $Run.event -notin @('workflow_dispatch', 'pull_request_target') -or
         $Run.status -ne 'completed' -or $Run.conclusion -ne 'success' -or
         [string]$Run.id -notmatch '^[1-9]\d*$') { return }
 
@@ -124,7 +125,7 @@ function ConvertTo-WorkflowReviewChecks {
         if ([string]$job.run_id -ne [string]$Run.id -or $job.name -ne 'claude-review') { continue }
         [pscustomobject]@{
             name = $job.name
-            workflowName = $Run.name
+            workflowName = 'Claude Code Review'
             workflowId = $Run.workflow_id
             status = $job.status
             conclusion = $job.conclusion
@@ -482,22 +483,20 @@ function Get-CheckGateFailures {
     $bad
 }
 
-# True when the Claude Code Review workflow posted a CLEAR verdict bound to this head.
-# Arming auto-merge requires it; the merge gate's body heuristics still apply.
+# Both merge modes require an exact-head CLEAR review from the trusted publisher.
 function Test-CurrentHeadClaudeClear {
     [CmdletBinding()]
     param(
         [object[]]$Reviews,
-        [Parameter(Mandatory)][string]$HeadSha
+        [Parameter(Mandatory)][string]$HeadSha,
+        [object[]]$Checks
     )
 
-    foreach ($review in @($Reviews | Where-Object { $null -ne $_ })) {
-        if ([string]$review.author.login -notmatch '^github-actions(?:\[bot\])?$' -or
-            [string]$review.commit.oid -ne $HeadSha) { continue }
-        $markers = [regex]::Matches([string]$review.body,
-            '(?im)^\s*<!--\s*REVIEW_VERDICT:\s*(CLEAR|BLOCKING)\s+HEAD:\s*([0-9a-f]{40})\s*-->\s*$')
-        if ($markers.Count -eq 1 -and $markers[0].Groups[1].Value -eq 'CLEAR' -and
-            $markers[0].Groups[2].Value -eq $HeadSha) { return $true }
+    foreach ($review in $Reviews) {
+        if ($review.state -eq 'COMMENTED' -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
+            (Test-TrustedBotClearVerdict -Review $review -HeadSha $HeadSha -Checks $Checks)) {
+            return $true
+        }
     }
     return $false
 }

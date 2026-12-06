@@ -1,0 +1,15 @@
+name: Claude review request
+run-name: 'Claude review request #${{ github.event.pull_request.number }}'
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Requesting review of the pull request head."

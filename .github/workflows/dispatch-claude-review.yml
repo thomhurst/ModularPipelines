@@ -1,0 +1,29 @@
+name: Dispatch Claude review
+
+on:
+  workflow_run:
+    workflows: [Claude review request]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      # This workflow runs from the default branch. Never load artifacts or
+      # caches from the source run, whose workflow may be modified by the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify and dispatch request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/dispatch-claude-review.mjs
