@@ -135,65 +135,50 @@ if ($requestedChanges.Count -gt 0) {
     Deny "latest review requests changes from: $authors"
 }
 
-$actionableReviews = @()
+# Dispatch and pull_request_target checks can belong to the base ref.
+# Fetch its actual workflow jobs before deciding whether its verdict is trusted.
 $workflowRuns = $null
 $workflowChecks = @()
 $reviewChecks = @($checks)
 foreach ($review in $latestReviews) {
     if ($review.state -ne 'COMMENTED') { continue }
-    if (Test-StaleBotReviewCanBeIgnored -Review $review -HeadCommitCommittedAt $headCommittedAt -Checks $checks) {
+    if ($review.author.login -notmatch '^github-actions(?:\[bot\])?$' -or
+        [string]$review.commit.oid -ne [string]$view.headRefOid -or
+        (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
         continue
     }
-
-    $body = [string]$review.body
-    $reason = Get-ActionableReviewBodyReason -Body $body
-    # Dispatch and pull_request_target checks can belong to the base ref.
-    # Fetch its actual workflow jobs before deciding whether its verdict is trusted.
-    if ($review.author.login -match '^github-actions(?:\[bot\])?$' -and
-        [string]$review.commit.oid -eq [string]$view.headRefOid -and
-        -not (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
-        try {
-            if ($null -eq $workflowRuns) {
-                $workflowRuns = @(
-                    foreach ($workflowEvent in @('workflow_dispatch', 'pull_request_target')) {
-                        $runsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/workflows/claude-code-review.yml/runs?event=$workflowEvent&status=success&per_page=100" 2>$null
-                        if ($LASTEXITCODE -ne 0) { throw "Could not fetch $workflowEvent runs (exit $LASTEXITCODE)." }
-                        ($runsRaw | ConvertFrom-Json).workflow_runs
-                    }
-                )
-            }
-            $submittedAt = ConvertTo-UtcDateTimeOffset $review.submittedAt
-            foreach ($run in $workflowRuns) {
-                if ($run.display_title -cne "Claude review #$Pr") { continue }
-                if ($run.event -eq 'workflow_dispatch' -and
-                    (-not $defaultBranch -or $run.head_branch -cne $defaultBranch -or
-                        $run.head_repository.full_name -ne "$owner/$name")) { continue }
-                if ($run.event -eq 'pull_request_target' -and $run.head_sha -ne $view.headRefOid) { continue }
-                $createdAt = ConvertTo-UtcDateTimeOffset $run.created_at
-                $updatedAt = ConvertTo-UtcDateTimeOffset $run.updated_at
-                if ($null -eq $submittedAt -or $null -eq $createdAt -or $null -eq $updatedAt -or
-                    $createdAt -gt $submittedAt -or $updatedAt -lt $submittedAt) { continue }
-                $jobsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/runs/$($run.id)/jobs?per_page=100" 2>$null
-                if ($LASTEXITCODE -ne 0) { throw "Could not fetch review jobs (exit $LASTEXITCODE)." }
-                $jobs = @(($jobsRaw | ConvertFrom-Json).jobs)
-                $verifiedChecks = @(ConvertTo-WorkflowReviewChecks -Run $run -Jobs $jobs)
-                $workflowChecks += $verifiedChecks
-                $reviewChecks += $verifiedChecks
-            }
+    try {
+        if ($null -eq $workflowRuns) {
+            $workflowRuns = @(
+                foreach ($workflowEvent in @('workflow_dispatch', 'pull_request_target')) {
+                    $runsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/workflows/claude-code-review.yml/runs?event=$workflowEvent&status=success&per_page=100" 2>$null
+                    if ($LASTEXITCODE -ne 0) { throw "Could not fetch $workflowEvent runs (exit $LASTEXITCODE)." }
+                    ($runsRaw | ConvertFrom-Json).workflow_runs
+                }
+            )
         }
-        catch {
-            Deny "could not verify workflow review: $($_.Exception.Message)"
+        $submittedAt = ConvertTo-UtcDateTimeOffset $review.submittedAt
+        foreach ($run in $workflowRuns) {
+            if ($run.display_title -cne "Claude review #$Pr") { continue }
+            if ($run.event -eq 'workflow_dispatch' -and
+                (-not $defaultBranch -or $run.head_branch -cne $defaultBranch -or
+                    $run.head_repository.full_name -ne "$owner/$name")) { continue }
+            if ($run.event -eq 'pull_request_target' -and $run.head_sha -ne $view.headRefOid) { continue }
+            $createdAt = ConvertTo-UtcDateTimeOffset $run.created_at
+            $updatedAt = ConvertTo-UtcDateTimeOffset $run.updated_at
+            if ($null -eq $submittedAt -or $null -eq $createdAt -or $null -eq $updatedAt -or
+                $createdAt -gt $submittedAt -or $updatedAt -lt $submittedAt) { continue }
+            $jobsRaw = gh api --paginate --slurp "repos/$owner/$name/actions/runs/$($run.id)/jobs?per_page=100" 2>$null
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch review jobs (exit $LASTEXITCODE)." }
+            $jobs = @(($jobsRaw | ConvertFrom-Json).jobs)
+            $verifiedChecks = @(ConvertTo-WorkflowReviewChecks -Run $run -Jobs $jobs)
+            $workflowChecks += $verifiedChecks
+            $reviewChecks += $verifiedChecks
         }
     }
-    if ($reason -and -not (Test-TrustedBotClearVerdict `
-            -Review $review `
-            -HeadSha ([string]$view.headRefOid) `
-            -Checks $reviewChecks)) {
-        $actionableReviews += "$($review.author.login): $reason"
+    catch {
+        Deny "could not verify workflow review: $($_.Exception.Message)"
     }
-}
-if ($actionableReviews.Count -gt 0) {
-    Deny ("latest top-level review comment has actionable finding(s): " + ($actionableReviews -join '; '))
 }
 
 # Authenticate dispatched reviews before checking cancelled statuses: recovery jobs
@@ -210,6 +195,26 @@ if (-not @($checks | Where-Object { $_.name -eq 'claude-review' })) {
         }
     }
 }
+
+$actionableReviews = @()
+foreach ($review in $latestReviews) {
+    if ($review.state -ne 'COMMENTED') { continue }
+    if (Test-StaleBotReviewCanBeIgnored -Review $review -HeadCommitCommittedAt $headCommittedAt -Checks $checks) {
+        continue
+    }
+
+    $reason = Get-ActionableReviewBodyReason -Body ([string]$review.body)
+    if ($reason -and -not (Test-TrustedBotClearVerdict `
+            -Review $review `
+            -HeadSha ([string]$view.headRefOid) `
+            -Checks $checks)) {
+        $actionableReviews += "$($review.author.login): $reason"
+    }
+}
+if ($actionableReviews.Count -gt 0) {
+    Deny ("latest top-level review comment has actionable finding(s): " + ($actionableReviews -join '; '))
+}
+
 $bad = @(Get-CheckGateFailures -Checks $checks -ForAutoMerge:$ForAutoMerge)
 if ($bad.Count -gt 0) {
     Deny ("checks not green: " + ($bad -join '; '))

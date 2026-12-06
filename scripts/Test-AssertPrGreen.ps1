@@ -78,7 +78,21 @@ exit $LASTEXITCODE
         threads = @()
     }
     $missingHeadCheck = { $fixture.view.statusCheckRollup = @($fixture.view.statusCheckRollup[0]) }
+    $staleClaudeReview = @{
+        author = @{ login = 'claude' }; state = 'COMMENTED'; commit = @{ oid = 'c' * 40 }
+        submittedAt = '2026-11-10T07:59:00Z'; body = '### Bug: data loss'
+    }
     $cases = @(
+        @{ Name = 'trusted dispatch supersedes a stale Claude finding'; Allows = $true; Change = {
+            . $missingHeadCheck
+            $fixture.reviews = @($staleClaudeReview) + $fixture.reviews
+        } },
+        @{ Name = 'trusted dispatch preserves a Claude finding after the head commit'; Allows = $false; Change = {
+            . $missingHeadCheck
+            $currentClaudeReview = $staleClaudeReview.Clone()
+            $currentClaudeReview.submittedAt = '2026-11-10T09:00:00Z'
+            $fixture.reviews += $currentClaudeReview
+        } },
         @{ Name = 'trusted dispatch when the head check is absent'; Allows = $true; Change = $missingHeadCheck },
         @{ Name = 'trusted dispatch while required CI runs'; Allows = $false; AllowsAutoMerge = $true; Change = {
             . $missingHeadCheck
