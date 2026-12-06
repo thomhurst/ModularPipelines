@@ -18,8 +18,7 @@ namespace ModularPipelines;
 /// - Bitbucket: BITBUCKET_BUILD_NUMBER
 /// - Travis CI: TRAVIS
 /// - AppVeyor: APPVEYOR.
-/// When no known build system is detected, a <c>CI</c> environment variable set to any value other than
-/// <c>false</c> or <c>0</c> still marks the pipeline as running on a build server.
+/// See <see cref="IBuildSystemContext.IsCI"/> for the <c>CI</c> environment variable fallback.
 /// </remarks>
 /// <example>
 /// <code>

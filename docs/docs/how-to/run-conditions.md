@@ -156,10 +156,11 @@ the module is skipped.
 ## Built-in conditions
 
 Built-in conditions include `OnCI`, `OnLocal`, `OnLinux`, `OnWindows`, `OnMacOS`, `OnFreeBSD`, and `OnUnix`.
-`OnCI` and `OnLocal` use `context.Environment.BuildSystem.IsCI`: a detected build system
-(GitHub Actions, Azure Pipelines, TeamCity, and others) counts as CI, and otherwise a `CI`
-environment variable set to anything other than `false` or `0` does. When only the `CI` variable makes
-the run count as CI, the pipeline logs this once at startup.
+`OnCI` and `OnLocal` use `context.Environment.BuildSystem.IsCI`. A recognized build system
+(GitHub Actions, Azure Pipelines, TeamCity, and others) counts as CI regardless of the `CI`
+environment variable. When no build system is recognized, the pipeline trims `CI` and counts
+the run as CI only if the value is nonempty and differs from both `false` (case-insensitive)
+and the literal `0`. The pipeline logs this fallback once at startup when it detects CI.
 All built-in conditions are planning-safe:
 
 ```csharp

@@ -8,9 +8,7 @@ namespace ModularPipelines.Context;
 /// <remarks>
 /// <para>
 /// A known build system is detected from the environment variables it sets (for example
-/// <c>GITHUB_ACTIONS</c> or <c>TF_BUILD</c>). The pipeline is considered to run on a build server
-/// when a known build system is detected, or otherwise when the <c>CI</c> environment variable is set
-/// to a value other than <c>false</c> or <c>0</c>.
+/// <c>GITHUB_ACTIONS</c> or <c>TF_BUILD</c>). See <see cref="IsCI"/> for the CI detection rules.
 /// </para>
 /// <para>
 /// This is the single CI definition used by <see cref="OnCI"/>, <see cref="OnLocal"/>,
@@ -69,8 +67,9 @@ public interface IBuildSystemContext
     /// Gets a value indicating whether the pipeline is running on a CI/CD build server.
     /// </summary>
     /// <remarks>
-    /// <see langword="true"/> when <see cref="Current"/> is a known build system, or when the <c>CI</c>
-    /// environment variable is set to a value other than <c>false</c> or <c>0</c>.
+    /// <see langword="true"/> when <see cref="Current"/> is a known build system, regardless of the
+    /// <c>CI</c> environment variable. With no known build system, the trimmed <c>CI</c> value must
+    /// be nonempty and differ from both <c>false</c> (case-insensitive) and the literal <c>0</c>.
     /// </remarks>
     bool IsCI { get; }
 
