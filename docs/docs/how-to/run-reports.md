@@ -49,9 +49,12 @@ The current report schema is v8 (`PipelineRunReport.CurrentSchemaVersion`).
 
 ### Schema v8: machine resource usage
 
-Schema v8 adds the optional `PipelineRunReport.ResourceUsage` section: peak and average machine CPU,
-peak machine memory, and each period in which usage stayed above its threshold with the modules
-running at the time. See [Machine resource monitoring](./resource-monitoring.md).
+Schema v8 adds the optional `PipelineRunReport.ResourceUsage` section with peak and average machine
+CPU utilization, peak machine memory utilization, and sustained saturation periods with the modules
+running during each period. Saturation can come from utilization meeting or exceeding the configured
+threshold or from platform pressure signals. A period's peak is measured utilization and can be below
+the configured threshold when pressure signals trigger the period. See
+[Machine resource monitoring](./resource-monitoring.md) for platform details.
 
 ### Schema v7: stable module identifiers
 

@@ -1,7 +1,8 @@
 namespace ModularPipelines.Reporting;
 
 /// <summary>
-/// Describes a sustained period of high resource usage, Linux task stalls, or CPU throttling.
+/// Describes a sustained period of resource saturation detected through a utilization threshold
+/// or a platform pressure signal.
 /// </summary>
 public sealed record ResourceSaturationPeriod
 {
