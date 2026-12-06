@@ -652,20 +652,65 @@ public class ConsoleCoordinatorTests
     }
 
     [Test]
-    public async Task Install_DoesNotChangeProgressDefaultForOverlappingPipeline()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Install_DoesNotChangeProgressDefaultForOverlappingPipeline(bool useHostConsole)
+    {
+        var hostConsole = AnsiConsole.Console;
+        var hostInteractive = hostConsole.Profile.Capabilities.Interactive;
+
+        try
+        {
+            await using (var coordinator = CreateCoordinator(
+                Mock.Of<IOutputCoordinator>(),
+                new PipelineOptions
+                {
+                    Console = new PipelineConsoleOptions { ShowProgress = !hostInteractive },
+                },
+                ansiConsole: useHostConsole ? hostConsole : null))
+            {
+                coordinator.Install();
+
+                await Assert.That(AnsiConsole.Profile.Capabilities.Interactive).IsEqualTo(!hostInteractive);
+                await Assert.That(Pipeline.CreateBuilder().Options.Console.ShowProgress).IsEqualTo(hostInteractive);
+            }
+
+            await Assert.That(Pipeline.CreateBuilder().Options.Console.ShowProgress).IsEqualTo(hostInteractive);
+        }
+        finally
+        {
+            hostConsole.Profile.Capabilities.Interactive = hostInteractive;
+        }
+    }
+
+    [Test]
+    public async Task Install_LoggerFactoryCanWaitForAnotherPipelineBuilder()
     {
         var hostInteractive = AnsiConsole.Profile.Capabilities.Interactive;
-        await using var coordinator = CreateCoordinator(
-            Mock.Of<IOutputCoordinator>(),
-            new PipelineOptions
+        var loggerFactory = new Mock<ILoggerFactory>();
+        Task<bool>? progressDefault = null;
+        loggerFactory.Setup(factory => factory.CreateLogger(OutputLoggerCategories.Pipeline))
+            .Returns(() =>
             {
-                Console = new PipelineConsoleOptions { ShowProgress = !hostInteractive },
+                progressDefault = Task.Run(() => Pipeline.CreateBuilder().Options.Console.ShowProgress);
+                progressDefault.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+                return NullLogger.Instance;
             });
+        await using var coordinator = CreateCoordinator(Mock.Of<IOutputCoordinator>(), loggerFactory: loggerFactory.Object);
 
-        coordinator.Install();
+        try
+        {
+            coordinator.Install();
+        }
+        finally
+        {
+            if (progressDefault is not null)
+            {
+                await progressDefault;
+            }
+        }
 
-        await Assert.That(AnsiConsole.Profile.Capabilities.Interactive).IsEqualTo(!hostInteractive);
-        await Assert.That(Pipeline.CreateBuilder().Options.Console.ShowProgress).IsEqualTo(hostInteractive);
+        await Assert.That(await progressDefault!).IsEqualTo(hostInteractive);
     }
 
     [Test]
