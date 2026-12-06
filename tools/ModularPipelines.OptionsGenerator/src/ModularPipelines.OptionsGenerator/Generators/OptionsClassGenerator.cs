@@ -96,6 +96,11 @@ public class OptionsClassGenerator : ICodeGenerator
             usesExplicitRequiredConstructor,
             requiredPropertiesAreNonNullable: usesExplicitRequiredConstructor && !supportsAlternateInputModes);
         GenerateValidation(sb, command, positionalArguments, emittedOptions);
+        var manualUsage = command.RequiredAlternativeGroups.SingleOrDefault(static group => group.AllowManualArguments);
+        if (manualUsage is not null)
+        {
+            GenerateManualUsageCheck(sb, command, tool, manualUsage);
+        }
         GeneratorUtils.GenerateRedactingPrintMembers(sb);
         sb.AppendLine("}");
 
@@ -515,6 +520,79 @@ public class OptionsClassGenerator : ICodeGenerator
         sb.AppendLine();
     }
 
+    private static void GenerateManualUsageCheck(
+        StringBuilder sb, CliCommandDefinition command, CliToolDefinition tool, CliRequiredAlternativeGroup group)
+    {
+        var targetSwitches = group.Members.Select(static member => member.OptionSwitch).ToHashSet(StringComparer.Ordinal);
+        var switches = command.Options.Concat(tool.GetGlobalOptions())
+            .SelectMany(option => option.GetSwitchNames().Select(name => (Name: name, Option: option)))
+            .DistinctBy(static entry => entry.Name, StringComparer.Ordinal)
+            .ToArray();
+        var targetOptions = switches.Where(entry => targetSwitches.Contains(entry.Option.SwitchName))
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var otherValueOptions = switches.Where(entry => !targetSwitches.Contains(entry.Option.SwitchName)
+                && !entry.Option.IsFlag && entry.Option.ValueArity == CliOptionValueArity.Required)
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var targetPattern = string.Join(" or ", targetOptions.DefaultIfEmpty("null"));
+        var valuePattern = string.Join(" or ", otherValueOptions.DefaultIfEmpty("null"));
+
+        sb.AppendLine($$"""
+                private static bool HasManualUsageInput(IEnumerable<string>? arguments)
+                {
+                    if (arguments is null)
+                    {
+                        return false;
+                    }
+
+                    // Recognize target tokens without trying to validate the full CLI syntax.
+                    var optionsEnded = false;
+                    using var tokens = arguments.GetEnumerator();
+                    while (tokens.MoveNext())
+                    {
+                        var argument = tokens.Current;
+                        if (argument == "--")
+                        {
+                            optionsEnded = true;
+                            continue;
+                        }
+
+                        if (string.IsNullOrWhiteSpace(argument))
+                        {
+                            continue;
+                        }
+
+                        if (optionsEnded || argument[0] != '-')
+                        {
+                            return true;
+                        }
+
+                        // Long switches attach a value with '='. Short switches may omit '='.
+                        var valueSeparator = argument.IndexOf('=');
+                        var switchLength = argument.Length > 2 && argument[1] != '-' ? 2
+                            : valueSeparator >= 0 ? valueSeparator : argument.Length;
+                        var switchName = argument[..switchLength];
+                        if (switchName is {{targetPattern}})
+                        {
+                            var value = switchLength == argument.Length
+                                ? (tokens.MoveNext() ? tokens.Current : null)
+                                : argument[(argument[switchLength] == '=' ? switchLength + 1 : switchLength)..];
+                            if (!string.IsNullOrWhiteSpace(value) && value != "--")
+                            {
+                                return true;
+                            }
+                        }
+                        else if (switchLength == argument.Length && switchName is {{valuePattern}})
+                        {
+                            _ = tokens.MoveNext();
+                        }
+                    }
+
+                    return false;
+                }
+            """);
+        sb.AppendLine();
+    }
+
     private static void GenerateGroupValidation(
         StringBuilder sb,
         CliCommandDefinition command,
@@ -542,9 +620,9 @@ public class OptionsClassGenerator : ICodeGenerator
                 var missingUsage = $"!{completeUsage}";
                 if (group.AllowManualArguments)
                 {
-                    // Leave manual token parsing to the CLI. Global arguments cannot provide command inputs.
-                    missingUsage += " && (Arguments is null || !global::System.Linq.Enumerable.Any(Arguments, static argument => !string.IsNullOrWhiteSpace(argument) && argument != \"--\"))"
-                        + " && (AdditionalArguments is null || !global::System.Linq.Enumerable.Any(AdditionalArguments, static argument => argument is { IsGlobalOption: false } && !string.IsNullOrWhiteSpace(argument.Value)))";
+                    missingUsage += " && !HasManualUsageInput(Arguments)"
+                        + " && !HasManualUsageInput(AdditionalArguments?"
+                        + ".Where(static argument => argument is { IsGlobalOption: false }).Select(static argument => argument.Value))";
                 }
 
                 WriteValidationFailure(sb, missingUsage, activation,
@@ -566,6 +644,14 @@ public class OptionsClassGenerator : ICodeGenerator
         // Rendered blank operands activate a branch, but cannot satisfy its required members.
         var activeGroup = activation is null ? renderedPresence : $"{activation} && {renderedPresence}";
         GenerateRequiredGroupMemberValidation(sb, group, propertyNames, activeGroup, Presence);
+        if (!group.IsChoice)
+        {
+            foreach (var member in group.Members.Where(static member => !member.IsRequired && member.ValuePattern is not null))
+            {
+                WriteValidationFailure(sb, $"{RenderedPresence(member.PropertyName)} && !{GetCompleteUsageMemberExpression(member, Presence)}",
+                    activation, $"{member.PropertyName} must have a valid value when supplied.", [member.PropertyName]);
+            }
+        }
 
         foreach (var nested in group.Groups)
         {

@@ -34,7 +34,13 @@ public partial class RequiredConstructorValidationTests
               -k, --kustomize string       Kustomization directory.
               -l, --selector string        Label selector.
             """);
-        var generated = await Generate([.. command.Options], command.PositionalArguments, command.RequiredAlternativeGroups);
+        var globalOptions = new CliOptionDefinition[]
+        {
+            new() { SwitchName = "--context", PropertyName = "Context", CSharpType = "string?" },
+            new() { SwitchName = "--namespace", ShortForm = "-n", PropertyName = "Namespace", CSharpType = "string?" },
+        };
+        var generated = await Generate([.. command.Options], command.PositionalArguments,
+            command.RequiredAlternativeGroups, globalOptions);
         var options = Compile(generated, """
             namespace ModularPipelines.Tool.Options
             {
@@ -52,6 +58,8 @@ public partial class RequiredConstructorValidationTests
             ("deployments", null, null, null, null, true),
             (null, "web", null, null, null, false),
             ("deployments", "web", null, null, null, true),
+            ("deployments", "", null, null, null, false),
+            ("deployments", " ", null, null, null, false),
             (null, null, "deployments/web", null, null, true),
             (null, null, "deployments/", null, null, false),
             (null, null, "/web", null, null, false),
@@ -97,6 +105,10 @@ public partial class RequiredConstructorValidationTests
             TUnit.Assertions.Enums.CollectionOrdering.Matching);
         await Assert.That(RenderRolloutOption(target, "Selector")).IsEquivalentTo(["--selector=app=web"]);
 
+        options.GetProperty("Name")!.SetValue(target, " ");
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
+        options.GetProperty("Name")!.SetValue(target, null);
+
         options.GetProperty("Type")!.SetValue(target, null);
         options.GetProperty("Selector")!.SetValue(target, null);
         var arguments = options.GetProperty("Arguments")!;
@@ -109,11 +121,36 @@ public partial class RequiredConstructorValidationTests
         });
         await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
 
+        (string[] Tokens, bool Valid)[] manualCases =
+        [
+            (["--context=staging"], false),
+            (["--context", "staging"], false),
+            (["-n", "staging"], false),
+            (["--selector", "app=web"], false),
+            (["--context", "staging", "deployment/web"], true),
+            (["--", "deployment/web"], true),
+            (ManualFilenameArguments, true),
+            (["--filename=manifest.yaml"], true),
+            (["-fmanifest.yaml"], true),
+            (["--kustomize", "overlay"], true),
+            (["--filename"], false),
+            (["--filename="], false),
+        ];
+        additionalArguments.SetValue(target, null);
+        foreach (var (tokens, valid) in manualCases)
+        {
+            arguments.SetValue(target, tokens);
+            await Assert.That(Validator.TryValidateObject(target, new(target), [], true))
+                .IsEqualTo(valid).Because(string.Join(" ", tokens));
+        }
+
         arguments.SetValue(target, ManualRolloutTarget);
         additionalArguments.SetValue(target, null);
         Validator.ValidateObject(target, new(target), true);
 
         arguments.SetValue(target, null);
+        additionalArguments.SetValue(target, new AdditionalCommandLineArgument[] { new("--") });
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
         additionalArguments.SetValue(target, new AdditionalCommandLineArgument[] { new("deployment/web", CommandLinePhase.EarlyOperand) });
         Validator.ValidateObject(target, new(target), true);
 

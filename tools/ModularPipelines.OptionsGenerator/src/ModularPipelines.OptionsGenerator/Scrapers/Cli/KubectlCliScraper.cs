@@ -195,7 +195,7 @@ public class KubectlCliScraper(ICliCommandExecutor executor, IHelpTextCache help
             Groups = [.. group.Groups.Select(branch => branch with
             {
                 Members = [.. branch.Members.Select(member => member.PositionalPropertyName == "Name"
-                    ? member with { IsRequired = false }
+                    ? member with { IsRequired = false, ValuePattern = @"\S" }
                     : member)],
             })],
         };
