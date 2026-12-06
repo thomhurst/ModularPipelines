@@ -5,6 +5,11 @@ mode: ContinuousDeployment
 commit-message-incrementing: Disabled
 strategies:
   - Mainline
+branches:
+  pull-request:
+    # Mainline can find multiple pr-* refs at the same merge base. GitVersion 6.8.2
+    # throws when an inherited-increment candidate leaves is-main-branch unset.
+    is-main-branch: false
 ignore:
   sha: 
     - f7ef4687260996a62c4fed816462ab9592556115
