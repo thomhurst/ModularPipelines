@@ -28,7 +28,7 @@ crossed major versions. Let the consumers select their supported ranges:
 | file-loader / null-loader / url-loader → schema-utils 3 → ajv-keywords 3 | AJV 6 | 6.15.0 |
 | schema-utils 4 / ajv-formats 2 | AJV 8 | 8.20.0 |
 | chokidar (anymatch/readdirp), micromatch, jest-util | picomatch 2 | 2.3.2 |
-| webpack-dev-server 5 | http-proxy-middleware 2 | 2.0.10 |
+| webpack-dev-server 5 | http-proxy-middleware 2 | 2.0.12 |
 
 AJV 8 with ajv-keywords 3 crashes in `_formatLimit.js` during file-loader schema
 validation. In addition to production builds, check that file-loader's own
