@@ -77,9 +77,14 @@ public partial class NugetVersionGeneratorModule(IOptions<PublishSettings> publi
             if (string.IsNullOrEmpty(version))
             {
                 var gitVersionInformation = await context.Tools.Git.Versioning.GetVersioningInformationAsync(cancellationToken).ConfigureAwait(false);
-                version = settings.IsAlpha
-                    ? $"{gitVersionInformation.FullSemVer}-alpha{gitVersionInformation.CommitsSinceVersionSourcePadded!}"
-                    : gitVersionInformation.FullSemVer!;
+                if (!settings.IsAlpha)
+                {
+                    return gitVersionInformation.FullSemVer!;
+                }
+
+                var semVer = gitVersionInformation.SemVer!;
+                var separator = semVer.Contains('-') ? "." : "-";
+                return $"{semVer}{separator}alpha{gitVersionInformation.CommitsSinceVersionSourcePadded}";
             }
         }
 

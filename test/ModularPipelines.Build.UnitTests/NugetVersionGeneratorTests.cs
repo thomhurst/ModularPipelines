@@ -85,11 +85,13 @@ public class NugetVersionGeneratorTests
     }
 
     [Test]
-    [Arguments(false, "4.0.0")]
-    [Arguments(true, "4.0.0-alpha0002")]
-    public async Task Validation_Uses_GitVersion_Without_A_Release_Version(bool isAlpha, string packageVersion)
+    [Arguments(false, "4.0.0", "4.0.0")]
+    [Arguments(true, "4.0.0", "4.0.0-alpha0002")]
+    [Arguments(false, "4.0.0-feature.1+2", "4.0.0-feature.1+2")]
+    [Arguments(true, "4.0.0-feature.1+2", "4.0.0-feature.1.alpha0002")]
+    public async Task Validation_Uses_GitVersion_Without_A_Release_Version(bool isAlpha, string computedVersion, string packageVersion)
     {
-        var (module, context) = CreateModule(false, isAlpha, null, "4.0.0");
+        var (module, context) = CreateModule(false, isAlpha, null, computedVersion);
 
         await Assert.That(await module.Execute(context)).IsEqualTo(packageVersion);
     }
@@ -141,6 +143,7 @@ public class NugetVersionGeneratorTests
             .ReturnsAsync(new GitVersionInformation
             {
                 FullSemVer = computedVersion,
+                SemVer = computedVersion.Split('+', 2)[0],
                 CommitsSinceVersionSource = 2,
             });
         var context = new Mock<IModuleContext> { DefaultValue = DefaultValue.Mock };
