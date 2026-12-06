@@ -92,8 +92,12 @@ public class ProvisionBlobStorageContainerModule : Module<BlobContainerResource>
 ## Blob Storage Access via User Identity
 
 Use the [Storage Blob Data Owner built-in role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage#storage-blob-data-owner) from the storage account's subscription.
+Pass the storage account's ARM ID as the assignment scope. Azure also requires a GUID for the role assignment name. This example derives the GUID from the scope, principal, and role so repeated runs address the same assignment.
 
 ```csharp
+using System.Security.Cryptography;
+using System.Text;
+
 [DependsOn<ProvisionBlobStorageAccountModule>]
 [DependsOn<ProvisionUserAssignedIdentityModule>]
 public class AssignAccessToBlobStorageModule : Module<RoleAssignmentResource>
@@ -104,12 +108,17 @@ public class AssignAccessToBlobStorageModule : Module<RoleAssignmentResource>
 
         var storageAccount = await context.GetModule<ProvisionBlobStorageAccountModule>();
 
+        var scope = storageAccount.Value.Id;
+        var principalId = userAssignedIdentity.Value.Data.PrincipalId!.Value;
         var blobStorageOwnerRoleDefinitionId = new Azure.Core.ResourceIdentifier(
-            $"/subscriptions/{storageAccount.Value.Id.SubscriptionId}/providers/Microsoft.Authorization/roleDefinitions/b7e6dc6d-f1e8-4753-8033-0f276bb0955b");
+            $"/subscriptions/{scope.SubscriptionId}/providers/Microsoft.Authorization/roleDefinitions/b7e6dc6d-f1e8-4753-8033-0f276bb0955b");
+        var assignmentKey = $"{scope}|{principalId:D}|{blobStorageOwnerRoleDefinitionId}".ToLowerInvariant();
+        var assignmentName = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(assignmentKey)).AsSpan(0, 16));
 
         var roleAssignmentResource = await context.Tools.Azure.Provisioner.Security.RoleAssignmentAsync(
-            storageAccount.Value.Id,
-            new RoleAssignmentCreateOrUpdateContent(blobStorageOwnerRoleDefinitionId, userAssignedIdentity.Value.Data.PrincipalId!.Value),
+            scope,
+            assignmentName,
+            new RoleAssignmentCreateOrUpdateContent(blobStorageOwnerRoleDefinitionId, principalId),
             cancellationToken
         );
 
