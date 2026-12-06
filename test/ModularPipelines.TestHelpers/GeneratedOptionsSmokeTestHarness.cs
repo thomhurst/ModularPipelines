@@ -17,23 +17,18 @@ namespace ModularPipelines.TestHelpers;
 public static class GeneratedOptionsSmokeTestHarness
 {
     /// <summary>
-    /// Validates every concrete <see cref="CommandLineToolOptions"/> type in an assembly.
+    /// Finds each closed <see cref="CommandLineToolOptions"/> type in an assembly.
     /// </summary>
-    /// <param name="assembly">The integration assembly to validate.</param>
-    /// <returns>The number of option types and attributed properties tested.</returns>
-    public static GeneratedOptionsSmokeTestResult ValidateAssembly(Assembly assembly)
+    /// <param name="assembly">The integration assembly to search.</param>
+    /// <returns>The options types to validate, including abstract base types.</returns>
+    public static IReadOnlyList<Type> GetOptionsTypes(Assembly assembly)
     {
         RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
 
-        var results = assembly.GetTypes()
+        return assembly.GetTypes()
             .Where(IsOptionsType)
             .OrderBy(type => type.FullName, StringComparer.Ordinal)
-            .Select(ValidateOptionsType)
-            .ToList();
-
-        return new GeneratedOptionsSmokeTestResult(
-            results.Count,
-            results.Sum(result => result.PropertiesTested));
+            .ToArray();
     }
 
     /// <summary>
