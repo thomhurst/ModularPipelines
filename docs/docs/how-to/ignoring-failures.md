@@ -65,14 +65,17 @@ public class MyModule : Module<CommandResult>
 
 ## Combining with Other Behaviors
 
-Ignoring failures can be combined with other module behaviors:
+In this example, `WithRetry(3)` allows up to four executions: the initial attempt plus up to three retries.
+If the module still fails after retries finish, `WithIgnoreFailuresWhen` checks the final exception
+and ignores the failure only if it is an `HttpRequestException`. See the [retry guide](./retry-policy.md#execution-attempt-number)
+for how attempts are numbered.
 
 ```csharp
 public class ResilientModule : Module<CommandResult>
 {
     protected override void Configure(ModuleConfigurationBuilder module) => module
-        .WithRetry(3)  // Try 3 times first
-        .WithIgnoreFailuresWhen((ctx, ex) => ex is HttpRequestException)  // Then ignore HTTP errors
+        .WithRetry(3)
+        .WithIgnoreFailuresWhen((ctx, ex) => ex is HttpRequestException)
         .WithAlwaysRun(); // Run even if dependencies failed
 }
 ```
