@@ -18,9 +18,12 @@ public class FindProjectsModule : Module<IReadOnlyList<FilePath>>
             ?? throw new InvalidOperationException("Git repository information is unavailable.");
         var gitRoot = repositoryInfo.Root.Path;
 
-        return [.. File.ReadLines(Path.Combine(gitRoot, "PackProjects.txt"))
-            .Select(line => line.Trim())
-            .Where(line => !string.IsNullOrEmpty(line) && !line.StartsWith('#'))
-            .Select(project => new FilePath(Path.Combine(gitRoot, project)))];
+        return
+        [
+            .. File.ReadLines(Path.Combine(gitRoot, "PackProjects.txt"))
+                .Select(line => line.Trim())
+                .Where(line => !string.IsNullOrEmpty(line) && !line.StartsWith('#'))
+                .Select(project => new FilePath(Path.Combine(gitRoot, project))),
+        ];
     }
 }

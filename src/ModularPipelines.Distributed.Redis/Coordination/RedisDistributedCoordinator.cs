@@ -355,8 +355,13 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
             using var result = await _redis.Scripts.ExecuteAsync(
                     ReconcileHeartbeatScript,
                     _scriptKeys,
-                    [_keyExpirationMilliseconds, status.WorkerId.Value, _workerTimeoutMilliseconds,
-                        JsonSerializer.Serialize(status), JsonSerializer.Serialize(tokens)],
+                    [
+                        _keyExpirationMilliseconds,
+                        status.WorkerId.Value,
+                        _workerTimeoutMilliseconds,
+                        JsonSerializer.Serialize(status),
+                        JsonSerializer.Serialize(tokens),
+                    ],
                     cancellationToken)
                 .ConfigureAwait(false);
             return [.. result.Select(static item => item.AsString())];

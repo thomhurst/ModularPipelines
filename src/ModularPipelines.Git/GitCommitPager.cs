@@ -83,11 +83,13 @@ internal static class GitCommitPager
         {
             // An unborn HEAD makes the default log fail. Check all refs as well as HEAD:
             // an invalid revision or an unreadable repository must not become empty history.
-            var repositoryOptions = options is null ? null : options with
-            {
-                AdditionalArguments = options.AdditionalArguments?.Where(argument => argument.IsGlobalOption).ToArray(),
-                RunSettings = null,
-            };
+            var repositoryOptions = options is null
+                ? null
+                : options with
+                {
+                    AdditionalArguments = options.AdditionalArguments?.Where(argument => argument.IsGlobalOption).ToArray(),
+                    RunSettings = null,
+                };
             var revisions = await RunCommandAsync(
                 gitCommandRunner, repositoryOptions, executionOptions,
                 "rev-parse", ["--revs-only", "--all", "HEAD"], cancellationToken).ConfigureAwait(false);

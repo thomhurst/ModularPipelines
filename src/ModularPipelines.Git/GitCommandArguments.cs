@@ -13,11 +13,13 @@ internal static class GitCommandArguments
     private static readonly CommandPartsProvider PartsProvider = new();
 
     public static string[] Build(GitOptions options) =>
-        [.. CommandLineBuilder.BuildArguments(
-            options,
-            PartsProvider.GetRawCommandParts(options),
-            ModelProvider.GetCommandModel(options.GetType()),
-            ArgumentBuilder)];
+        [
+            .. CommandLineBuilder.BuildArguments(
+                options,
+                PartsProvider.GetRawCommandParts(options),
+                ModelProvider.GetCommandModel(options.GetType()),
+                ArgumentBuilder),
+        ];
 
     public static CommandExecutionOptions WithSecrets(
         GitOptions options, CommandExecutionOptions? executionOptions) =>

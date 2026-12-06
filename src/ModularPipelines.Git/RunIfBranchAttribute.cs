@@ -19,7 +19,9 @@ public class RunIfBranchAttribute(string branchName) : RunConditionAttribute(Con
 
     public string BranchName { get; } = branchName;
 
+#pragma warning disable SA1315 // Preserve the public parameter name for named-argument callers.
     public override Task<bool> EvaluateAsync(IPipelineContext pipelineContext, CancellationToken cancellationToken)
+#pragma warning restore SA1315
     {
         return BranchConditionHelper.CheckBranchMatches(
             pipelineContext,

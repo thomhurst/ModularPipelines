@@ -14,7 +14,9 @@ public class SkipIfDependabotAttribute : RunConditionAttribute
 
     public override string ConditionNames => nameof(SkipIfDependabotAttribute);
 
+#pragma warning disable SA1315 // Preserve the public parameter name for named-argument callers.
     public override Task<bool> EvaluateAsync(IPipelineContext pipelineContext, CancellationToken cancellationToken)
+#pragma warning restore SA1315
     {
         var isDependabot = pipelineContext.Services.GetRequiredService<IGitHubEnvironmentVariables>()?.Actor == "dependabot[bot]";
 

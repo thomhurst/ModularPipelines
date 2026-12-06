@@ -178,9 +178,12 @@ internal sealed class DistributedGitHubPipelineFileWriter : IBuildSystemPipeline
             .Select(static runner => runner.Runner)
             .Concat(Enumerable.Repeat(_options.DefaultRunner, _options.ExtraWorkers));
 
-        return [.. new[] { _options.DefaultRunner }
-            .Concat(runners)
-            .Select((runner, index) => new MatrixEntry(index, runner))];
+        return
+        [
+            .. new[] { _options.DefaultRunner }
+                .Concat(runners)
+                .Select((runner, index) => new MatrixEntry(index, runner)),
+        ];
     }
 
     private static IEnumerable<Capability> GetRequiredOperatingSystems(Type moduleType)
@@ -277,8 +280,8 @@ internal sealed class DistributedGitHubPipelineFileWriter : IBuildSystemPipeline
             for (var combination = 0; combination < 1 << keys.Length; combination++)
             {
                 var values = keys
-                    .Select((key, index) => (key, value: (combination & (1 << index)) != 0))
-                    .ToDictionary(static pair => pair.key, static pair => pair.value, ReferenceEqualityComparer.Instance);
+                    .Select((key, index) => (Key: key, Value: (combination & (1 << index)) != 0))
+                    .ToDictionary(static pair => pair.Key, static pair => pair.Value, ReferenceEqualityComparer.Instance);
 
                 // Worker-only conditions may hold on the worker, so they constrain nothing.
                 if (Evaluate(component, atom => !values.TryGetValue(atom.Key, out var value) || value).RequirementOrNone is
@@ -387,17 +390,19 @@ internal sealed class DistributedGitHubPipelineFileWriter : IBuildSystemPipeline
         With = new { DotnetVersion = _options.DotNetVersion },
     };
 
-    private object? CacheNuGetStep() => !_options.CacheNuGet ? null : new
-    {
-        Name = "Cache NuGet",
-        Uses = GitHubActionVersions.Cache,
-        With = new
+    private object? CacheNuGetStep() => !_options.CacheNuGet
+        ? null
+        : new
         {
-            Path = "~/.nuget/packages",
-            Key = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
-            RestoreKeys = "${{ runner.os }}-nuget-",
-        },
-    };
+            Name = "Cache NuGet",
+            Uses = GitHubActionVersions.Cache,
+            With = new
+            {
+                Path = "~/.nuget/packages",
+                Key = "${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}",
+                RestoreKeys = "${{ runner.os }}-nuget-",
+            },
+        };
 
     private string QuotedProjectPath => QuotePosixShellArgument(_options.PipelineProjectPath.OriginalPath.Replace('\\', '/'));
 

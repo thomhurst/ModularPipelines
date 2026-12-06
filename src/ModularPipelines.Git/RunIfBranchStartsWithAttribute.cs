@@ -19,7 +19,9 @@ public class RunIfBranchStartsWithAttribute(string branchNamePrefix) : RunCondit
 
     public string BranchNamePrefix { get; } = branchNamePrefix;
 
+#pragma warning disable SA1315 // Preserve the public parameter name for named-argument callers.
     public override Task<bool> EvaluateAsync(IPipelineContext pipelineContext, CancellationToken cancellationToken)
+#pragma warning restore SA1315
     {
         return BranchConditionHelper.CheckBranchStartsWith(
             pipelineContext,

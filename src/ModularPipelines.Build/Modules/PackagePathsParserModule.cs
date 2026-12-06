@@ -19,11 +19,14 @@ public class PackagePathsParserModule : Module<List<FilePath>>
     {
         var packPackagesModuleResult = await context.GetModule<PackProjectsModule>();
 
-        List<FilePath> packages = [.. packPackagesModuleResult.Value
-            .Select(x => x.StandardOutput)
-            .Select(x => x.Split(PackageCreationSuccessPrefix)[1])
-            .Select(x => x.Split(PackagePathSuffix)[0])
-            .Select(x => new FilePath(x))];
+        List<FilePath> packages =
+        [
+            .. packPackagesModuleResult.Value
+                .Select(x => x.StandardOutput)
+                .Select(x => x.Split(PackageCreationSuccessPrefix)[1])
+                .Select(x => x.Split(PackagePathSuffix)[0])
+                .Select(x => new FilePath(x)),
+        ];
 
         foreach (var package in packages)
         {

@@ -17,17 +17,17 @@ internal class GitHubMarkdownSummaryGenerator(
     private readonly IDependencyGraphExporter _dependencyGraphExporter = dependencyGraphExporter;
     private readonly BuildSystemFileWriter _fileWriter = fileWriter;
 
-    public Task OnPipelineStartAsync(IPipelineContext pipelineContext, CancellationToken cancellationToken)
+    public Task OnPipelineStartAsync(IPipelineContext context, CancellationToken cancellationToken)
     {
         return Task.CompletedTask;
     }
 
     public async Task OnPipelineEndAsync(
-        IPipelineContext pipelineContext,
+        IPipelineContext context,
         PipelineSummary pipelineSummary,
         CancellationToken cancellationToken)
     {
-        var stepSummaryVariable = pipelineContext.Environment.Variables
+        var stepSummaryVariable = context.Environment.Variables
             .Get("GITHUB_STEP_SUMMARY");
         if (string.IsNullOrEmpty(stepSummaryVariable))
         {
