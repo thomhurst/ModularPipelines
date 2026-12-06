@@ -133,6 +133,12 @@ public class PodmanGlobalOptionsTests
         await Assert.That(run.Options.Single(option => option.SwitchName == "--pids-limit").Description).DoesNotContain("(default");
     }
 
+    internal static async Task<CliCommandDefinition> ParseScannerHelp(string verb)
+    {
+        var help = Fixture(verb.Replace(' ', '-') + "-help");
+        return (await new TestScraper().Parse(help, ["podman", .. verb.Split(' ')]))!;
+    }
+
     private static string Fixture(string name) => File.ReadAllText(
         Path.Combine(AppContext.BaseDirectory, "Fixtures", "Podman", "6.1.3", name + ".txt"));
 
@@ -141,6 +147,9 @@ public class PodmanGlobalOptionsTests
         NullLogger<PodmanCliScraper>.Instance)
     {
         protected override string? ComposeProviderPath => "fixture-compose";
+
+        public Task<CliCommandDefinition?> Parse(string help, string[] commandPath) => ParseCommandAsync(commandPath, help,
+            ParseUsageSynopsis(commandPath, help), CancellationToken.None);
 
         public IReadOnlyList<CliOptionDefinition> Globals(string help) => ParseGlobalOptions(help);
 
