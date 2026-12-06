@@ -64,13 +64,34 @@ public class GlobalOptionsTests : TestBase
     }
 
     [Test]
-    public async Task Commands_Inherit_Nine_Public_Settings_Without_Promoting_Local_Flags()
+    public async Task Inspect_Inherits_Global_Settings_And_Keeps_Local_Flags()
     {
-        await Assert.That(typeof(SkopeoOptions).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .Count().IsEqualTo(9);
-        await Assert.That(typeof(SkopeoInspectOptions).GetProperty(nameof(SkopeoOptions.RegistriesD))!.DeclaringType)
-            .IsEqualTo(typeof(SkopeoOptions));
-        await Assert.That(typeof(SkopeoOptions).GetProperty("Creds")).IsNull();
-        await Assert.That(typeof(SkopeoOptions).GetProperty("Authfile")).IsNull();
+        var commandType = typeof(SkopeoInspectOptions);
+        string[] inheritedProperties =
+        [
+            nameof(SkopeoOptions.CommandTimeout),
+            nameof(SkopeoOptions.Debug),
+            nameof(SkopeoOptions.InsecurePolicy),
+            nameof(SkopeoOptions.OverrideArch),
+            nameof(SkopeoOptions.OverrideOs),
+            nameof(SkopeoOptions.OverrideVariant),
+            nameof(SkopeoOptions.Policy),
+            nameof(SkopeoOptions.RegistriesD),
+            nameof(SkopeoOptions.Tmpdir),
+        ];
+
+        foreach (var property in inheritedProperties)
+        {
+            await Assert.That(commandType.GetProperty(property)?.DeclaringType)
+                .IsEqualTo(typeof(SkopeoOptions)).Because($"{property} should be inherited by skopeo inspect");
+        }
+
+        foreach (var property in new[] { nameof(SkopeoInspectOptions.Creds), nameof(SkopeoInspectOptions.Authfile) })
+        {
+            await Assert.That(commandType.GetProperty(property)?.DeclaringType)
+                .IsEqualTo(commandType).Because($"{property} should be local to skopeo inspect");
+            await Assert.That(typeof(SkopeoOptions).GetProperty(property)).IsNull()
+                .Because($"{property} should be absent from the global options");
+        }
     }
 }
