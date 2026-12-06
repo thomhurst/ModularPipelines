@@ -4,7 +4,15 @@ title: Console Progress
 
 # Console Progress
 
-If you are using an interactive terminal, then a progress dialog will be displayed to you. This will attempt to show you estimated remaining time, and the current progress of all executing modules.
+Modular Pipelines shows a progress dialog by default when the host console is interactive.
+The dialog shows the progress of running modules and estimates the remaining time.
+
+To hide the dialog even in an interactive terminal, set `Console.ShowProgress` to `false`.
+Module log capture and grouping stay active.
+
+```csharp
+builder.ConfigureConsole(console => console with { ShowProgress = false });
+```
 
 ![image](https://github.com/thomhurst/ModularPipelines/assets/30480171/7d85af1e-abfd-40c4-8ef6-5df06baa88d6)
 

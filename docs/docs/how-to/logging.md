@@ -34,9 +34,10 @@ context.Summary.Success("Deploy", "Deployed to production");
 
 Entries appear in a **Summary** section of the final results output, grouped by category, with registered secrets masked. They are also written to every other configured logging provider (for example file or telemetry sinks) at the end of the run. If results are not printed (for example `Console.PrintResults` is `false`), the entries are written to the console logger instead.
 
-## Interfering with Console Progress 
-If you have an interactive terminal, then a progress dialog will be displayed, and constantly updated with the progress of all your modules.
-Module output is buffered while this display is active so it does not overwrite the progress dialog.
+## Interfering with Console Progress
+The progress dialog is enabled by default in an interactive terminal. Set `Console.ShowProgress` to `false` to hide it.
+Module output is buffered while the dialog is active so it does not overwrite the display.
+Capture and grouping stay active even when the dialog is disabled. See [Console Progress](console-progress.md) for the configuration example.
 
 ## Analyzers
 Modular Pipelines analyzers allow direct `System.Console` output in modules and
