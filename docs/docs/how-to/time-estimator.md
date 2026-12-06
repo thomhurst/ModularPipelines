@@ -15,7 +15,8 @@ uses a two-minute estimate. Missing sub-module entries are omitted from the stor
 
 If a provider exception reaches the framework's estimate wrapper, it logs a warning. A failed
 module lookup uses the same two-minute fallback, and a failed sub-module lookup returns no stored
-estimates. A failed save leaves the duration unrecorded and does not affect the module's outcome.
+estimates. After a failed save, the duration may be missing from storage, but the module's
+outcome is unaffected.
 The default provider writes to a temporary file and replaces the entry atomically, so concurrent
 pipelines never read a partially written value.
 
