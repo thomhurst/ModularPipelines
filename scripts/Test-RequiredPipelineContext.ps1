@@ -218,26 +218,24 @@ foreach ($requiredText in @(
     }
 }
 
-# Drafts are reviewed before CI: every job depends on fast-fail, so gating it skips the
-# workflow before any build runner starts, and readiness starts the run.
+# Drafts are reviewed before CI: both entry jobs skip drafts before allocating a runner.
 $pullRequestTrigger = [regex]::Match($workflow, '(?ms)^  pull_request:.*?(?=^  [a-z_]+:)').Value
 if (-not $pullRequestTrigger.Contains(
         'types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]',
         [StringComparison]::Ordinal)) {
     throw 'Pull request CI must start when a draft becomes ready and cancel when it returns to draft.'
 }
-$fastFailJob = [regex]::Match(
-    $workflow,
-    '(?ms)^  fast-fail:.*?(?=^  [a-z0-9-]+:)').Value
-if (-not $fastFailJob.Contains(
-        "if: github.event_name != 'pull_request' || github.event.pull_request.draft == false",
-        [StringComparison]::Ordinal)) {
-    throw 'Fast fail must skip draft pull requests before allocating a runner.'
-}
 $jobsSection = $workflow.Substring([regex]::Match($workflow, '(?m)^jobs:').Index)
+$fastFailJob = [regex]::Match($jobsSection, '(?ms)^  fast-fail:.*?(?=^  [a-z0-9-]+:)').Value
+$entryJobGuard = "if: github.event_name != 'pull_request' || github.event.pull_request.draft == false"
 foreach ($job in [regex]::Matches($jobsSection, '(?ms)^  ([a-z0-9-]+):\r?\n(.*?)(?=^  [a-z0-9-]+:|\z)')) {
     $name = $job.Groups[1].Value
-    if ($name -eq 'fast-fail') { continue }
+    if ($name -in @('prepare-release', 'fast-fail')) {
+        if ($job.Groups[2].Value -cnotmatch ('(?m)^    ' + [regex]::Escape($entryJobGuard) + '\r?$')) {
+            throw "Job '$name' must run for every event except draft pull requests."
+        }
+        continue
+    }
     if ($job.Groups[2].Value -notmatch '(?m)^    needs: \[?[^\]\r\n]*\b(fast-fail|required-pipeline)\b') {
         throw "Job '$name' must depend on fast-fail (directly or through required-pipeline) so drafts skip it."
     }
