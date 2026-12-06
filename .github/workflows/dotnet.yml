@@ -84,6 +84,15 @@ jobs:
           fi
           echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "Release version: ${RELEASE_TAG#v}"
+      - name: Classify prerelease
+        if: github.event_name == 'release' && contains(steps.release.outputs.version, '-')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F prerelease=true -f make_latest=false > /dev/null
       - name: Name release after its tag
         if: github.event_name == 'release'
         continue-on-error: true
@@ -99,11 +108,7 @@ jobs:
           body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.body // ""')
           # Only the generated "**Full Changelog**: .../compare/A...B" line; other links stay as written.
           body=$(printf '%s' "$body" | sed -E "/^\*\*Full Changelog\*\*: /s#(/compare/[^ )]+)\.\.\.[^ )]+#\1...$RELEASE_TAG#")
-          arguments=(-f name="$VERSION" -f body="$body")
-          if [[ "$VERSION" == *-* ]]; then
-            arguments+=(-F prerelease=true -f make_latest=false)
-          fi
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" "${arguments[@]}" > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -f name="$VERSION" -f body="$body" > /dev/null
 
   fast-fail:
     name: Fast fail

@@ -96,6 +96,8 @@ test('the draft workflow owns a marked draft for main', () => {
   assert.match(draftWorkflow, /push:\r?\n {4}branches: \["main"\]/);
   assert.match(draftWorkflow, /permissions: \{\}/);
   assert.match(draftWorkflow, /contents: write/);
+  assert.match(draftWorkflow, /^ {2}group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.ref \}\}$/m,
+    'A dispatch from another ref must not cancel a main refresh');
   assert.match(draftWorkflow, /^ {4}if: github.ref == 'refs\/heads\/main'$/m, 'A dispatch from another branch must not move the draft');
   assert.match(draftWorkflow, /Keep the marker/, 'Document that the marker must stay');
   assert.doesNotMatch(stepScript(draftWorkflow, 'Update draft release'), /\$\{\{/, 'Pass expressions through env');
@@ -322,7 +324,21 @@ for (const [target, allowed] of [['b'.repeat(40), false], ['main', true], [sha, 
   });
 }
 
-for (const [tag, prerelease] of [['v4.1.0', false], ['v4.1.0-rc.1', true]]) {
+test('prerelease classification must succeed before validation', () => {
+  const script = stepScript(dotnetWorkflow, 'Classify prerelease');
+  const env = { RELEASE_ID: '42' };
+  const success = run(script, { env });
+  assert.equal(success.status, 0, success.stderr + success.stdout);
+  assert.equal(success.calls.length, 1);
+  assert.deepEqual(success.calls[0].slice(0, 4), ['api', '-X', 'PATCH', 'repos/o/r/releases/42']);
+  assert.equal(field(success.calls[0], 'prerelease'), 'true');
+  assert.equal(field(success.calls[0], 'make_latest'), 'false');
+
+  const failure = run(script, { env: { ...env, FAIL_MATCH: 'releases/42' } });
+  assert.notEqual(failure.status, 0);
+});
+
+for (const tag of ['v4.1.0', 'v4.1.0-rc.1']) {
   test(`release ${tag} is renamed after its edited tag`, () => {
     const body = `## Changes\n* Compare https://github.com/o/r/compare/v3.0.0...v3.1.0 for context\n\n`
       + `**Full Changelog**: https://github.com/o/r/compare/v4.0.0...v4.0.29\n\n${marker}`;
@@ -334,8 +350,8 @@ for (const [tag, prerelease] of [['v4.1.0', false], ['v4.1.0-rc.1', true]]) {
     assert.deepEqual(patch.slice(0, 4), ['api', '-X', 'PATCH', 'repos/o/r/releases/42']);
     assert.equal(field(patch, 'name'), tag.slice(1));
     assert.equal(field(patch, 'body'), body.replace('v4.0.0...v4.0.29', `v4.0.0...${tag}`));
-    assert.equal(field(patch, 'prerelease') === 'true', prerelease);
-    assert.equal(field(patch, 'make_latest') === 'false', prerelease);
+    assert.equal(field(patch, 'prerelease'), undefined);
+    assert.equal(field(patch, 'make_latest'), undefined);
   });
 }
 
@@ -343,17 +359,17 @@ test('release metadata is updated before build and package validation', () => {
   const job = dotnetWorkflow.match(/^ {2}prepare-release:\r?\n([\s\S]*?)(?=^ {2}fast-fail:)/m)?.[1];
   assert.ok(job);
   assert.doesNotMatch(job, /^ {4}(needs|environment):/m);
-  assert.match(job, /- name: Verify release[\s\S]*- name: Name release after its tag/);
+  assert.match(job, /- name: Verify release[\s\S]*- name: Classify prerelease[\s\S]*- name: Name release after its tag/);
+  assert.match(job, /- name: Classify prerelease\r?\n +if: github.event_name == 'release' && contains\(steps.release.outputs.version, '-'\)\r?\n +shell: bash/);
+  assert.match(job, /- name: Name release after its tag\r?\n +if: github.event_name == 'release'\r?\n +continue-on-error: true/);
   assert.match(dotnetWorkflow, /^ {2}fast-fail:\r?\n[\s\S]*?^ {4}needs: prepare-release$/m);
-  const steps = [...job.matchAll(/^ {6}- [^\r\n]+\r?\n([^\r\n]+)/gm)];
-  assert.equal(steps.length, 3);
-  for (const [, condition] of steps) {
-    assert.equal(condition, "        if: github.event_name == 'release'");
-  }
+  const conditions = [...job.matchAll(/^ {6}- [^\r\n]+\r?\n {8}if: ([^\r\n]+)/gm)].map(match => match[1]);
+  assert.equal(conditions.length, [...job.matchAll(/^ {6}- /gm)].length);
+  assert.ok(conditions.every(condition => condition.startsWith("github.event_name == 'release'")));
 });
 
 test('release metadata reaches scripts only through env', () => {
-  for (const name of ['Verify release', 'Name release after its tag']) {
+  for (const name of ['Verify release', 'Classify prerelease', 'Name release after its tag']) {
     assert.doesNotMatch(stepScript(dotnetWorkflow, name), /\$\{\{/, name);
   }
 });

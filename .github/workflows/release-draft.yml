@@ -23,9 +23,9 @@ on:
 
 permissions: {}
 
-# Only the newest commit's draft matters.
+# Only runs on the same ref can cancel one another.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
