@@ -85,15 +85,19 @@ exit $LASTEXITCODE
             $fixture.view.statusCheckRollup[0].status = 'IN_PROGRESS'
             $fixture.view.statusCheckRollup[0].conclusion = $null
         } },
-        @{ Name = 'absent head check and wrong PR dispatch'; AllowsMerge = $true; Change = {
+        @{ Name = 'absent head check and wrong PR dispatch'; Allows = $false; Change = {
             . $missingHeadCheck
             $fixture.recoveryRuns[0].display_title = 'Claude review #124'
         } },
-        @{ Name = 'absent head check and failed dispatch'; AllowsMerge = $true; Change = {
+        @{ Name = 'absent head check and failed dispatch'; Allows = $false; Change = {
             . $missingHeadCheck
             $fixture.recoveryRuns[0].conclusion = 'failure'
         } },
-        @{ Name = 'absent head check and no workflow review'; AllowsMerge = $true; Change = {
+        @{ Name = 'absent head check and pending dispatch'; Allows = $false; Change = {
+            . $missingHeadCheck
+            $fixture.recoveryRuns[0].status = 'in_progress'
+        } },
+        @{ Name = 'absent head check and no workflow review'; Allows = $false; Change = {
             . $missingHeadCheck
             $fixture.reviews = @()
         } },
@@ -163,7 +167,7 @@ exit $LASTEXITCODE
             $output = & pwsh -NoProfile -File $harnessPath -GateScript $scriptPath -FixturePath $fixturePath `
                 -ForAutoMerge:$autoMerge 2>&1
             $exitCode = $LASTEXITCODE
-            $allows = $case.Allows -or ($autoMerge -and $case.AllowsAutoMerge) -or (-not $autoMerge -and $case.AllowsMerge)
+            $allows = $case.Allows -or ($autoMerge -and $case.AllowsAutoMerge)
             $expectedExit = if ($allows) { 0 } else { 1 }
             if ($exitCode -ne $expectedExit) {
                 throw "$($case.Name) (auto-merge=$autoMerge): expected exit $expectedExit, got ${exitCode}: $($output -join '`n')"

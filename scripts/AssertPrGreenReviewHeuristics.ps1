@@ -482,7 +482,7 @@ function Get-CheckGateFailures {
     $bad
 }
 
-# Auto-merge requires an exact-head CLEAR review from the trusted publisher.
+# Both merge modes require an exact-head CLEAR review from the trusted publisher.
 function Test-CurrentHeadClaudeClear {
     [CmdletBinding()]
     param(

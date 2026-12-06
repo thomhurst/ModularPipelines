@@ -12,6 +12,7 @@
 #     or a trusted exact-head Claude recovery replaced
 #   - no current-head top-level review has actionable finding headings, unless
 #     the trusted review workflow posts an exact-head CLEAR verdict
+#   - a trusted CLEAR Claude Code Review verdict for the current head
 #   - no unresolved review threads
 #
 # -ForAutoMerge mode is the gate for arming native auto-merge (Enable-AutoMerge.ps1).
@@ -138,7 +139,6 @@ $actionableReviews = @()
 $workflowRuns = $null
 $workflowChecks = @()
 $reviewChecks = @($checks)
-$needsReviewRecovery = @($checks | Where-Object { $_.name -eq 'claude-review' -and $_.conclusion -eq 'CANCELLED' }).Count -gt 0
 foreach ($review in $latestReviews) {
     if ($review.state -ne 'COMMENTED') { continue }
     if (Test-StaleBotReviewCanBeIgnored -Review $review -HeadCommitCommittedAt $headCommittedAt -Checks $checks) {
@@ -149,8 +149,7 @@ foreach ($review in $latestReviews) {
     $reason = Get-ActionableReviewBodyReason -Body $body
     # Dispatch and pull_request_target checks can belong to the base ref.
     # Fetch its actual workflow jobs before deciding whether its verdict is trusted.
-    # Auto-merge and cancelled-check recovery also need provenance for clean reviews.
-    if (($reason -or $needsReviewRecovery -or $ForAutoMerge) -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
+    if ($review.author.login -match '^github-actions(?:\[bot\])?$' -and
         [string]$review.commit.oid -eq [string]$view.headRefOid -and
         -not (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
         try {
@@ -203,7 +202,7 @@ $checks = @(Restore-RecoveredReviewChecks -Checks $checks -Runs $runs -Reviews $
         -WorkflowChecks $workflowChecks -HeadSha $view.headRefOid)
 # Dispatch jobs report against the default branch. Accept their review check
 # when the PR rollup has none, while still evaluating every check it does have.
-if ($ForAutoMerge -and -not @($checks | Where-Object { $_.name -eq 'claude-review' })) {
+if (-not @($checks | Where-Object { $_.name -eq 'claude-review' })) {
     foreach ($workflowCheck in $workflowChecks) {
         if (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks @($workflowCheck)) {
             $checks += $workflowCheck
@@ -216,9 +215,8 @@ if ($bad.Count -gt 0) {
     Deny ("checks not green: " + ($bad -join '; '))
 }
 
-# Arming hands the merge to GitHub, which cannot read review bodies. Require the
-# current head's own CLEAR verdict; readiness does not re-run the review.
-if ($ForAutoMerge -and -not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks $checks)) {
+# Both merge modes require a trusted CLEAR verdict for the current head.
+if (-not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks $checks)) {
     Deny "no CLEAR Claude Code Review verdict for head $($view.headRefOid); dispatch claude-code-review.yml with pr_number=$Pr if the review run failed"
 }
 
