@@ -62,10 +62,15 @@ public class MyModule : Module<string>
 }
 ```
 
-`OnBeforeExecuteAsync` runs once before the first execution attempt.
-`OnAfterExecuteAsync` runs once after the final attempt and can return a replacement result;
-return `null` to retain the original result. `OnFailedAsync` runs before
-`OnAfterExecuteAsync` when execution fails.
+`OnBeforeExecuteAsync` runs once before the first execution attempt. If it throws, the module
+skips `ExecuteAsync` and `OnAfterExecuteAsync`. The framework calls `OnFailedAsync` with the
+setup exception, then notifies the failure event handlers. If setup acquires resources before
+a later step throws, release them in a `catch` block inside `OnBeforeExecuteAsync`, then
+rethrow the setup exception.
+
+After the final execution attempt, `OnAfterExecuteAsync` runs once and can return a replacement
+result. Return `null` to retain the original result. If the final attempt fails, the framework
+calls `OnFailedAsync` before `OnAfterExecuteAsync`.
 
 ## Attribute event handlers
 
@@ -160,7 +165,7 @@ The order for a successful module is:
 8. Global `OnModuleEndAsync`
 9. Attribute `IModuleEndHandler`
 
-For a failed execution, the completion portion is:
+When the final execution attempt fails, the completion portion is:
 
 1. Module `OnFailedAsync`
 2. Module `OnAfterExecuteAsync`
