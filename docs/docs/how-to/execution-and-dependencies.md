@@ -54,8 +54,10 @@ dotnet run -- --graph json dependency-graph.json
 
 The path is optional. The defaults are `dependency-graph.mmd`, `dependency-graph.dot`,
 and `dependency-graph.json`. Graph nodes include the module category, estimated duration,
-and skip status. Conditions that require runtime results or asynchronous work are shown as
-unresolved. Edges point from each dependency to the module that depends on it.
+and skip status. When the available information cannot settle a skip decision, the graph
+shows the status as unresolved. See [Planning-safe conditions](run-conditions.md#planning-safe-conditions)
+for which conditions graph export can evaluate. Edges point from each dependency to the module
+that depends on it.
 
 Paths containing a directory separator can include `=` directly. For an ambiguous filename
 containing `=`, use the explicit path option so it is not treated as host configuration:

@@ -129,15 +129,21 @@ blocking work, and remote I/O. Unmarked typed conditions stay unresolved until e
 marker applies to dependency selectors derived from `DependsOnBaseAttribute` and to module registration
 handlers.
 
-Fluent delegates passed to `WithSkipWhen` or `WithSkipWhenAll` are different: planning can invoke them
-without an `IPlanningSafe` marker, including asynchronous delegates. Do not put execution-only HTTP,
-Git, or other remote checks in these delegates; use an unmarked `IRunCondition` with `WithRunIf` or
-`WithSkipIf` instead. A dry-run does not prevent I/O performed by a delegate.
+`PlanAsync()` and `--dry-run` can invoke fluent delegates passed to `WithSkipWhen` or
+`WithSkipWhenAll`, including asynchronous delegates, without an `IPlanningSafe` marker.
+Keep execution-only HTTP, Git, or other remote checks in an unmarked `IRunCondition` registered
+with `WithRunIf` or `WithSkipIf`. A dry-run does not prevent I/O performed by a delegate.
 
 Not every delegate runs on every plan. Module selection and earlier skip decisions can bypass it,
 and composed conditions short-circuit. If a delegate accesses an unavailable module result, that
 condition remains unresolved; another condition can still determine the skip decision. Work performed
 before that access can still run. Keep delegates side-effect-free and safe to evaluate more than once.
+
+[Dependency graph export](execution-and-dependencies.md#exporting-the-dependency-graph) can
+evaluate synchronous fluent skip delegates and leaves asynchronous fluent skip delegates uninvoked.
+If an asynchronous delegate could still affect the outcome, the graph reports the skip status as
+unresolved (`"skipped": null` in JSON). A filter or another condition can still determine that
+the module is skipped.
 
 ## Built-in conditions
 
