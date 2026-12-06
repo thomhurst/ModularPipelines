@@ -61,7 +61,7 @@ public record GcloudWorkspaceAddOnsDeploymentsCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DeploymentFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DeploymentObject) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DeploymentFile) || !string.IsNullOrWhiteSpace(DeploymentObject)) || (DeploymentFile is not null ? 1 : 0) + (DeploymentObject is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DeploymentFile or DeploymentObject must be specified.", [nameof(DeploymentFile), nameof(DeploymentObject)]);
         }

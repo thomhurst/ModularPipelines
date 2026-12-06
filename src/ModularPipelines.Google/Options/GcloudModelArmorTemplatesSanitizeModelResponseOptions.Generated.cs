@@ -79,15 +79,15 @@ public record GcloudModelArmorTemplatesSanitizeModelResponseOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ModelResponseDataText) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) ? 1 : 0) > 1)
+        if ((ModelResponseDataText is not null ? 1 : 0) + ((ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) ? 1 : 0) > 1 || ((ModelResponseDataText is not null || ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && !(!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType))))
         {
             yield return new ValidationResult("At most one of ModelResponseDataText or (ModelResponseDataByteItemFromFile or ModelResponseDataByteItemType) may be specified.", [nameof(ModelResponseDataText), nameof(ModelResponseDataByteItemFromFile), nameof(ModelResponseDataByteItemType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!(!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile))))
+        if ((ModelResponseDataText is not null || ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (!(!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile))))
         {
             yield return new ValidationResult("ModelResponseDataByteItemFromFile must be specified when other arguments in this group are specified.", [nameof(ModelResponseDataByteItemFromFile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)) && (!(!string.IsNullOrWhiteSpace(ModelResponseDataByteItemType))))
+        if ((ModelResponseDataText is not null || ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (!(!string.IsNullOrWhiteSpace(ModelResponseDataByteItemType))))
         {
             yield return new ValidationResult("ModelResponseDataByteItemType must be specified when other arguments in this group are specified.", [nameof(ModelResponseDataByteItemType)]);
         }

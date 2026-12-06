@@ -90,7 +90,7 @@ public record GcloudSourceReposUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At least one of MessageFormat, ServiceAccount, TopicProject, AddTopic, RemoveTopic, or UpdateTopic must be specified.", [nameof(MessageFormat), nameof(ServiceAccount), nameof(TopicProject), nameof(AddTopic), nameof(RemoveTopic), nameof(UpdateTopic)]);
         }
-        if (((object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)) && (((!string.IsNullOrWhiteSpace(AddTopic)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(RemoveTopic)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(UpdateTopic)) ? 1 : 0) > 1))
+        if (((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (((AddTopic is not null) ? 1 : 0) + ((RemoveTopic is not null) ? 1 : 0) + ((UpdateTopic is not null) ? 1 : 0) > 1 || ((AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && !(!string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))))
         {
             yield return new ValidationResult("At most one of (AddTopic), (RemoveTopic), or (UpdateTopic) may be specified.", [nameof(AddTopic), nameof(RemoveTopic), nameof(UpdateTopic)]);
         }

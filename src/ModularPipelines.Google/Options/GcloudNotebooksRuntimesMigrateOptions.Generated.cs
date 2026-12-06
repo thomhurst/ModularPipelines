@@ -91,7 +91,7 @@ public record GcloudNotebooksRuntimesMigrateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetRegion)) && (!(!string.IsNullOrWhiteSpace(Subnet))))
+        if ((Subnet is not null || SubnetRegion is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("Subnet must be specified when other arguments in this group are specified.", [nameof(Subnet)]);
         }

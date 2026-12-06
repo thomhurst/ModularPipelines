@@ -80,7 +80,7 @@ public record GcloudPubsubLiteSubscriptionsSeekOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(EventTime) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PublishTime) ? 1 : 0) + ((object?)StartingOffset is not null ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(EventTime) || !string.IsNullOrWhiteSpace(PublishTime) || (object?)StartingOffset is not null) || (EventTime is not null ? 1 : 0) + (PublishTime is not null ? 1 : 0) + ((object?)StartingOffset is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of EventTime, PublishTime, or StartingOffset must be specified.", [nameof(EventTime), nameof(PublishTime), nameof(StartingOffset)]);
         }

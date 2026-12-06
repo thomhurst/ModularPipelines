@@ -182,11 +182,11 @@ public record GcloudDataprocBatchesSubmitSparkOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Class) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Jar) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)) || (Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Class or Jar must be specified.", [nameof(Class), nameof(Jar)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Network) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Subnet) ? 1 : 0) > 1)
+        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1 || ((Network is not null || Subnet is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("At most one of Network or Subnet may be specified.", [nameof(Network), nameof(Subnet)]);
         }

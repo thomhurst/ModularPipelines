@@ -145,7 +145,7 @@ public record GcloudWorkbenchInstancesUpdateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag)) && (!(!string.IsNullOrWhiteSpace(ContainerRepository))))
+        if ((ContainerRepository is not null || ContainerTag is not null) && (!(!string.IsNullOrWhiteSpace(ContainerRepository))))
         {
             yield return new ValidationResult("ContainerRepository must be specified when other arguments in this group are specified.", [nameof(ContainerRepository)]);
         }

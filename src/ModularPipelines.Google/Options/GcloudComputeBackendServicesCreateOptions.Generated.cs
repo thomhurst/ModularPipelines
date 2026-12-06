@@ -730,19 +730,19 @@ public record GcloudComputeBackendServicesCreateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of CustomMetrics or CustomMetricsFile may be specified.", [nameof(CustomMetrics), nameof(CustomMetricsFile)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalHealthChecks == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HealthChecksRegion) ? 1 : 0) > 1)
+        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1 || ((GlobalHealthChecks == true || HealthChecksRegion is not null) && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion))))
         {
             yield return new ValidationResult("At most one of GlobalHealthChecks or HealthChecksRegion may be specified.", [nameof(GlobalHealthChecks), nameof(HealthChecksRegion)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Identity) ? 1 : 0) + (!string.IsNullOrWhiteSpace(TlsSettings) ? 1 : 0) > 1)
+        if ((Identity is not null ? 1 : 0) + (TlsSettings is not null ? 1 : 0) > 1 || ((Identity is not null || TlsSettings is not null) && !(!string.IsNullOrWhiteSpace(Identity) || !string.IsNullOrWhiteSpace(TlsSettings))))
         {
             yield return new ValidationResult("At most one of Identity or TlsSettings may be specified.", [nameof(Identity), nameof(TlsSettings)]);
         }
-        if ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NetworkEndpointGroupZone) ? 1 : 0) > 1)
+        if ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (NetworkEndpointGroupRegion is not null ? 1 : 0) + (NetworkEndpointGroupZone is not null ? 1 : 0) > 1 || ((GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone))))
         {
             yield return new ValidationResult("At most one of GlobalNetworkEndpointGroup, NetworkEndpointGroupRegion, or NetworkEndpointGroupZone may be specified.", [nameof(GlobalNetworkEndpointGroup), nameof(NetworkEndpointGroupRegion), nameof(NetworkEndpointGroupZone)]);
         }

@@ -44,7 +44,7 @@ public record GcloudContainerHubIdentityServiceDeleteOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Membership) || !string.IsNullOrWhiteSpace(Location)) && (!(!string.IsNullOrWhiteSpace(Membership))))
+        if ((Membership is not null || Location is not null) && (!(!string.IsNullOrWhiteSpace(Membership))))
         {
             yield return new ValidationResult("Membership must be specified when other arguments in this group are specified.", [nameof(Membership)]);
         }

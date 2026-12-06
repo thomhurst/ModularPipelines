@@ -90,7 +90,7 @@ public record GcloudFilestoreInstancesSnapshotsCreateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InstanceLocation) ? 1 : 0) + (!string.IsNullOrWhiteSpace(InstanceRegion) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(InstanceLocation) || !string.IsNullOrWhiteSpace(InstanceRegion)) || (InstanceLocation is not null ? 1 : 0) + (InstanceRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of InstanceLocation or InstanceRegion must be specified.", [nameof(InstanceLocation), nameof(InstanceRegion)]);
         }

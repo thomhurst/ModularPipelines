@@ -73,15 +73,15 @@ public record GcloudLoggingMetricsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) || (ConfigFromFile is not null ? 1 : 0) + ((Description is not null || LogFilter is not null || BucketName is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConfigFromFile or (Description, LogFilter, or BucketName) must be specified.", [nameof(ConfigFromFile), nameof(Description), nameof(LogFilter), nameof(BucketName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!(!string.IsNullOrWhiteSpace(Description))))
+        if ((ConfigFromFile is not null || Description is not null || LogFilter is not null || BucketName is not null) && (Description is not null || LogFilter is not null || BucketName is not null) && (Description is not null || LogFilter is not null || BucketName is not null) && (!(!string.IsNullOrWhiteSpace(Description))))
         {
             yield return new ValidationResult("Description must be specified when other arguments in this group are specified.", [nameof(Description)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(BucketName)) && (!(!string.IsNullOrWhiteSpace(LogFilter))))
+        if ((ConfigFromFile is not null || Description is not null || LogFilter is not null || BucketName is not null) && (Description is not null || LogFilter is not null || BucketName is not null) && (Description is not null || LogFilter is not null || BucketName is not null) && (!(!string.IsNullOrWhiteSpace(LogFilter))))
         {
             yield return new ValidationResult("LogFilter must be specified when other arguments in this group are specified.", [nameof(LogFilter)]);
         }

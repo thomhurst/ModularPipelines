@@ -78,7 +78,7 @@ public record GcloudFirestoreDatabasesRestoreOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(EncryptionType) || !string.IsNullOrWhiteSpace(KmsKeyName)) && (!(!string.IsNullOrWhiteSpace(EncryptionType))))
+        if ((EncryptionType is not null || KmsKeyName is not null) && (!(!string.IsNullOrWhiteSpace(EncryptionType))))
         {
             yield return new ValidationResult("EncryptionType must be specified when other arguments in this group are specified.", [nameof(EncryptionType)]);
         }

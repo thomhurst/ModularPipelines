@@ -103,11 +103,11 @@ public record GcloudMonitoringPoliciesConditionsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)TriggerCount is not null ? 1 : 0) + (!string.IsNullOrWhiteSpace(TriggerPercent) ? 1 : 0) > 1)
+        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1 || (((object?)TriggerCount is not null || TriggerPercent is not null) && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent))))
         {
             yield return new ValidationResult("At most one of TriggerCount or TriggerPercent may be specified.", [nameof(TriggerCount), nameof(TriggerPercent)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Condition) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ConditionFromFile) ? 1 : 0) > 1)
+        if ((Condition is not null ? 1 : 0) + (ConditionFromFile is not null ? 1 : 0) > 1 || ((Condition is not null || ConditionFromFile is not null) && !(!string.IsNullOrWhiteSpace(Condition) || !string.IsNullOrWhiteSpace(ConditionFromFile))))
         {
             yield return new ValidationResult("At most one of Condition or ConditionFromFile may be specified.", [nameof(Condition), nameof(ConditionFromFile)]);
         }

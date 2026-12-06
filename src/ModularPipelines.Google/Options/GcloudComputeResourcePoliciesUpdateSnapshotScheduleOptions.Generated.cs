@@ -110,15 +110,15 @@ public record GcloudComputeResourcePoliciesUpdateSnapshotScheduleOptions : Gclou
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(WeeklyScheduleFromFile)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) ? 1 : 0) > 1)
+        if (((WeeklyScheduleFromFile is not null) ? 1 : 0) + ((StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) ? 1 : 0) > 1 || ((WeeklyScheduleFromFile is not null || StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) && !(!string.IsNullOrWhiteSpace(WeeklyScheduleFromFile) || !string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null)))
         {
             yield return new ValidationResult("At most one of (WeeklyScheduleFromFile) or (StartTime, DailySchedule, HourlySchedule, or WeeklySchedule) may be specified.", [nameof(WeeklyScheduleFromFile), nameof(StartTime), nameof(DailySchedule), nameof(HourlySchedule), nameof(WeeklySchedule)]);
         }
-        if ((!string.IsNullOrWhiteSpace(WeeklyScheduleFromFile) || !string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) && (!string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) && (!(!string.IsNullOrWhiteSpace(StartTime))))
+        if ((WeeklyScheduleFromFile is not null || StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) && (StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) && (!(!string.IsNullOrWhiteSpace(StartTime))))
         {
             yield return new ValidationResult("StartTime must be specified when other arguments in this group are specified.", [nameof(StartTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(WeeklyScheduleFromFile) || !string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) && (!string.IsNullOrWhiteSpace(StartTime) || DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) && ((DailySchedule == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HourlySchedule) ? 1 : 0) + ((object?)WeeklySchedule is not null ? 1 : 0) != 1))
+        if ((WeeklyScheduleFromFile is not null || StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) && (StartTime is not null || DailySchedule == true || HourlySchedule is not null || (object?)WeeklySchedule is not null) && (!(DailySchedule == true || !string.IsNullOrWhiteSpace(HourlySchedule) || (object?)WeeklySchedule is not null) || (DailySchedule == true ? 1 : 0) + (HourlySchedule is not null ? 1 : 0) + ((object?)WeeklySchedule is not null ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of DailySchedule, HourlySchedule, or WeeklySchedule must be specified.", [nameof(DailySchedule), nameof(HourlySchedule), nameof(WeeklySchedule)]);
         }

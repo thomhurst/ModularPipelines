@@ -79,11 +79,11 @@ public record GcloudComputeUrlMapsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DefaultBackendBucket) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DefaultService) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DefaultBackendBucket) || !string.IsNullOrWhiteSpace(DefaultService)) || (DefaultBackendBucket is not null ? 1 : 0) + (DefaultService is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DefaultBackendBucket or DefaultService must be specified.", [nameof(DefaultBackendBucket), nameof(DefaultService)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }

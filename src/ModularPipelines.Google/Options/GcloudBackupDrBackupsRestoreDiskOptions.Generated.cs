@@ -222,7 +222,7 @@ public record GcloudBackupDrBackupsRestoreDiskOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((SourceInstanceBootDisk == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceInstanceDiskDeviceName) ? 1 : 0) > 1)
+        if ((SourceInstanceBootDisk == true ? 1 : 0) + (SourceInstanceDiskDeviceName is not null ? 1 : 0) > 1 || ((SourceInstanceBootDisk == true || SourceInstanceDiskDeviceName is not null) && !(SourceInstanceBootDisk == true || !string.IsNullOrWhiteSpace(SourceInstanceDiskDeviceName))))
         {
             yield return new ValidationResult("At most one of SourceInstanceBootDisk or SourceInstanceDiskDeviceName may be specified.", [nameof(SourceInstanceBootDisk), nameof(SourceInstanceDiskDeviceName)]);
         }

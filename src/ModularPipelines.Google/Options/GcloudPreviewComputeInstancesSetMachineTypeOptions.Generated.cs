@@ -85,11 +85,11 @@ public record GcloudPreviewComputeInstancesSetMachineTypeOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
         {
             yield return new ValidationResult("CustomCpu must be specified when other arguments in this group are specified.", [nameof(CustomCpu)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
         {
             yield return new ValidationResult("CustomMemory must be specified when other arguments in this group are specified.", [nameof(CustomMemory)]);
         }

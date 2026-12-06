@@ -103,7 +103,7 @@ public record GcloudBigtableBackupsCreateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ExpirationDate) ? 1 : 0) + (!string.IsNullOrWhiteSpace(RetentionPeriod) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ExpirationDate) || !string.IsNullOrWhiteSpace(RetentionPeriod)) || (ExpirationDate is not null ? 1 : 0) + (RetentionPeriod is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ExpirationDate or RetentionPeriod must be specified.", [nameof(ExpirationDate), nameof(RetentionPeriod)]);
         }

@@ -85,7 +85,7 @@ public record GcloudVmwarePrivateCloudsManagementDnsZoneBindingsCreateOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(VmwareEngineNetwork) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpcNetwork) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(VmwareEngineNetwork) || !string.IsNullOrWhiteSpace(VpcNetwork)) || (VmwareEngineNetwork is not null ? 1 : 0) + (VpcNetwork is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of VmwareEngineNetwork or VpcNetwork must be specified.", [nameof(VmwareEngineNetwork), nameof(VpcNetwork)]);
         }

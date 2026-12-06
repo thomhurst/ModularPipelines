@@ -174,15 +174,15 @@ public record GcloudDesignCenterSpacesApplicationTemplatesComponentsCreateOption
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ApplicationInfoApphubId) || !string.IsNullOrWhiteSpace(ApplicationInfoDeploymentRegion) || !string.IsNullOrWhiteSpace(ApplicationInfoDisplayName)) && (!(!string.IsNullOrWhiteSpace(ApplicationInfoApphubId))))
+        if ((ApplicationInfoApphubId is not null || ApplicationInfoDeploymentRegion is not null || ApplicationInfoDisplayName is not null) && (!(!string.IsNullOrWhiteSpace(ApplicationInfoApphubId))))
         {
             yield return new ValidationResult("ApplicationInfoApphubId must be specified when other arguments in this group are specified.", [nameof(ApplicationInfoApphubId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CriticalityType) || !string.IsNullOrWhiteSpace(CriticalityLevel) || CriticalityMissionCritical == true) && (!(!string.IsNullOrWhiteSpace(CriticalityType))))
+        if ((CriticalityType is not null || CriticalityLevel is not null || CriticalityMissionCritical == true) && (!(!string.IsNullOrWhiteSpace(CriticalityType))))
         {
             yield return new ValidationResult("CriticalityType must be specified when other arguments in this group are specified.", [nameof(CriticalityType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EnvironmentType) || !string.IsNullOrWhiteSpace(Environment)) && (!(!string.IsNullOrWhiteSpace(EnvironmentType))))
+        if ((EnvironmentType is not null || Environment is not null) && (!(!string.IsNullOrWhiteSpace(EnvironmentType))))
         {
             yield return new ValidationResult("EnvironmentType must be specified when other arguments in this group are specified.", [nameof(EnvironmentType)]);
         }

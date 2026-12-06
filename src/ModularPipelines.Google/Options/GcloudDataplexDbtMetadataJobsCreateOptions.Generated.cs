@@ -103,7 +103,7 @@ public record GcloudDataplexDbtMetadataJobsCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(MetadataJob) || !string.IsNullOrWhiteSpace(Location)) && (!(!string.IsNullOrWhiteSpace(Location))))
+        if ((MetadataJob is not null || Location is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {
             yield return new ValidationResult("Location must be specified when other arguments in this group are specified.", [nameof(Location)]);
         }

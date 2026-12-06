@@ -100,11 +100,11 @@ public record GcloudComputeTargetHttpProxiesUpdateOptions : GcloudOptions, IVali
         {
             yield return new ValidationResult("At most one of ClearHttpKeepAliveTimeoutSec or HttpKeepAliveTimeoutSec may be specified.", [nameof(ClearHttpKeepAliveTimeoutSec), nameof(HttpKeepAliveTimeoutSec)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalUrlMap == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(UrlMapRegion) ? 1 : 0) > 1)
+        if ((GlobalUrlMap == true ? 1 : 0) + (UrlMapRegion is not null ? 1 : 0) > 1 || ((GlobalUrlMap == true || UrlMapRegion is not null) && !(GlobalUrlMap == true || !string.IsNullOrWhiteSpace(UrlMapRegion))))
         {
             yield return new ValidationResult("At most one of GlobalUrlMap or UrlMapRegion may be specified.", [nameof(GlobalUrlMap), nameof(UrlMapRegion)]);
         }

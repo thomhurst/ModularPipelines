@@ -60,7 +60,7 @@ public record GcloudContainerHubIdentityServiceApplyOptions : GcloudOptions, IVa
         {
             yield return new ValidationResult("At least one of FleetDefaultMemberConfig, Location, Config, Origin, or Membership must be specified.", [nameof(FleetDefaultMemberConfig), nameof(Location), nameof(Config), nameof(Origin), nameof(Membership)]);
         }
-        if ((!string.IsNullOrWhiteSpace(FleetDefaultMemberConfig) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Origin) || !string.IsNullOrWhiteSpace(Membership)) && ((!string.IsNullOrWhiteSpace(Config) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Origin) ? 1 : 0) > 1))
+        if ((FleetDefaultMemberConfig is not null || Location is not null || Config is not null || Origin is not null || Membership is not null) && ((Config is not null ? 1 : 0) + (Origin is not null ? 1 : 0) > 1 || ((Config is not null || Origin is not null) && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Origin)))))
         {
             yield return new ValidationResult("At most one of Config or Origin may be specified.", [nameof(Config), nameof(Origin)]);
         }

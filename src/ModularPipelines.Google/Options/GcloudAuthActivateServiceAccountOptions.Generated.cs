@@ -67,7 +67,7 @@ public record GcloudAuthActivateServiceAccountOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(PasswordFile) ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1)
+        if ((PasswordFile is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1 || ((PasswordFile is not null || PromptForPassword == true) && !(!string.IsNullOrWhiteSpace(PasswordFile) || PromptForPassword == true)))
         {
             yield return new ValidationResult("At most one of PasswordFile or PromptForPassword may be specified.", [nameof(PasswordFile), nameof(PromptForPassword)]);
         }

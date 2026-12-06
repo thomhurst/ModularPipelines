@@ -339,15 +339,15 @@ public record GcloudSecretsUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearVersionAliases, RemoveVersionAliases, or UpdateVersionAliases may be specified.", [nameof(ClearVersionAliases), nameof(RemoveVersionAliases), nameof(UpdateVersionAliases)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ExpireTime) ? 1 : 0) + (RemoveExpiration == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Ttl) ? 1 : 0) > 1)
+        if ((ExpireTime is not null ? 1 : 0) + (RemoveExpiration == true ? 1 : 0) + (Ttl is not null ? 1 : 0) > 1 || ((ExpireTime is not null || RemoveExpiration == true || Ttl is not null) && !(!string.IsNullOrWhiteSpace(ExpireTime) || RemoveExpiration == true || !string.IsNullOrWhiteSpace(Ttl))))
         {
             yield return new ValidationResult("At most one of ExpireTime, RemoveExpiration, or Ttl may be specified.", [nameof(ExpireTime), nameof(RemoveExpiration), nameof(Ttl)]);
         }
-        if ((!string.IsNullOrWhiteSpace(RegionalKmsKeyName) ? 1 : 0) + (RemoveRegionalKmsKeyName == true ? 1 : 0) > 1)
+        if ((RegionalKmsKeyName is not null ? 1 : 0) + (RemoveRegionalKmsKeyName == true ? 1 : 0) > 1 || ((RegionalKmsKeyName is not null || RemoveRegionalKmsKeyName == true) && !(!string.IsNullOrWhiteSpace(RegionalKmsKeyName) || RemoveRegionalKmsKeyName == true)))
         {
             yield return new ValidationResult("At most one of RegionalKmsKeyName or RemoveRegionalKmsKeyName may be specified.", [nameof(RegionalKmsKeyName), nameof(RemoveRegionalKmsKeyName)]);
         }
-        if ((RemoveVersionDestroyTtl == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(VersionDestroyTtl) ? 1 : 0) > 1)
+        if ((RemoveVersionDestroyTtl == true ? 1 : 0) + (VersionDestroyTtl is not null ? 1 : 0) > 1 || ((RemoveVersionDestroyTtl == true || VersionDestroyTtl is not null) && !(RemoveVersionDestroyTtl == true || !string.IsNullOrWhiteSpace(VersionDestroyTtl))))
         {
             yield return new ValidationResult("At most one of RemoveVersionDestroyTtl or VersionDestroyTtl may be specified.", [nameof(RemoveVersionDestroyTtl), nameof(VersionDestroyTtl)]);
         }

@@ -210,19 +210,19 @@ public record GcloudPreviewComputeTargetHttpsProxiesCreateOptions : GcloudOption
         {
             yield return new ValidationResult("At most one of (CertificateManagerCertificates) or (SslCertificates) may be specified.", [nameof(CertificateManagerCertificates), nameof(SslCertificates)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalSslCertificates == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SslCertificatesRegion) ? 1 : 0) > 1)
+        if ((GlobalSslCertificates == true ? 1 : 0) + (SslCertificatesRegion is not null ? 1 : 0) > 1 || ((GlobalSslCertificates == true || SslCertificatesRegion is not null) && !(GlobalSslCertificates == true || !string.IsNullOrWhiteSpace(SslCertificatesRegion))))
         {
             yield return new ValidationResult("At most one of GlobalSslCertificates or SslCertificatesRegion may be specified.", [nameof(GlobalSslCertificates), nameof(SslCertificatesRegion)]);
         }
-        if ((GlobalSslPolicy == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SslPolicyRegion) ? 1 : 0) > 1)
+        if ((GlobalSslPolicy == true ? 1 : 0) + (SslPolicyRegion is not null ? 1 : 0) > 1 || ((GlobalSslPolicy == true || SslPolicyRegion is not null) && !(GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion))))
         {
             yield return new ValidationResult("At most one of GlobalSslPolicy or SslPolicyRegion may be specified.", [nameof(GlobalSslPolicy), nameof(SslPolicyRegion)]);
         }
-        if ((GlobalUrlMap == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(UrlMapRegion) ? 1 : 0) > 1)
+        if ((GlobalUrlMap == true ? 1 : 0) + (UrlMapRegion is not null ? 1 : 0) > 1 || ((GlobalUrlMap == true || UrlMapRegion is not null) && !(GlobalUrlMap == true || !string.IsNullOrWhiteSpace(UrlMapRegion))))
         {
             yield return new ValidationResult("At most one of GlobalUrlMap or UrlMapRegion may be specified.", [nameof(GlobalUrlMap), nameof(UrlMapRegion)]);
         }

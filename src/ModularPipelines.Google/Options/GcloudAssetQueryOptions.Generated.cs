@@ -116,23 +116,23 @@ public record GcloudAssetQueryOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Project)]);
         }
-        if ((!string.IsNullOrWhiteSpace(JobReference) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Statement) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(JobReference) || !string.IsNullOrWhiteSpace(Statement)) || (JobReference is not null ? 1 : 0) + (Statement is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of JobReference or Statement must be specified.", [nameof(JobReference), nameof(Statement)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SnapshotTime) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)) ? 1 : 0) > 1)
+        if ((SnapshotTime is not null ? 1 : 0) + ((StartTime is not null || EndTime is not null) ? 1 : 0) > 1 || ((SnapshotTime is not null || StartTime is not null || EndTime is not null) && !(!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime))))
         {
             yield return new ValidationResult("At most one of SnapshotTime or (StartTime or EndTime) may be specified.", [nameof(SnapshotTime), nameof(StartTime), nameof(EndTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)) && (!string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)) && (!string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)) && (!(!string.IsNullOrWhiteSpace(StartTime))))
+        if ((SnapshotTime is not null || StartTime is not null || EndTime is not null) && (StartTime is not null || EndTime is not null) && (StartTime is not null || EndTime is not null) && (!(!string.IsNullOrWhiteSpace(StartTime))))
         {
             yield return new ValidationResult("StartTime must be specified when other arguments in this group are specified.", [nameof(StartTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)) && (!(!string.IsNullOrWhiteSpace(BigqueryTable))))
+        if ((BigqueryTable is not null || BigqueryDataSet is not null) && (!(!string.IsNullOrWhiteSpace(BigqueryTable))))
         {
             yield return new ValidationResult("BigqueryTable must be specified when other arguments in this group are specified.", [nameof(BigqueryTable)]);
         }

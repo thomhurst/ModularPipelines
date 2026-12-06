@@ -241,7 +241,7 @@ public record GcloudAgentRegistryServicesUpdateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(AgentSpecContent)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(EndpointSpecContent)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(McpServerSpecContent)) ? 1 : 0) > 1)
+        if (((AgentSpecContent is not null) ? 1 : 0) + ((EndpointSpecContent is not null) ? 1 : 0) + ((McpServerSpecContent is not null) ? 1 : 0) > 1 || ((AgentSpecContent is not null || EndpointSpecContent is not null || McpServerSpecContent is not null) && !(!string.IsNullOrWhiteSpace(AgentSpecContent) || !string.IsNullOrWhiteSpace(EndpointSpecContent) || !string.IsNullOrWhiteSpace(McpServerSpecContent))))
         {
             yield return new ValidationResult("At most one of (AgentSpecContent), (EndpointSpecContent), or (McpServerSpecContent) may be specified.", [nameof(AgentSpecContent), nameof(EndpointSpecContent), nameof(McpServerSpecContent)]);
         }

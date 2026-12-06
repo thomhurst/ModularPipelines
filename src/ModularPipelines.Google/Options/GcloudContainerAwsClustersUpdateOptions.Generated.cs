@@ -330,11 +330,11 @@ public record GcloudContainerAwsClustersUpdateOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At most one of Annotations or ClearAnnotations may be specified.", [nameof(Annotations), nameof(ClearAnnotations)]);
         }
-        if ((ClearDescription == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Description) ? 1 : 0) > 1)
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
         }
-        if ((ClearProxyConfig == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(ProxySecretArn) || !string.IsNullOrWhiteSpace(ProxySecretVersionId)) ? 1 : 0) > 1)
+        if ((ClearProxyConfig == true ? 1 : 0) + ((ProxySecretArn is not null || ProxySecretVersionId is not null) ? 1 : 0) > 1 || ((ClearProxyConfig == true || ProxySecretArn is not null || ProxySecretVersionId is not null) && !(ClearProxyConfig == true || !string.IsNullOrWhiteSpace(ProxySecretArn) || !string.IsNullOrWhiteSpace(ProxySecretVersionId))))
         {
             yield return new ValidationResult("At most one of ClearProxyConfig or (ProxySecretArn or ProxySecretVersionId) may be specified.", [nameof(ClearProxyConfig), nameof(ProxySecretArn), nameof(ProxySecretVersionId)]);
         }
@@ -342,7 +342,7 @@ public record GcloudContainerAwsClustersUpdateOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At most one of ClearSecurityGroupIds or SecurityGroupIds may be specified.", [nameof(ClearSecurityGroupIds), nameof(SecurityGroupIds)]);
         }
-        if ((ClearSshEc2KeyPair == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SshEc2KeyPair) ? 1 : 0) > 1)
+        if ((ClearSshEc2KeyPair == true ? 1 : 0) + (SshEc2KeyPair is not null ? 1 : 0) > 1 || ((ClearSshEc2KeyPair == true || SshEc2KeyPair is not null) && !(ClearSshEc2KeyPair == true || !string.IsNullOrWhiteSpace(SshEc2KeyPair))))
         {
             yield return new ValidationResult("At most one of ClearSshEc2KeyPair or SshEc2KeyPair may be specified.", [nameof(ClearSshEc2KeyPair), nameof(SshEc2KeyPair)]);
         }

@@ -83,7 +83,7 @@ public record GcloudSccManageServicesDescribeOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Parent) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Parent is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, Parent, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Parent), nameof(Project)]);
         }

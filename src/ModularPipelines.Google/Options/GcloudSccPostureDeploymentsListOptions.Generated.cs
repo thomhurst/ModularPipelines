@@ -44,15 +44,15 @@ public record GcloudSccPostureDeploymentsListOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Parent) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) || (Parent is not null ? 1 : 0) + ((Location is not null || Organization is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Parent or (Location or Organization) must be specified.", [nameof(Parent), nameof(Location), nameof(Organization)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Location))))
+        if ((Parent is not null || Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {
             yield return new ValidationResult("Location must be specified when other arguments in this group are specified.", [nameof(Location)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Organization))))
+        if ((Parent is not null || Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Organization))))
         {
             yield return new ValidationResult("Organization must be specified when other arguments in this group are specified.", [nameof(Organization)]);
         }

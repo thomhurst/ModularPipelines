@@ -44,7 +44,7 @@ public record GcloudContainerNodePoolsOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Location) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Location is not null || Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Location, Region, or Zone may be specified.", [nameof(Location), nameof(Region), nameof(Zone)]);
         }

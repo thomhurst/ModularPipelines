@@ -84,11 +84,11 @@ public record GcloudComputeDisksStartAsyncReplicationOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)) || (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Region or Zone must be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SecondaryDiskRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SecondaryDiskZone) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SecondaryDiskRegion) || !string.IsNullOrWhiteSpace(SecondaryDiskZone)) || (SecondaryDiskRegion is not null ? 1 : 0) + (SecondaryDiskZone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SecondaryDiskRegion or SecondaryDiskZone must be specified.", [nameof(SecondaryDiskRegion), nameof(SecondaryDiskZone)]);
         }

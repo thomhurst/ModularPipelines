@@ -600,7 +600,7 @@ public record GcloudComposerEnvironmentsCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AirflowVersion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ImageVersion) ? 1 : 0) > 1)
+        if ((AirflowVersion is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1 || ((AirflowVersion is not null || ImageVersion is not null) && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion))))
         {
             yield return new ValidationResult("At most one of AirflowVersion or ImageVersion may be specified.", [nameof(AirflowVersion), nameof(ImageVersion)]);
         }
@@ -612,39 +612,39 @@ public record GcloudComposerEnvironmentsCreateOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At most one of DisablePrivateBuildsOnly or EnablePrivateBuildsOnly may be specified.", [nameof(DisablePrivateBuildsOnly), nameof(EnablePrivateBuildsOnly)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(EnableScheduledSnapshotCreation == true)))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(EnableScheduledSnapshotCreation == true)))
         {
             yield return new ValidationResult("EnableScheduledSnapshotCreation must be specified when other arguments in this group are specified.", [nameof(EnableScheduledSnapshotCreation)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotCreationSchedule))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotCreationSchedule))))
         {
             yield return new ValidationResult("SnapshotCreationSchedule must be specified when other arguments in this group are specified.", [nameof(SnapshotCreationSchedule)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotLocation))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotLocation))))
         {
             yield return new ValidationResult("SnapshotLocation must be specified when other arguments in this group are specified.", [nameof(SnapshotLocation)]);
         }
-        if ((EnableScheduledSnapshotCreation == true || !string.IsNullOrWhiteSpace(SnapshotCreationSchedule) || !string.IsNullOrWhiteSpace(SnapshotLocation) || !string.IsNullOrWhiteSpace(SnapshotScheduleTimezone)) && (!(!string.IsNullOrWhiteSpace(SnapshotScheduleTimezone))))
+        if ((EnableScheduledSnapshotCreation == true || SnapshotCreationSchedule is not null || SnapshotLocation is not null || SnapshotScheduleTimezone is not null) && (!(!string.IsNullOrWhiteSpace(SnapshotScheduleTimezone))))
         {
             yield return new ValidationResult("SnapshotScheduleTimezone must be specified when other arguments in this group are specified.", [nameof(SnapshotScheduleTimezone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowEnd))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowEnd))))
         {
             yield return new ValidationResult("MaintenanceWindowEnd must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowEnd)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence))))
         {
             yield return new ValidationResult("MaintenanceWindowRecurrence must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowRecurrence)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowStart))))
+        if ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowStart))))
         {
             yield return new ValidationResult("MaintenanceWindowStart must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowStart)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnetwork)) && (!(!string.IsNullOrWhiteSpace(Network))))
+        if ((Network is not null || Subnetwork is not null) && (!(!string.IsNullOrWhiteSpace(Network))))
         {
             yield return new ValidationResult("Network must be specified when other arguments in this group are specified.", [nameof(Network)]);
         }

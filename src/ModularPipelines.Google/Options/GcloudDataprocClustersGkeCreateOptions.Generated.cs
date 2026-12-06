@@ -137,11 +137,11 @@ public record GcloudDataprocClustersGkeCreateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(HistoryServerCluster) || !string.IsNullOrWhiteSpace(HistoryServerClusterRegion)) && (!(!string.IsNullOrWhiteSpace(HistoryServerCluster))))
+        if ((HistoryServerCluster is not null || HistoryServerClusterRegion is not null) && (!(!string.IsNullOrWhiteSpace(HistoryServerCluster))))
         {
             yield return new ValidationResult("HistoryServerCluster must be specified when other arguments in this group are specified.", [nameof(HistoryServerCluster)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MetastoreService) || !string.IsNullOrWhiteSpace(MetastoreServiceLocation)) && (!(!string.IsNullOrWhiteSpace(MetastoreService))))
+        if ((MetastoreService is not null || MetastoreServiceLocation is not null) && (!(!string.IsNullOrWhiteSpace(MetastoreService))))
         {
             yield return new ValidationResult("MetastoreService must be specified when other arguments in this group are specified.", [nameof(MetastoreService)]);
         }

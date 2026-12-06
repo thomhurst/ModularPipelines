@@ -38,11 +38,11 @@ public record GcloudAlloydbInstancesListOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(Region)) && (!(!string.IsNullOrWhiteSpace(Cluster))))
+        if ((Cluster is not null || Region is not null) && (!(!string.IsNullOrWhiteSpace(Cluster))))
         {
             yield return new ValidationResult("Cluster must be specified when other arguments in this group are specified.", [nameof(Cluster)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(Region)) && (!(!string.IsNullOrWhiteSpace(Region))))
+        if ((Cluster is not null || Region is not null) && (!(!string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("Region must be specified when other arguments in this group are specified.", [nameof(Region)]);
         }

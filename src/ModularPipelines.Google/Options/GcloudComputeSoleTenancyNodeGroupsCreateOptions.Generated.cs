@@ -153,7 +153,7 @@ public record GcloudComputeSoleTenancyNodeGroupsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AutoscalerMode) || !string.IsNullOrWhiteSpace(MaxNodes) || !string.IsNullOrWhiteSpace(MinNodes)) && (!(!string.IsNullOrWhiteSpace(AutoscalerMode))))
+        if ((AutoscalerMode is not null || MaxNodes is not null || MinNodes is not null) && (!(!string.IsNullOrWhiteSpace(AutoscalerMode))))
         {
             yield return new ValidationResult("AutoscalerMode must be specified when other arguments in this group are specified.", [nameof(AutoscalerMode)]);
         }

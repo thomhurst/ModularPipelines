@@ -62,23 +62,23 @@ public record GcloudContainerHubClusterupgradeUpdateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) ? 1 : 0) > 1)
+        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) > 1 || ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
         {
             yield return new ValidationResult("At most one of RemoveUpgradeSoakingOverrides or (AddUpgradeSoakingOverride or UpgradeSelector) may be specified.", [nameof(RemoveUpgradeSoakingOverrides), nameof(AddUpgradeSoakingOverride), nameof(UpgradeSelector)]);
         }
-        if ((RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
+        if ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
         {
             yield return new ValidationResult("At least one of AddUpgradeSoakingOverride or UpgradeSelector must be specified.", [nameof(AddUpgradeSoakingOverride), nameof(UpgradeSelector)]);
         }
-        if ((RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride))))
+        if ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride))))
         {
             yield return new ValidationResult("AddUpgradeSoakingOverride must be specified when other arguments in this group are specified.", [nameof(AddUpgradeSoakingOverride)]);
         }
-        if ((RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)) && (!(!string.IsNullOrWhiteSpace(UpgradeSelector))))
+        if ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(UpgradeSelector))))
         {
             yield return new ValidationResult("UpgradeSelector must be specified when other arguments in this group are specified.", [nameof(UpgradeSelector)]);
         }
-        if ((ResetUpstreamFleet == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(UpstreamFleet) ? 1 : 0) > 1)
+        if ((ResetUpstreamFleet == true ? 1 : 0) + (UpstreamFleet is not null ? 1 : 0) > 1 || ((ResetUpstreamFleet == true || UpstreamFleet is not null) && !(ResetUpstreamFleet == true || !string.IsNullOrWhiteSpace(UpstreamFleet))))
         {
             yield return new ValidationResult("At most one of ResetUpstreamFleet or UpstreamFleet may be specified.", [nameof(ResetUpstreamFleet), nameof(UpstreamFleet)]);
         }

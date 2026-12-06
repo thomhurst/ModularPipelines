@@ -167,7 +167,7 @@ public record GcloudAiEndpointsUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearTrafficSplit or TrafficSplit may be specified.", [nameof(ClearTrafficSplit), nameof(TrafficSplit)]);
         }
-        if ((DisableRequestResponseLogging == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(RequestResponseLoggingRate) || !string.IsNullOrWhiteSpace(RequestResponseLoggingTable)) ? 1 : 0) > 1)
+        if ((DisableRequestResponseLogging == true ? 1 : 0) + ((RequestResponseLoggingRate is not null || RequestResponseLoggingTable is not null) ? 1 : 0) > 1 || ((DisableRequestResponseLogging == true || RequestResponseLoggingRate is not null || RequestResponseLoggingTable is not null) && !(DisableRequestResponseLogging == true || !string.IsNullOrWhiteSpace(RequestResponseLoggingRate) || !string.IsNullOrWhiteSpace(RequestResponseLoggingTable))))
         {
             yield return new ValidationResult("At most one of DisableRequestResponseLogging or (RequestResponseLoggingRate or RequestResponseLoggingTable) may be specified.", [nameof(DisableRequestResponseLogging), nameof(RequestResponseLoggingRate), nameof(RequestResponseLoggingTable)]);
         }

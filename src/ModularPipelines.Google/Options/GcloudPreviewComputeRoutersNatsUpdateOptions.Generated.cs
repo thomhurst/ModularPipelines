@@ -350,15 +350,15 @@ public record GcloudPreviewComputeRoutersNatsUpdateOptions : GcloudOptions, IVal
         {
             yield return new ValidationResult("At most one of AutoAllocateNatExternalIps or NatExternalIpPool may be specified.", [nameof(AutoAllocateNatExternalIps), nameof(NatExternalIpPool)]);
         }
-        if ((ClearIcmpIdleTimeout == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IcmpIdleTimeout) ? 1 : 0) > 1)
+        if ((ClearIcmpIdleTimeout == true ? 1 : 0) + (IcmpIdleTimeout is not null ? 1 : 0) > 1 || ((ClearIcmpIdleTimeout == true || IcmpIdleTimeout is not null) && !(ClearIcmpIdleTimeout == true || !string.IsNullOrWhiteSpace(IcmpIdleTimeout))))
         {
             yield return new ValidationResult("At most one of ClearIcmpIdleTimeout or IcmpIdleTimeout may be specified.", [nameof(ClearIcmpIdleTimeout), nameof(IcmpIdleTimeout)]);
         }
-        if ((ClearMaxPortsPerVm == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxPortsPerVm) ? 1 : 0) > 1)
+        if ((ClearMaxPortsPerVm == true ? 1 : 0) + (MaxPortsPerVm is not null ? 1 : 0) > 1 || ((ClearMaxPortsPerVm == true || MaxPortsPerVm is not null) && !(ClearMaxPortsPerVm == true || !string.IsNullOrWhiteSpace(MaxPortsPerVm))))
         {
             yield return new ValidationResult("At most one of ClearMaxPortsPerVm or MaxPortsPerVm may be specified.", [nameof(ClearMaxPortsPerVm), nameof(MaxPortsPerVm)]);
         }
-        if ((ClearMinPortsPerVm == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MinPortsPerVm) ? 1 : 0) > 1)
+        if ((ClearMinPortsPerVm == true ? 1 : 0) + (MinPortsPerVm is not null ? 1 : 0) > 1 || ((ClearMinPortsPerVm == true || MinPortsPerVm is not null) && !(ClearMinPortsPerVm == true || !string.IsNullOrWhiteSpace(MinPortsPerVm))))
         {
             yield return new ValidationResult("At most one of ClearMinPortsPerVm or MinPortsPerVm may be specified.", [nameof(ClearMinPortsPerVm), nameof(MinPortsPerVm)]);
         }
@@ -374,19 +374,19 @@ public record GcloudPreviewComputeRoutersNatsUpdateOptions : GcloudOptions, IVal
         {
             yield return new ValidationResult("At most one of ClearNat64SubnetIpRanges, Nat64AllV6SubnetIpRanges, or Nat64CustomV6SubnetIpRanges may be specified.", [nameof(ClearNat64SubnetIpRanges), nameof(Nat64AllV6SubnetIpRanges), nameof(Nat64CustomV6SubnetIpRanges)]);
         }
-        if ((ClearTcpEstablishedIdleTimeout == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(TcpEstablishedIdleTimeout) ? 1 : 0) > 1)
+        if ((ClearTcpEstablishedIdleTimeout == true ? 1 : 0) + (TcpEstablishedIdleTimeout is not null ? 1 : 0) > 1 || ((ClearTcpEstablishedIdleTimeout == true || TcpEstablishedIdleTimeout is not null) && !(ClearTcpEstablishedIdleTimeout == true || !string.IsNullOrWhiteSpace(TcpEstablishedIdleTimeout))))
         {
             yield return new ValidationResult("At most one of ClearTcpEstablishedIdleTimeout or TcpEstablishedIdleTimeout may be specified.", [nameof(ClearTcpEstablishedIdleTimeout), nameof(TcpEstablishedIdleTimeout)]);
         }
-        if ((ClearTcpTimeWaitTimeout == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(TcpTimeWaitTimeout) ? 1 : 0) > 1)
+        if ((ClearTcpTimeWaitTimeout == true ? 1 : 0) + (TcpTimeWaitTimeout is not null ? 1 : 0) > 1 || ((ClearTcpTimeWaitTimeout == true || TcpTimeWaitTimeout is not null) && !(ClearTcpTimeWaitTimeout == true || !string.IsNullOrWhiteSpace(TcpTimeWaitTimeout))))
         {
             yield return new ValidationResult("At most one of ClearTcpTimeWaitTimeout or TcpTimeWaitTimeout may be specified.", [nameof(ClearTcpTimeWaitTimeout), nameof(TcpTimeWaitTimeout)]);
         }
-        if ((ClearTcpTransitoryIdleTimeout == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(TcpTransitoryIdleTimeout) ? 1 : 0) > 1)
+        if ((ClearTcpTransitoryIdleTimeout == true ? 1 : 0) + (TcpTransitoryIdleTimeout is not null ? 1 : 0) > 1 || ((ClearTcpTransitoryIdleTimeout == true || TcpTransitoryIdleTimeout is not null) && !(ClearTcpTransitoryIdleTimeout == true || !string.IsNullOrWhiteSpace(TcpTransitoryIdleTimeout))))
         {
             yield return new ValidationResult("At most one of ClearTcpTransitoryIdleTimeout or TcpTransitoryIdleTimeout may be specified.", [nameof(ClearTcpTransitoryIdleTimeout), nameof(TcpTransitoryIdleTimeout)]);
         }
-        if ((ClearUdpIdleTimeout == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(UdpIdleTimeout) ? 1 : 0) > 1)
+        if ((ClearUdpIdleTimeout == true ? 1 : 0) + (UdpIdleTimeout is not null ? 1 : 0) > 1 || ((ClearUdpIdleTimeout == true || UdpIdleTimeout is not null) && !(ClearUdpIdleTimeout == true || !string.IsNullOrWhiteSpace(UdpIdleTimeout))))
         {
             yield return new ValidationResult("At most one of ClearUdpIdleTimeout or UdpIdleTimeout may be specified.", [nameof(ClearUdpIdleTimeout), nameof(UdpIdleTimeout)]);
         }

@@ -712,23 +712,23 @@ public record GcloudSqlInstancesCreateOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DiskEncryptionKey) || !string.IsNullOrWhiteSpace(DiskEncryptionKeyKeyring) || !string.IsNullOrWhiteSpace(DiskEncryptionKeyLocation) || !string.IsNullOrWhiteSpace(DiskEncryptionKeyProject)) && (!(!string.IsNullOrWhiteSpace(DiskEncryptionKey))))
+        if ((DiskEncryptionKey is not null || DiskEncryptionKeyKeyring is not null || DiskEncryptionKeyLocation is not null || DiskEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(DiskEncryptionKey))))
         {
             yield return new ValidationResult("DiskEncryptionKey must be specified when other arguments in this group are specified.", [nameof(DiskEncryptionKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EntraIdApplicationId) || !string.IsNullOrWhiteSpace(EntraIdTenantId)) && (!(!string.IsNullOrWhiteSpace(EntraIdApplicationId))))
+        if ((EntraIdApplicationId is not null || EntraIdTenantId is not null) && (!(!string.IsNullOrWhiteSpace(EntraIdApplicationId))))
         {
             yield return new ValidationResult("EntraIdApplicationId must be specified when other arguments in this group are specified.", [nameof(EntraIdApplicationId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EntraIdApplicationId) || !string.IsNullOrWhiteSpace(EntraIdTenantId)) && (!(!string.IsNullOrWhiteSpace(EntraIdTenantId))))
+        if ((EntraIdApplicationId is not null || EntraIdTenantId is not null) && (!(!string.IsNullOrWhiteSpace(EntraIdTenantId))))
         {
             yield return new ValidationResult("EntraIdTenantId must be specified when other arguments in this group are specified.", [nameof(EntraIdTenantId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + ((GceZone is not null || SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or (GceZone, SecondaryZone, or Zone) may be specified.", [nameof(Region), nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)) && ((!string.IsNullOrWhiteSpace(GceZone) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)) ? 1 : 0) > 1))
+        if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))))
         {
             yield return new ValidationResult("At most one of GceZone or (SecondaryZone or Zone) may be specified.", [nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
         }

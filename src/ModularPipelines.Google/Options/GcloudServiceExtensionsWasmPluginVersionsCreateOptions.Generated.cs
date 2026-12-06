@@ -108,7 +108,7 @@ public record GcloudServiceExtensionsWasmPluginVersionsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(PluginConfig) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PluginConfigFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PluginConfigUri) ? 1 : 0) > 1)
+        if ((PluginConfig is not null ? 1 : 0) + (PluginConfigFile is not null ? 1 : 0) + (PluginConfigUri is not null ? 1 : 0) > 1 || ((PluginConfig is not null || PluginConfigFile is not null || PluginConfigUri is not null) && !(!string.IsNullOrWhiteSpace(PluginConfig) || !string.IsNullOrWhiteSpace(PluginConfigFile) || !string.IsNullOrWhiteSpace(PluginConfigUri))))
         {
             yield return new ValidationResult("At most one of PluginConfig, PluginConfigFile, or PluginConfigUri may be specified.", [nameof(PluginConfig), nameof(PluginConfigFile), nameof(PluginConfigUri)]);
         }

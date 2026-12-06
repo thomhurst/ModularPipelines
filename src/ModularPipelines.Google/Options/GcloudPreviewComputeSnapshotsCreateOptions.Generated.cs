@@ -194,15 +194,15 @@ public record GcloudPreviewComputeSnapshotsCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceDiskRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceDiskZone) ? 1 : 0) > 1)
+        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1 || ((SourceDiskRegion is not null || SourceDiskZone is not null) && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone))))
         {
             yield return new ValidationResult("At most one of SourceDiskRegion or SourceDiskZone may be specified.", [nameof(SourceDiskRegion), nameof(SourceDiskZone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstantSnapshotRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceInstantSnapshotZone) ? 1 : 0) > 1)
+        if ((SourceInstantSnapshotRegion is not null ? 1 : 0) + (SourceInstantSnapshotZone is not null ? 1 : 0) > 1 || ((SourceInstantSnapshotRegion is not null || SourceInstantSnapshotZone is not null) && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotZone))))
         {
             yield return new ValidationResult("At most one of SourceInstantSnapshotRegion or SourceInstantSnapshotZone may be specified.", [nameof(SourceInstantSnapshotRegion), nameof(SourceInstantSnapshotZone)]);
         }

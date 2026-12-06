@@ -199,7 +199,7 @@ public record GcloudDataprocBatchesSubmitPysparkNotebookOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Network) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Subnet) ? 1 : 0) > 1)
+        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1 || ((Network is not null || Subnet is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("At most one of Network or Subnet may be specified.", [nameof(Network), nameof(Subnet)]);
         }

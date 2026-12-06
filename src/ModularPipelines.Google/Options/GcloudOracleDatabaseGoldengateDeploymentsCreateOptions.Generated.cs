@@ -238,11 +238,11 @@ public record GcloudOracleDatabaseGoldengateDeploymentsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(OggDataAdminPassword) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)) ? 1 : 0) > 1)
+        if ((OggDataAdminPassword is not null ? 1 : 0) + ((OggDataAdminPasswordSecretVersion is not null || Secret is not null) ? 1 : 0) > 1 || ((OggDataAdminPassword is not null || OggDataAdminPasswordSecretVersion is not null || Secret is not null) && !(!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret))))
         {
             yield return new ValidationResult("At most one of OggDataAdminPassword or (OggDataAdminPasswordSecretVersion or Secret) may be specified.", [nameof(OggDataAdminPassword), nameof(OggDataAdminPasswordSecretVersion), nameof(Secret)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)) && (!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)) && (!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)) && (!(!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion))))
+        if ((OggDataAdminPassword is not null || OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (!(!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion))))
         {
             yield return new ValidationResult("OggDataAdminPasswordSecretVersion must be specified when other arguments in this group are specified.", [nameof(OggDataAdminPasswordSecretVersion)]);
         }

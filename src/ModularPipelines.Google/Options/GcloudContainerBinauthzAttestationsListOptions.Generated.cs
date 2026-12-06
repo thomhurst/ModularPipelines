@@ -44,7 +44,7 @@ public record GcloudContainerBinauthzAttestationsListOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)) && (!(!string.IsNullOrWhiteSpace(Attestor))))
+        if ((Attestor is not null || AttestorProject is not null) && (!(!string.IsNullOrWhiteSpace(Attestor))))
         {
             yield return new ValidationResult("Attestor must be specified when other arguments in this group are specified.", [nameof(Attestor)]);
         }

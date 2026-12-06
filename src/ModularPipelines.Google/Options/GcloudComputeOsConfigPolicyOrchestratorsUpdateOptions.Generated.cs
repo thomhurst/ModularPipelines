@@ -133,15 +133,15 @@ public record GcloudComputeOsConfigPolicyOrchestratorsUpdateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearFolders == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IncludeFolders) ? 1 : 0) > 1)
+        if ((ClearFolders == true ? 1 : 0) + (IncludeFolders is not null ? 1 : 0) > 1 || ((ClearFolders == true || IncludeFolders is not null) && !(ClearFolders == true || !string.IsNullOrWhiteSpace(IncludeFolders))))
         {
             yield return new ValidationResult("At most one of ClearFolders or IncludeFolders may be specified.", [nameof(ClearFolders), nameof(IncludeFolders)]);
         }
-        if ((ClearLocations == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IncludeLocations) ? 1 : 0) > 1)
+        if ((ClearLocations == true ? 1 : 0) + (IncludeLocations is not null ? 1 : 0) > 1 || ((ClearLocations == true || IncludeLocations is not null) && !(ClearLocations == true || !string.IsNullOrWhiteSpace(IncludeLocations))))
         {
             yield return new ValidationResult("At most one of ClearLocations or IncludeLocations may be specified.", [nameof(ClearLocations), nameof(IncludeLocations)]);
         }
-        if ((ClearProjects == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IncludeProjects) ? 1 : 0) > 1)
+        if ((ClearProjects == true ? 1 : 0) + (IncludeProjects is not null ? 1 : 0) > 1 || ((ClearProjects == true || IncludeProjects is not null) && !(ClearProjects == true || !string.IsNullOrWhiteSpace(IncludeProjects))))
         {
             yield return new ValidationResult("At most one of ClearProjects or IncludeProjects may be specified.", [nameof(ClearProjects), nameof(IncludeProjects)]);
         }

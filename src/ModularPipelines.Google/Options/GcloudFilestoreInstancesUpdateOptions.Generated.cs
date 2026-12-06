@@ -153,7 +153,7 @@ public record GcloudFilestoreInstancesUpdateOptions : GcloudOptions, IValidatabl
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((!string.IsNullOrWhiteSpace(FileShare) || ClearNfsExportOptions == true) && (!(!string.IsNullOrWhiteSpace(FileShare))))
+        if ((FileShare is not null || ClearNfsExportOptions == true) && (!(!string.IsNullOrWhiteSpace(FileShare))))
         {
             yield return new ValidationResult("FileShare must be specified when other arguments in this group are specified.", [nameof(FileShare)]);
         }

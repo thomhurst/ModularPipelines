@@ -173,11 +173,11 @@ public record GcloudDatabaseMigrationConnectionProfilesCreateMysqlOptions : Gclo
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Password) ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1)
+        if ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1 || ((Password is not null || PromptForPassword == true) && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true)))
         {
             yield return new ValidationResult("At most one of Password or PromptForPassword may be specified.", [nameof(Password), nameof(PromptForPassword)]);
         }
-        if (((!string.IsNullOrWhiteSpace(PrivateConnection)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(PscServiceAttachment)) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) > 1)
+        if (((PrivateConnection is not null) ? 1 : 0) + ((PscServiceAttachment is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) > 1 || ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true) && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true)))
         {
             yield return new ValidationResult("At most one of (PrivateConnection), (PscServiceAttachment), or (StaticIpConnectivity) may be specified.", [nameof(PrivateConnection), nameof(PscServiceAttachment), nameof(StaticIpConnectivity)]);
         }

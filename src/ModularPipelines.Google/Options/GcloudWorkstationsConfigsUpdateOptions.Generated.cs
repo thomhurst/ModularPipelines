@@ -326,11 +326,11 @@ public record GcloudWorkstationsConfigsUpdateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)AcceleratorCount is not null || !string.IsNullOrWhiteSpace(AcceleratorType)) && (!((object?)AcceleratorCount is not null)))
+        if (((object?)AcceleratorCount is not null || AcceleratorType is not null) && (!((object?)AcceleratorCount is not null)))
         {
             yield return new ValidationResult("AcceleratorCount must be specified when other arguments in this group are specified.", [nameof(AcceleratorCount)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ContainerCustomImage) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ContainerPredefinedImage) ? 1 : 0) > 1)
+        if ((ContainerCustomImage is not null ? 1 : 0) + (ContainerPredefinedImage is not null ? 1 : 0) > 1 || ((ContainerCustomImage is not null || ContainerPredefinedImage is not null) && !(!string.IsNullOrWhiteSpace(ContainerCustomImage) || !string.IsNullOrWhiteSpace(ContainerPredefinedImage))))
         {
             yield return new ValidationResult("At most one of ContainerCustomImage or ContainerPredefinedImage may be specified.", [nameof(ContainerCustomImage), nameof(ContainerPredefinedImage)]);
         }
@@ -342,7 +342,7 @@ public record GcloudWorkstationsConfigsUpdateOptions : GcloudOptions, IValidatab
         {
             yield return new ValidationResult("At most one of DisableTcpConnections or EnableTcpConnections may be specified.", [nameof(DisableTcpConnections), nameof(EnableTcpConnections)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DiskSourceSnapshot) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PdSourceSnapshot) ? 1 : 0) + (((object?)DiskSize is not null || (object?)DiskType is not null) ? 1 : 0) + (((object?)PdDiskSize is not null || (object?)PdDiskType is not null) ? 1 : 0) > 1)
+        if ((DiskSourceSnapshot is not null ? 1 : 0) + (PdSourceSnapshot is not null ? 1 : 0) + (((object?)DiskSize is not null || (object?)DiskType is not null) ? 1 : 0) + (((object?)PdDiskSize is not null || (object?)PdDiskType is not null) ? 1 : 0) > 1 || ((DiskSourceSnapshot is not null || PdSourceSnapshot is not null || (object?)DiskSize is not null || (object?)DiskType is not null || (object?)PdDiskSize is not null || (object?)PdDiskType is not null) && !(!string.IsNullOrWhiteSpace(DiskSourceSnapshot) || !string.IsNullOrWhiteSpace(PdSourceSnapshot) || (object?)DiskSize is not null || (object?)DiskType is not null || (object?)PdDiskSize is not null || (object?)PdDiskType is not null)))
         {
             yield return new ValidationResult("At most one of DiskSourceSnapshot, PdSourceSnapshot, (DiskSize or DiskType), or (PdDiskSize or PdDiskType) may be specified.", [nameof(DiskSourceSnapshot), nameof(PdSourceSnapshot), nameof(DiskSize), nameof(DiskType), nameof(PdDiskSize), nameof(PdDiskType)]);
         }

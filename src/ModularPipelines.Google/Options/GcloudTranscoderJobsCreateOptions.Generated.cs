@@ -87,7 +87,7 @@ public record GcloudTranscoderJobsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(File) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Json) ? 1 : 0) + (!string.IsNullOrWhiteSpace(TemplateId) ? 1 : 0) > 1)
+        if ((File is not null ? 1 : 0) + (Json is not null ? 1 : 0) + (TemplateId is not null ? 1 : 0) > 1 || ((File is not null || Json is not null || TemplateId is not null) && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json) || !string.IsNullOrWhiteSpace(TemplateId))))
         {
             yield return new ValidationResult("At most one of File, Json, or TemplateId may be specified.", [nameof(File), nameof(Json), nameof(TemplateId)]);
         }
