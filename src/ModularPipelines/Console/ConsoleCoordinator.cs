@@ -62,6 +62,8 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
     private TextWriter? _originalConsoleOut;
     private TextWriter? _originalConsoleError;
     private IAnsiConsole? _originalAnsiConsole;
+    private bool _originalHostInteractive;
+    private bool? _aliasedHostInteractive;
     private IAnsiConsole? _installedAnsiConsole;
     private TextWriter? _installedConsoleOut;
     private TextWriter? _installedConsoleError;
@@ -121,17 +123,21 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
     {
         lock (_phaseLock)
         {
+            if (_isInstalled)
+            {
+                throw new InvalidOperationException("ConsoleCoordinator is already installed.");
+            }
+
+            // Logger providers may wait for a worker that constructs pipeline options.
+            var outputLogger = _loggerFactory.CreateLogger(OutputLoggerCategories.Pipeline);
+
             lock (InstallationLock)
             {
-                if (_isInstalled)
-                {
-                    throw new InvalidOperationException("ConsoleCoordinator is already installed.");
-                }
-
                 // Save original streams before any modifications
                 var originalOut = System.Console.Out;
                 var originalError = System.Console.Error;
                 var originalAnsi = AnsiConsole.Console;
+                bool? previousHostInteractive = null;
 
                 try
                 {
@@ -141,6 +147,8 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                     _originalConsoleOut = first?._originalConsoleOut ?? originalOut;
                     _originalConsoleError = first?._originalConsoleError ?? originalError;
                     _originalAnsiConsole = first?._originalAnsiConsole ?? originalAnsi;
+                    _originalHostInteractive = first?._originalHostInteractive
+                        ?? _originalAnsiConsole.Profile.Capabilities.Interactive;
 
                     // Configure Spectre.Console to use the REAL console directly
                     // This bypasses our interception for progress rendering
@@ -148,7 +156,15 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                         ? AnsiConsole.Create(
                             CreateAnsiConsoleSettings(_originalConsoleOut, _buildSystemDetector.IsKnownBuildAgent))
                         : _ansiConsole;
-                    configuredAnsiConsole.Profile.Capabilities.Interactive = _options.Value.Console.ShowProgress;
+                    var capabilities = configuredAnsiConsole.Profile.Capabilities;
+                    var showProgress = _options.Value.Console.ShowProgress;
+                    if (ReferenceEquals(configuredAnsiConsole, _originalAnsiConsole))
+                    {
+                        previousHostInteractive = capabilities.Interactive;
+                        _aliasedHostInteractive = showProgress;
+                    }
+
+                    capabilities.Interactive = showProgress;
                     if (UsesGlobalAnsiConsole)
                     {
                         AnsiConsole.Console = configuredAnsiConsole;
@@ -159,9 +175,6 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                     // Spectre.Console defaults to 80 characters when it can't detect terminal width,
                     // which is common in CI environments where output is redirected
                     ConfigureConsoleWidth();
-
-                    // Create logger for structured output during flush
-                    _outputLogger = _loggerFactory.CreateLogger(OutputLoggerCategories.Pipeline);
 
                     // Install our intercepting writers
                     // Buffer module output while the coordinated output phase is active. Flush paths
@@ -186,6 +199,7 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                     System.Console.SetOut(_installedConsoleOut);
                     System.Console.SetError(_installedConsoleError);
 
+                    _outputLogger = outputLogger;
                     InstalledCoordinators.Add(this);
                     _isInstalled = true;
                 }
@@ -199,9 +213,15 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                         AnsiConsole.Console = originalAnsi;
                     }
 
+                    if (previousHostInteractive is { } interactive)
+                    {
+                        _originalAnsiConsole!.Profile.Capabilities.Interactive = interactive;
+                    }
+
                     _originalConsoleOut = null;
                     _originalConsoleError = null;
                     _originalAnsiConsole = null;
+                    _aliasedHostInteractive = null;
                     _installedAnsiConsole = null;
                     _installedConsoleOut = null;
                     _installedConsoleError = null;
@@ -265,6 +285,14 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
                         AnsiConsole.Console = InstalledCoordinators
                             .LastOrDefault(coordinator => coordinator.UsesGlobalAnsiConsole)
                             ?._installedAnsiConsole ?? _originalAnsiConsole!;
+                    }
+
+                    if (_aliasedHostInteractive.HasValue)
+                    {
+                        var currentAlias = InstalledCoordinators.LastOrDefault(coordinator => coordinator._aliasedHostInteractive.HasValue);
+                        _originalAnsiConsole!.Profile.Capabilities.Interactive =
+                            currentAlias?._aliasedHostInteractive ?? _originalHostInteractive;
+                        _aliasedHostInteractive = null;
                     }
 
                     _originalConsoleOut = null;
@@ -622,6 +650,16 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
         lock (InstallationLock)
         {
             return InstalledCoordinators.FirstOrDefault()?._originalConsoleOut ?? System.Console.Out;
+        }
+    }
+
+    internal static bool IsHostConsoleInteractive()
+    {
+        lock (InstallationLock)
+        {
+            // An installed coordinator can change even the original console when it uses that instance.
+            return InstalledCoordinators.FirstOrDefault()?._originalHostInteractive
+                ?? AnsiConsole.Profile.Capabilities.Interactive;
         }
     }
 
