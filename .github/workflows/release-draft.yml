@@ -4,29 +4,33 @@ name: Release Draft
 # published stable release, its target is the newest commit on main, and its notes list the
 # changes since that release (categorised by .github/release.yml).
 #
-# To release, edit the draft on GitHub: change the tag to choose the version (for example
-# v4.1.0 for a minor, v5.0.0 for a major, or v4.1.0-rc.1 for a prerelease), adjust the notes,
-# and publish it. Publishing creates the tag on the draft's commit and runs dotnet.yml, which
-# validates that commit, packs it with the tag's version, and pushes the packages to NuGet.
+# To release, dispatch this workflow on main with "Freeze the draft for publication" selected.
+# Wait for the summary to link the frozen draft, then open that draft and edit or publish it.
+# The workflow keeps refreshing a managed draft until the freeze completes. GitHub's Publish
+# button does not wait for Actions, so only use it on the frozen draft.
 #
-# Change the draft's tag to override the version; later pushes keep a higher version you set
-# (if no tag for it exists yet). Set it back to the suggestion (or lower) to return to the
-# default. Every push to main refreshes the draft's commit and notes, so edits to the notes are
-# lost if main moves before it is published. A re-run of an older main run leaves the draft alone. The draft this workflow owns carries DRAFT_MARKER, a hidden comment, at the end of its
-# notes; other drafts are left alone. Keep the marker when editing the notes: without it the next
-# push creates a second draft.
+# On a managed draft, a higher unused tag overrides the default patch. Keep the marker when
+# saving edits to a managed draft so the workflow can find it. The freeze replaces that marker
+# with a distinct one, which pauses draft refreshes until publication. Keep the frozen marker
+# when saving edits. To abandon the freeze and resume refreshes, replace the frozen marker
+# with the managed marker.
 
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      freeze:
+        description: Freeze the draft for publication
+        type: boolean
+        default: false
 
 permissions: {}
 
-# Only runs on the same ref can cancel one another.
+# Let each refresh finish before handing the draft over. Later pushes must not cancel a freeze.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  queue: max
 
 jobs:
   draft:
@@ -38,11 +42,13 @@ jobs:
       contents: write
     env:
       DRAFT_MARKER: '<!-- release-draft -->'
+      FROZEN_DRAFT_MARKER: '<!-- release-draft-frozen -->'
 
     steps:
       - name: Update draft release
         shell: bash
         env:
+          FREEZE_DRAFT: ${{ inputs.freeze }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -52,14 +58,45 @@ jobs:
 
           # A re-run of an older main run keeps its old commit: it must not move the draft back.
           tip=$(gh api "$repo/git/ref/heads/main" --jq .object.sha)
-          if [ "$tip" != "$GITHUB_SHA" ]; then
+          if [ "$FREEZE_DRAFT" != true ] && [ "$tip" != "$GITHUB_SHA" ]; then
             echo "Main has moved on to $tip, so this run for $GITHUB_SHA leaves the draft alone." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
-          # One line per release: id, draft, prerelease, tag, and whether this workflow owns it.
+          # One line per release: id, draft, prerelease, tag, managed marker, frozen marker.
           releases=$(gh api --paginate "$repo/releases?per_page=100" \
-            --jq '.[] | [.id, .draft, .prerelease, .tag_name, ((.body // "") | contains(env.DRAFT_MARKER))] | @tsv')
+            --jq '.[] | [.id, .draft, .prerelease, .tag_name,
+              ((.body // "") | contains(env.DRAFT_MARKER)),
+              ((.body // "") | contains(env.FROZEN_DRAFT_MARKER))] | @tsv')
+
+          frozen_ids=$(awk -F '\t' '$2 == "true" && $6 == "true" { print $1 }' <<< "$releases")
+          if [ -n "$frozen_ids" ]; then
+            echo "A draft is already frozen for publication. Leaving all drafts unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Normally one draft carries the marker. If there are several (a copied marker, say),
+          # select the newest; release ids increase with creation.
+          draft_ids=$(awk -F '\t' '$2 == "true" && $5 == "true" { print $1 }' <<< "$releases" | sort -n)
+          draft_id=$(tail -n 1 <<< "$draft_ids")
+          if [ "$(grep -c . <<< "$draft_ids")" -gt 1 ]; then
+            echo "::warning::Several drafts carry the release-draft marker ($(paste -sd ' ' - <<< "$draft_ids")); selecting the newest, $draft_id. Delete the others or remove their marker."
+          fi
+          if [ "$FREEZE_DRAFT" = true ]; then
+            if [ -z "$draft_id" ]; then
+              echo "::error::No managed draft to freeze. Run a refresh first."
+              exit 1
+            fi
+            release=$(gh api "$repo/releases/$draft_id")
+            if ! payload=$(jq -ce 'select(.draft == true and ((.body // "") | contains(env.DRAFT_MARKER)))
+                | {body: (.body | split(env.DRAFT_MARKER) | join(env.FROZEN_DRAFT_MARKER))}' <<< "$release"); then
+              echo "::error::Release $draft_id is no longer a managed draft. Nothing was changed."
+              exit 1
+            fi
+            url=$(gh api -X PATCH "$repo/releases/$draft_id" --input - --jq .html_url <<< "$payload")
+            echo "Draft $draft_id is frozen and ready to edit and publish: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
           # The latest published stable release is the highest plain x.y.z tag that is neither a draft
           # nor a prerelease. Prereleases and other releases (such as diagnostics) don't move it.
@@ -143,13 +180,6 @@ jobs:
             [ "${#a_ids[@]}" -gt "${#b_ids[@]}" ]
           }
 
-          # Normally one draft carries the marker. If there are several (a copied marker, say),
-          # warn and update the newest; release ids increase with creation.
-          draft_ids=$(awk -F '\t' '$2 == "true" && $5 == "true" { print $1 }' <<< "$releases" | sort -n)
-          draft_id=$(tail -n 1 <<< "$draft_ids")
-          if [ "$(grep -c . <<< "$draft_ids")" -gt 1 ]; then
-            echo "::warning::Several drafts carry the release-draft marker ($(paste -sd ' ' - <<< "$draft_ids")); updating the newest, $draft_id. Delete the others or remove their marker."
-          fi
           keep=false
           if [ -n "$draft_id" ]; then
             current=$(gh api "$repo/releases/$draft_id" --jq '[.draft, .tag_name] | @tsv')
@@ -189,8 +219,8 @@ jobs:
             fields+=(-f tag_name="$tag" -f name="$version")
           fi
           if [ -n "$draft_id" ]; then
-            # Recheck after generating notes and looking up tags. The update endpoint
-            # has no atomic draft guard, so keep the last check adjacent to the write.
+            # The freeze shares this run's concurrency group. Keep the final read as a
+            # safeguard against changes made outside the freeze procedure.
             latest=$(gh api "$repo/releases/$draft_id" --jq '[.draft, .tag_name] | @tsv')
             if [ "$latest" != "$current" ]; then
               echo "Release $draft_id changed while generating notes; leaving it unchanged." | tee -a "$GITHUB_STEP_SUMMARY"

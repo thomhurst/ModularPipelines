@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,6 +8,7 @@ import test from 'node:test';
 const draftWorkflow = readFileSync(new URL('../workflows/release-draft.yml', import.meta.url), 'utf8');
 const dotnetWorkflow = readFileSync(new URL('../workflows/dotnet.yml', import.meta.url), 'utf8');
 const marker = draftWorkflow.match(/DRAFT_MARKER: '([^']+)'/)?.[1];
+const frozenMarker = draftWorkflow.match(/FROZEN_DRAFT_MARKER: '([^']+)'/)?.[1];
 const sha = 'a'.repeat(40);
 
 function stepScript(workflow, name) {
@@ -23,12 +24,13 @@ gh() {
   printf '%s\037' "$@" >> "$GH_LOG"; printf '\036' >> "$GH_LOG"
   if [ -n "$FAIL_MATCH" ] && [[ "$*" == *"$FAIL_MATCH"* ]]; then echo '{"message":"Server Error"}'; return 1; fi
   shift
-  local endpoint="" filter="." method=GET
+  local endpoint="" filter="." method=GET payload=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --paginate) ;;
       --jq) filter="$2"; shift ;;
       -X) method="$2"; shift ;;
+      --input) payload=$(cat); shift ;;
       -f|-F) shift ;;
       *) endpoint="$1" ;;
     esac
@@ -45,6 +47,11 @@ gh() {
         cp "$FIXTURES/release-after-notes.json" "$FIXTURES/release.json"
       fi
       jq -r "$filter" "$FIXTURES/notes.json" | sed 's/\r$//' ;;
+    "PATCH repos/o/r/releases/"*)
+      if [ -n "$payload" ]; then
+        jq --argjson payload "$payload" '. + $payload' "$FIXTURES/release.json" > "$FIXTURES/release-write.json"
+      fi
+      jq -r "$filter" "$FIXTURES/release.json" ;;
     *) jq -r "$filter" "$FIXTURES/release.json" ;;
   esac
 }
@@ -68,13 +75,16 @@ function run(script, { releases = [], tags = [], release = {}, releaseAfterNotes
         MAIN_TIP: mainTip, FAIL_MATCH: '', ...process.env, ...env, FIXTURES: directory, GH_LOG: join(directory, 'gh.log'), ON_MAIN: String(onMain),
         GITHUB_REPOSITORY: 'o/r', GITHUB_SHA: sha, GITHUB_OUTPUT: join(directory, 'output'),
         GITHUB_STEP_SUMMARY: join(directory, 'summary'), DRAFT_MARKER: marker,
+        FROZEN_DRAFT_MARKER: frozenMarker, FREEZE_DRAFT: env.FREEZE_DRAFT ?? 'false',
       },
       encoding: 'utf8',
     });
     assert.ifError(result.error);
     const calls = readFileSync(join(directory, 'gh.log'), 'utf8').split('\x1e').filter(Boolean)
       .map(call => call.split('\x1f').slice(0, -1));
-    return { ...result, calls, output: readFileSync(join(directory, 'output'), 'utf8') };
+    const releaseWrite = join(directory, 'release-write.json');
+    return { ...result, calls, output: readFileSync(join(directory, 'output'), 'utf8'),
+      updatedRelease: existsSync(releaseWrite) ? JSON.parse(readFileSync(releaseWrite, 'utf8')) : undefined };
   }
   finally {
     rmSync(directory, { recursive: true, force: true });
@@ -92,12 +102,15 @@ const published = [
 const retiredTags = Array.from({ length: 28 }, (_, index) => `v4.0.${index + 1}`);
 
 test('the draft workflow owns a marked draft for main', () => {
-  assert.ok(marker?.startsWith('<!--') && marker.endsWith('-->'), 'The marker must be a hidden comment');
+  for (const value of [marker, frozenMarker]) assert.match(value, /^<!-- .+ -->$/);
+  assert.notEqual(marker, frozenMarker);
   assert.match(draftWorkflow, /push:\r?\n {4}branches: \["main"\]/);
   assert.match(draftWorkflow, /permissions: \{\}/);
   assert.match(draftWorkflow, /contents: write/);
   assert.match(draftWorkflow, /^ {2}group: \$\{\{ github\.workflow \}\}-\$\{\{ github\.ref \}\}$/m,
-    'A dispatch from another ref must not cancel a main refresh');
+    'A dispatch from another ref must not interfere with a main refresh');
+  assert.match(draftWorkflow, /^concurrency:\r?\n {2}group: [^\r\n]+\r?\n {2}queue: max\r?\n\r?\n/m,
+    'Freeze must wait for a refresh paused after its final draft read, and pushes must not replace a queued freeze');
   assert.match(draftWorkflow, /^ {4}if: github.ref == 'refs\/heads\/main'$/m, 'A dispatch from another branch must not move the draft');
   assert.match(draftWorkflow, /Keep the marker/, 'Document that the marker must stay');
   assert.doesNotMatch(stepScript(draftWorkflow, 'Update draft release'), /\$\{\{/, 'Pass expressions through env');
@@ -158,6 +171,52 @@ test('publishing while notes are generated prevents a draft update', () => {
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /changed while generating notes/);
   assert.deepEqual(releaseWrites(result.calls), []);
+});
+
+test('freeze replaces the ownership marker and preserves the draft the owner will publish', () => {
+  const draft = { ...ownedReleases.find(item => item.id === 77), name: 'Release title', target_commitish: sha };
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: ownedReleases, release: draft, env: { FREEZE_DRAFT: 'true' },
+  });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.deepEqual(releaseWrites(result.calls).map(call => call.slice(0, 4)), [
+    ['api', '-X', 'PATCH', 'repos/o/r/releases/77'],
+  ]);
+  assert.deepEqual(result.updatedRelease, {
+    ...draft, body: draft.body.replace(marker, frozenMarker), html_url: 'https://example.test/release',
+  });
+  assert.match(result.stdout, /ready to edit and publish/);
+});
+
+test('a freeze request fails when the selected draft was already published', () => {
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: ownedReleases,
+    release: { ...ownedReleases.find(item => item.id === 77), draft: false },
+    env: { FREEZE_DRAFT: 'true' },
+  });
+  assert.notEqual(result.status, 0);
+  assert.deepEqual(releaseWrites(result.calls), []);
+});
+
+test('a refresh cannot update a frozen draft that is published after the refresh reads it', () => {
+  const frozen = release(77, 'v4.0.5', { draft: true, body: 'Reviewed notes\n\n' + frozenMarker });
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: [frozen, ...published],
+    release: { ...frozen, draft: false },
+  });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /frozen for publication/);
+  assert.deepEqual(releaseWrites(result.calls), []);
+  assert.equal(result.calls.length, 2, 'Only read main and the release list');
+});
+
+test('a published frozen draft does not prevent creating the next draft', () => {
+  const frozen = release(77, 'v4.0.5', { body: 'Reviewed notes\n\n' + frozenMarker });
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), { releases: [frozen, ...published] });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.deepEqual(releaseWrites(result.calls).map(call => call.slice(0, 4)), [
+    ['api', '-X', 'POST', 'repos/o/r/releases'],
+  ]);
 });
 
 // Owner overrides: the draft's current tag (release.json) against the suggestion v4.0.1.
@@ -224,7 +283,7 @@ test('several marked drafts warn and update the newest', () => {
     release(99, 'v4.0.7', { draft: true, body: `c\n\n${marker}` }), ...published];
   const result = run(stepScript(draftWorkflow, 'Update draft release'), { releases, release: { draft: true } });
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  assert.match(result.stdout, /::warning::Several drafts carry the release-draft marker \(77 99 120\); updating the newest, 120\./);
+  assert.match(result.stdout, /::warning::Several drafts carry the release-draft marker \(77 99 120\); selecting the newest, 120\./);
   assert.deepEqual(releaseWrites(result.calls).map(call => call.slice(0, 4)), [['api', '-X', 'PATCH', 'repos/o/r/releases/120']]);
 });
 
