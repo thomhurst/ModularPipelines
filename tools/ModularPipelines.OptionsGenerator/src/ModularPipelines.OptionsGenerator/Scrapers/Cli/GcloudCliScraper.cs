@@ -465,6 +465,7 @@ public partial class GcloudCliScraper : CliScraperBase
         // Help can list a negated flag separately as well as name it on the positive
         // flag. Coalesce after parsing all sections so declaration order is irrelevant.
         CoalesceNegatedFlags(options);
+        ApplyDocumentedEmptyValueAliases(options, argumentGroups);
 
         usage = UsageSynopsisParser.ResolveOptionUsage(usage, GetUsageOptions(options));
         var positionalArguments = ParsePositionalArguments(usage, commandPath, argumentGroups, options);
@@ -478,6 +479,26 @@ public partial class GcloudCliScraper : CliScraperBase
         ApplyNamedConditionalRequirements(options, requiredAlternativeGroups);
 
         return (options, argumentGroups, requiredAlternativeGroups, positionalArguments, usage);
+    }
+
+    private static void ApplyDocumentedEmptyValueAliases(
+        List<CliOptionDefinition> options, IReadOnlyList<CliArgumentGroup> argumentGroups)
+    {
+        // A reset flag can document the empty value on behalf of a named option.
+        var targets = argumentGroups.SelectMany(group => group.FlattenArguments())
+            .Where(argument => !argument.IsPositional)
+            .SelectMany(argument => EmptyStringAliasTargetPattern().Matches(argument.Description ?? string.Empty))
+            .Select(match => match.Groups["switch"].Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        for (var index = 0; index < options.Count; index++)
+        {
+            var option = options[index];
+            if (targets.Contains(option.SwitchName) && option.PropertyType is "string" or "string?")
+            {
+                options[index] = option with { AllowsEmptyValue = true };
+            }
+        }
     }
 
     private static void CoalesceNegatedFlags(List<CliOptionDefinition> options)
@@ -1425,9 +1446,15 @@ public partial class GcloudCliScraper : CliScraperBase
 
     [GeneratedRegex(@"(?:(?<![\w-])(?:an?\s+)?empty\s+string\s+means\s+(?:that\s+)?(?:the\s+)?default(?:\s+\w+)*\s+behaviou?r(?:\s+is\s+used)?(?=\s*(?:[.!?]|$))"
         + @"|(?:^|[.!?]\s+)(?:specify|set|pass|provide|use)\s+(?:an?\s+)?empty\s+string\s+to\s+(?:clear|reset|revert|restore)\b"
-        + @"|(?:^|[.!?]\s+)to\s+(?:clear|reset|revert|restore)\b[^.!?]*,\s*(?:specify|set|pass|provide|use)\s+(?:an?\s+)?empty\s+string\b)",
+        + @"|(?:^|[.!?]\s+)to\s+(?:clear|reset|revert|restore)\b[^.!?]*,\s*(?:specify|set|pass|provide|use)\s+(?:an?\s+)?empty\s+string\b"
+        + @"|(?:^|[.!?]\s+)specifying\s+an?\s+empty\s+string\s+will\s+assign\s+an?\s+ephemeral\s+IP\b)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EmptyStringValuePattern();
+
+    [GeneratedRegex(
+        @"(?:^|[.!?]\s+)(?:this\s+is\s+)?an\s+alias\s+for\s+passing\s+(?:an?|the)\s+empty\s+string\s+to\s+['\u0060]?(?<switch>--[\w-]+)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex EmptyStringAliasTargetPattern();
 
     [GeneratedRegex(
         @"(?<![A-Za-z0-9])(?:file|filename|filepath|path)(?![A-Za-z0-9])",
