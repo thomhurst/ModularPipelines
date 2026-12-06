@@ -64,7 +64,8 @@
     "serialize-javascript": "7.1.5",
     "tinypool": "2.2.0",
     "undici": "8.14.1",
-    "uuid": "14.0.3"
+    "uuid": "14.0.3",
+    "websocket-driver": "0.8.3"
   },
   "resolutions": {
     "body-parser": "2.4.0",
@@ -77,6 +78,7 @@
     "serialize-javascript": "7.1.5",
     "tinypool": "2.2.0",
     "undici": "8.14.1",
-    "uuid": "14.0.3"
+    "uuid": "14.0.3",
+    "websocket-driver": "0.8.3"
   }
 }

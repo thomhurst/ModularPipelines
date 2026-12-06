@@ -63,6 +63,11 @@ The remaining exceptions are intentional:
   Sockjs only calls `require('uuid').v4()` without arguments. That call works on
   the supported Node versions, which support requiring this synchronous ES module.
   Keep the override and resolution until sockjs declares a patched version.
+- **websocket-driver 0.8.3**, requested as `^0.7.4` by sockjs. Version 0.8.3
+  fixes [GHSA-mxfr-rg9v-vp3c](https://github.com/advisories/GHSA-mxfr-rg9v-vp3c).
+  Keep the override and resolution until sockjs accepts a patched version.
+  When changing this pin, verify the docs development server applies a page
+  edit in an open browser and verify a SockJS WebSocket round trip.
 - **react-loadable peer** from react-loadable-ssr-addon-v5-slorber 1.0.3.
   [Docusaurus core 3.10.2](https://registry.npmjs.org/@docusaurus/core/3.10.2)
   supplies `react-loadable` as the alias `npm:@docusaurus/react-loadable@6.0.0`.
