@@ -14,7 +14,6 @@
   </ItemGroup>
   <!-- Limit concurrent pipeline startup so outer test deadlines cover the behavior under test. -->
   <ItemGroup Condition="
-    '$(MSBuildProjectName)' == 'ModularPipelines.UnitTests' or
     '$(MSBuildProjectName)' == 'ModularPipelines.Testing.UnitTests' or
     '$(MSBuildProjectName)' == 'ModularPipelines.Distributed.UnitTests'">
     <Compile Include="$(MSBuildThisFileDirectory)Shared\PipelineTestParallelLimit.cs" Link="PipelineTestParallelLimit.cs" />
