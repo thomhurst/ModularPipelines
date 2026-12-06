@@ -40,15 +40,42 @@ public class GlobalOptionsTests : TestBase
     [Test]
     public async Task Inheritance_Preserves_Local_Flags_And_Excludes_Hidden_Root_Settings()
     {
-        await Assert.That(typeof(BuildahOptions).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .Count().IsEqualTo(11);
-        await Assert.That(typeof(BuildahImagesOptions).GetProperty(nameof(BuildahOptions.Root))!.DeclaringType)
-            .IsEqualTo(typeof(BuildahOptions));
-        await Assert.That(typeof(BuildahImagesOptions).GetProperty(nameof(BuildahImagesOptions.All))!
-            .GetCustomAttribute<CliFlagAttribute>()!.ShortForm).IsEqualTo("-a");
-        foreach (var property in new[] { "Debug", "CpuProfile", "MemoryProfile", "DefaultMountsFile", "All", "Format" })
+        var commandType = typeof(BuildahImagesOptions);
+        string[] inheritedProperties =
+        [
+            nameof(BuildahOptions.CgroupManager),
+            nameof(BuildahOptions.LogLevel),
+            nameof(BuildahOptions.RegistriesConf),
+            nameof(BuildahOptions.RegistriesConfDir),
+            nameof(BuildahOptions.Root),
+            nameof(BuildahOptions.Runroot),
+            nameof(BuildahOptions.ShortNameAliasConf),
+            nameof(BuildahOptions.StorageDriver),
+            nameof(BuildahOptions.StorageOpt),
+            nameof(BuildahOptions.UsernsGidMap),
+            nameof(BuildahOptions.UsernsUidMap),
+        ];
+
+        foreach (var property in inheritedProperties)
         {
-            await Assert.That(typeof(BuildahOptions).GetProperty(property)).IsNull();
+            await Assert.That(commandType.GetProperty(property)?.DeclaringType)
+                .IsEqualTo(typeof(BuildahOptions)).Because($"{property} should be inherited by buildah images");
+        }
+
+        var all = commandType.GetProperty(nameof(BuildahImagesOptions.All));
+        await Assert.That(all?.DeclaringType).IsEqualTo(commandType);
+        await Assert.That(all?.GetCustomAttribute<CliFlagAttribute>()?.ShortForm).IsEqualTo("-a");
+        await Assert.That(commandType.GetProperty(nameof(BuildahImagesOptions.Format))?.DeclaringType)
+            .IsEqualTo(commandType);
+
+        foreach (var property in new[]
+        {
+            "Debug", "CpuProfile", "MemoryProfile", "DefaultMountsFile",
+            nameof(BuildahImagesOptions.All), nameof(BuildahImagesOptions.Format),
+        })
+        {
+            await Assert.That(typeof(BuildahOptions).GetProperty(property)).IsNull()
+                .Because($"{property} should be absent from the global options");
         }
     }
 
