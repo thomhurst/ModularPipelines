@@ -625,6 +625,16 @@ internal class ConsoleCoordinator : IConsoleCoordinator, IProgressDisplay
         }
     }
 
+    internal static bool IsHostConsoleInteractive()
+    {
+        lock (InstallationLock)
+        {
+            // An installed coordinator can override the global console's capability for its own pipeline.
+            var hostConsole = InstalledCoordinators.FirstOrDefault()?._originalAnsiConsole ?? AnsiConsole.Console;
+            return hostConsole.Profile.Capabilities.Interactive;
+        }
+    }
+
     private bool UsesGlobalAnsiConsole => ReferenceEquals(_ansiConsole, DelegatingAnsiConsole.Instance);
 
     private async Task<IReadOnlyList<IModuleOutputBuffer>> FlushPendingWritesAsync(OutputFlushKind flushKind)

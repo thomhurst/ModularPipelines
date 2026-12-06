@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Spectre.Console;
+using ModularPipelines.Console;
 
 namespace ModularPipelines.Options;
 
@@ -12,7 +12,7 @@ public sealed record PipelineConsoleOptions
     /// <summary>
     /// Gets a value indicating whether to show progress information in the console.
     /// </summary>
-    public bool ShowProgress { get; init; } = AnsiConsole.Profile.Capabilities.Interactive;
+    public bool ShowProgress { get; init; } = ConsoleCoordinator.IsHostConsoleInteractive();
 
     /// <summary>
     /// Gets a value indicating whether to print execution results to the console.

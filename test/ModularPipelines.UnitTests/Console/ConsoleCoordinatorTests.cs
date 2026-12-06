@@ -652,6 +652,23 @@ public class ConsoleCoordinatorTests
     }
 
     [Test]
+    public async Task Install_DoesNotChangeProgressDefaultForOverlappingPipeline()
+    {
+        var hostInteractive = AnsiConsole.Profile.Capabilities.Interactive;
+        await using var coordinator = CreateCoordinator(
+            Mock.Of<IOutputCoordinator>(),
+            new PipelineOptions
+            {
+                Console = new PipelineConsoleOptions { ShowProgress = !hostInteractive },
+            });
+
+        coordinator.Install();
+
+        await Assert.That(AnsiConsole.Profile.Capabilities.Interactive).IsEqualTo(!hostInteractive);
+        await Assert.That(Pipeline.CreateBuilder().Options.Console.ShowProgress).IsEqualTo(hostInteractive);
+    }
+
+    [Test]
     public async Task GetModuleBuffer_DoesNotUseDisposedLoggerFactory()
     {
         var loggerFactory = LoggerFactory.Create(static _ => { });
