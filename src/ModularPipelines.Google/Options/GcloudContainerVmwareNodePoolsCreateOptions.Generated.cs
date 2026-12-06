@@ -156,11 +156,11 @@ public record GcloudContainerVmwareNodePoolsCreateOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(MaxReplicas) || !string.IsNullOrWhiteSpace(MinReplicas)) && (!(!string.IsNullOrWhiteSpace(MaxReplicas))))
+        if ((MaxReplicas is not null || MinReplicas is not null) && (!(!string.IsNullOrWhiteSpace(MaxReplicas))))
         {
             yield return new ValidationResult("MaxReplicas must be specified when other arguments in this group are specified.", [nameof(MaxReplicas)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaxReplicas) || !string.IsNullOrWhiteSpace(MinReplicas)) && (!(!string.IsNullOrWhiteSpace(MinReplicas))))
+        if ((MaxReplicas is not null || MinReplicas is not null) && (!(!string.IsNullOrWhiteSpace(MinReplicas))))
         {
             yield return new ValidationResult("MinReplicas must be specified when other arguments in this group are specified.", [nameof(MinReplicas)]);
         }

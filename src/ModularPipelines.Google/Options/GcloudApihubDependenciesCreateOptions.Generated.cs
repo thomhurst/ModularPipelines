@@ -91,11 +91,11 @@ public record GcloudApihubDependenciesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConsumerExternalApiResourceName) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ConsumerOperationResourceName) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ConsumerExternalApiResourceName) || !string.IsNullOrWhiteSpace(ConsumerOperationResourceName)) || (ConsumerExternalApiResourceName is not null ? 1 : 0) + (ConsumerOperationResourceName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConsumerExternalApiResourceName or ConsumerOperationResourceName must be specified.", [nameof(ConsumerExternalApiResourceName), nameof(ConsumerOperationResourceName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SupplierExternalApiResourceName) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SupplierOperationResourceName) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SupplierExternalApiResourceName) || !string.IsNullOrWhiteSpace(SupplierOperationResourceName)) || (SupplierExternalApiResourceName is not null ? 1 : 0) + (SupplierOperationResourceName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SupplierExternalApiResourceName or SupplierOperationResourceName must be specified.", [nameof(SupplierExternalApiResourceName), nameof(SupplierOperationResourceName)]);
         }

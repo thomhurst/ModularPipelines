@@ -239,23 +239,23 @@ public record GcloudComputeFutureReservationsCreateOptions : GcloudOptions, IVal
         {
             yield return new ValidationResult("At least one of AutoDeleteAutoCreatedReservations must be specified.", [nameof(AutoDeleteAutoCreatedReservations)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstanceTemplate) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) || (SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) + ((TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceInstanceTemplate, (MachineType, Accelerator, LocalSsd, or MinCpuPlatform), or (TpuVersion, ChipCount, or WorkloadType) must be specified.", [nameof(SourceInstanceTemplate), nameof(MachineType), nameof(Accelerator), nameof(LocalSsd), nameof(MinCpuPlatform), nameof(TpuVersion), nameof(ChipCount), nameof(WorkloadType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) && (!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) && (!string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) && (!(!string.IsNullOrWhiteSpace(MachineType))))
+        if ((SourceInstanceTemplate is not null || MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null || TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {
             yield return new ValidationResult("MachineType must be specified when other arguments in this group are specified.", [nameof(MachineType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) && (!string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) && (!string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) && (!(!string.IsNullOrWhiteSpace(TpuVersion))))
+        if ((SourceInstanceTemplate is not null || MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null || TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) && (TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) && (TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) && (!(!string.IsNullOrWhiteSpace(TpuVersion))))
         {
             yield return new ValidationResult("TpuVersion must be specified when other arguments in this group are specified.", [nameof(TpuVersion)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Duration) ? 1 : 0) + (!string.IsNullOrWhiteSpace(EndTime) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)) || (Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Duration or EndTime must be specified.", [nameof(Duration), nameof(EndTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) ? 1 : 0) + (!string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration) ? 1 : 0) > 1)
+        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1 || ((AutoCreatedReservationsDeleteTime is not null || AutoCreatedReservationsDuration is not null) && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration))))
         {
             yield return new ValidationResult("At most one of AutoCreatedReservationsDeleteTime or AutoCreatedReservationsDuration may be specified.", [nameof(AutoCreatedReservationsDeleteTime), nameof(AutoCreatedReservationsDuration)]);
         }

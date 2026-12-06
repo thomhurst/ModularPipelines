@@ -151,15 +151,15 @@ public record GcloudEdgeCloudContainerClustersUpdateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearMaintenanceWindow == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(RemoveMaintenanceExclusionWindow) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AddMaintenanceExclusionEnd) || !string.IsNullOrWhiteSpace(AddMaintenanceExclusionName) || !string.IsNullOrWhiteSpace(AddMaintenanceExclusionStart)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart)) ? 1 : 0) > 1)
+        if ((ClearMaintenanceWindow == true ? 1 : 0) + (RemoveMaintenanceExclusionWindow is not null ? 1 : 0) + ((AddMaintenanceExclusionEnd is not null || AddMaintenanceExclusionName is not null || AddMaintenanceExclusionStart is not null) ? 1 : 0) + ((MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) ? 1 : 0) > 1 || ((ClearMaintenanceWindow == true || RemoveMaintenanceExclusionWindow is not null || AddMaintenanceExclusionEnd is not null || AddMaintenanceExclusionName is not null || AddMaintenanceExclusionStart is not null || MaintenanceWindowEnd is not null || MaintenanceWindowRecurrence is not null || MaintenanceWindowStart is not null) && !(ClearMaintenanceWindow == true || !string.IsNullOrWhiteSpace(RemoveMaintenanceExclusionWindow) || !string.IsNullOrWhiteSpace(AddMaintenanceExclusionEnd) || !string.IsNullOrWhiteSpace(AddMaintenanceExclusionName) || !string.IsNullOrWhiteSpace(AddMaintenanceExclusionStart) || !string.IsNullOrWhiteSpace(MaintenanceWindowEnd) || !string.IsNullOrWhiteSpace(MaintenanceWindowRecurrence) || !string.IsNullOrWhiteSpace(MaintenanceWindowStart))))
         {
             yield return new ValidationResult("At most one of ClearMaintenanceWindow, RemoveMaintenanceExclusionWindow, (AddMaintenanceExclusionEnd, AddMaintenanceExclusionName, or AddMaintenanceExclusionStart), or (MaintenanceWindowEnd, MaintenanceWindowRecurrence, or MaintenanceWindowStart) may be specified.", [nameof(ClearMaintenanceWindow), nameof(RemoveMaintenanceExclusionWindow), nameof(AddMaintenanceExclusionEnd), nameof(AddMaintenanceExclusionName), nameof(AddMaintenanceExclusionStart), nameof(MaintenanceWindowEnd), nameof(MaintenanceWindowRecurrence), nameof(MaintenanceWindowStart)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ControlPlaneKmsKey) ? 1 : 0) + (UseGoogleManagedKey == true ? 1 : 0) > 1)
+        if ((ControlPlaneKmsKey is not null ? 1 : 0) + (UseGoogleManagedKey == true ? 1 : 0) > 1 || ((ControlPlaneKmsKey is not null || UseGoogleManagedKey == true) && !(!string.IsNullOrWhiteSpace(ControlPlaneKmsKey) || UseGoogleManagedKey == true)))
         {
             yield return new ValidationResult("At most one of ControlPlaneKmsKey or UseGoogleManagedKey may be specified.", [nameof(ControlPlaneKmsKey), nameof(UseGoogleManagedKey)]);
         }
-        if ((UseGoogleManagedZoneKey == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(ZoneStorageKmsKey) ? 1 : 0) > 1)
+        if ((UseGoogleManagedZoneKey == true ? 1 : 0) + (ZoneStorageKmsKey is not null ? 1 : 0) > 1 || ((UseGoogleManagedZoneKey == true || ZoneStorageKmsKey is not null) && !(UseGoogleManagedZoneKey == true || !string.IsNullOrWhiteSpace(ZoneStorageKmsKey))))
         {
             yield return new ValidationResult("At most one of UseGoogleManagedZoneKey or ZoneStorageKmsKey may be specified.", [nameof(UseGoogleManagedZoneKey), nameof(ZoneStorageKmsKey)]);
         }

@@ -108,7 +108,7 @@ public record GcloudComputeInstancesAddAccessConfigOptions : GcloudOptions, IVal
         {
             yield return new ValidationResult("At most one of PublicPtr or NoPublicPtr may be specified.", [nameof(PublicPtr), nameof(NoPublicPtr)]);
         }
-        if ((!string.IsNullOrWhiteSpace(PublicPtrDomain) ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1)
+        if ((PublicPtrDomain is not null ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1 || ((PublicPtrDomain is not null || NoPublicPtrDomain == true) && !(!string.IsNullOrWhiteSpace(PublicPtrDomain) || NoPublicPtrDomain == true)))
         {
             yield return new ValidationResult("At most one of PublicPtrDomain or NoPublicPtrDomain may be specified.", [nameof(PublicPtrDomain), nameof(NoPublicPtrDomain)]);
         }

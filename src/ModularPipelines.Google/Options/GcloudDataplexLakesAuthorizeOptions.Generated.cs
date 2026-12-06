@@ -50,15 +50,15 @@ public record GcloudDataplexLakesAuthorizeOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ProjectResource) ? 1 : 0) + (!string.IsNullOrWhiteSpace(StorageBucketResource) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ProjectResource) || !string.IsNullOrWhiteSpace(StorageBucketResource) || !string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) || (ProjectResource is not null ? 1 : 0) + (StorageBucketResource is not null ? 1 : 0) + ((BigqueryDataSetResource is not null || SecondaryProject is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ProjectResource, StorageBucketResource, or (BigqueryDataSetResource or SecondaryProject) must be specified.", [nameof(ProjectResource), nameof(StorageBucketResource), nameof(BigqueryDataSetResource), nameof(SecondaryProject)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProjectResource) || !string.IsNullOrWhiteSpace(StorageBucketResource) || !string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!(!string.IsNullOrWhiteSpace(BigqueryDataSetResource))))
+        if ((ProjectResource is not null || StorageBucketResource is not null || BigqueryDataSetResource is not null || SecondaryProject is not null) && (BigqueryDataSetResource is not null || SecondaryProject is not null) && (BigqueryDataSetResource is not null || SecondaryProject is not null) && (!(!string.IsNullOrWhiteSpace(BigqueryDataSetResource))))
         {
             yield return new ValidationResult("BigqueryDataSetResource must be specified when other arguments in this group are specified.", [nameof(BigqueryDataSetResource)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProjectResource) || !string.IsNullOrWhiteSpace(StorageBucketResource) || !string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!string.IsNullOrWhiteSpace(BigqueryDataSetResource) || !string.IsNullOrWhiteSpace(SecondaryProject)) && (!(!string.IsNullOrWhiteSpace(SecondaryProject))))
+        if ((ProjectResource is not null || StorageBucketResource is not null || BigqueryDataSetResource is not null || SecondaryProject is not null) && (BigqueryDataSetResource is not null || SecondaryProject is not null) && (BigqueryDataSetResource is not null || SecondaryProject is not null) && (!(!string.IsNullOrWhiteSpace(SecondaryProject))))
         {
             yield return new ValidationResult("SecondaryProject must be specified when other arguments in this group are specified.", [nameof(SecondaryProject)]);
         }

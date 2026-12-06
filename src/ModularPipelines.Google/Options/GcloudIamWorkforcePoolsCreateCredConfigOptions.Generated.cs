@@ -145,11 +145,11 @@ public record GcloudIamWorkforcePoolsCreateCredConfigOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CredentialSourceFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(CredentialSourceUrl) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ExecutableCommand) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)) || (CredentialSourceFile is not null ? 1 : 0) + (CredentialSourceUrl is not null ? 1 : 0) + (ExecutableCommand is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CredentialSourceFile, CredentialSourceUrl, or ExecutableCommand must be specified.", [nameof(CredentialSourceFile), nameof(CredentialSourceUrl), nameof(ExecutableCommand)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(ServiceAccountTokenLifetimeSeconds)) && (!(!string.IsNullOrWhiteSpace(ServiceAccount))))
+        if ((ServiceAccount is not null || ServiceAccountTokenLifetimeSeconds is not null) && (!(!string.IsNullOrWhiteSpace(ServiceAccount))))
         {
             yield return new ValidationResult("ServiceAccount must be specified when other arguments in this group are specified.", [nameof(ServiceAccount)]);
         }

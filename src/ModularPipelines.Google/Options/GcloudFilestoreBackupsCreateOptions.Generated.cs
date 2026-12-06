@@ -124,7 +124,7 @@ public record GcloudFilestoreBackupsCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InstanceLocation) ? 1 : 0) + (!string.IsNullOrWhiteSpace(InstanceZone) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(InstanceLocation) || !string.IsNullOrWhiteSpace(InstanceZone)) || (InstanceLocation is not null ? 1 : 0) + (InstanceZone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of InstanceLocation or InstanceZone must be specified.", [nameof(InstanceLocation), nameof(InstanceZone)]);
         }

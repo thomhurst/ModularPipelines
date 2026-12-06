@@ -212,35 +212,35 @@ public record GcloudPreviewComputeBackendBucketsUpdateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1)
+        if ((BypassCacheOnRequestHeaders is not null ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1 || ((BypassCacheOnRequestHeaders is not null || NoBypassCacheOnRequestHeaders == true) && !(!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) || NoBypassCacheOnRequestHeaders == true)))
         {
             yield return new ValidationResult("At most one of BypassCacheOnRequestHeaders or NoBypassCacheOnRequestHeaders may be specified.", [nameof(BypassCacheOnRequestHeaders), nameof(NoBypassCacheOnRequestHeaders)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ClientTtl) ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1)
+        if ((ClientTtl is not null ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1 || ((ClientTtl is not null || NoClientTtl == true) && !(!string.IsNullOrWhiteSpace(ClientTtl) || NoClientTtl == true)))
         {
             yield return new ValidationResult("At most one of ClientTtl or NoClientTtl may be specified.", [nameof(ClientTtl), nameof(NoClientTtl)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomResponseHeader) ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1)
+        if ((CustomResponseHeader is not null ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1 || ((CustomResponseHeader is not null || NoCustomResponseHeaders == true) && !(!string.IsNullOrWhiteSpace(CustomResponseHeader) || NoCustomResponseHeaders == true)))
         {
             yield return new ValidationResult("At most one of CustomResponseHeader or NoCustomResponseHeaders may be specified.", [nameof(CustomResponseHeader), nameof(NoCustomResponseHeaders)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DefaultTtl) ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1)
+        if ((DefaultTtl is not null ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1 || ((DefaultTtl is not null || NoDefaultTtl == true) && !(!string.IsNullOrWhiteSpace(DefaultTtl) || NoDefaultTtl == true)))
         {
             yield return new ValidationResult("At most one of DefaultTtl or NoDefaultTtl may be specified.", [nameof(DefaultTtl), nameof(NoDefaultTtl)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaxTtl) ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1)
+        if ((MaxTtl is not null ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1 || ((MaxTtl is not null || NoMaxTtl == true) && !(!string.IsNullOrWhiteSpace(MaxTtl) || NoMaxTtl == true)))
         {
             yield return new ValidationResult("At most one of MaxTtl or NoMaxTtl may be specified.", [nameof(MaxTtl), nameof(NoMaxTtl)]);
         }
-        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(NegativeCachingPolicy) ? 1 : 0) > 1)
+        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (NegativeCachingPolicy is not null ? 1 : 0) > 1 || (((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || NegativeCachingPolicy is not null) && !((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || !string.IsNullOrWhiteSpace(NegativeCachingPolicy))))
         {
             yield return new ValidationResult("At most one of NegativeCaching, NoNegativeCachingPolicies, or NegativeCachingPolicy may be specified.", [nameof(NegativeCaching), nameof(NoNegativeCachingPolicies), nameof(NegativeCachingPolicy)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServeWhileStale) ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1)
+        if ((ServeWhileStale is not null ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1 || ((ServeWhileStale is not null || NoServeWhileStale == true) && !(!string.IsNullOrWhiteSpace(ServeWhileStale) || NoServeWhileStale == true)))
         {
             yield return new ValidationResult("At most one of ServeWhileStale or NoServeWhileStale may be specified.", [nameof(ServeWhileStale), nameof(NoServeWhileStale)]);
         }

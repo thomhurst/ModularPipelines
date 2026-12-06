@@ -90,7 +90,7 @@ public record GcloudPreviewComputeResourcePoliciesCreateWorkloadPolicyOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AcceleratorTopology) ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxTopologyDistance) ? 1 : 0) > 1)
+        if ((AcceleratorTopology is not null ? 1 : 0) + (MaxTopologyDistance is not null ? 1 : 0) > 1 || ((AcceleratorTopology is not null || MaxTopologyDistance is not null) && !(!string.IsNullOrWhiteSpace(AcceleratorTopology) || !string.IsNullOrWhiteSpace(MaxTopologyDistance))))
         {
             yield return new ValidationResult("At most one of AcceleratorTopology or MaxTopologyDistance may be specified.", [nameof(AcceleratorTopology), nameof(MaxTopologyDistance)]);
         }

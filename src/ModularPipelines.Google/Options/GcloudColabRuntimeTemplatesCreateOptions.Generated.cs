@@ -182,11 +182,11 @@ public record GcloudColabRuntimeTemplatesCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion)) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
+        if ((Subnetwork is not null || SubnetworkRegion is not null) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
         {
             yield return new ValidationResult("Subnetwork must be specified when other arguments in this group are specified.", [nameof(Subnetwork)]);
         }

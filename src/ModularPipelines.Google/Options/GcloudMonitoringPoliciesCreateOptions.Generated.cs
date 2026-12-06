@@ -128,15 +128,15 @@ public record GcloudMonitoringPoliciesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)TriggerCount is not null ? 1 : 0) + (!string.IsNullOrWhiteSpace(TriggerPercent) ? 1 : 0) > 1)
+        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1 || (((object?)TriggerCount is not null || TriggerPercent is not null) && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent))))
         {
             yield return new ValidationResult("At most one of TriggerCount or TriggerPercent may be specified.", [nameof(TriggerCount), nameof(TriggerPercent)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Documentation) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DocumentationFromFile) ? 1 : 0) > 1)
+        if ((Documentation is not null ? 1 : 0) + (DocumentationFromFile is not null ? 1 : 0) > 1 || ((Documentation is not null || DocumentationFromFile is not null) && !(!string.IsNullOrWhiteSpace(Documentation) || !string.IsNullOrWhiteSpace(DocumentationFromFile))))
         {
             yield return new ValidationResult("At most one of Documentation or DocumentationFromFile may be specified.", [nameof(Documentation), nameof(DocumentationFromFile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Policy) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PolicyFromFile) ? 1 : 0) > 1)
+        if ((Policy is not null ? 1 : 0) + (PolicyFromFile is not null ? 1 : 0) > 1 || ((Policy is not null || PolicyFromFile is not null) && !(!string.IsNullOrWhiteSpace(Policy) || !string.IsNullOrWhiteSpace(PolicyFromFile))))
         {
             yield return new ValidationResult("At most one of Policy or PolicyFromFile may be specified.", [nameof(Policy), nameof(PolicyFromFile)]);
         }

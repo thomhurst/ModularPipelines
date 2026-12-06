@@ -127,7 +127,7 @@ public record GcloudPreviewComputeRoutersCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(NccGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Network) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(NccGateway) || !string.IsNullOrWhiteSpace(Network)) || (NccGateway is not null ? 1 : 0) + (Network is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NccGateway or Network must be specified.", [nameof(NccGateway), nameof(Network)]);
         }

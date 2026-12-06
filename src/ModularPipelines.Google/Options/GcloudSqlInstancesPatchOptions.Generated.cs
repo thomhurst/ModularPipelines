@@ -950,27 +950,27 @@ public record GcloudSqlInstancesPatchOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearDatabaseFlags or DatabaseFlags may be specified.", [nameof(ClearDatabaseFlags), nameof(DatabaseFlags)]);
         }
-        if ((ClearPscAutoConnections == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(PscAutoConnections) ? 1 : 0) > 1)
+        if ((ClearPscAutoConnections == true ? 1 : 0) + (PscAutoConnections is not null ? 1 : 0) > 1 || ((ClearPscAutoConnections == true || PscAutoConnections is not null) && !(ClearPscAutoConnections == true || !string.IsNullOrWhiteSpace(PscAutoConnections))))
         {
             yield return new ValidationResult("At most one of ClearPscAutoConnections or PscAutoConnections may be specified.", [nameof(ClearPscAutoConnections), nameof(PscAutoConnections)]);
         }
-        if ((ClearPscNetworkAttachmentUri == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(PscNetworkAttachmentUri) ? 1 : 0) > 1)
+        if ((ClearPscNetworkAttachmentUri == true ? 1 : 0) + (PscNetworkAttachmentUri is not null ? 1 : 0) > 1 || ((ClearPscNetworkAttachmentUri == true || PscNetworkAttachmentUri is not null) && !(ClearPscNetworkAttachmentUri == true || !string.IsNullOrWhiteSpace(PscNetworkAttachmentUri))))
         {
             yield return new ValidationResult("At most one of ClearPscNetworkAttachmentUri or PscNetworkAttachmentUri may be specified.", [nameof(ClearPscNetworkAttachmentUri), nameof(PscNetworkAttachmentUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EntraIdApplicationId) || !string.IsNullOrWhiteSpace(EntraIdTenantId)) && (!(!string.IsNullOrWhiteSpace(EntraIdApplicationId))))
+        if ((EntraIdApplicationId is not null || EntraIdTenantId is not null) && (!(!string.IsNullOrWhiteSpace(EntraIdApplicationId))))
         {
             yield return new ValidationResult("EntraIdApplicationId must be specified when other arguments in this group are specified.", [nameof(EntraIdApplicationId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(EntraIdApplicationId) || !string.IsNullOrWhiteSpace(EntraIdTenantId)) && (!(!string.IsNullOrWhiteSpace(EntraIdTenantId))))
+        if ((EntraIdApplicationId is not null || EntraIdTenantId is not null) && (!(!string.IsNullOrWhiteSpace(EntraIdTenantId))))
         {
             yield return new ValidationResult("EntraIdTenantId must be specified when other arguments in this group are specified.", [nameof(EntraIdTenantId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GceZone) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)) ? 1 : 0) > 1)
+        if ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of GceZone or (SecondaryZone or Zone) may be specified.", [nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
         }
-        if ((NoBackup == true ? 1 : 0) + (((BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays)) ? 1 : 0) > 1)
+        if ((NoBackup == true ? 1 : 0) + ((BackupLocation is not null || BackupStartTime is not null || (object?)RetainedBackupsCount is not null || RetainedTransactionLogDays is not null) ? 1 : 0) > 1 || ((NoBackup == true || BackupLocation is not null || BackupStartTime is not null || (object?)RetainedBackupsCount is not null || RetainedTransactionLogDays is not null) && !(NoBackup == true || (BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays))))
         {
             yield return new ValidationResult("At most one of NoBackup or (BackupLocation, BackupStartTime, RetainedBackupsCount, or RetainedTransactionLogDays) may be specified.", [nameof(NoBackup), nameof(BackupLocation), nameof(BackupStartTime), nameof(RetainedBackupsCount), nameof(RetainedTransactionLogDays)]);
         }

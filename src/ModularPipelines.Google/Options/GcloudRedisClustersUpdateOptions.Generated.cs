@@ -226,7 +226,7 @@ public record GcloudRedisClustersUpdateOptions : GcloudOptions, IValidatableObje
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((MaintenanceWindowAny == true ? 1 : 0) + (((object?)MaintenanceWindowDay is not null || !string.IsNullOrWhiteSpace(MaintenanceWindowHour)) ? 1 : 0) > 1)
+        if ((MaintenanceWindowAny == true ? 1 : 0) + (((object?)MaintenanceWindowDay is not null || MaintenanceWindowHour is not null) ? 1 : 0) > 1 || ((MaintenanceWindowAny == true || (object?)MaintenanceWindowDay is not null || MaintenanceWindowHour is not null) && !(MaintenanceWindowAny == true || (object?)MaintenanceWindowDay is not null || !string.IsNullOrWhiteSpace(MaintenanceWindowHour))))
         {
             yield return new ValidationResult("At most one of MaintenanceWindowAny or (MaintenanceWindowDay or MaintenanceWindowHour) may be specified.", [nameof(MaintenanceWindowAny), nameof(MaintenanceWindowDay), nameof(MaintenanceWindowHour)]);
         }

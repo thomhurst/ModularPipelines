@@ -85,7 +85,7 @@ public record GcloudBuildsWorkerPoolsUpdateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConfigFromFile) ? 1 : 0) + (((object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)) || (ConfigFromFile is not null ? 1 : 0) + (((object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConfigFromFile or (PublicEgress, WorkerDiskSize, WorkerMachineType, or WorkerRelease) must be specified.", [nameof(ConfigFromFile), nameof(PublicEgress), nameof(WorkerDiskSize), nameof(WorkerMachineType), nameof(WorkerRelease)]);
         }

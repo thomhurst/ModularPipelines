@@ -84,15 +84,15 @@ public record GcloudPubsubSchemasValidateMessageOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SchemaName) ? 1 : 0) + (((object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SchemaName) || (object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) || (SchemaName is not null ? 1 : 0) + (((object?)Type is not null || Definition is not null || DefinitionFile is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SchemaName or (Type, Definition, or DefinitionFile) must be specified.", [nameof(SchemaName), nameof(Type), nameof(Definition), nameof(DefinitionFile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SchemaName) || (object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) && ((object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) && (!((object?)Type is not null)))
+        if ((SchemaName is not null || (object?)Type is not null || Definition is not null || DefinitionFile is not null) && ((object?)Type is not null || Definition is not null || DefinitionFile is not null) && (!((object?)Type is not null)))
         {
             yield return new ValidationResult("Type must be specified when other arguments in this group are specified.", [nameof(Type)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SchemaName) || (object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) && ((object?)Type is not null || !string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) && ((!string.IsNullOrWhiteSpace(Definition) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DefinitionFile) ? 1 : 0) != 1))
+        if ((SchemaName is not null || (object?)Type is not null || Definition is not null || DefinitionFile is not null) && ((object?)Type is not null || Definition is not null || DefinitionFile is not null) && (!(!string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) || (Definition is not null ? 1 : 0) + (DefinitionFile is not null ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of Definition or DefinitionFile must be specified.", [nameof(Definition), nameof(DefinitionFile)]);
         }

@@ -288,23 +288,23 @@ public record GcloudContainerAzureClustersCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Client) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) || (Client is not null ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Client or (AzureApplicationId or AzureTenantId) must be specified.", [nameof(Client), nameof(AzureApplicationId), nameof(AzureTenantId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) && (!string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) && (!(!string.IsNullOrWhiteSpace(AzureApplicationId))))
+        if ((Client is not null || AzureApplicationId is not null || AzureTenantId is not null) && (AzureApplicationId is not null || AzureTenantId is not null) && (!(!string.IsNullOrWhiteSpace(AzureApplicationId))))
         {
             yield return new ValidationResult("AzureApplicationId must be specified when other arguments in this group are specified.", [nameof(AzureApplicationId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) && (!string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) && (!(!string.IsNullOrWhiteSpace(AzureTenantId))))
+        if ((Client is not null || AzureApplicationId is not null || AzureTenantId is not null) && (AzureApplicationId is not null || AzureTenantId is not null) && (!(!string.IsNullOrWhiteSpace(AzureTenantId))))
         {
             yield return new ValidationResult("AzureTenantId must be specified when other arguments in this group are specified.", [nameof(AzureTenantId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxyResourceGroupId) || !string.IsNullOrWhiteSpace(ProxySecretId)) && (!(!string.IsNullOrWhiteSpace(ProxyResourceGroupId))))
+        if ((ProxyResourceGroupId is not null || ProxySecretId is not null) && (!(!string.IsNullOrWhiteSpace(ProxyResourceGroupId))))
         {
             yield return new ValidationResult("ProxyResourceGroupId must be specified when other arguments in this group are specified.", [nameof(ProxyResourceGroupId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxyResourceGroupId) || !string.IsNullOrWhiteSpace(ProxySecretId)) && (!(!string.IsNullOrWhiteSpace(ProxySecretId))))
+        if ((ProxyResourceGroupId is not null || ProxySecretId is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretId))))
         {
             yield return new ValidationResult("ProxySecretId must be specified when other arguments in this group are specified.", [nameof(ProxySecretId)]);
         }

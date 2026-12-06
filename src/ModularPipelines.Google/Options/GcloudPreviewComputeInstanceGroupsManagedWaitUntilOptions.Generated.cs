@@ -79,11 +79,11 @@ public record GcloudPreviewComputeInstanceGroupsManagedWaitUntilOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Stable == true ? 1 : 0) + (VersionTargetReached == true ? 1 : 0) != 1)
+        if (!(Stable == true || VersionTargetReached == true) || (Stable == true ? 1 : 0) + (VersionTargetReached == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Stable or VersionTargetReached must be specified.", [nameof(Stable), nameof(VersionTargetReached)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }

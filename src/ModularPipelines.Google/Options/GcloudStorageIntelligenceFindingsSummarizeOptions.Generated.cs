@@ -55,7 +55,7 @@ public record GcloudStorageIntelligenceFindingsSummarizeOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SubFolder) ? 1 : 0) > 1)
+        if ((Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) + (SubFolder is not null ? 1 : 0) > 1 || ((Organization is not null || Project is not null || SubFolder is not null) && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder))))
         {
             yield return new ValidationResult("At most one of Organization, Project, or SubFolder may be specified.", [nameof(Organization), nameof(Project), nameof(SubFolder)]);
         }

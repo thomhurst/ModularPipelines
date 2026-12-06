@@ -173,7 +173,7 @@ public record GcloudActiveDirectoryDomainsUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of AddAuthorizedNetworks or RemoveAuthorizedNetworks may be specified.", [nameof(AddAuthorizedNetworks), nameof(RemoveAuthorizedNetworks)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AddRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(RemoveRegion) ? 1 : 0) > 1)
+        if ((AddRegion is not null ? 1 : 0) + (RemoveRegion is not null ? 1 : 0) > 1 || ((AddRegion is not null || RemoveRegion is not null) && !(!string.IsNullOrWhiteSpace(AddRegion) || !string.IsNullOrWhiteSpace(RemoveRegion))))
         {
             yield return new ValidationResult("At most one of AddRegion or RemoveRegion may be specified.", [nameof(AddRegion), nameof(RemoveRegion)]);
         }

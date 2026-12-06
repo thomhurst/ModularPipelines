@@ -171,15 +171,15 @@ public record GcloudColabSchedulesCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DataformRepositoryName) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DataformRepositoryName)) || (DataformRepositoryName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DataformRepositoryName must be specified.", [nameof(DataformRepositoryName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
+        if ((GcsNotebookUri is not null || Generation is not null) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
         {
             yield return new ValidationResult("GcsNotebookUri must be specified when other arguments in this group are specified.", [nameof(GcsNotebookUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceAccount) ? 1 : 0) + (!string.IsNullOrWhiteSpace(UserEmail) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(UserEmail)) || (ServiceAccount is not null ? 1 : 0) + (UserEmail is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ServiceAccount or UserEmail must be specified.", [nameof(ServiceAccount), nameof(UserEmail)]);
         }

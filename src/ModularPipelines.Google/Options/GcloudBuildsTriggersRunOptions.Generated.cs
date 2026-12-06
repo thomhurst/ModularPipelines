@@ -79,7 +79,7 @@ public record GcloudBuildsTriggersRunOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Branch) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Sha) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Tag) ? 1 : 0) > 1)
+        if ((Branch is not null ? 1 : 0) + (Sha is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1 || ((Branch is not null || Sha is not null || Tag is not null) && !(!string.IsNullOrWhiteSpace(Branch) || !string.IsNullOrWhiteSpace(Sha) || !string.IsNullOrWhiteSpace(Tag))))
         {
             yield return new ValidationResult("At most one of Branch, Sha, or Tag may be specified.", [nameof(Branch), nameof(Sha), nameof(Tag)]);
         }

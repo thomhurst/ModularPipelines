@@ -115,19 +115,19 @@ public record GcloudDatastreamConnectionProfilesDiscoverOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConnectionProfileName) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ConnectionProfileObjectFile) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ConnectionProfileName) || !string.IsNullOrWhiteSpace(ConnectionProfileObjectFile)) || (ConnectionProfileName is not null ? 1 : 0) + (ConnectionProfileObjectFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConnectionProfileName or ConnectionProfileObjectFile must be specified.", [nameof(ConnectionProfileName), nameof(ConnectionProfileObjectFile)]);
         }
-        if ((FullHierarchy == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HierarchyDepth) ? 1 : 0) > 1)
+        if ((FullHierarchy == true ? 1 : 0) + (HierarchyDepth is not null ? 1 : 0) > 1 || ((FullHierarchy == true || HierarchyDepth is not null) && !(FullHierarchy == true || !string.IsNullOrWhiteSpace(HierarchyDepth))))
         {
             yield return new ValidationResult("At most one of FullHierarchy or HierarchyDepth may be specified.", [nameof(FullHierarchy), nameof(HierarchyDepth)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MysqlRdbmsFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(OracleRdbmsFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PostgresqlRdbmsFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SqlServerRdbmsFile) ? 1 : 0) > 1)
+        if ((MysqlRdbmsFile is not null ? 1 : 0) + (OracleRdbmsFile is not null ? 1 : 0) + (PostgresqlRdbmsFile is not null ? 1 : 0) + (SqlServerRdbmsFile is not null ? 1 : 0) > 1 || ((MysqlRdbmsFile is not null || OracleRdbmsFile is not null || PostgresqlRdbmsFile is not null || SqlServerRdbmsFile is not null) && !(!string.IsNullOrWhiteSpace(MysqlRdbmsFile) || !string.IsNullOrWhiteSpace(OracleRdbmsFile) || !string.IsNullOrWhiteSpace(PostgresqlRdbmsFile) || !string.IsNullOrWhiteSpace(SqlServerRdbmsFile))))
         {
             yield return new ValidationResult("At most one of MysqlRdbmsFile, OracleRdbmsFile, PostgresqlRdbmsFile, or SqlServerRdbmsFile may be specified.", [nameof(MysqlRdbmsFile), nameof(OracleRdbmsFile), nameof(PostgresqlRdbmsFile), nameof(SqlServerRdbmsFile)]);
         }
-        if ((Recursive == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(RecursiveDepth) ? 1 : 0) > 1)
+        if ((Recursive == true ? 1 : 0) + (RecursiveDepth is not null ? 1 : 0) > 1 || ((Recursive == true || RecursiveDepth is not null) && !(Recursive == true || !string.IsNullOrWhiteSpace(RecursiveDepth))))
         {
             yield return new ValidationResult("At most one of Recursive or RecursiveDepth may be specified.", [nameof(Recursive), nameof(RecursiveDepth)]);
         }

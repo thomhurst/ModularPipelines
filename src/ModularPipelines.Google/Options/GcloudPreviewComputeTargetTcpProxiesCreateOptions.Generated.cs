@@ -103,11 +103,11 @@ public record GcloudPreviewComputeTargetTcpProxiesCreateOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BackendServiceRegion) ? 1 : 0) + (GlobalBackendService == true ? 1 : 0) > 1)
+        if ((BackendServiceRegion is not null ? 1 : 0) + (GlobalBackendService == true ? 1 : 0) > 1 || ((BackendServiceRegion is not null || GlobalBackendService == true) && !(!string.IsNullOrWhiteSpace(BackendServiceRegion) || GlobalBackendService == true)))
         {
             yield return new ValidationResult("At most one of BackendServiceRegion or GlobalBackendService may be specified.", [nameof(BackendServiceRegion), nameof(GlobalBackendService)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }

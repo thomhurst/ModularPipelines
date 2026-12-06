@@ -162,15 +162,15 @@ public record GcloudBillingBudgetsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BudgetAmount) ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(BudgetAmount) || LastPeriodAmount == true) || (BudgetAmount is not null ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of BudgetAmount or LastPeriodAmount must be specified.", [nameof(BudgetAmount), nameof(LastPeriodAmount)]);
         }
-        if (((!string.IsNullOrWhiteSpace(CalendarPeriod)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)) ? 1 : 0) > 1)
+        if (((CalendarPeriod is not null) ? 1 : 0) + ((StartDate is not null || EndDate is not null) ? 1 : 0) > 1 || ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate))))
         {
             yield return new ValidationResult("At most one of (CalendarPeriod) or (StartDate or EndDate) may be specified.", [nameof(CalendarPeriod), nameof(StartDate), nameof(EndDate)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)) && (!string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)) && (!(!string.IsNullOrWhiteSpace(StartDate))))
+        if ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && (StartDate is not null || EndDate is not null) && (!(!string.IsNullOrWhiteSpace(StartDate))))
         {
             yield return new ValidationResult("StartDate must be specified when other arguments in this group are specified.", [nameof(StartDate)]);
         }

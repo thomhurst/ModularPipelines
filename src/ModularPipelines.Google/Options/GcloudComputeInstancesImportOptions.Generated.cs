@@ -287,15 +287,15 @@ public record GcloudComputeInstancesImportOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
         {
             yield return new ValidationResult("CustomCpu must be specified when other arguments in this group are specified.", [nameof(CustomCpu)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomCpu) || !string.IsNullOrWhiteSpace(CustomMemory) || CustomExtensions == true || !string.IsNullOrWhiteSpace(CustomVmType)) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
+        if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomMemory))))
         {
             yield return new ValidationResult("CustomMemory must be specified when other arguments in this group are specified.", [nameof(CustomMemory)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Node) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NodeAffinityFile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NodeGroup) ? 1 : 0) > 1)
+        if ((Node is not null ? 1 : 0) + (NodeAffinityFile is not null ? 1 : 0) + (NodeGroup is not null ? 1 : 0) > 1 || ((Node is not null || NodeAffinityFile is not null || NodeGroup is not null) && !(!string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup))))
         {
             yield return new ValidationResult("At most one of Node, NodeAffinityFile, or NodeGroup may be specified.", [nameof(Node), nameof(NodeAffinityFile), nameof(NodeGroup)]);
         }
@@ -303,7 +303,7 @@ public record GcloudComputeInstancesImportOptions : GcloudOptions, IValidatableO
         {
             yield return new ValidationResult("At most one of Scopes or NoScopes may be specified.", [nameof(Scopes), nameof(NoScopes)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceAccount) ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1)
+        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1 || ((ServiceAccount is not null || NoServiceAccount == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true)))
         {
             yield return new ValidationResult("At most one of ServiceAccount or NoServiceAccount may be specified.", [nameof(ServiceAccount), nameof(NoServiceAccount)]);
         }

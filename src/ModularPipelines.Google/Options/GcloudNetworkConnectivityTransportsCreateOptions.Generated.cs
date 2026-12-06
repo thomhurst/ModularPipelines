@@ -134,27 +134,27 @@ public record GcloudNetworkConnectivityTransportsCreateOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ActivationKey) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ActivationKey) || !string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) || (ActivationKey is not null ? 1 : 0) + ((Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ActivationKey or (Bandwidth, RemoteAccountId, or RemoteProfile) must be specified.", [nameof(ActivationKey), nameof(Bandwidth), nameof(RemoteAccountId), nameof(RemoteProfile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ActivationKey) || !string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!(!string.IsNullOrWhiteSpace(Bandwidth))))
+        if ((ActivationKey is not null || Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (!(!string.IsNullOrWhiteSpace(Bandwidth))))
         {
             yield return new ValidationResult("Bandwidth must be specified when other arguments in this group are specified.", [nameof(Bandwidth)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ActivationKey) || !string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!(!string.IsNullOrWhiteSpace(RemoteAccountId))))
+        if ((ActivationKey is not null || Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (!(!string.IsNullOrWhiteSpace(RemoteAccountId))))
         {
             yield return new ValidationResult("RemoteAccountId must be specified when other arguments in this group are specified.", [nameof(RemoteAccountId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ActivationKey) || !string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!string.IsNullOrWhiteSpace(Bandwidth) || !string.IsNullOrWhiteSpace(RemoteAccountId) || !string.IsNullOrWhiteSpace(RemoteProfile)) && (!(!string.IsNullOrWhiteSpace(RemoteProfile))))
+        if ((ActivationKey is not null || Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (Bandwidth is not null || RemoteAccountId is not null || RemoteProfile is not null) && (!(!string.IsNullOrWhiteSpace(RemoteProfile))))
         {
             yield return new ValidationResult("At least one of RemoteProfile must be specified.", [nameof(RemoteProfile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Network) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Hub) || AutoAccept == true || PscRoutingEnabled == true) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Hub) || AutoAccept == true || PscRoutingEnabled == true) || (Network is not null ? 1 : 0) + ((Hub is not null || AutoAccept == true || PscRoutingEnabled == true) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Network or (Hub, AutoAccept, or PscRoutingEnabled) must be specified.", [nameof(Network), nameof(Hub), nameof(AutoAccept), nameof(PscRoutingEnabled)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Hub) || AutoAccept == true || PscRoutingEnabled == true) && (!string.IsNullOrWhiteSpace(Hub) || AutoAccept == true || PscRoutingEnabled == true) && (!(!string.IsNullOrWhiteSpace(Hub))))
+        if ((Network is not null || Hub is not null || AutoAccept == true || PscRoutingEnabled == true) && (Hub is not null || AutoAccept == true || PscRoutingEnabled == true) && (!(!string.IsNullOrWhiteSpace(Hub))))
         {
             yield return new ValidationResult("Hub must be specified when other arguments in this group are specified.", [nameof(Hub)]);
         }

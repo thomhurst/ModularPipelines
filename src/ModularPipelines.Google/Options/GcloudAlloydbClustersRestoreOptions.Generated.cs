@@ -150,19 +150,19 @@ public record GcloudAlloydbClustersRestoreOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Backup) ? 1 : 0) + (!string.IsNullOrWhiteSpace(BackupdrBackup) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupdrBackup) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) || (Backup is not null ? 1 : 0) + (BackupdrBackup is not null ? 1 : 0) + ((PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Backup, BackupdrBackup, or (PointInTime, BackupdrDataSource, or SourceCluster) must be specified.", [nameof(Backup), nameof(BackupdrBackup), nameof(PointInTime), nameof(BackupdrDataSource), nameof(SourceCluster)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupdrBackup) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && (!(!string.IsNullOrWhiteSpace(PointInTime))))
+        if ((Backup is not null || BackupdrBackup is not null || PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (!(!string.IsNullOrWhiteSpace(PointInTime))))
         {
             yield return new ValidationResult("PointInTime must be specified when other arguments in this group are specified.", [nameof(PointInTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupdrBackup) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) && ((!string.IsNullOrWhiteSpace(BackupdrDataSource) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceCluster) ? 1 : 0) != 1))
+        if ((Backup is not null || BackupdrBackup is not null || PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (PointInTime is not null || BackupdrDataSource is not null || SourceCluster is not null) && (!(!string.IsNullOrWhiteSpace(BackupdrDataSource) || !string.IsNullOrWhiteSpace(SourceCluster)) || (BackupdrDataSource is not null ? 1 : 0) + (SourceCluster is not null ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of BackupdrDataSource or SourceCluster must be specified.", [nameof(BackupdrDataSource), nameof(SourceCluster)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }

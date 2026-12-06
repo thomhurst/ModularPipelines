@@ -137,7 +137,7 @@ public record GcloudNetworkConnectivityInternalRangesUpdateOptions : GcloudOptio
         {
             yield return new ValidationResult("At most one of ClearOverlaps or Overlaps may be specified.", [nameof(ClearOverlaps), nameof(Overlaps)]);
         }
-        if ((!string.IsNullOrWhiteSpace(IpCidrRange) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PrefixLength) ? 1 : 0) > 1)
+        if ((IpCidrRange is not null ? 1 : 0) + (PrefixLength is not null ? 1 : 0) > 1 || ((IpCidrRange is not null || PrefixLength is not null) && !(!string.IsNullOrWhiteSpace(IpCidrRange) || !string.IsNullOrWhiteSpace(PrefixLength))))
         {
             yield return new ValidationResult("At most one of IpCidrRange or PrefixLength may be specified.", [nameof(IpCidrRange), nameof(PrefixLength)]);
         }

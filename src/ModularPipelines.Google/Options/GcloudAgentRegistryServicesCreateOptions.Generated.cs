@@ -121,19 +121,19 @@ public record GcloudAgentRegistryServicesCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent)) ? 1 : 0) > 1)
+        if (((AgentSpecType is not null || AgentSpecContent is not null) ? 1 : 0) + ((EndpointSpecType is not null || EndpointSpecContent is not null) ? 1 : 0) + ((McpServerSpecType is not null || McpServerSpecContent is not null) ? 1 : 0) > 1 || ((AgentSpecType is not null || AgentSpecContent is not null || EndpointSpecType is not null || EndpointSpecContent is not null || McpServerSpecType is not null || McpServerSpecContent is not null) && !(!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent) || !string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent) || !string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent))))
         {
             yield return new ValidationResult("At most one of (AgentSpecType or AgentSpecContent), (EndpointSpecType or EndpointSpecContent), or (McpServerSpecType or McpServerSpecContent) may be specified.", [nameof(AgentSpecType), nameof(AgentSpecContent), nameof(EndpointSpecType), nameof(EndpointSpecContent), nameof(McpServerSpecType), nameof(McpServerSpecContent)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent) || !string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent) || !string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent)) && (!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent)) && (!(!string.IsNullOrWhiteSpace(AgentSpecType))))
+        if ((AgentSpecType is not null || AgentSpecContent is not null || EndpointSpecType is not null || EndpointSpecContent is not null || McpServerSpecType is not null || McpServerSpecContent is not null) && (AgentSpecType is not null || AgentSpecContent is not null) && (!(!string.IsNullOrWhiteSpace(AgentSpecType))))
         {
             yield return new ValidationResult("AgentSpecType must be specified when other arguments in this group are specified.", [nameof(AgentSpecType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent) || !string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent) || !string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent)) && (!string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent)) && (!(!string.IsNullOrWhiteSpace(EndpointSpecType))))
+        if ((AgentSpecType is not null || AgentSpecContent is not null || EndpointSpecType is not null || EndpointSpecContent is not null || McpServerSpecType is not null || McpServerSpecContent is not null) && (EndpointSpecType is not null || EndpointSpecContent is not null) && (!(!string.IsNullOrWhiteSpace(EndpointSpecType))))
         {
             yield return new ValidationResult("EndpointSpecType must be specified when other arguments in this group are specified.", [nameof(EndpointSpecType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AgentSpecType) || !string.IsNullOrWhiteSpace(AgentSpecContent) || !string.IsNullOrWhiteSpace(EndpointSpecType) || !string.IsNullOrWhiteSpace(EndpointSpecContent) || !string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent)) && (!string.IsNullOrWhiteSpace(McpServerSpecType) || !string.IsNullOrWhiteSpace(McpServerSpecContent)) && (!(!string.IsNullOrWhiteSpace(McpServerSpecType))))
+        if ((AgentSpecType is not null || AgentSpecContent is not null || EndpointSpecType is not null || EndpointSpecContent is not null || McpServerSpecType is not null || McpServerSpecContent is not null) && (McpServerSpecType is not null || McpServerSpecContent is not null) && (!(!string.IsNullOrWhiteSpace(McpServerSpecType))))
         {
             yield return new ValidationResult("McpServerSpecType must be specified when other arguments in this group are specified.", [nameof(McpServerSpecType)]);
         }

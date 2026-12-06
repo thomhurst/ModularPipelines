@@ -56,15 +56,15 @@ public record GcloudApigeeApisDeployOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Revision) || !string.IsNullOrWhiteSpace(Api) || !string.IsNullOrWhiteSpace(Environment) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Api))))
+        if ((Revision is not null || Api is not null || Environment is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Api))))
         {
             yield return new ValidationResult("Api must be specified when other arguments in this group are specified.", [nameof(Api)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Revision) || !string.IsNullOrWhiteSpace(Api) || !string.IsNullOrWhiteSpace(Environment) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Environment))))
+        if ((Revision is not null || Api is not null || Environment is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Environment))))
         {
             yield return new ValidationResult("Environment must be specified when other arguments in this group are specified.", [nameof(Environment)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Revision) || !string.IsNullOrWhiteSpace(Api) || !string.IsNullOrWhiteSpace(Environment) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Organization))))
+        if ((Revision is not null || Api is not null || Environment is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Organization))))
         {
             yield return new ValidationResult("Organization must be specified when other arguments in this group are specified.", [nameof(Organization)]);
         }

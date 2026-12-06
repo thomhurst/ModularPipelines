@@ -248,39 +248,39 @@ public record GcloudSchedulerJobsUpdateAppEngineOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of ClearHeaders or (RemoveHeaders or UpdateHeaders) may be specified.", [nameof(ClearHeaders), nameof(RemoveHeaders), nameof(UpdateHeaders)]);
         }
-        if ((ClearMaxBackoff == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxBackoff) ? 1 : 0) > 1)
+        if ((ClearMaxBackoff == true ? 1 : 0) + (MaxBackoff is not null ? 1 : 0) > 1 || ((ClearMaxBackoff == true || MaxBackoff is not null) && !(ClearMaxBackoff == true || !string.IsNullOrWhiteSpace(MaxBackoff))))
         {
             yield return new ValidationResult("At most one of ClearMaxBackoff or MaxBackoff may be specified.", [nameof(ClearMaxBackoff), nameof(MaxBackoff)]);
         }
-        if ((ClearMaxDoublings == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxDoublings) ? 1 : 0) > 1)
+        if ((ClearMaxDoublings == true ? 1 : 0) + (MaxDoublings is not null ? 1 : 0) > 1 || ((ClearMaxDoublings == true || MaxDoublings is not null) && !(ClearMaxDoublings == true || !string.IsNullOrWhiteSpace(MaxDoublings))))
         {
             yield return new ValidationResult("At most one of ClearMaxDoublings or MaxDoublings may be specified.", [nameof(ClearMaxDoublings), nameof(MaxDoublings)]);
         }
-        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxRetryAttempts) ? 1 : 0) > 1)
+        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (MaxRetryAttempts is not null ? 1 : 0) > 1 || ((ClearMaxRetryAttempts == true || MaxRetryAttempts is not null) && !(ClearMaxRetryAttempts == true || !string.IsNullOrWhiteSpace(MaxRetryAttempts))))
         {
             yield return new ValidationResult("At most one of ClearMaxRetryAttempts or MaxRetryAttempts may be specified.", [nameof(ClearMaxRetryAttempts), nameof(MaxRetryAttempts)]);
         }
-        if ((ClearMaxRetryDuration == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxRetryDuration) ? 1 : 0) > 1)
+        if ((ClearMaxRetryDuration == true ? 1 : 0) + (MaxRetryDuration is not null ? 1 : 0) > 1 || ((ClearMaxRetryDuration == true || MaxRetryDuration is not null) && !(ClearMaxRetryDuration == true || !string.IsNullOrWhiteSpace(MaxRetryDuration))))
         {
             yield return new ValidationResult("At most one of ClearMaxRetryDuration or MaxRetryDuration may be specified.", [nameof(ClearMaxRetryDuration), nameof(MaxRetryDuration)]);
         }
-        if ((ClearMessageBody == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MessageBody) ? 1 : 0) + (!string.IsNullOrWhiteSpace(MessageBodyFromFile) ? 1 : 0) > 1)
+        if ((ClearMessageBody == true ? 1 : 0) + (MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1 || ((ClearMessageBody == true || MessageBody is not null || MessageBodyFromFile is not null) && !(ClearMessageBody == true || !string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile))))
         {
             yield return new ValidationResult("At most one of ClearMessageBody, MessageBody, or MessageBodyFromFile may be specified.", [nameof(ClearMessageBody), nameof(MessageBody), nameof(MessageBodyFromFile)]);
         }
-        if ((ClearMinBackoff == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MinBackoff) ? 1 : 0) > 1)
+        if ((ClearMinBackoff == true ? 1 : 0) + (MinBackoff is not null ? 1 : 0) > 1 || ((ClearMinBackoff == true || MinBackoff is not null) && !(ClearMinBackoff == true || !string.IsNullOrWhiteSpace(MinBackoff))))
         {
             yield return new ValidationResult("At most one of ClearMinBackoff or MinBackoff may be specified.", [nameof(ClearMinBackoff), nameof(MinBackoff)]);
         }
-        if ((ClearRelativeUrl == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(RelativeUrl) ? 1 : 0) > 1)
+        if ((ClearRelativeUrl == true ? 1 : 0) + (RelativeUrl is not null ? 1 : 0) > 1 || ((ClearRelativeUrl == true || RelativeUrl is not null) && !(ClearRelativeUrl == true || !string.IsNullOrWhiteSpace(RelativeUrl))))
         {
             yield return new ValidationResult("At most one of ClearRelativeUrl or RelativeUrl may be specified.", [nameof(ClearRelativeUrl), nameof(RelativeUrl)]);
         }
-        if ((ClearService == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Service) ? 1 : 0) > 1)
+        if ((ClearService == true ? 1 : 0) + (Service is not null ? 1 : 0) > 1 || ((ClearService == true || Service is not null) && !(ClearService == true || !string.IsNullOrWhiteSpace(Service))))
         {
             yield return new ValidationResult("At most one of ClearService or Service may be specified.", [nameof(ClearService), nameof(Service)]);
         }
-        if ((ClearTimeZone == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(TimeZone) ? 1 : 0) > 1)
+        if ((ClearTimeZone == true ? 1 : 0) + (TimeZone is not null ? 1 : 0) > 1 || ((ClearTimeZone == true || TimeZone is not null) && !(ClearTimeZone == true || !string.IsNullOrWhiteSpace(TimeZone))))
         {
             yield return new ValidationResult("At most one of ClearTimeZone or TimeZone may be specified.", [nameof(ClearTimeZone), nameof(TimeZone)]);
         }

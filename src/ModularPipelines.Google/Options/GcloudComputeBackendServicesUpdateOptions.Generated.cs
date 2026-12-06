@@ -936,7 +936,7 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1)
+        if ((BypassCacheOnRequestHeaders is not null ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1 || ((BypassCacheOnRequestHeaders is not null || NoBypassCacheOnRequestHeaders == true) && !(!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) || NoBypassCacheOnRequestHeaders == true)))
         {
             yield return new ValidationResult("At most one of BypassCacheOnRequestHeaders or NoBypassCacheOnRequestHeaders may be specified.", [nameof(BypassCacheOnRequestHeaders), nameof(NoBypassCacheOnRequestHeaders)]);
         }
@@ -952,7 +952,7 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of ClearExternalManagedMigrationState or ExternalManagedMigrationState may be specified.", [nameof(ClearExternalManagedMigrationState), nameof(ExternalManagedMigrationState)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ClientTtl) ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1)
+        if ((ClientTtl is not null ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1 || ((ClientTtl is not null || NoClientTtl == true) && !(!string.IsNullOrWhiteSpace(ClientTtl) || NoClientTtl == true)))
         {
             yield return new ValidationResult("At most one of ClientTtl or NoClientTtl may be specified.", [nameof(ClientTtl), nameof(NoClientTtl)]);
         }
@@ -960,19 +960,19 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of CustomRequestHeader or NoCustomRequestHeaders may be specified.", [nameof(CustomRequestHeader), nameof(NoCustomRequestHeaders)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomResponseHeader) ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1)
+        if ((CustomResponseHeader is not null ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1 || ((CustomResponseHeader is not null || NoCustomResponseHeaders == true) && !(!string.IsNullOrWhiteSpace(CustomResponseHeader) || NoCustomResponseHeaders == true)))
         {
             yield return new ValidationResult("At most one of CustomResponseHeader or NoCustomResponseHeaders may be specified.", [nameof(CustomResponseHeader), nameof(NoCustomResponseHeaders)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DefaultTtl) ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1)
+        if ((DefaultTtl is not null ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1 || ((DefaultTtl is not null || NoDefaultTtl == true) && !(!string.IsNullOrWhiteSpace(DefaultTtl) || NoDefaultTtl == true)))
         {
             yield return new ValidationResult("At most one of DefaultTtl or NoDefaultTtl may be specified.", [nameof(DefaultTtl), nameof(NoDefaultTtl)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalHealthChecks == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HealthChecksRegion) ? 1 : 0) > 1)
+        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1 || ((GlobalHealthChecks == true || HealthChecksRegion is not null) && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion))))
         {
             yield return new ValidationResult("At most one of GlobalHealthChecks or HealthChecksRegion may be specified.", [nameof(GlobalHealthChecks), nameof(HealthChecksRegion)]);
         }
@@ -988,19 +988,19 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of LoggingHttpResponseHeaders or NoLoggingHttpResponseHeaders may be specified.", [nameof(LoggingHttpResponseHeaders), nameof(NoLoggingHttpResponseHeaders)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaxStreamDuration) ? 1 : 0) + (NoMaxStreamDuration == true ? 1 : 0) > 1)
+        if ((MaxStreamDuration is not null ? 1 : 0) + (NoMaxStreamDuration == true ? 1 : 0) > 1 || ((MaxStreamDuration is not null || NoMaxStreamDuration == true) && !(!string.IsNullOrWhiteSpace(MaxStreamDuration) || NoMaxStreamDuration == true)))
         {
             yield return new ValidationResult("At most one of MaxStreamDuration or NoMaxStreamDuration may be specified.", [nameof(MaxStreamDuration), nameof(NoMaxStreamDuration)]);
         }
-        if ((!string.IsNullOrWhiteSpace(MaxTtl) ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1)
+        if ((MaxTtl is not null ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1 || ((MaxTtl is not null || NoMaxTtl == true) && !(!string.IsNullOrWhiteSpace(MaxTtl) || NoMaxTtl == true)))
         {
             yield return new ValidationResult("At most one of MaxTtl or NoMaxTtl may be specified.", [nameof(MaxTtl), nameof(NoMaxTtl)]);
         }
-        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(NegativeCachingPolicy) ? 1 : 0) > 1)
+        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (NegativeCachingPolicy is not null ? 1 : 0) > 1 || (((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || NegativeCachingPolicy is not null) && !((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || !string.IsNullOrWhiteSpace(NegativeCachingPolicy))))
         {
             yield return new ValidationResult("At most one of NegativeCaching, NoNegativeCachingPolicies, or NegativeCachingPolicy may be specified.", [nameof(NegativeCaching), nameof(NoNegativeCachingPolicies), nameof(NegativeCachingPolicy)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServeWhileStale) ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1)
+        if ((ServeWhileStale is not null ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1 || ((ServeWhileStale is not null || NoServeWhileStale == true) && !(!string.IsNullOrWhiteSpace(ServeWhileStale) || NoServeWhileStale == true)))
         {
             yield return new ValidationResult("At most one of ServeWhileStale or NoServeWhileStale may be specified.", [nameof(ServeWhileStale), nameof(NoServeWhileStale)]);
         }
@@ -1008,11 +1008,11 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of ServiceBindings or NoServiceBindings may be specified.", [nameof(ServiceBindings), nameof(NoServiceBindings)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ServiceLbPolicy) ? 1 : 0) + (NoServiceLbPolicy == true ? 1 : 0) > 1)
+        if ((ServiceLbPolicy is not null ? 1 : 0) + (NoServiceLbPolicy == true ? 1 : 0) > 1 || ((ServiceLbPolicy is not null || NoServiceLbPolicy == true) && !(!string.IsNullOrWhiteSpace(ServiceLbPolicy) || NoServiceLbPolicy == true)))
         {
             yield return new ValidationResult("At most one of ServiceLbPolicy or NoServiceLbPolicy may be specified.", [nameof(ServiceLbPolicy), nameof(NoServiceLbPolicy)]);
         }
-        if ((!string.IsNullOrWhiteSpace(TlsSettings) ? 1 : 0) + (NoTlsSettings == true ? 1 : 0) > 1)
+        if ((TlsSettings is not null ? 1 : 0) + (NoTlsSettings == true ? 1 : 0) > 1 || ((TlsSettings is not null || NoTlsSettings == true) && !(!string.IsNullOrWhiteSpace(TlsSettings) || NoTlsSettings == true)))
         {
             yield return new ValidationResult("At most one of TlsSettings or NoTlsSettings may be specified.", [nameof(TlsSettings), nameof(NoTlsSettings)]);
         }

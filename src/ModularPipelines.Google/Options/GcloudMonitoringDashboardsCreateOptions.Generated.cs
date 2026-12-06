@@ -44,7 +44,7 @@ public record GcloudMonitoringDashboardsCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Config) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ConfigFromFile) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(ConfigFromFile)) || (Config is not null ? 1 : 0) + (ConfigFromFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Config or ConfigFromFile must be specified.", [nameof(Config), nameof(ConfigFromFile)]);
         }

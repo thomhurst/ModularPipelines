@@ -149,23 +149,23 @@ public record GcloudSourceManagerInstancesCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((IsPrivate == true || !string.IsNullOrWhiteSpace(CaPool) || ((object?)PscAllowedProjects is global::System.Collections.Generic.IEnumerable<char> ? (object?)PscAllowedProjects is not string || !string.IsNullOrWhiteSpace(PscAllowedProjects?.ToString()) : ((object?)PscAllowedProjects is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PscAllowedProjects, static item => item is not null) : (PscAllowedProjects is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PscAllowedProjects), static item => item is not null))))) && (!(IsPrivate == true)))
+        if ((IsPrivate == true || CaPool is not null || ((object?)PscAllowedProjects is global::System.Collections.Generic.IEnumerable<char> ? (object?)PscAllowedProjects is not string || !string.IsNullOrWhiteSpace(PscAllowedProjects?.ToString()) : ((object?)PscAllowedProjects is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PscAllowedProjects, static item => item is not null) : (PscAllowedProjects is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PscAllowedProjects), static item => item is not null))))) && (!(IsPrivate == true)))
         {
             yield return new ValidationResult("IsPrivate must be specified when other arguments in this group are specified.", [nameof(IsPrivate)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomHostnameApi) || !string.IsNullOrWhiteSpace(CustomHostnameGitHttp) || !string.IsNullOrWhiteSpace(CustomHostnameGitSsh) || !string.IsNullOrWhiteSpace(CustomHostnameHtml)) && (!(!string.IsNullOrWhiteSpace(CustomHostnameApi))))
+        if ((CustomHostnameApi is not null || CustomHostnameGitHttp is not null || CustomHostnameGitSsh is not null || CustomHostnameHtml is not null) && (!(!string.IsNullOrWhiteSpace(CustomHostnameApi))))
         {
             yield return new ValidationResult("CustomHostnameApi must be specified when other arguments in this group are specified.", [nameof(CustomHostnameApi)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomHostnameApi) || !string.IsNullOrWhiteSpace(CustomHostnameGitHttp) || !string.IsNullOrWhiteSpace(CustomHostnameGitSsh) || !string.IsNullOrWhiteSpace(CustomHostnameHtml)) && (!(!string.IsNullOrWhiteSpace(CustomHostnameGitHttp))))
+        if ((CustomHostnameApi is not null || CustomHostnameGitHttp is not null || CustomHostnameGitSsh is not null || CustomHostnameHtml is not null) && (!(!string.IsNullOrWhiteSpace(CustomHostnameGitHttp))))
         {
             yield return new ValidationResult("CustomHostnameGitHttp must be specified when other arguments in this group are specified.", [nameof(CustomHostnameGitHttp)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomHostnameApi) || !string.IsNullOrWhiteSpace(CustomHostnameGitHttp) || !string.IsNullOrWhiteSpace(CustomHostnameGitSsh) || !string.IsNullOrWhiteSpace(CustomHostnameHtml)) && (!(!string.IsNullOrWhiteSpace(CustomHostnameGitSsh))))
+        if ((CustomHostnameApi is not null || CustomHostnameGitHttp is not null || CustomHostnameGitSsh is not null || CustomHostnameHtml is not null) && (!(!string.IsNullOrWhiteSpace(CustomHostnameGitSsh))))
         {
             yield return new ValidationResult("CustomHostnameGitSsh must be specified when other arguments in this group are specified.", [nameof(CustomHostnameGitSsh)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CustomHostnameApi) || !string.IsNullOrWhiteSpace(CustomHostnameGitHttp) || !string.IsNullOrWhiteSpace(CustomHostnameGitSsh) || !string.IsNullOrWhiteSpace(CustomHostnameHtml)) && (!(!string.IsNullOrWhiteSpace(CustomHostnameHtml))))
+        if ((CustomHostnameApi is not null || CustomHostnameGitHttp is not null || CustomHostnameGitSsh is not null || CustomHostnameHtml is not null) && (!(!string.IsNullOrWhiteSpace(CustomHostnameHtml))))
         {
             yield return new ValidationResult("CustomHostnameHtml must be specified when other arguments in this group are specified.", [nameof(CustomHostnameHtml)]);
         }

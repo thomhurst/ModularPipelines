@@ -44,7 +44,7 @@ public record GcloudVmwareDnsBindPermissionGrantOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ServiceAccount) ? 1 : 0) + (!string.IsNullOrWhiteSpace(User) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(User)) || (ServiceAccount is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ServiceAccount or User must be specified.", [nameof(ServiceAccount), nameof(User)]);
         }

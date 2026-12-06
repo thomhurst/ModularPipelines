@@ -50,7 +50,7 @@ public record GcloudArtifactsSbomListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Dependency) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Resource) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ResourcePrefix) ? 1 : 0) > 1)
+        if ((Dependency is not null ? 1 : 0) + (Resource is not null ? 1 : 0) + (ResourcePrefix is not null ? 1 : 0) > 1 || ((Dependency is not null || Resource is not null || ResourcePrefix is not null) && !(!string.IsNullOrWhiteSpace(Dependency) || !string.IsNullOrWhiteSpace(Resource) || !string.IsNullOrWhiteSpace(ResourcePrefix))))
         {
             yield return new ValidationResult("At most one of Dependency, Resource, or ResourcePrefix may be specified.", [nameof(Dependency), nameof(Resource), nameof(ResourcePrefix)]);
         }

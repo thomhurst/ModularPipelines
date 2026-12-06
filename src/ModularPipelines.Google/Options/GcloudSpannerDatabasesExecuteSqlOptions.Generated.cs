@@ -109,7 +109,7 @@ public record GcloudSpannerDatabasesExecuteSqlOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ReadTimestamp) ? 1 : 0) + (Strong == true ? 1 : 0) > 1)
+        if ((ReadTimestamp is not null ? 1 : 0) + (Strong == true ? 1 : 0) > 1 || ((ReadTimestamp is not null || Strong == true) && !(!string.IsNullOrWhiteSpace(ReadTimestamp) || Strong == true)))
         {
             yield return new ValidationResult("At most one of ReadTimestamp or Strong may be specified.", [nameof(ReadTimestamp), nameof(Strong)]);
         }

@@ -42,7 +42,7 @@ public record GcloudKmsAutokeyConfigShowEffectiveConfigOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) > 1)
+        if ((Folder is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1 || ((Folder is not null || Project is not null) && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Project))))
         {
             yield return new ValidationResult("At most one of Folder or Project may be specified.", [nameof(Folder), nameof(Project)]);
         }

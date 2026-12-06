@@ -38,7 +38,7 @@ public record GcloudNetworkSecuritySecurityProfilesCustomInterceptListOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(Location))))
+        if ((Location is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {
             yield return new ValidationResult("Location must be specified when other arguments in this group are specified.", [nameof(Location)]);
         }

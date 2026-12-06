@@ -109,7 +109,7 @@ public record GcloudAiCustomJobsLocalRunOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(PythonModule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Script) ? 1 : 0) > 1)
+        if ((PythonModule is not null ? 1 : 0) + (Script is not null ? 1 : 0) > 1 || ((PythonModule is not null || Script is not null) && !(!string.IsNullOrWhiteSpace(PythonModule) || !string.IsNullOrWhiteSpace(Script))))
         {
             yield return new ValidationResult("At most one of PythonModule or Script may be specified.", [nameof(PythonModule), nameof(Script)]);
         }

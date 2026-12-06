@@ -67,7 +67,7 @@ public record GcloudSecretsReplicationUpdateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((RemoveCmek == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(SetKmsKey)) ? 1 : 0) > 1)
+        if ((RemoveCmek == true ? 1 : 0) + ((Location is not null || SetKmsKey is not null) ? 1 : 0) > 1 || ((RemoveCmek == true || Location is not null || SetKmsKey is not null) && !(RemoveCmek == true || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(SetKmsKey))))
         {
             yield return new ValidationResult("At most one of RemoveCmek or (Location or SetKmsKey) may be specified.", [nameof(RemoveCmek), nameof(Location), nameof(SetKmsKey)]);
         }

@@ -121,11 +121,11 @@ public record GcloudVmwarePrivateCloudsClustersMountDatastoreOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DatastoreNetwork) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) || (DatastoreNetwork is not null ? 1 : 0) + ((Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DatastoreNetwork or (Subnet, ConnectionCount, or Mtu) must be specified.", [nameof(DatastoreNetwork), nameof(Subnet), nameof(ConnectionCount), nameof(Mtu)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) && (!string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) && (!string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) && (!(!string.IsNullOrWhiteSpace(Subnet))))
+        if ((DatastoreNetwork is not null || Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {
             yield return new ValidationResult("Subnet must be specified when other arguments in this group are specified.", [nameof(Subnet)]);
         }

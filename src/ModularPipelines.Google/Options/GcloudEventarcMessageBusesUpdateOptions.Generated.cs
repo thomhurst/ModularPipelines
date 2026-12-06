@@ -120,7 +120,7 @@ public record GcloudEventarcMessageBusesUpdateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearCryptoKey == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(CryptoKey) ? 1 : 0) > 1)
+        if ((ClearCryptoKey == true ? 1 : 0) + (CryptoKey is not null ? 1 : 0) > 1 || ((ClearCryptoKey == true || CryptoKey is not null) && !(ClearCryptoKey == true || !string.IsNullOrWhiteSpace(CryptoKey))))
         {
             yield return new ValidationResult("At most one of ClearCryptoKey or CryptoKey may be specified.", [nameof(ClearCryptoKey), nameof(CryptoKey)]);
         }

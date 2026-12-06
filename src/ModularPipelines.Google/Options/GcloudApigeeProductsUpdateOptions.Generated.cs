@@ -494,7 +494,7 @@ public record GcloudApigeeProductsUpdateOptions : GcloudOptions, IValidatableObj
         {
             yield return new ValidationResult("At most one of ClearAttributes or (AddAttribute or RemoveAttribute) may be specified.", [nameof(ClearAttributes), nameof(AddAttribute), nameof(RemoveAttribute)]);
         }
-        if ((ClearDescription == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Description) ? 1 : 0) > 1)
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
         }
@@ -502,7 +502,7 @@ public record GcloudApigeeProductsUpdateOptions : GcloudOptions, IValidatableObj
         {
             yield return new ValidationResult("At most one of ClearOauthScopes or (AddOauthScope or RemoveOauthScope) may be specified.", [nameof(ClearOauthScopes), nameof(AddOauthScope), nameof(RemoveOauthScope)]);
         }
-        if ((ClearQuota == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Quota) || !string.IsNullOrWhiteSpace(QuotaInterval) || (object?)QuotaUnit is not null) ? 1 : 0) > 1)
+        if ((ClearQuota == true ? 1 : 0) + ((Quota is not null || QuotaInterval is not null || (object?)QuotaUnit is not null) ? 1 : 0) > 1 || ((ClearQuota == true || Quota is not null || QuotaInterval is not null || (object?)QuotaUnit is not null) && !(ClearQuota == true || !string.IsNullOrWhiteSpace(Quota) || !string.IsNullOrWhiteSpace(QuotaInterval) || (object?)QuotaUnit is not null)))
         {
             yield return new ValidationResult("At most one of ClearQuota or (Quota, QuotaInterval, or QuotaUnit) may be specified.", [nameof(ClearQuota), nameof(Quota), nameof(QuotaInterval), nameof(QuotaUnit)]);
         }

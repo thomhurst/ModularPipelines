@@ -72,7 +72,7 @@ public record GcloudPreviewComputePublicDelegatedPrefixesDelegatedSubPrefixesDel
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GlobalPublicDelegatedPrefix == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(PublicDelegatedPrefixRegion) ? 1 : 0) > 1)
+        if ((GlobalPublicDelegatedPrefix == true ? 1 : 0) + (PublicDelegatedPrefixRegion is not null ? 1 : 0) > 1 || ((GlobalPublicDelegatedPrefix == true || PublicDelegatedPrefixRegion is not null) && !(GlobalPublicDelegatedPrefix == true || !string.IsNullOrWhiteSpace(PublicDelegatedPrefixRegion))))
         {
             yield return new ValidationResult("At most one of GlobalPublicDelegatedPrefix or PublicDelegatedPrefixRegion may be specified.", [nameof(GlobalPublicDelegatedPrefix), nameof(PublicDelegatedPrefixRegion)]);
         }

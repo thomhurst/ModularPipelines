@@ -84,11 +84,11 @@ public record GcloudContainerAttachedClustersGenerateInstallManifestOptions : Gc
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ProxySecretName) || !string.IsNullOrWhiteSpace(ProxySecretNamespace)) && (!(!string.IsNullOrWhiteSpace(ProxySecretName))))
+        if ((ProxySecretName is not null || ProxySecretNamespace is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretName))))
         {
             yield return new ValidationResult("ProxySecretName must be specified when other arguments in this group are specified.", [nameof(ProxySecretName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxySecretName) || !string.IsNullOrWhiteSpace(ProxySecretNamespace)) && (!(!string.IsNullOrWhiteSpace(ProxySecretNamespace))))
+        if ((ProxySecretName is not null || ProxySecretNamespace is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretNamespace))))
         {
             yield return new ValidationResult("ProxySecretNamespace must be specified when other arguments in this group are specified.", [nameof(ProxySecretNamespace)]);
         }

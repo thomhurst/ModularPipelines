@@ -211,11 +211,11 @@ public record GcloudContainerAzureNodePoolsCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ProxyResourceGroupId) || !string.IsNullOrWhiteSpace(ProxySecretId)) && (!(!string.IsNullOrWhiteSpace(ProxyResourceGroupId))))
+        if ((ProxyResourceGroupId is not null || ProxySecretId is not null) && (!(!string.IsNullOrWhiteSpace(ProxyResourceGroupId))))
         {
             yield return new ValidationResult("ProxyResourceGroupId must be specified when other arguments in this group are specified.", [nameof(ProxyResourceGroupId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ProxyResourceGroupId) || !string.IsNullOrWhiteSpace(ProxySecretId)) && (!(!string.IsNullOrWhiteSpace(ProxySecretId))))
+        if ((ProxyResourceGroupId is not null || ProxySecretId is not null) && (!(!string.IsNullOrWhiteSpace(ProxySecretId))))
         {
             yield return new ValidationResult("ProxySecretId must be specified when other arguments in this group are specified.", [nameof(ProxySecretId)]);
         }

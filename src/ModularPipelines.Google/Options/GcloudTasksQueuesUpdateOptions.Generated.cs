@@ -335,23 +335,23 @@ public record GcloudTasksQueuesUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearHttpHeaderOverride or HttpHeaderOverride may be specified.", [nameof(ClearHttpHeaderOverride), nameof(HttpHeaderOverride)]);
         }
-        if ((ClearHttpMethodOverride == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpMethodOverride) ? 1 : 0) > 1)
+        if ((ClearHttpMethodOverride == true ? 1 : 0) + (HttpMethodOverride is not null ? 1 : 0) > 1 || ((ClearHttpMethodOverride == true || HttpMethodOverride is not null) && !(ClearHttpMethodOverride == true || !string.IsNullOrWhiteSpace(HttpMethodOverride))))
         {
             yield return new ValidationResult("At most one of ClearHttpMethodOverride or HttpMethodOverride may be specified.", [nameof(ClearHttpMethodOverride), nameof(HttpMethodOverride)]);
         }
-        if ((ClearHttpOauthServiceAccountEmailOverride == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) ? 1 : 0) > 1)
+        if ((ClearHttpOauthServiceAccountEmailOverride == true ? 1 : 0) + (HttpOauthServiceAccountEmailOverride is not null ? 1 : 0) > 1 || ((ClearHttpOauthServiceAccountEmailOverride == true || HttpOauthServiceAccountEmailOverride is not null) && !(ClearHttpOauthServiceAccountEmailOverride == true || !string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride))))
         {
             yield return new ValidationResult("At most one of ClearHttpOauthServiceAccountEmailOverride or HttpOauthServiceAccountEmailOverride may be specified.", [nameof(ClearHttpOauthServiceAccountEmailOverride), nameof(HttpOauthServiceAccountEmailOverride)]);
         }
-        if ((ClearHttpOauthTokenScopeOverride == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) ? 1 : 0) > 1)
+        if ((ClearHttpOauthTokenScopeOverride == true ? 1 : 0) + (HttpOauthTokenScopeOverride is not null ? 1 : 0) > 1 || ((ClearHttpOauthTokenScopeOverride == true || HttpOauthTokenScopeOverride is not null) && !(ClearHttpOauthTokenScopeOverride == true || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride))))
         {
             yield return new ValidationResult("At most one of ClearHttpOauthTokenScopeOverride or HttpOauthTokenScopeOverride may be specified.", [nameof(ClearHttpOauthTokenScopeOverride), nameof(HttpOauthTokenScopeOverride)]);
         }
-        if ((ClearHttpOidcServiceAccountEmailOverride == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) ? 1 : 0) > 1)
+        if ((ClearHttpOidcServiceAccountEmailOverride == true ? 1 : 0) + (HttpOidcServiceAccountEmailOverride is not null ? 1 : 0) > 1 || ((ClearHttpOidcServiceAccountEmailOverride == true || HttpOidcServiceAccountEmailOverride is not null) && !(ClearHttpOidcServiceAccountEmailOverride == true || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride))))
         {
             yield return new ValidationResult("At most one of ClearHttpOidcServiceAccountEmailOverride or HttpOidcServiceAccountEmailOverride may be specified.", [nameof(ClearHttpOidcServiceAccountEmailOverride), nameof(HttpOidcServiceAccountEmailOverride)]);
         }
-        if ((ClearHttpOidcTokenAudienceOverride == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride) ? 1 : 0) > 1)
+        if ((ClearHttpOidcTokenAudienceOverride == true ? 1 : 0) + (HttpOidcTokenAudienceOverride is not null ? 1 : 0) > 1 || ((ClearHttpOidcTokenAudienceOverride == true || HttpOidcTokenAudienceOverride is not null) && !(ClearHttpOidcTokenAudienceOverride == true || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride))))
         {
             yield return new ValidationResult("At most one of ClearHttpOidcTokenAudienceOverride or HttpOidcTokenAudienceOverride may be specified.", [nameof(ClearHttpOidcTokenAudienceOverride), nameof(HttpOidcTokenAudienceOverride)]);
         }
@@ -359,35 +359,35 @@ public record GcloudTasksQueuesUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearHttpUriOverride or HttpUriOverride may be specified.", [nameof(ClearHttpUriOverride), nameof(HttpUriOverride)]);
         }
-        if ((ClearLogSamplingRatio == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LogSamplingRatio) ? 1 : 0) > 1)
+        if ((ClearLogSamplingRatio == true ? 1 : 0) + (LogSamplingRatio is not null ? 1 : 0) > 1 || ((ClearLogSamplingRatio == true || LogSamplingRatio is not null) && !(ClearLogSamplingRatio == true || !string.IsNullOrWhiteSpace(LogSamplingRatio))))
         {
             yield return new ValidationResult("At most one of ClearLogSamplingRatio or LogSamplingRatio may be specified.", [nameof(ClearLogSamplingRatio), nameof(LogSamplingRatio)]);
         }
-        if ((ClearMaxAttempts == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxAttempts) ? 1 : 0) > 1)
+        if ((ClearMaxAttempts == true ? 1 : 0) + (MaxAttempts is not null ? 1 : 0) > 1 || ((ClearMaxAttempts == true || MaxAttempts is not null) && !(ClearMaxAttempts == true || !string.IsNullOrWhiteSpace(MaxAttempts))))
         {
             yield return new ValidationResult("At most one of ClearMaxAttempts or MaxAttempts may be specified.", [nameof(ClearMaxAttempts), nameof(MaxAttempts)]);
         }
-        if ((ClearMaxBackoff == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxBackoff) ? 1 : 0) > 1)
+        if ((ClearMaxBackoff == true ? 1 : 0) + (MaxBackoff is not null ? 1 : 0) > 1 || ((ClearMaxBackoff == true || MaxBackoff is not null) && !(ClearMaxBackoff == true || !string.IsNullOrWhiteSpace(MaxBackoff))))
         {
             yield return new ValidationResult("At most one of ClearMaxBackoff or MaxBackoff may be specified.", [nameof(ClearMaxBackoff), nameof(MaxBackoff)]);
         }
-        if ((ClearMaxConcurrentDispatches == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxConcurrentDispatches) ? 1 : 0) > 1)
+        if ((ClearMaxConcurrentDispatches == true ? 1 : 0) + (MaxConcurrentDispatches is not null ? 1 : 0) > 1 || ((ClearMaxConcurrentDispatches == true || MaxConcurrentDispatches is not null) && !(ClearMaxConcurrentDispatches == true || !string.IsNullOrWhiteSpace(MaxConcurrentDispatches))))
         {
             yield return new ValidationResult("At most one of ClearMaxConcurrentDispatches or MaxConcurrentDispatches may be specified.", [nameof(ClearMaxConcurrentDispatches), nameof(MaxConcurrentDispatches)]);
         }
-        if ((ClearMaxDispatchesPerSecond == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxDispatchesPerSecond) ? 1 : 0) > 1)
+        if ((ClearMaxDispatchesPerSecond == true ? 1 : 0) + (MaxDispatchesPerSecond is not null ? 1 : 0) > 1 || ((ClearMaxDispatchesPerSecond == true || MaxDispatchesPerSecond is not null) && !(ClearMaxDispatchesPerSecond == true || !string.IsNullOrWhiteSpace(MaxDispatchesPerSecond))))
         {
             yield return new ValidationResult("At most one of ClearMaxDispatchesPerSecond or MaxDispatchesPerSecond may be specified.", [nameof(ClearMaxDispatchesPerSecond), nameof(MaxDispatchesPerSecond)]);
         }
-        if ((ClearMaxDoublings == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxDoublings) ? 1 : 0) > 1)
+        if ((ClearMaxDoublings == true ? 1 : 0) + (MaxDoublings is not null ? 1 : 0) > 1 || ((ClearMaxDoublings == true || MaxDoublings is not null) && !(ClearMaxDoublings == true || !string.IsNullOrWhiteSpace(MaxDoublings))))
         {
             yield return new ValidationResult("At most one of ClearMaxDoublings or MaxDoublings may be specified.", [nameof(ClearMaxDoublings), nameof(MaxDoublings)]);
         }
-        if ((ClearMaxRetryDuration == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MaxRetryDuration) ? 1 : 0) > 1)
+        if ((ClearMaxRetryDuration == true ? 1 : 0) + (MaxRetryDuration is not null ? 1 : 0) > 1 || ((ClearMaxRetryDuration == true || MaxRetryDuration is not null) && !(ClearMaxRetryDuration == true || !string.IsNullOrWhiteSpace(MaxRetryDuration))))
         {
             yield return new ValidationResult("At most one of ClearMaxRetryDuration or MaxRetryDuration may be specified.", [nameof(ClearMaxRetryDuration), nameof(MaxRetryDuration)]);
         }
-        if ((ClearMinBackoff == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(MinBackoff) ? 1 : 0) > 1)
+        if ((ClearMinBackoff == true ? 1 : 0) + (MinBackoff is not null ? 1 : 0) > 1 || ((ClearMinBackoff == true || MinBackoff is not null) && !(ClearMinBackoff == true || !string.IsNullOrWhiteSpace(MinBackoff))))
         {
             yield return new ValidationResult("At most one of ClearMinBackoff or MinBackoff may be specified.", [nameof(ClearMinBackoff), nameof(MinBackoff)]);
         }

@@ -138,7 +138,7 @@ public record GcloudPreviewComputeRoutesCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(NextHopAddress) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NextHopGateway) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NextHopIlb) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NextHopInstance) ? 1 : 0) + (!string.IsNullOrWhiteSpace(NextHopVpnTunnel) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)) || (NextHopAddress is not null ? 1 : 0) + (NextHopGateway is not null ? 1 : 0) + (NextHopIlb is not null ? 1 : 0) + (NextHopInstance is not null ? 1 : 0) + (NextHopVpnTunnel is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NextHopAddress, NextHopGateway, NextHopIlb, NextHopInstance, or NextHopVpnTunnel must be specified.", [nameof(NextHopAddress), nameof(NextHopGateway), nameof(NextHopIlb), nameof(NextHopInstance), nameof(NextHopVpnTunnel)]);
         }

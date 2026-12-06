@@ -261,7 +261,7 @@ public record GcloudNetappVolumesUpdateOptions : GcloudOptions, IValidatableObje
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceBackup) || !string.IsNullOrWhiteSpace(BackupVault)) && (!(!string.IsNullOrWhiteSpace(SourceBackup))))
+        if ((SourceBackup is not null || BackupVault is not null) && (!(!string.IsNullOrWhiteSpace(SourceBackup))))
         {
             yield return new ValidationResult("SourceBackup must be specified when other arguments in this group are specified.", [nameof(SourceBackup)]);
         }

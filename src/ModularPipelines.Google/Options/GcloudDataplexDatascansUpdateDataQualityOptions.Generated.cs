@@ -107,7 +107,7 @@ public record GcloudDataplexDatascansUpdateDataQualityOptions : GcloudOptions, I
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OnDemand) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Schedule) ? 1 : 0) > 1)
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule))))
         {
             yield return new ValidationResult("At most one of OnDemand or Schedule may be specified.", [nameof(OnDemand), nameof(Schedule)]);
         }
