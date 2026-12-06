@@ -43,17 +43,38 @@ export async function verifyPowerShell(environment, run = promisify(execFile)) {
     + "[System.Reflection.Assembly]::Load('System.Runtime.Numerics').FullName; "
     + "$PSHOME; $PSVersionTable.PSVersion.ToString(); [Environment]::Version.ToString(); "
     + "Write-Output 'POWERSHELL_STARTUP_OK'";
-  return await Promise.all(Array.from({ length: 4 }, async () => {
-    const result = await run('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command], {
+  const outcomes = await Promise.allSettled(Array.from({ length: 4 }, async () => {
+    const { stdout, stderr } = await run('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command], {
       env: environment,
       timeout: 30_000,
       maxBuffer: 64 * 1024,
     });
-    if (!result.stdout.split(/\r?\n/).includes('POWERSHELL_STARTUP_OK')) {
-      throw new Error('PowerShell startup probe did not complete.');
+    if (!stdout.split(/\r?\n/).includes('POWERSHELL_STARTUP_OK')) {
+      throw Object.assign(new Error('PowerShell startup probe did not complete.'), { stdout, stderr });
     }
-    return result.stdout;
+    return stdout;
   }));
+  const failure = outcomes.find(outcome => outcome.status === 'rejected');
+  if (failure) {
+    for (const [index, outcome] of outcomes.entries()) {
+      const probe = `PowerShell startup probe ${index + 1}`;
+      if (outcome.status === 'fulfilled') {
+        console.error(`${probe} succeeded:\n${outcome.value.trimEnd()}`);
+        continue;
+      }
+
+      const error = outcome.reason;
+      const status = error?.signal ?? error?.code;
+      const suffix = status == null ? '' : ` (${status})`;
+      console.error([
+        `${probe} failed${suffix}: ${error?.message ?? String(error)}`,
+        error?.stdout?.trimEnd(),
+        error?.stderr?.trimEnd(),
+      ].filter(Boolean).join('\n'));
+    }
+    throw failure.reason;
+  }
+  return outcomes.map(outcome => outcome.value);
 }
 
 export async function protectPowerShellStartup(inherited, run) {
@@ -67,6 +88,12 @@ export async function protectPowerShellStartup(inherited, run) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const results = await protectPowerShellStartup(process.env);
-  console.log(results[0]);
+  try {
+    const results = await protectPowerShellStartup(process.env);
+    console.log(results[0]);
+  } catch (error) {
+    // Let stderr drain when the runner captures it through a pipe.
+    console.error(error);
+    process.exitCode = 1;
+  }
 }

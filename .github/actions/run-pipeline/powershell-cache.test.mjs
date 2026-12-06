@@ -58,13 +58,42 @@ test('startup probes overlap and inherit the protected cache', { timeout: 5000 }
   assert.equal(results.length, 4);
 });
 
-test('a PowerShell startup abort fails validation', async () => {
-  const abort = Object.assign(new Error('PowerShell aborted'), { code: 134 });
+test('a PowerShell startup abort reports the exit code and captured stderr', async t => {
+  const log = t.mock.method(console, 'error', () => {});
+  const abort = Object.assign(new Error('PowerShell aborted'), { code: 134, stderr: 'startup error\n' });
   await assert.rejects(verifyPowerShell({}, async () => { throw abort; }), error => error === abort);
+  assert.match(log.mock.calls[0].arguments[0], /probe 1 failed \(134\): PowerShell aborted\nstartup error/i);
 });
 
-test('a missing completion marker fails validation even on exit zero', async () => {
+test('a startup abort logs runtime identity from a successful sibling before failing', async t => {
+  const log = t.mock.method(console, 'error', () => {});
+  const abort = Object.assign(new Error('PowerShell aborted'), { signal: 'SIGSEGV' });
+  const psHome = '/opt/microsoft/powershell/7';
+  const psVersion = '7.6.0';
+  const dotnetVersion = '10.0.0';
+  let started = 0;
+  let completed = 0;
+
+  await assert.rejects(verifyPowerShell({}, async () => {
+    if (++started === 1) throw abort;
+    await new Promise(resolve => setImmediate(resolve));
+    completed++;
+    return { stdout: [psHome, psVersion, dotnetVersion, 'POWERSHELL_STARTUP_OK'].join('\n') };
+  }), error => error === abort);
+
+  assert.equal(started, 4);
+  assert.equal(completed, 3);
+  assert.equal(log.mock.callCount(), 4);
+  assert.match(log.mock.calls[0].arguments[0], /probe 1 failed.*SIGSEGV/i);
+  const siblingOutput = log.mock.calls[1].arguments[0];
+  assert.match(siblingOutput, /probe 2 succeeded/i);
+  assert.ok(siblingOutput.includes([psHome, psVersion, dotnetVersion].join('\n')));
+});
+
+test('a missing completion marker fails validation even on exit zero', async t => {
+  const log = t.mock.method(console, 'error', () => {});
   await assert.rejects(verifyPowerShell({}, async () => ({ stdout: 'incomplete startup\n' })), /did not complete/);
+  assert.match(log.mock.calls[0].arguments[0], /probe 1 failed: PowerShell startup probe did not complete\.\nincomplete startup/i);
 });
 
 test('later job steps receive the exact runtime protection used by every probe', async t => {
