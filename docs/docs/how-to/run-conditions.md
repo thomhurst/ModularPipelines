@@ -122,12 +122,13 @@ will skip the consuming module on the current platform or environment.
 
 ## Planning-safe conditions
 
-`PlanAsync()`, `--dry-run`, and dependency-graph export evaluate typed conditions registered through
-attributes, `WithRunIf`, or `WithSkipIf` only when they are marked with `IPlanningSafe`. Implement the
-marker on conditions, condition attributes, and condition groups that are free of side effects,
-blocking work, and remote I/O. Unmarked typed conditions stay unresolved until execution. The same
-marker applies to dependency selectors derived from `DependsOnBaseAttribute` and to module registration
-handlers.
+`PlanAsync()`, `--dry-run`, and dependency graph export can evaluate condition attributes marked with
+`IPlanningSafe` and built-in condition attributes whose condition types all implement the marker.
+`PlanAsync()` and `--dry-run` can also evaluate planning-safe conditions registered with `WithRunIf`
+or `WithSkipIf`. Implement `IPlanningSafe` on conditions, condition attributes, and condition groups
+that are free of side effects, blocking work, and remote I/O. Unmarked typed conditions stay
+unresolved until execution. The same marker applies to dependency selectors derived from
+`DependsOnBaseAttribute` and to module registration handlers.
 
 `PlanAsync()` and `--dry-run` can invoke fluent delegates passed to `WithSkipWhen` or
 `WithSkipWhenAll`, including asynchronous delegates, without an `IPlanningSafe` marker.
@@ -141,7 +142,9 @@ before that access can still run. Keep delegates side-effect-free and safe to ev
 
 [Dependency graph export](execution-and-dependencies.md#exporting-the-dependency-graph) can
 evaluate synchronous fluent skip delegates and leaves asynchronous fluent skip delegates uninvoked.
-If an asynchronous delegate could still affect the outcome, the graph reports the skip status as
+It also leaves conditions registered with `WithRunIf` or `WithSkipIf` unevaluated, including those
+marked with `IPlanningSafe`.
+If an unevaluated condition could still affect the outcome, the graph reports the skip status as
 unresolved (`"skipped": null` in JSON). A filter or another condition can still determine that
 the module is skipped.
 
