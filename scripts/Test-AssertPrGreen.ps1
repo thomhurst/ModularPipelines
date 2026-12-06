@@ -19,7 +19,7 @@ function gh {
     if ($args[0] -ne 'api') { throw 'Unexpected GitHub operation.' }
     if ($args -contains 'graphql') {
         if (($args -join ' ') -match 'latestReviews') {
-            return ConvertTo-Json -InputObject @(@{ data = @{ repository = @{ pullRequest = @{
+            return ConvertTo-Json -InputObject @(@{ data = @{ repository = @{ defaultBranchRef = @{ name = 'main' }; pullRequest = @{
                 latestReviews = @{ nodes = @($fixture.reviews); pageInfo = @{ hasNextPage = $false } }
             } } } }) -Depth 20 -Compress
         }
@@ -56,6 +56,7 @@ exit $LASTEXITCODE
             statusCheckRollup = @(
                 @{ name = 'pipeline (ubuntu-latest)'; status = 'COMPLETED'; conclusion = 'SUCCESS' },
                 @{ name = 'claude-review'; workflowName = 'Claude Code Review'; status = 'COMPLETED'; conclusion = 'CANCELLED'
+                    startedAt = '2026-11-10T10:01:00Z'; completedAt = '2026-11-10T10:10:00Z'
                     detailsUrl = 'https://github.com/owner/repo/actions/runs/10/job/11' }
             )
         }
@@ -63,6 +64,7 @@ exit $LASTEXITCODE
         recoveryRuns = @(@{
             id = 20; workflow_id = 7; path = '.github/workflows/claude-code-review.yml'; name = 'Claude Code Review'
             event = 'workflow_dispatch'; status = 'completed'; conclusion = 'success'
+            display_title = 'Claude review #123'; head_branch = 'main'; head_repository = @{ full_name = 'owner/repo' }
             head_sha = 'b' * 40 # Recovery checks attach to main, not the PR head.
             created_at = '2026-11-10T10:00:00Z'; updated_at = '2026-11-10T10:10:00Z'
         })
@@ -75,9 +77,34 @@ exit $LASTEXITCODE
         })
         threads = @()
     }
+    $missingHeadCheck = { $fixture.view.statusCheckRollup = @($fixture.view.statusCheckRollup[0]) }
     $cases = @(
+        @{ Name = 'trusted dispatch when the head check is absent'; Allows = $true; Change = $missingHeadCheck },
+        @{ Name = 'trusted dispatch while required CI runs'; Allows = $false; AllowsAutoMerge = $true; Change = {
+            . $missingHeadCheck
+            $fixture.view.statusCheckRollup[0].status = 'IN_PROGRESS'
+            $fixture.view.statusCheckRollup[0].conclusion = $null
+        } },
+        @{ Name = 'absent head check and wrong PR dispatch'; AllowsMerge = $true; Change = {
+            . $missingHeadCheck
+            $fixture.recoveryRuns[0].display_title = 'Claude review #124'
+        } },
+        @{ Name = 'absent head check and failed dispatch'; AllowsMerge = $true; Change = {
+            . $missingHeadCheck
+            $fixture.recoveryRuns[0].conclusion = 'failure'
+        } },
+        @{ Name = 'absent head check and no workflow review'; AllowsMerge = $true; Change = {
+            . $missingHeadCheck
+            $fixture.reviews = @()
+        } },
+        @{ Name = 'dispatch from another branch'; Allows = $false; Change = {
+            $fixture.recoveryRuns[0].head_branch = 'feature'
+        } },
+        @{ Name = 'dispatch from another repository'; Allows = $false; Change = {
+            $fixture.recoveryRuns[0].head_repository.full_name = 'someone/repo'
+        } },
         @{ Name = 'trusted exact-head recovery'; Allows = $true; Change = {} },
-        @{ Name = 'trusted pull_request_target recovery'; Allows = $true; Change = { $fixture.recoveryRuns[0].event = 'pull_request_target' } },
+        @{ Name = 'trusted pull_request_target recovery'; Allows = $true; Change = { $fixture.recoveryRuns[0].event = 'pull_request_target'; $fixture.recoveryRuns[0].head_sha = $headSha } },
         @{ Name = 'healthy head check needs no recovery'; Allows = $true; Change = { $fixture.view.statusCheckRollup[1].conclusion = 'SUCCESS' } },
         @{ Name = 'recovery with actionable-looking headings'; Allows = $true; Change = {
             $fixture.reviews[0].body = "### Risk`nNo action is needed.`n<!-- REVIEW_VERDICT: CLEAR HEAD: $headSha -->"
@@ -136,14 +163,15 @@ exit $LASTEXITCODE
             $output = & pwsh -NoProfile -File $harnessPath -GateScript $scriptPath -FixturePath $fixturePath `
                 -ForAutoMerge:$autoMerge 2>&1
             $exitCode = $LASTEXITCODE
-            $expectedExit = if ($case.Allows) { 0 } else { 1 }
+            $allows = $case.Allows -or ($autoMerge -and $case.AllowsAutoMerge) -or (-not $autoMerge -and $case.AllowsMerge)
+            $expectedExit = if ($allows) { 0 } else { 1 }
             if ($exitCode -ne $expectedExit) {
                 throw "$($case.Name) (auto-merge=$autoMerge): expected exit $expectedExit, got ${exitCode}: $($output -join '`n')"
             }
-            if (-not $case.Allows -and ($output -join "`n") -notmatch 'DO NOT MERGE #123 --') {
+            if (-not $allows -and ($output -join "`n") -notmatch 'DO NOT MERGE #123 --') {
                 throw "$($case.Name) must fail with a gate denial: $($output -join '`n')"
             }
-            if ($case.Allows -and ($output | ConvertFrom-Json).headRefOid -ne $headSha) {
+            if ($allows -and ($output | ConvertFrom-Json).headRefOid -ne $headSha) {
                 throw 'The gate must return the reviewed PR head, not the recovery workflow base SHA.'
             }
         }

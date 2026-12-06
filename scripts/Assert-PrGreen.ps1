@@ -104,12 +104,13 @@ $headCommittedAt = if ($headCommit) { ConvertTo-UtcDateTimeOffset $headCommit.co
 
 # gh pr view's latestReviews selection leaves commit.oid empty. Request it
 # explicitly and paginate the connection before authenticating workflow verdicts.
-$reviewQuery = 'query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){latestReviews(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id author{login} submittedAt body state commit{oid}}}}}}'
+$reviewQuery = 'query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){defaultBranchRef{name} pullRequest(number:$pr){latestReviews(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id author{login} submittedAt body state commit{oid}}}}}}'
 $reviewsRaw = gh api graphql --paginate --slurp -f "query=$reviewQuery" -F "owner=$owner" -F "repo=$name" -F "pr=$Pr" 2>$null
 if ($LASTEXITCODE -ne 0) { Deny "could not fetch latest reviews (exit $LASTEXITCODE)" }
 try {
     $reviewPages = @($reviewsRaw | ConvertFrom-Json)
     if ($reviewPages.Count -eq 0) { throw 'Latest-review response contained no pages.' }
+    $defaultBranch = $reviewPages[0].data.repository.defaultBranchRef.name
     $latestReviews = @(
         foreach ($page in $reviewPages) {
             $connection = $page.data.repository.pullRequest.latestReviews
@@ -148,8 +149,8 @@ foreach ($review in $latestReviews) {
     $reason = Get-ActionableReviewBodyReason -Body $body
     # Dispatch and pull_request_target checks can belong to the base ref.
     # Fetch its actual workflow jobs before deciding whether its verdict is trusted.
-    # Clean review bodies also need provenance when replacing a cancelled check.
-    if (($reason -or $needsReviewRecovery) -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
+    # Auto-merge and cancelled-check recovery also need provenance for clean reviews.
+    if (($reason -or $needsReviewRecovery -or $ForAutoMerge) -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
         [string]$review.commit.oid -eq [string]$view.headRefOid -and
         -not (Test-TrustedBotClearVerdict -Review $review -HeadSha $view.headRefOid -Checks $reviewChecks)) {
         try {
@@ -164,6 +165,11 @@ foreach ($review in $latestReviews) {
             }
             $submittedAt = ConvertTo-UtcDateTimeOffset $review.submittedAt
             foreach ($run in $workflowRuns) {
+                if ($run.display_title -cne "Claude review #$Pr") { continue }
+                if ($run.event -eq 'workflow_dispatch' -and
+                    (-not $defaultBranch -or $run.head_branch -cne $defaultBranch -or
+                        $run.head_repository.full_name -ne "$owner/$name")) { continue }
+                if ($run.event -eq 'pull_request_target' -and $run.head_sha -ne $view.headRefOid) { continue }
                 $createdAt = ConvertTo-UtcDateTimeOffset $run.created_at
                 $updatedAt = ConvertTo-UtcDateTimeOffset $run.updated_at
                 if ($null -eq $submittedAt -or $null -eq $createdAt -or $null -eq $updatedAt -or
@@ -195,6 +201,16 @@ if ($actionableReviews.Count -gt 0) {
 # can live on main and therefore never appear in this PR head's check rollup.
 $checks = @(Restore-RecoveredReviewChecks -Checks $checks -Runs $runs -Reviews $latestReviews `
         -WorkflowChecks $workflowChecks -HeadSha $view.headRefOid)
+# Dispatch jobs report against the default branch. Accept their review check
+# when the PR rollup has none, while still evaluating every check it does have.
+if ($ForAutoMerge -and -not @($checks | Where-Object { $_.name -eq 'claude-review' })) {
+    foreach ($workflowCheck in $workflowChecks) {
+        if (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks @($workflowCheck)) {
+            $checks += $workflowCheck
+            break
+        }
+    }
+}
 $bad = @(Get-CheckGateFailures -Checks $checks -ForAutoMerge:$ForAutoMerge)
 if ($bad.Count -gt 0) {
     Deny ("checks not green: " + ($bad -join '; '))
@@ -202,7 +218,7 @@ if ($bad.Count -gt 0) {
 
 # Arming hands the merge to GitHub, which cannot read review bodies. Require the
 # current head's own CLEAR verdict; readiness does not re-run the review.
-if ($ForAutoMerge -and -not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid)) {
+if ($ForAutoMerge -and -not (Test-CurrentHeadClaudeClear -Reviews $latestReviews -HeadSha $view.headRefOid -Checks $checks)) {
     Deny "no CLEAR Claude Code Review verdict for head $($view.headRefOid); dispatch claude-code-review.yml with pr_number=$Pr if the review run failed"
 }
 

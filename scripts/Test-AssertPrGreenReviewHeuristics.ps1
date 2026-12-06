@@ -1463,8 +1463,13 @@ $reviewHead = 'd' * 40
 function New-HeadReview([string]$Login, [string]$Commit, [string]$Verdict, [string]$MarkerHead = $reviewHead) {
     [pscustomobject]@{
         author = @{ login = $Login }; commit = @{ oid = $Commit }; state = 'COMMENTED'
+        submittedAt = '2026-11-10T10:09:00Z'
         body = "## Claude Review`n`nNo actionable findings.`n`n<!-- REVIEW_VERDICT: $Verdict HEAD: $MarkerHead -->"
     }
+}
+$successfulPublisher = [pscustomobject]@{
+    name = 'claude-review'; workflowName = 'Claude Code Review'; status = 'COMPLETED'; conclusion = 'SUCCESS'
+    startedAt = '2026-11-10T10:01:00Z'; completedAt = '2026-11-10T10:10:00Z'
 }
 $headReviewCases = @(
     @{ Name = 'clear current-head workflow review'; Reviews = @(New-HeadReview 'github-actions' $reviewHead 'CLEAR'); Expected = $true },
@@ -1475,7 +1480,7 @@ $headReviewCases = @(
     @{ Name = 'no reviews'; Reviews = @(); Expected = $false }
 )
 foreach ($case in $headReviewCases) {
-    if ((Test-CurrentHeadClaudeClear -Reviews $case.Reviews -HeadSha $reviewHead) -ne $case.Expected) {
+    if ((Test-CurrentHeadClaudeClear -Reviews $case.Reviews -HeadSha $reviewHead -Checks @($successfulPublisher)) -ne $case.Expected) {
         throw "Current-head Claude review ($($case.Name)) should be $($case.Expected)."
     }
 }

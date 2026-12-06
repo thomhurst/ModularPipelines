@@ -482,22 +482,20 @@ function Get-CheckGateFailures {
     $bad
 }
 
-# True when the Claude Code Review workflow posted a CLEAR verdict bound to this head.
-# Arming auto-merge requires it; the merge gate's body heuristics still apply.
+# Auto-merge requires an exact-head CLEAR review from the trusted publisher.
 function Test-CurrentHeadClaudeClear {
     [CmdletBinding()]
     param(
         [object[]]$Reviews,
-        [Parameter(Mandatory)][string]$HeadSha
+        [Parameter(Mandatory)][string]$HeadSha,
+        [object[]]$Checks
     )
 
-    foreach ($review in @($Reviews | Where-Object { $null -ne $_ })) {
-        if ([string]$review.author.login -notmatch '^github-actions(?:\[bot\])?$' -or
-            [string]$review.commit.oid -ne $HeadSha) { continue }
-        $markers = [regex]::Matches([string]$review.body,
-            '(?im)^\s*<!--\s*REVIEW_VERDICT:\s*(CLEAR|BLOCKING)\s+HEAD:\s*([0-9a-f]{40})\s*-->\s*$')
-        if ($markers.Count -eq 1 -and $markers[0].Groups[1].Value -eq 'CLEAR' -and
-            $markers[0].Groups[2].Value -eq $HeadSha) { return $true }
+    foreach ($review in $Reviews) {
+        if ($review.state -eq 'COMMENTED' -and $review.author.login -match '^github-actions(?:\[bot\])?$' -and
+            (Test-TrustedBotClearVerdict -Review $review -HeadSha $HeadSha -Checks $Checks)) {
+            return $true
+        }
     }
     return $false
 }
