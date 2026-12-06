@@ -107,8 +107,10 @@ public class MyModuleRepository : IModuleResultRepository
 
 - Restored results have the `RestoredFromHistory` status and retain their success, failure, or
   skipped variant. Dependent modules can inspect them, but only a success variant has a value.
-- Repository failures are best-effort: exceptions from `SaveResultAsync` and `GetResultAsync` are
-  logged, and the module runs (or is skipped) as if no result was stored.
+- If `GetResultAsync` fails while restoring history for a skipped module, the pipeline logs
+  a warning. The module remains `Skipped` and has no restored result.
+- If `SaveResultAsync` fails after a module completes, the pipeline logs an error and
+  keeps the completed result. Execution does not retry because of the save failure.
 - `IsEnabled` defaults to `true`; return `false` to switch the repository off without removing it.
 - Result history is separate from [module caching](module-caching.md), which restores results by
   input fingerprint, and from the [time estimator](time-estimator.md), which stores durations.
