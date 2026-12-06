@@ -342,10 +342,14 @@ for (const [tag, prerelease] of [['v4.1.0', false], ['v4.1.0-rc.1', true]]) {
 test('release metadata is updated before build and package validation', () => {
   const job = dotnetWorkflow.match(/^ {2}prepare-release:\r?\n([\s\S]*?)(?=^ {2}fast-fail:)/m)?.[1];
   assert.ok(job);
-  assert.match(job, /^ {4}if: github.event_name == 'release'$/m);
   assert.doesNotMatch(job, /^ {4}(needs|environment):/m);
   assert.match(job, /- name: Verify release[\s\S]*- name: Name release after its tag/);
   assert.match(dotnetWorkflow, /^ {2}fast-fail:\r?\n[\s\S]*?^ {4}needs: prepare-release$/m);
+  const steps = [...job.matchAll(/^ {6}- [^\r\n]+\r?\n([^\r\n]+)/gm)];
+  assert.equal(steps.length, 3);
+  for (const [, condition] of steps) {
+    assert.equal(condition, "        if: github.event_name == 'release'");
+  }
 });
 
 test('release metadata reaches scripts only through env', () => {

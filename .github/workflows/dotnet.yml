@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main"]
   # Generated refreshes also target feature branches and need the same validation gates.
-  # Drafts are reviewed before CI: draft events skip every job (see fast-fail), marking a PR
+  # Drafts are reviewed before CI: draft events skip every job, marking a PR
   # ready starts the run, and converting it back to draft cancels an in-flight run through
   # the concurrency group below.
   pull_request:
@@ -30,7 +30,8 @@ jobs:
   prepare-release:
     name: Verify release and update metadata
     # Run before build and package validation so a failed build still leaves a correctly classified release.
-    if: github.event_name == 'release'
+    # Keep the job successful on ordinary CI events so downstream validation can run.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -39,11 +40,13 @@ jobs:
       version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'release'
         with:
           fetch-depth: 0
           persist-credentials: false
       # A release ships the version its tag names, and only a commit that is on main.
       - name: Verify release
+        if: github.event_name == 'release'
         id: release
         shell: bash
         env:
@@ -82,6 +85,7 @@ jobs:
           echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "Release version: ${RELEASE_TAG#v}"
       - name: Name release after its tag
+        if: github.event_name == 'release'
         continue-on-error: true
         shell: bash
         env:
@@ -104,8 +108,7 @@ jobs:
   fast-fail:
     name: Fast fail
     needs: prepare-release
-    # Skip drafts before renting a runner. Only release events require preparation to succeed.
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'release' || needs.prepare-release.result == 'success') }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
