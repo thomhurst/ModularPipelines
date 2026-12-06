@@ -552,7 +552,7 @@ public class OptionsClassGenerator : ICodeGenerator
         string RenderedPresence(string propertyName) =>
             GetPresenceExpression(command, positionalArguments, propertyName, includeBlankValues: true);
         var renderedPresence = GroupPresence(RenderedPresence);
-        GenerateGroupPresenceValidation(sb, group, required, activation, propertyNames, presence, renderedPresence, RenderedPresence);
+        GenerateGroupPresenceValidation(sb, group, required, activation, propertyNames, presence, Presence, RenderedPresence);
 
         // Rendered blank operands activate a branch, but cannot satisfy its required members.
         var activeGroup = activation is null ? renderedPresence : $"{activation} && {renderedPresence}";
@@ -630,7 +630,7 @@ public class OptionsClassGenerator : ICodeGenerator
         string? activation,
         string[] propertyNames,
         string presence,
-        string renderedPresence,
+        Func<string, string> getPresence,
         Func<string, string> getRenderedPresence)
     {
         if (group.IsChoice && group.IsMutuallyExclusive)
@@ -643,15 +643,21 @@ public class OptionsClassGenerator : ICodeGenerator
                 .Concat(group.Groups.Select(nested =>
                     $"({FormatChoice([.. nested.PropertyNames.Distinct(StringComparer.Ordinal)])})")).ToArray();
             var cardinality = required ? "Exactly one" : "At most one";
-            var invalid = required ? $"!{presence} || {count} != 1" : $"{count} > 1";
-            // Optional choices only need an extra check when a rendered value can fail presence validation.
-            if (!required && !string.Equals(renderedPresence, presence, StringComparison.Ordinal))
-            {
-                invalid += $" || ({renderedPresence} && !{presence})";
-            }
-
+            var invalid = required ? $"{count} != 1" : $"{count} > 1";
             WriteValidationFailure(sb, invalid, activation,
                 $"{cardinality} of {FormatChoice(branchNames)} {(required ? "must" : "may")} be specified.", propertyNames);
+
+            // A single rendered branch can contain only blank values. Report its invalid value
+            // after checking cardinality so a blank choice still conflicts with another choice.
+            foreach (var propertyName in propertyNames)
+            {
+                var rendered = getRenderedPresence(propertyName);
+                if (!string.Equals(rendered, getPresence(propertyName), StringComparison.Ordinal))
+                {
+                    WriteValidationFailure(sb, $"{rendered} && !{presence}", activation,
+                        $"{propertyName} must not be blank.", [propertyName], otherwise: true);
+                }
+            }
         }
         else if (required)
         {
@@ -661,11 +667,11 @@ public class OptionsClassGenerator : ICodeGenerator
     }
 
     private static void WriteValidationFailure(
-        StringBuilder sb, string invalidExpression, string? activation, string message, string[] propertyNames)
+        StringBuilder sb, string invalidExpression, string? activation, string message, string[] propertyNames, bool otherwise = false)
     {
         var condition = activation is null ? invalidExpression : $"{activation} && ({invalidExpression})";
         var memberNames = string.Join(", ", propertyNames.Select(propertyName => $"nameof({propertyName})"));
-        sb.AppendLine($"        if ({condition})");
+        sb.AppendLine($"        {(otherwise ? "else if" : "if")} ({condition})");
         sb.AppendLine("        {");
         sb.AppendLine($"            yield return new ValidationResult({GeneratorUtils.FormatStringLiteral(message)}, [{memberNames}]);");
         sb.AppendLine("        }");
