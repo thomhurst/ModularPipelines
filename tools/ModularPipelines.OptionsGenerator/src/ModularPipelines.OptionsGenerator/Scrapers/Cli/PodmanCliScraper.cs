@@ -37,6 +37,16 @@ public partial class PodmanCliScraper(ICliCommandExecutor executor, IHelpTextCac
 
     protected override bool TreatParseErrorsAsFatal => true;
 
+    // Podman's pflag StringArray uses the value label "command" in help instead of its type.
+    protected override bool IsRepeatableOption(
+        string[] commandParts,
+        string switchName,
+        string typeHint,
+        string description,
+        string helpText) =>
+        switchName == "--sbom-scanner-command"
+        || base.IsRepeatableOption(commandParts, switchName, typeHint, description, helpText);
+
     // Podman's TraverseChildren root settings are omitted from leaf help. Keep
     // them before subcommands so command-local flags retain their own scope.
     protected override IReadOnlyList<CliOptionDefinition> ParseGlobalOptions(string helpText) =>

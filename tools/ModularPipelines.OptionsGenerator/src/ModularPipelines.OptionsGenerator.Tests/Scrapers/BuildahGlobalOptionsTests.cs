@@ -181,6 +181,18 @@ public class BuildahGlobalOptionsTests
             .IsFalse();
     }
 
+    internal static async Task<CliCommandDefinition> ParseScannerHelp(string verb)
+    {
+        var help = $"""
+            Usage:
+              buildah {verb} [flags]
+
+            Flags:
+                  --sbom-scanner-command command   scan working container using command in scanner image
+            """;
+        return (await new TestScraper().Parse(help, verb))!;
+    }
+
     private static string Fixture(string name) => File.ReadAllText(Path.Combine(
         AppContext.BaseDirectory, "Fixtures", "Buildah", "1.33.7", name + ".txt"));
 
@@ -193,8 +205,8 @@ public class BuildahGlobalOptionsTests
 
         public IReadOnlyList<CliOptionDefinition> Globals(string help) => ParseGlobalOptions(help);
 
-        public Task<CliCommandDefinition?> Parse(string help) => ParseCommandAsync(["buildah", "images"], help,
-            ParseUsageSynopsis(["buildah", "images"], help), CancellationToken.None);
+        public Task<CliCommandDefinition?> Parse(string help, string verb = "images") => ParseCommandAsync(["buildah", verb], help,
+            ParseUsageSynopsis(["buildah", verb], help), CancellationToken.None);
     }
 
     private sealed class HelpExecutor : ICliCommandExecutor
