@@ -51,7 +51,8 @@ public class RunReportTests
         var summary = new PipelineSummary([module], [CreateResult(module, start, TimeSpan.Zero)],
             TimeSpan.Zero, start, start);
         var counter = new CommandExecutionCounter();
-        counter.RecordResourceUsage(typeof(SuccessfulModule), TimeSpan.FromMilliseconds(123), 4096);
+        counter.RecordResourceUsage(typeof(SuccessfulModule), TimeSpan.FromMilliseconds(123), 4096,
+            new(TimeSpan.FromMilliseconds(456), 32768));
         counter.RecordResourceUsage(null, null, null);
         counter.RecordResourceUsage(typeof(FailingModule), TimeSpan.Zero, 8192);
 
@@ -67,6 +68,11 @@ public class RunReportTests
         await Assert.That(usage.ModuleId).IsEqualTo(ModuleId.FromType(typeof(SuccessfulModule)));
         await Assert.That(usage.TotalProcessorTime).IsEqualTo(TimeSpan.FromMilliseconds(123));
         await Assert.That(usage.PeakWorkingSetBytes).IsEqualTo(4096L);
+        await Assert.That(usage.ProcessTreeTotalProcessorTime).IsEqualTo(TimeSpan.FromMilliseconds(456));
+        await Assert.That(usage.PeakProcessTreeCommittedMemoryBytes).IsEqualTo(32768L);
+        await Assert.That(restored.CommandResourceUsage[0]).IsEqualTo(usage);
+        await Assert.That(restored.CommandResourceUsage[1].ProcessTreeTotalProcessorTime).IsNull();
+        await Assert.That(restored.CommandResourceUsage[1].PeakProcessTreeCommittedMemoryBytes).IsNull();
         await Assert.That(counter.TotalCount).IsEqualTo(0);
     }
 

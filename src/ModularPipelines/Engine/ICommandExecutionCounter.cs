@@ -1,8 +1,11 @@
+using ModularPipelines.Helpers.Internal;
+
 namespace ModularPipelines.Engine;
 
 internal interface ICommandExecutionCounter
 {
-    void RecordResourceUsage(Type? moduleType, TimeSpan? totalProcessorTime, long? peakWorkingSetBytes);
+    void RecordResourceUsage(Type? moduleType, TimeSpan? totalProcessorTime, long? peakWorkingSetBytes,
+        ProcessTreeResourceUsage treeResourceUsage = default);
 
     IReadOnlyList<Reporting.CommandResourceUsage> GetResourceUsage();
 

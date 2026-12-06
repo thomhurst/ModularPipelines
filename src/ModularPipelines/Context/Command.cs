@@ -795,6 +795,10 @@ internal sealed partial class Command(
                 using var descendantCaptureRegistration =
                     executionCancellationToken.Register(processTreeTerminator.BeginGracefulShutdown);
                 result = await executionTask.ConfigureAwait(false);
+                if (OperatingSystem.IsWindows())
+                {
+                    result = result with { TreeResourceUsage = processTreeTerminator.GetCompletedWindowsJobResourceUsage() };
+                }
 
                 await WaitForForcefulCancellationAsync(
                     processTreeTerminator,
@@ -850,7 +854,7 @@ internal sealed partial class Command(
             }
 
             _commandExecutionCounter.RecordResourceUsage(AmbientModuleContext.CurrentModuleType,
-                result.TotalProcessorTime, result.PeakWorkingSetBytes);
+                result.TotalProcessorTime, result.PeakWorkingSetBytes, result.TreeResourceUsage);
 
             if (result.OutputMayBeIncomplete)
             {
@@ -912,6 +916,8 @@ internal sealed partial class Command(
                 OutputMayBeIncomplete = result.OutputMayBeIncomplete,
                 TotalProcessorTime = result.TotalProcessorTime,
                 PeakWorkingSetBytes = result.PeakWorkingSetBytes,
+                ProcessTreeTotalProcessorTime = result.TreeResourceUsage.TotalProcessorTime,
+                PeakProcessTreeCommittedMemoryBytes = result.TreeResourceUsage.PeakCommittedMemoryBytes,
             };
         }
     }
@@ -1134,6 +1140,8 @@ internal sealed partial class Command(
                 OutputMayBeIncomplete = result.OutputMayBeIncomplete,
                 TotalProcessorTime = result.TotalProcessorTime,
                 PeakWorkingSetBytes = result.PeakWorkingSetBytes,
+                ProcessTreeTotalProcessorTime = result.TreeResourceUsage.TotalProcessorTime,
+                PeakProcessTreeCommittedMemoryBytes = result.TreeResourceUsage.PeakCommittedMemoryBytes,
             })
             : null;
     }
@@ -1346,6 +1354,28 @@ internal sealed partial class Command(
                     this,
                     DescendantPollingInterval,
                     DescendantPollingInterval);
+            }
+        }
+
+        [SupportedOSPlatform("windows")]
+        public ProcessTreeResourceUsage GetCompletedWindowsJobResourceUsage()
+        {
+            lock (_lock)
+            {
+                if (_windowsJob is not { IsInvalid: false, IsClosed: false } job)
+                {
+                    return default;
+                }
+
+                try
+                {
+                    return WindowsNativeMethods.GetCompletedResourceUsage(job);
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Pipeline disposal can close its job handle concurrently.
+                    return default;
+                }
             }
         }
 
@@ -1720,18 +1750,42 @@ internal sealed partial class Command(
 
             public static bool HasActiveProcesses(SafeFileHandle job)
             {
-                if (!QueryInformationJobObject(
-                        job,
-                        JobObjectBasicAccountingInformation,
-                        out var information,
-                        (uint) Marshal.SizeOf<BasicAccountingInformation>(),
-                        out _))
+                return !TryGetBasicAccounting(job, out var information) || information.ActiveProcesses > 0;
+            }
+
+            public static ProcessTreeResourceUsage GetCompletedResourceUsage(SafeFileHandle job)
+            {
+                // A background descendant can outlive the command's bounded output drain.
+                // Leave tree metrics unavailable if the job is still active.
+                if (!TryGetBasicAccounting(job, out var accounting) || accounting.ActiveProcesses != 0)
                 {
-                    return true;
+                    return default;
                 }
 
-                return information.ActiveProcesses > 0;
+                long? peakMemory = null;
+                if (QueryInformationJobObject(
+                        job,
+                        JobObjectExtendedLimitInformation,
+                        out ExtendedLimitInformation limits,
+                        (uint) Marshal.SizeOf<ExtendedLimitInformation>(),
+                        out _)
+                    && (ulong) limits.PeakJobMemoryUsed is > 0 and <= long.MaxValue)
+                {
+                    peakMemory = (long) limits.PeakJobMemoryUsed;
+                }
+
+                return new ProcessTreeResourceUsage(
+                    TimeSpan.FromTicks(accounting.TotalUserTime + accounting.TotalKernelTime),
+                    peakMemory);
             }
+
+            private static bool TryGetBasicAccounting(SafeFileHandle job, out BasicAccountingInformation information) =>
+                QueryInformationJobObject(
+                    job,
+                    JobObjectBasicAccountingInformation,
+                    out information,
+                    (uint) Marshal.SizeOf<BasicAccountingInformation>(),
+                    out _);
 
             [LibraryImport("kernel32.dll", EntryPoint = "CreateJobObjectW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
             public static partial SafeFileHandle CreateJobObject(nint jobAttributes, string? name);
@@ -1760,6 +1814,15 @@ internal sealed partial class Command(
                 SafeFileHandle job,
                 int informationClass,
                 out BasicAccountingInformation information,
+                uint informationLength,
+                out uint returnLength);
+
+            [LibraryImport("kernel32.dll", SetLastError = true)]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            private static partial bool QueryInformationJobObject(
+                SafeFileHandle job,
+                int informationClass,
+                out ExtendedLimitInformation information,
                 uint informationLength,
                 out uint returnLength);
 

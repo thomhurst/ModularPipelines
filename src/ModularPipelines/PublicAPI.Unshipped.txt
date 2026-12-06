@@ -4056,6 +4056,10 @@ ModularPipelines.CommandResult.TotalProcessorTime.get -> System.TimeSpan?
 ModularPipelines.CommandResult.TotalProcessorTime.init -> void
 ModularPipelines.CommandResult.PeakWorkingSetBytes.get -> long?
 ModularPipelines.CommandResult.PeakWorkingSetBytes.init -> void
+ModularPipelines.CommandResult.ProcessTreeTotalProcessorTime.get -> System.TimeSpan?
+ModularPipelines.CommandResult.ProcessTreeTotalProcessorTime.init -> void
+ModularPipelines.CommandResult.PeakProcessTreeCommittedMemoryBytes.get -> long?
+ModularPipelines.CommandResult.PeakProcessTreeCommittedMemoryBytes.init -> void
 ModularPipelines.Reporting.CommandResourceUsage
 ModularPipelines.Reporting.CommandResourceUsage.<Clone>$() -> ModularPipelines.Reporting.CommandResourceUsage!
 ModularPipelines.Reporting.CommandResourceUsage.CommandResourceUsage() -> void
@@ -4066,6 +4070,10 @@ ModularPipelines.Reporting.CommandResourceUsage.TotalProcessorTime.get -> System
 ModularPipelines.Reporting.CommandResourceUsage.TotalProcessorTime.init -> void
 ModularPipelines.Reporting.CommandResourceUsage.PeakWorkingSetBytes.get -> long?
 ModularPipelines.Reporting.CommandResourceUsage.PeakWorkingSetBytes.init -> void
+ModularPipelines.Reporting.CommandResourceUsage.ProcessTreeTotalProcessorTime.get -> System.TimeSpan?
+ModularPipelines.Reporting.CommandResourceUsage.ProcessTreeTotalProcessorTime.init -> void
+ModularPipelines.Reporting.CommandResourceUsage.PeakProcessTreeCommittedMemoryBytes.get -> long?
+ModularPipelines.Reporting.CommandResourceUsage.PeakProcessTreeCommittedMemoryBytes.init -> void
 ModularPipelines.Reporting.ModuleRunReport.CommandResourceUsage.get -> System.Collections.Generic.IReadOnlyList<ModularPipelines.Reporting.CommandResourceUsage!>!
 ModularPipelines.Reporting.ModuleRunReport.CommandResourceUsage.init -> void
 ModularPipelines.Reporting.PipelineRunReport.CommandResourceUsage.get -> System.Collections.Generic.IReadOnlyList<ModularPipelines.Reporting.CommandResourceUsage!>!
