@@ -6,7 +6,11 @@ title: Cancellation Tokens
 
 When you override a Module's `ExecuteAsync` method, you are provided a `CancellationToken` by the framework.
 
-It is recommended to use this token, and pass it in everywhere applicable. This token will be canceled if the pipeline fails for any reason, and it'll help cancel any pending operations that haven't yet completed.
+Pass this token to cancellable operations and check it periodically in long-running loops so your module can stop cooperatively.
+
+In the default [`FailFast` mode](./pipeline-modes.md), a module failure that remains after any applicable retries and failure handling requests cancellation of ordinary modules' execution tokens. In `ContinueOnFailure` mode, the pipeline records the failure and lets independent modules finish.
+
+Cleanup modules configured with [`WithAlwaysRun()`](./always-run.md) are protected from fail-fast cancellation. Their own cancellation rules, such as a configured module timeout, still apply.
 
 ## Example
 
