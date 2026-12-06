@@ -111,6 +111,22 @@ public class LinuxMachineResourceReaderTests
     }
 
     [Test]
+    public async Task HostControlsMemoryUsage_WhenCloserToItsLimitThanVisibleCgroups()
+    {
+        var files = CgroupFiles();
+        files["/proc/meminfo"] = "MemTotal: 16777216 kB\nMemAvailable: 419430 kB\n";
+        files["/sys/fs/cgroup/job/memory.max"] = "2147483648";
+        files["/sys/fs/cgroup/job/memory.current"] = "1073741824";
+        files["/sys/fs/cgroup/memory.max"] = "4294967296";
+        files["/sys/fs/cgroup/memory.current"] = "4026531840";
+        var reader = new LinuxMachineResourceReader(path => files.GetValueOrDefault(path));
+
+        await Assert.That(reader.TryRead(out var reading)).IsTrue();
+        await Assert.That(reading.MemoryTotalBytes).IsEqualTo(16777216L * 1024);
+        await Assert.That(reading.MemoryAvailableBytes).IsEqualTo(419430L * 1024);
+    }
+
+    [Test]
     public async Task ExhaustedLargerParentControlsMemoryUsage()
     {
         var files = CgroupFiles();
@@ -127,12 +143,13 @@ public class LinuxMachineResourceReaderTests
 
     [Test]
     [Arguments("800", 850)]
-    [Arguments("2000", 1000)]
+    [Arguments("2000", 9000 * 1024)]
     [Arguments("bad", 50)]
     [Arguments("-1", 50)]
     public async Task ReclaimableFileCacheDoesNotCountAsUsedMemory(string inactiveFile, long expectedAvailable)
     {
         var files = CgroupFiles();
+        files["/proc/meminfo"] = "MemTotal: 10000 kB\nMemAvailable: 9000 kB\n";
         files["/sys/fs/cgroup/job/memory.max"] = "1000";
         files["/sys/fs/cgroup/job/memory.current"] = "950";
         files["/sys/fs/cgroup/job/memory.stat"] = $"anon 150\ninactive_file {inactiveFile}\n";
@@ -210,6 +227,7 @@ public class LinuxMachineResourceReaderTests
     public async Task UnrelatedBindMountDoesNotHideMatchingMount()
     {
         var files = HostFiles();
+        files["/proc/meminfo"] = "MemTotal: 10000 kB\nMemAvailable: 9000 kB\n";
         files["/proc/self/cgroup"] = "0::/";
         files["/proc/self/mountinfo"] = "29 23 0:26 /jobs/build /unrelated rw - cgroup2 cgroup rw\n30 23 0:26 / /actual rw - cgroup2 cgroup rw";
         files["/unrelated/memory.max"] = "1000";

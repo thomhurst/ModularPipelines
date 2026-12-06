@@ -90,11 +90,12 @@ builder.ConfigureResourceMonitoring(monitoring => monitoring with { Enabled = fa
 
 ## Linux containers and pressure
 
-On Linux with cgroup v2, memory uses a finite `memory.max` limit and its matching `memory.current`
-when the limit is at or below host memory. Each visible parent is checked against its own limit, and the cgroup with the highest
-usage fraction supplies the reading. Memory includes other processes in that cgroup. Reclaimable
-file cache (`inactive_file` from `memory.stat`) is subtracted from usage when available. Unlimited, invalid,
-or unreadable cgroup data falls back to host memory from `/proc/meminfo`.
+On Linux with cgroup v2, the host or visible cgroup with the highest fraction of memory in use
+supplies the reading. Host memory comes from `/proc/meminfo`. The monitor compares the process
+cgroup and each visible ancestor using its own `memory.current` and finite `memory.max` at or
+below host memory. Cgroup usage includes other processes in that cgroup and excludes reclaimable
+file cache (`inactive_file` from `memory.stat`) when available. The monitor skips unlimited,
+invalid, or unreadable cgroup limits.
 
 The monitor reads `cpu.stat` from the process cgroup and every visible ancestor, detecting increases in its `throttled_usec` and in the `some`
 stall-time total from `cpu.pressure` and `memory.pressure`. If cgroup pressure files are unavailable,
