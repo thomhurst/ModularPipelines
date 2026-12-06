@@ -44,6 +44,7 @@ $corePaths = @(
     '.github/actions/run-pipeline/artifact.test.mjs',
     '.github/actions/run-pipeline/run-pipeline.test.mjs',
     'src/ModularPipelines.Build/Modules/BuildSolutionsModule.cs',
+    'scripts/Invoke-CmdRegression.ps1',
     'scripts/Resolve-FullPipelineValidation.ps1',
     'scripts/Publish-Release.ps1',
     'scripts/Test-PublishRelease.ps1',

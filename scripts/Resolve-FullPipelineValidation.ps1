@@ -56,6 +56,7 @@ $corePaths = @(
     '.github/actions/run-pipeline/*',
     'scripts/Resolve-FullPipelineValidation.ps1',
     'scripts/Test-FullPipelineValidation.ps1',
+    'scripts/Invoke-CmdRegression.ps1',
     'scripts/Resolve-ChangedIntegrationValidation.ps1',
     'scripts/Test-ChangedIntegrationValidation.ps1',
     'scripts/Assert-RequiredPipelineContext.ps1',
