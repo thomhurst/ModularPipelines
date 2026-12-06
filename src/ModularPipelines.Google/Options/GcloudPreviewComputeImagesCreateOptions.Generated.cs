@@ -212,11 +212,11 @@ public record GcloudPreviewComputeImagesCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SourceDisk) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceImage) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceImageFamily) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceSnapshot) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceUri) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)) || (SourceDisk is not null ? 1 : 0) + (SourceImage is not null ? 1 : 0) + (SourceImageFamily is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) + (SourceUri is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceDisk, SourceImage, SourceImageFamily, SourceSnapshot, or SourceUri must be specified.", [nameof(SourceDisk), nameof(SourceImage), nameof(SourceImageFamily), nameof(SourceSnapshot), nameof(SourceUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }

@@ -139,11 +139,11 @@ public record GcloudDataflowJobsUpdateOptionsOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SetSchedule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(UnsetSchedule) ? 1 : 0) + (UnsetSchedules == true ? 1 : 0) > 1)
+        if ((SetSchedule is not null ? 1 : 0) + (UnsetSchedule is not null ? 1 : 0) + (UnsetSchedules == true ? 1 : 0) > 1 || ((SetSchedule is not null || UnsetSchedule is not null || UnsetSchedules == true) && !(!string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UnsetSchedule) || UnsetSchedules == true)))
         {
             yield return new ValidationResult("At most one of SetSchedule, UnsetSchedule, or UnsetSchedules may be specified.", [nameof(SetSchedule), nameof(UnsetSchedule), nameof(UnsetSchedules)]);
         }
-        if ((UnsetWorkerUtilizationHint == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(WorkerUtilizationHint) ? 1 : 0) > 1)
+        if ((UnsetWorkerUtilizationHint == true ? 1 : 0) + (WorkerUtilizationHint is not null ? 1 : 0) > 1 || ((UnsetWorkerUtilizationHint == true || WorkerUtilizationHint is not null) && !(UnsetWorkerUtilizationHint == true || !string.IsNullOrWhiteSpace(WorkerUtilizationHint))))
         {
             yield return new ValidationResult("At most one of UnsetWorkerUtilizationHint or WorkerUtilizationHint may be specified.", [nameof(UnsetWorkerUtilizationHint), nameof(WorkerUtilizationHint)]);
         }

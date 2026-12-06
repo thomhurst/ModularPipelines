@@ -97,11 +97,11 @@ public record GcloudBigtableClustersUpdateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(NumNodes) || DisableAutoscaling == true) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget) || !string.IsNullOrWhiteSpace(NumNodes) || DisableAutoscaling == true) || ((AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null) ? 1 : 0) + ((NumNodes is not null || DisableAutoscaling == true) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (AutoscalingCpuTarget, AutoscalingMaxNodes, AutoscalingMinNodes, or AutoscalingStorageTarget) or (NumNodes or DisableAutoscaling) must be specified.", [nameof(AutoscalingCpuTarget), nameof(AutoscalingMaxNodes), nameof(AutoscalingMinNodes), nameof(AutoscalingStorageTarget), nameof(NumNodes), nameof(DisableAutoscaling)]);
         }
-        if ((!string.IsNullOrWhiteSpace(AutoscalingCpuTarget) || !string.IsNullOrWhiteSpace(AutoscalingMaxNodes) || !string.IsNullOrWhiteSpace(AutoscalingMinNodes) || !string.IsNullOrWhiteSpace(AutoscalingStorageTarget) || !string.IsNullOrWhiteSpace(NumNodes) || DisableAutoscaling == true) && (!string.IsNullOrWhiteSpace(NumNodes) || DisableAutoscaling == true) && (!(!string.IsNullOrWhiteSpace(NumNodes))))
+        if ((AutoscalingCpuTarget is not null || AutoscalingMaxNodes is not null || AutoscalingMinNodes is not null || AutoscalingStorageTarget is not null || NumNodes is not null || DisableAutoscaling == true) && (NumNodes is not null || DisableAutoscaling == true) && (!(!string.IsNullOrWhiteSpace(NumNodes))))
         {
             yield return new ValidationResult("NumNodes must be specified when other arguments in this group are specified.", [nameof(NumNodes)]);
         }

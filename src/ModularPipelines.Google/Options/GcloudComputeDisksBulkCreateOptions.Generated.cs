@@ -62,11 +62,11 @@ public record GcloudComputeDisksBulkCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)) || (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Region or Zone must be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupZone) ? 1 : 0) > 1)
+        if ((SourceInstantSnapshotGroupRegion is not null ? 1 : 0) + (SourceInstantSnapshotGroupZone is not null ? 1 : 0) > 1 || ((SourceInstantSnapshotGroupRegion is not null || SourceInstantSnapshotGroupZone is not null) && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupZone))))
         {
             yield return new ValidationResult("At most one of SourceInstantSnapshotGroupRegion or SourceInstantSnapshotGroupZone may be specified.", [nameof(SourceInstantSnapshotGroupRegion), nameof(SourceInstantSnapshotGroupZone)]);
         }

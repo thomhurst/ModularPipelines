@@ -56,11 +56,11 @@ public record GcloudContainerVmwareClustersQueryVersionConfigOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(Cluster)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)) ? 1 : 0) > 1)
+        if (((Cluster is not null) ? 1 : 0) + ((AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) ? 1 : 0) > 1 || ((Cluster is not null || AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject))))
         {
             yield return new ValidationResult("At most one of (Cluster) or (AdminClusterMembership, AdminClusterMembershipLocation, or AdminClusterMembershipProject) may be specified.", [nameof(Cluster), nameof(AdminClusterMembership), nameof(AdminClusterMembershipLocation), nameof(AdminClusterMembershipProject)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)) && (!string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)) && (!(!string.IsNullOrWhiteSpace(AdminClusterMembership))))
+        if ((Cluster is not null || AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && (AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && (!(!string.IsNullOrWhiteSpace(AdminClusterMembership))))
         {
             yield return new ValidationResult("AdminClusterMembership must be specified when other arguments in this group are specified.", [nameof(AdminClusterMembership)]);
         }

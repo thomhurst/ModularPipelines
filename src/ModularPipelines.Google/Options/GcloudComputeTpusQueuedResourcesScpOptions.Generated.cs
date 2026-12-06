@@ -172,7 +172,7 @@ public record GcloudComputeTpusQueuedResourcesScpOptions : GcloudOptions, IValid
         {
             yield return new ValidationResult("At most one of InternalIp or TunnelThroughIap may be specified.", [nameof(InternalIp), nameof(TunnelThroughIap)]);
         }
-        if ((!string.IsNullOrWhiteSpace(SshKeyExpiration) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SshKeyExpireAfter) ? 1 : 0) > 1)
+        if ((SshKeyExpiration is not null ? 1 : 0) + (SshKeyExpireAfter is not null ? 1 : 0) > 1 || ((SshKeyExpiration is not null || SshKeyExpireAfter is not null) && !(!string.IsNullOrWhiteSpace(SshKeyExpiration) || !string.IsNullOrWhiteSpace(SshKeyExpireAfter))))
         {
             yield return new ValidationResult("At most one of SshKeyExpiration or SshKeyExpireAfter may be specified.", [nameof(SshKeyExpiration), nameof(SshKeyExpireAfter)]);
         }

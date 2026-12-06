@@ -164,7 +164,7 @@ public record GcloudComputeInstancesNetworkInterfacesAddOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Address) ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1)
+        if ((Address is not null ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1 || ((Address is not null || NoAddress == true) && !((Address == string.Empty || !string.IsNullOrWhiteSpace(Address)) || NoAddress == true)))
         {
             yield return new ValidationResult("At most one of Address or NoAddress may be specified.", [nameof(Address), nameof(NoAddress)]);
         }

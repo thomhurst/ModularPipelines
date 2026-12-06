@@ -108,11 +108,11 @@ public record GcloudPreviewComputePublicDelegatedPrefixesCreateOptions : GcloudO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(PublicAdvertisedPrefix) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PublicDelegatedPrefix) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(PublicAdvertisedPrefix) || !string.IsNullOrWhiteSpace(PublicDelegatedPrefix)) || (PublicAdvertisedPrefix is not null ? 1 : 0) + (PublicDelegatedPrefix is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PublicAdvertisedPrefix or PublicDelegatedPrefix must be specified.", [nameof(PublicAdvertisedPrefix), nameof(PublicDelegatedPrefix)]);
         }
-        if ((Global == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Region) ? 1 : 0) > 1)
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }

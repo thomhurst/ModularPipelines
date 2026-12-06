@@ -56,11 +56,11 @@ public record GcloudSchedulerCmekConfigUpdateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((ClearKmsKey == true) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)) ? 1 : 0) > 1)
+        if (((ClearKmsKey == true) ? 1 : 0) + ((KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) ? 1 : 0) > 1 || ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject))))
         {
             yield return new ValidationResult("At most one of (ClearKmsKey) or (KmsKeyName, KmsKeyring, or KmsProject) may be specified.", [nameof(ClearKmsKey), nameof(KmsKeyName), nameof(KmsKeyring), nameof(KmsProject)]);
         }
-        if ((ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)) && (!string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKeyName))))
+        if ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && (KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKeyName))))
         {
             yield return new ValidationResult("KmsKeyName must be specified when other arguments in this group are specified.", [nameof(KmsKeyName)]);
         }

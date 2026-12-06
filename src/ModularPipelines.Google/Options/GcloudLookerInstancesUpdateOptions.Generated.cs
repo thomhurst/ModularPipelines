@@ -306,7 +306,7 @@ public record GcloudLookerInstancesUpdateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearPeriodicExportConfig == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime)) ? 1 : 0) > 1)
+        if ((ClearPeriodicExportConfig == true ? 1 : 0) + ((PeriodicExportGcsUri is not null || PeriodicExportKmsKey is not null || PeriodicExportStartTime is not null) ? 1 : 0) > 1 || ((ClearPeriodicExportConfig == true || PeriodicExportGcsUri is not null || PeriodicExportKmsKey is not null || PeriodicExportStartTime is not null) && !(ClearPeriodicExportConfig == true || !string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime))))
         {
             yield return new ValidationResult("At most one of ClearPeriodicExportConfig or (PeriodicExportGcsUri, PeriodicExportKmsKey, or PeriodicExportStartTime) may be specified.", [nameof(ClearPeriodicExportConfig), nameof(PeriodicExportGcsUri), nameof(PeriodicExportKmsKey), nameof(PeriodicExportStartTime)]);
         }
@@ -318,31 +318,31 @@ public record GcloudLookerInstancesUpdateOptions : GcloudOptions, IValidatableOb
         {
             yield return new ValidationResult("At most one of ClearPscServiceAttachments or PscServiceAttachment may be specified.", [nameof(ClearPscServiceAttachments), nameof(PscServiceAttachment)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DenyMaintenancePeriodEndDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodStartDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodTime)) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodEndDate))))
+        if ((DenyMaintenancePeriodEndDate is not null || DenyMaintenancePeriodStartDate is not null || DenyMaintenancePeriodTime is not null) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodEndDate))))
         {
             yield return new ValidationResult("DenyMaintenancePeriodEndDate must be specified when other arguments in this group are specified.", [nameof(DenyMaintenancePeriodEndDate)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DenyMaintenancePeriodEndDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodStartDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodTime)) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodStartDate))))
+        if ((DenyMaintenancePeriodEndDate is not null || DenyMaintenancePeriodStartDate is not null || DenyMaintenancePeriodTime is not null) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodStartDate))))
         {
             yield return new ValidationResult("DenyMaintenancePeriodStartDate must be specified when other arguments in this group are specified.", [nameof(DenyMaintenancePeriodStartDate)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DenyMaintenancePeriodEndDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodStartDate) || !string.IsNullOrWhiteSpace(DenyMaintenancePeriodTime)) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodTime))))
+        if ((DenyMaintenancePeriodEndDate is not null || DenyMaintenancePeriodStartDate is not null || DenyMaintenancePeriodTime is not null) && (!(!string.IsNullOrWhiteSpace(DenyMaintenancePeriodTime))))
         {
             yield return new ValidationResult("DenyMaintenancePeriodTime must be specified when other arguments in this group are specified.", [nameof(DenyMaintenancePeriodTime)]);
         }
-        if (((object?)MaintenanceWindowDay is not null || !string.IsNullOrWhiteSpace(MaintenanceWindowTime)) && (!((object?)MaintenanceWindowDay is not null)))
+        if (((object?)MaintenanceWindowDay is not null || MaintenanceWindowTime is not null) && (!((object?)MaintenanceWindowDay is not null)))
         {
             yield return new ValidationResult("MaintenanceWindowDay must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowDay)]);
         }
-        if (((object?)MaintenanceWindowDay is not null || !string.IsNullOrWhiteSpace(MaintenanceWindowTime)) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowTime))))
+        if (((object?)MaintenanceWindowDay is not null || MaintenanceWindowTime is not null) && (!(!string.IsNullOrWhiteSpace(MaintenanceWindowTime))))
         {
             yield return new ValidationResult("MaintenanceWindowTime must be specified when other arguments in this group are specified.", [nameof(MaintenanceWindowTime)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OauthClientId) || !string.IsNullOrWhiteSpace(OauthClientSecret)) && (!(!string.IsNullOrWhiteSpace(OauthClientId))))
+        if ((OauthClientId is not null || OauthClientSecret is not null) && (!(!string.IsNullOrWhiteSpace(OauthClientId))))
         {
             yield return new ValidationResult("OauthClientId must be specified when other arguments in this group are specified.", [nameof(OauthClientId)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OauthClientId) || !string.IsNullOrWhiteSpace(OauthClientSecret)) && (!(!string.IsNullOrWhiteSpace(OauthClientSecret))))
+        if ((OauthClientId is not null || OauthClientSecret is not null) && (!(!string.IsNullOrWhiteSpace(OauthClientSecret))))
         {
             yield return new ValidationResult("OauthClientSecret must be specified when other arguments in this group are specified.", [nameof(OauthClientSecret)]);
         }

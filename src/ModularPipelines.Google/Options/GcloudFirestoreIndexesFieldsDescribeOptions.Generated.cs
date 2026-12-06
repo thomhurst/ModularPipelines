@@ -44,11 +44,11 @@ public record GcloudFirestoreIndexesFieldsDescribeOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Field) || !string.IsNullOrWhiteSpace(CollectionGroup) || !string.IsNullOrWhiteSpace(Database)) && (!(!string.IsNullOrWhiteSpace(CollectionGroup))))
+        if ((Field is not null || CollectionGroup is not null || Database is not null) && (!(!string.IsNullOrWhiteSpace(CollectionGroup))))
         {
             yield return new ValidationResult("CollectionGroup must be specified when other arguments in this group are specified.", [nameof(CollectionGroup)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Field) || !string.IsNullOrWhiteSpace(CollectionGroup) || !string.IsNullOrWhiteSpace(Database)) && (!(!string.IsNullOrWhiteSpace(Database))))
+        if ((Field is not null || CollectionGroup is not null || Database is not null) && (!(!string.IsNullOrWhiteSpace(Database))))
         {
             yield return new ValidationResult("Database must be specified when other arguments in this group are specified.", [nameof(Database)]);
         }

@@ -92,7 +92,7 @@ public record GcloudIapWebSetIamPolicyOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Agent) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Endpoint) ? 1 : 0) + (!string.IsNullOrWhiteSpace(McpServer) ? 1 : 0) > 1)
+        if ((Agent is not null ? 1 : 0) + (Endpoint is not null ? 1 : 0) + (McpServer is not null ? 1 : 0) > 1 || ((Agent is not null || Endpoint is not null || McpServer is not null) && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer))))
         {
             yield return new ValidationResult("At most one of Agent, Endpoint, or McpServer may be specified.", [nameof(Agent), nameof(Endpoint), nameof(McpServer)]);
         }

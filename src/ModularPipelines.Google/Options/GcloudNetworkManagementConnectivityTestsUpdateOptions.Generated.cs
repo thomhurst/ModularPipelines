@@ -349,75 +349,75 @@ public record GcloudNetworkManagementConnectivityTestsUpdateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearDestinationCloudSqlInstance == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationCloudSqlInstance) ? 1 : 0) > 1)
+        if ((ClearDestinationCloudSqlInstance == true ? 1 : 0) + (DestinationCloudSqlInstance is not null ? 1 : 0) > 1 || ((ClearDestinationCloudSqlInstance == true || DestinationCloudSqlInstance is not null) && !(ClearDestinationCloudSqlInstance == true || !string.IsNullOrWhiteSpace(DestinationCloudSqlInstance))))
         {
             yield return new ValidationResult("At most one of ClearDestinationCloudSqlInstance or DestinationCloudSqlInstance may be specified.", [nameof(ClearDestinationCloudSqlInstance), nameof(DestinationCloudSqlInstance)]);
         }
-        if ((ClearDestinationForwardingRule == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationForwardingRule) ? 1 : 0) > 1)
+        if ((ClearDestinationForwardingRule == true ? 1 : 0) + (DestinationForwardingRule is not null ? 1 : 0) > 1 || ((ClearDestinationForwardingRule == true || DestinationForwardingRule is not null) && !(ClearDestinationForwardingRule == true || !string.IsNullOrWhiteSpace(DestinationForwardingRule))))
         {
             yield return new ValidationResult("At most one of ClearDestinationForwardingRule or DestinationForwardingRule may be specified.", [nameof(ClearDestinationForwardingRule), nameof(DestinationForwardingRule)]);
         }
-        if ((ClearDestinationGkeMasterCluster == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationGkeMasterCluster) ? 1 : 0) > 1)
+        if ((ClearDestinationGkeMasterCluster == true ? 1 : 0) + (DestinationGkeMasterCluster is not null ? 1 : 0) > 1 || ((ClearDestinationGkeMasterCluster == true || DestinationGkeMasterCluster is not null) && !(ClearDestinationGkeMasterCluster == true || !string.IsNullOrWhiteSpace(DestinationGkeMasterCluster))))
         {
             yield return new ValidationResult("At most one of ClearDestinationGkeMasterCluster or DestinationGkeMasterCluster may be specified.", [nameof(ClearDestinationGkeMasterCluster), nameof(DestinationGkeMasterCluster)]);
         }
-        if ((ClearDestinationGkePod == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationGkePod) ? 1 : 0) > 1)
+        if ((ClearDestinationGkePod == true ? 1 : 0) + (DestinationGkePod is not null ? 1 : 0) > 1 || ((ClearDestinationGkePod == true || DestinationGkePod is not null) && !(ClearDestinationGkePod == true || !string.IsNullOrWhiteSpace(DestinationGkePod))))
         {
             yield return new ValidationResult("At most one of ClearDestinationGkePod or DestinationGkePod may be specified.", [nameof(ClearDestinationGkePod), nameof(DestinationGkePod)]);
         }
-        if ((ClearDestinationInstance == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationInstance) ? 1 : 0) > 1)
+        if ((ClearDestinationInstance == true ? 1 : 0) + (DestinationInstance is not null ? 1 : 0) > 1 || ((ClearDestinationInstance == true || DestinationInstance is not null) && !(ClearDestinationInstance == true || !string.IsNullOrWhiteSpace(DestinationInstance))))
         {
             yield return new ValidationResult("At most one of ClearDestinationInstance or DestinationInstance may be specified.", [nameof(ClearDestinationInstance), nameof(DestinationInstance)]);
         }
-        if ((ClearDestinationIpAddress == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationIpAddress) ? 1 : 0) > 1)
+        if ((ClearDestinationIpAddress == true ? 1 : 0) + (DestinationIpAddress is not null ? 1 : 0) > 1 || ((ClearDestinationIpAddress == true || DestinationIpAddress is not null) && !(ClearDestinationIpAddress == true || !string.IsNullOrWhiteSpace(DestinationIpAddress))))
         {
             yield return new ValidationResult("At most one of ClearDestinationIpAddress or DestinationIpAddress may be specified.", [nameof(ClearDestinationIpAddress), nameof(DestinationIpAddress)]);
         }
-        if ((ClearDestinationRedisCluster == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationRedisCluster) ? 1 : 0) > 1)
+        if ((ClearDestinationRedisCluster == true ? 1 : 0) + (DestinationRedisCluster is not null ? 1 : 0) > 1 || ((ClearDestinationRedisCluster == true || DestinationRedisCluster is not null) && !(ClearDestinationRedisCluster == true || !string.IsNullOrWhiteSpace(DestinationRedisCluster))))
         {
             yield return new ValidationResult("At most one of ClearDestinationRedisCluster or DestinationRedisCluster may be specified.", [nameof(ClearDestinationRedisCluster), nameof(DestinationRedisCluster)]);
         }
-        if ((ClearDestinationRedisInstance == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationRedisInstance) ? 1 : 0) > 1)
+        if ((ClearDestinationRedisInstance == true ? 1 : 0) + (DestinationRedisInstance is not null ? 1 : 0) > 1 || ((ClearDestinationRedisInstance == true || DestinationRedisInstance is not null) && !(ClearDestinationRedisInstance == true || !string.IsNullOrWhiteSpace(DestinationRedisInstance))))
         {
             yield return new ValidationResult("At most one of ClearDestinationRedisInstance or DestinationRedisInstance may be specified.", [nameof(ClearDestinationRedisInstance), nameof(DestinationRedisInstance)]);
         }
-        if ((ClearSourceAppEngineVersion == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceAppEngineVersion) ? 1 : 0) > 1)
+        if ((ClearSourceAppEngineVersion == true ? 1 : 0) + (SourceAppEngineVersion is not null ? 1 : 0) > 1 || ((ClearSourceAppEngineVersion == true || SourceAppEngineVersion is not null) && !(ClearSourceAppEngineVersion == true || !string.IsNullOrWhiteSpace(SourceAppEngineVersion))))
         {
             yield return new ValidationResult("At most one of ClearSourceAppEngineVersion or SourceAppEngineVersion may be specified.", [nameof(ClearSourceAppEngineVersion), nameof(SourceAppEngineVersion)]);
         }
-        if ((ClearSourceCloudFunction == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceCloudFunction) ? 1 : 0) > 1)
+        if ((ClearSourceCloudFunction == true ? 1 : 0) + (SourceCloudFunction is not null ? 1 : 0) > 1 || ((ClearSourceCloudFunction == true || SourceCloudFunction is not null) && !(ClearSourceCloudFunction == true || !string.IsNullOrWhiteSpace(SourceCloudFunction))))
         {
             yield return new ValidationResult("At most one of ClearSourceCloudFunction or SourceCloudFunction may be specified.", [nameof(ClearSourceCloudFunction), nameof(SourceCloudFunction)]);
         }
-        if ((ClearSourceCloudRunJob == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceCloudRunJob) ? 1 : 0) > 1)
+        if ((ClearSourceCloudRunJob == true ? 1 : 0) + (SourceCloudRunJob is not null ? 1 : 0) > 1 || ((ClearSourceCloudRunJob == true || SourceCloudRunJob is not null) && !(ClearSourceCloudRunJob == true || !string.IsNullOrWhiteSpace(SourceCloudRunJob))))
         {
             yield return new ValidationResult("At most one of ClearSourceCloudRunJob or SourceCloudRunJob may be specified.", [nameof(ClearSourceCloudRunJob), nameof(SourceCloudRunJob)]);
         }
-        if ((ClearSourceCloudRunRevision == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceCloudRunRevision) ? 1 : 0) > 1)
+        if ((ClearSourceCloudRunRevision == true ? 1 : 0) + (SourceCloudRunRevision is not null ? 1 : 0) > 1 || ((ClearSourceCloudRunRevision == true || SourceCloudRunRevision is not null) && !(ClearSourceCloudRunRevision == true || !string.IsNullOrWhiteSpace(SourceCloudRunRevision))))
         {
             yield return new ValidationResult("At most one of ClearSourceCloudRunRevision or SourceCloudRunRevision may be specified.", [nameof(ClearSourceCloudRunRevision), nameof(SourceCloudRunRevision)]);
         }
-        if ((ClearSourceCloudSqlInstance == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceCloudSqlInstance) ? 1 : 0) > 1)
+        if ((ClearSourceCloudSqlInstance == true ? 1 : 0) + (SourceCloudSqlInstance is not null ? 1 : 0) > 1 || ((ClearSourceCloudSqlInstance == true || SourceCloudSqlInstance is not null) && !(ClearSourceCloudSqlInstance == true || !string.IsNullOrWhiteSpace(SourceCloudSqlInstance))))
         {
             yield return new ValidationResult("At most one of ClearSourceCloudSqlInstance or SourceCloudSqlInstance may be specified.", [nameof(ClearSourceCloudSqlInstance), nameof(SourceCloudSqlInstance)]);
         }
-        if ((ClearSourceDmsPrivateConnection == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceDmsPrivateConnection) ? 1 : 0) > 1)
+        if ((ClearSourceDmsPrivateConnection == true ? 1 : 0) + (SourceDmsPrivateConnection is not null ? 1 : 0) > 1 || ((ClearSourceDmsPrivateConnection == true || SourceDmsPrivateConnection is not null) && !(ClearSourceDmsPrivateConnection == true || !string.IsNullOrWhiteSpace(SourceDmsPrivateConnection))))
         {
             yield return new ValidationResult("At most one of ClearSourceDmsPrivateConnection or SourceDmsPrivateConnection may be specified.", [nameof(ClearSourceDmsPrivateConnection), nameof(SourceDmsPrivateConnection)]);
         }
-        if ((ClearSourceGkeMasterCluster == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceGkeMasterCluster) ? 1 : 0) > 1)
+        if ((ClearSourceGkeMasterCluster == true ? 1 : 0) + (SourceGkeMasterCluster is not null ? 1 : 0) > 1 || ((ClearSourceGkeMasterCluster == true || SourceGkeMasterCluster is not null) && !(ClearSourceGkeMasterCluster == true || !string.IsNullOrWhiteSpace(SourceGkeMasterCluster))))
         {
             yield return new ValidationResult("At most one of ClearSourceGkeMasterCluster or SourceGkeMasterCluster may be specified.", [nameof(ClearSourceGkeMasterCluster), nameof(SourceGkeMasterCluster)]);
         }
-        if ((ClearSourceGkePod == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceGkePod) ? 1 : 0) > 1)
+        if ((ClearSourceGkePod == true ? 1 : 0) + (SourceGkePod is not null ? 1 : 0) > 1 || ((ClearSourceGkePod == true || SourceGkePod is not null) && !(ClearSourceGkePod == true || !string.IsNullOrWhiteSpace(SourceGkePod))))
         {
             yield return new ValidationResult("At most one of ClearSourceGkePod or SourceGkePod may be specified.", [nameof(ClearSourceGkePod), nameof(SourceGkePod)]);
         }
-        if ((ClearSourceInstance == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceInstance) ? 1 : 0) > 1)
+        if ((ClearSourceInstance == true ? 1 : 0) + (SourceInstance is not null ? 1 : 0) > 1 || ((ClearSourceInstance == true || SourceInstance is not null) && !(ClearSourceInstance == true || !string.IsNullOrWhiteSpace(SourceInstance))))
         {
             yield return new ValidationResult("At most one of ClearSourceInstance or SourceInstance may be specified.", [nameof(ClearSourceInstance), nameof(SourceInstance)]);
         }
-        if ((ClearSourceIpAddress == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceIpAddress) ? 1 : 0) > 1)
+        if ((ClearSourceIpAddress == true ? 1 : 0) + (SourceIpAddress is not null ? 1 : 0) > 1 || ((ClearSourceIpAddress == true || SourceIpAddress is not null) && !(ClearSourceIpAddress == true || !string.IsNullOrWhiteSpace(SourceIpAddress))))
         {
             yield return new ValidationResult("At most one of ClearSourceIpAddress or SourceIpAddress may be specified.", [nameof(ClearSourceIpAddress), nameof(SourceIpAddress)]);
         }

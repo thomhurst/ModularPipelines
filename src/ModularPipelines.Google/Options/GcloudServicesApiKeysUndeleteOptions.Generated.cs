@@ -50,7 +50,7 @@ public record GcloudServicesApiKeysUndeleteOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(Key)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(Location)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(KeyString)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Key) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(KeyString)) || ((Key is not null) ? 1 : 0) + ((Location is not null) ? 1 : 0) + ((KeyString is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (Key), (Location), or (KeyString) must be specified.", [nameof(Key), nameof(Location), nameof(KeyString)]);
         }

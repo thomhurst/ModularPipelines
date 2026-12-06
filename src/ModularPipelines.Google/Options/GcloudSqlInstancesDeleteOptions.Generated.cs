@@ -79,7 +79,7 @@ public record GcloudSqlInstancesDeleteOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(FinalBackupExpiryTime) ? 1 : 0) + (!string.IsNullOrWhiteSpace(FinalBackupRetentionDays) ? 1 : 0) > 1)
+        if ((FinalBackupExpiryTime is not null ? 1 : 0) + (FinalBackupRetentionDays is not null ? 1 : 0) > 1 || ((FinalBackupExpiryTime is not null || FinalBackupRetentionDays is not null) && !(!string.IsNullOrWhiteSpace(FinalBackupExpiryTime) || !string.IsNullOrWhiteSpace(FinalBackupRetentionDays))))
         {
             yield return new ValidationResult("At most one of FinalBackupExpiryTime or FinalBackupRetentionDays may be specified.", [nameof(FinalBackupExpiryTime), nameof(FinalBackupRetentionDays)]);
         }

@@ -73,7 +73,7 @@ public record GcloudAiModelsCopyOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DestinationModelId) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DestinationParentModel) ? 1 : 0) > 1)
+        if ((DestinationModelId is not null ? 1 : 0) + (DestinationParentModel is not null ? 1 : 0) > 1 || ((DestinationModelId is not null || DestinationParentModel is not null) && !(!string.IsNullOrWhiteSpace(DestinationModelId) || !string.IsNullOrWhiteSpace(DestinationParentModel))))
         {
             yield return new ValidationResult("At most one of DestinationModelId or DestinationParentModel may be specified.", [nameof(DestinationModelId), nameof(DestinationParentModel)]);
         }

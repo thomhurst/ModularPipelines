@@ -109,7 +109,7 @@ public record GcloudPubsubLiteSubscriptionsCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(EventTime) ? 1 : 0) + (!string.IsNullOrWhiteSpace(PublishTime) ? 1 : 0) + ((object?)StartingOffset is not null ? 1 : 0) > 1)
+        if ((EventTime is not null ? 1 : 0) + (PublishTime is not null ? 1 : 0) + ((object?)StartingOffset is not null ? 1 : 0) > 1 || ((EventTime is not null || PublishTime is not null || (object?)StartingOffset is not null) && !(!string.IsNullOrWhiteSpace(EventTime) || !string.IsNullOrWhiteSpace(PublishTime) || (object?)StartingOffset is not null)))
         {
             yield return new ValidationResult("At most one of EventTime, PublishTime, or StartingOffset may be specified.", [nameof(EventTime), nameof(PublishTime), nameof(StartingOffset)]);
         }

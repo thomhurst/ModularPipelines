@@ -250,7 +250,7 @@ public record GcloudComputeNetworkFirewallPoliciesRulesCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(FirewallPolicyRegion) ? 1 : 0) + (GlobalFirewallPolicy == true ? 1 : 0) > 1)
+        if ((FirewallPolicyRegion is not null ? 1 : 0) + (GlobalFirewallPolicy == true ? 1 : 0) > 1 || ((FirewallPolicyRegion is not null || GlobalFirewallPolicy == true) && !(!string.IsNullOrWhiteSpace(FirewallPolicyRegion) || GlobalFirewallPolicy == true)))
         {
             yield return new ValidationResult("At most one of FirewallPolicyRegion or GlobalFirewallPolicy may be specified.", [nameof(FirewallPolicyRegion), nameof(GlobalFirewallPolicy)]);
         }

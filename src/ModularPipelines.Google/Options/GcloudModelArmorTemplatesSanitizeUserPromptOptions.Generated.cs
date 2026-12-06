@@ -73,15 +73,15 @@ public record GcloudModelArmorTemplatesSanitizeUserPromptOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(UserPromptDataText) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) ? 1 : 0) > 1)
+        if ((UserPromptDataText is not null ? 1 : 0) + ((ByteItemDataFromFile is not null || ByteItemDataType is not null) ? 1 : 0) > 1 || ((UserPromptDataText is not null || ByteItemDataFromFile is not null || ByteItemDataType is not null) && !(!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType))))
         {
             yield return new ValidationResult("At most one of UserPromptDataText or (ByteItemDataFromFile or ByteItemDataType) may be specified.", [nameof(UserPromptDataText), nameof(ByteItemDataFromFile), nameof(ByteItemDataType)]);
         }
-        if ((!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!(!string.IsNullOrWhiteSpace(ByteItemDataFromFile))))
+        if ((UserPromptDataText is not null || ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (!(!string.IsNullOrWhiteSpace(ByteItemDataFromFile))))
         {
             yield return new ValidationResult("ByteItemDataFromFile must be specified when other arguments in this group are specified.", [nameof(ByteItemDataFromFile)]);
         }
-        if ((!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)) && (!(!string.IsNullOrWhiteSpace(ByteItemDataType))))
+        if ((UserPromptDataText is not null || ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (!(!string.IsNullOrWhiteSpace(ByteItemDataType))))
         {
             yield return new ValidationResult("ByteItemDataType must be specified when other arguments in this group are specified.", [nameof(ByteItemDataType)]);
         }

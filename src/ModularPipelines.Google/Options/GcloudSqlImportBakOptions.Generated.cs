@@ -141,15 +141,15 @@ public record GcloudSqlImportBakOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CertPath) || !string.IsNullOrWhiteSpace(PvkPath) || PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)) && (!(!string.IsNullOrWhiteSpace(CertPath))))
+        if ((CertPath is not null || PvkPath is not null || PromptForPvkPassword == true || PvkPassword is not null) && (!(!string.IsNullOrWhiteSpace(CertPath))))
         {
             yield return new ValidationResult("CertPath must be specified when other arguments in this group are specified.", [nameof(CertPath)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CertPath) || !string.IsNullOrWhiteSpace(PvkPath) || PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)) && (!(!string.IsNullOrWhiteSpace(PvkPath))))
+        if ((CertPath is not null || PvkPath is not null || PromptForPvkPassword == true || PvkPassword is not null) && (!(!string.IsNullOrWhiteSpace(PvkPath))))
         {
             yield return new ValidationResult("PvkPath must be specified when other arguments in this group are specified.", [nameof(PvkPath)]);
         }
-        if ((!string.IsNullOrWhiteSpace(CertPath) || !string.IsNullOrWhiteSpace(PvkPath) || PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)) && ((PromptForPvkPassword == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(PvkPassword) ? 1 : 0) != 1))
+        if ((CertPath is not null || PvkPath is not null || PromptForPvkPassword == true || PvkPassword is not null) && (!(PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)) || (PromptForPvkPassword == true ? 1 : 0) + (PvkPassword is not null ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of PromptForPvkPassword or PvkPassword must be specified.", [nameof(PromptForPvkPassword), nameof(PvkPassword)]);
         }

@@ -102,15 +102,15 @@ public record GcloudComputeImagesDeprecateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DeleteIn) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DeleteOn) ? 1 : 0) > 1)
+        if ((DeleteIn is not null ? 1 : 0) + (DeleteOn is not null ? 1 : 0) > 1 || ((DeleteIn is not null || DeleteOn is not null) && !(!string.IsNullOrWhiteSpace(DeleteIn) || !string.IsNullOrWhiteSpace(DeleteOn))))
         {
             yield return new ValidationResult("At most one of DeleteIn or DeleteOn may be specified.", [nameof(DeleteIn), nameof(DeleteOn)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DeprecateIn) ? 1 : 0) + (!string.IsNullOrWhiteSpace(DeprecateOn) ? 1 : 0) > 1)
+        if ((DeprecateIn is not null ? 1 : 0) + (DeprecateOn is not null ? 1 : 0) > 1 || ((DeprecateIn is not null || DeprecateOn is not null) && !(!string.IsNullOrWhiteSpace(DeprecateIn) || !string.IsNullOrWhiteSpace(DeprecateOn))))
         {
             yield return new ValidationResult("At most one of DeprecateIn or DeprecateOn may be specified.", [nameof(DeprecateIn), nameof(DeprecateOn)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ObsoleteIn) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ObsoleteOn) ? 1 : 0) > 1)
+        if ((ObsoleteIn is not null ? 1 : 0) + (ObsoleteOn is not null ? 1 : 0) > 1 || ((ObsoleteIn is not null || ObsoleteOn is not null) && !(!string.IsNullOrWhiteSpace(ObsoleteIn) || !string.IsNullOrWhiteSpace(ObsoleteOn))))
         {
             yield return new ValidationResult("At most one of ObsoleteIn or ObsoleteOn may be specified.", [nameof(ObsoleteIn), nameof(ObsoleteOn)]);
         }

@@ -44,7 +44,7 @@ public record GcloudDeployDeliveryPipelinesExportOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DeliveryPipeline) || !string.IsNullOrWhiteSpace(Region)) && (!(!string.IsNullOrWhiteSpace(Region))))
+        if ((DeliveryPipeline is not null || Region is not null) && (!(!string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("Region must be specified when other arguments in this group are specified.", [nameof(Region)]);
         }

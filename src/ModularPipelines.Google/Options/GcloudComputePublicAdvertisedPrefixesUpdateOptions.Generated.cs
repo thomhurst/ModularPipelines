@@ -67,7 +67,7 @@ public record GcloudComputePublicAdvertisedPrefixesUpdateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AnnouncePrefix == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Status) ? 1 : 0) + (WithdrawPrefix == true ? 1 : 0) != 1)
+        if (!(AnnouncePrefix == true || !string.IsNullOrWhiteSpace(Status) || WithdrawPrefix == true) || (AnnouncePrefix == true ? 1 : 0) + (Status is not null ? 1 : 0) + (WithdrawPrefix == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of AnnouncePrefix, Status, or WithdrawPrefix must be specified.", [nameof(AnnouncePrefix), nameof(Status), nameof(WithdrawPrefix)]);
         }

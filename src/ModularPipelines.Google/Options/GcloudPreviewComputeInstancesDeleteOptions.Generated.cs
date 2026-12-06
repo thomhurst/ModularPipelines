@@ -84,7 +84,7 @@ public record GcloudPreviewComputeInstancesDeleteOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DeleteDisks) ? 1 : 0) + (!string.IsNullOrWhiteSpace(KeepDisks) ? 1 : 0) > 1)
+        if ((DeleteDisks is not null ? 1 : 0) + (KeepDisks is not null ? 1 : 0) > 1 || ((DeleteDisks is not null || KeepDisks is not null) && !(!string.IsNullOrWhiteSpace(DeleteDisks) || !string.IsNullOrWhiteSpace(KeepDisks))))
         {
             yield return new ValidationResult("At most one of DeleteDisks or KeepDisks may be specified.", [nameof(DeleteDisks), nameof(KeepDisks)]);
         }

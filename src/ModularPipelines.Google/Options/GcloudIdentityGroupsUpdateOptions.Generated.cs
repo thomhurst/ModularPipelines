@@ -85,11 +85,11 @@ public record GcloudIdentityGroupsUpdateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearDescription == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Description) ? 1 : 0) > 1)
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
         }
-        if ((ClearDisplayName == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DisplayName) ? 1 : 0) > 1)
+        if ((ClearDisplayName == true ? 1 : 0) + (DisplayName is not null ? 1 : 0) > 1 || ((ClearDisplayName == true || DisplayName is not null) && !(ClearDisplayName == true || !string.IsNullOrWhiteSpace(DisplayName))))
         {
             yield return new ValidationResult("At most one of ClearDisplayName or DisplayName may be specified.", [nameof(ClearDisplayName), nameof(DisplayName)]);
         }

@@ -1167,7 +1167,7 @@ public record GcloudApihubApisCreateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of (MaturityLevelEnumValues), (MaturityLevelJsonValues), (MaturityLevelStringValues), or (MaturityLevelUriValues) may be specified.", [nameof(MaturityLevelEnumValues), nameof(MaturityLevelJsonValues), nameof(MaturityLevelStringValues), nameof(MaturityLevelUriValues)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OwnerEmail) || !string.IsNullOrWhiteSpace(OwnerDisplayName)) && (!(!string.IsNullOrWhiteSpace(OwnerEmail))))
+        if ((OwnerEmail is not null || OwnerDisplayName is not null) && (!(!string.IsNullOrWhiteSpace(OwnerEmail))))
         {
             yield return new ValidationResult("OwnerEmail must be specified when other arguments in this group are specified.", [nameof(OwnerEmail)]);
         }

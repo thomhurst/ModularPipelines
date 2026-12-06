@@ -177,15 +177,15 @@ public record GcloudBuildsSubmitOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Source) ? 1 : 0) + (NoSource == true ? 1 : 0) > 1)
+        if ((Source is not null ? 1 : 0) + (NoSource == true ? 1 : 0) > 1 || ((Source is not null || NoSource == true) && !(!string.IsNullOrWhiteSpace(Source) || NoSource == true)))
         {
             yield return new ValidationResult("At most one of Source or NoSource may be specified.", [nameof(Source), nameof(NoSource)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Config) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Pack) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Tag) ? 1 : 0) > 1)
+        if ((Config is not null ? 1 : 0) + (Pack is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1 || ((Config is not null || Pack is not null || Tag is not null) && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Pack) || !string.IsNullOrWhiteSpace(Tag))))
         {
             yield return new ValidationResult("At most one of Config, Pack, or Tag may be specified.", [nameof(Config), nameof(Pack), nameof(Tag)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Source) || NoSource == true) && (!(NoSource == true)))
+        if ((Source is not null || NoSource == true) && (!(NoSource == true)))
         {
             yield return new ValidationResult("NoSource must be specified when other arguments in this group are specified.", [nameof(NoSource)]);
         }

@@ -73,7 +73,7 @@ public record GcloudFirestoreChangeStreamsCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(CollectionGroupScope) ? 1 : 0) + (DatabaseScope == true ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(CollectionGroupScope) || DatabaseScope == true) || (CollectionGroupScope is not null ? 1 : 0) + (DatabaseScope == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CollectionGroupScope or DatabaseScope must be specified.", [nameof(CollectionGroupScope), nameof(DatabaseScope)]);
         }

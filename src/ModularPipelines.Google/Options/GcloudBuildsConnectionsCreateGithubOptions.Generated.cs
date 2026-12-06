@@ -73,7 +73,7 @@ public record GcloudBuildsConnectionsCreateGithubOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AuthorizerTokenSecretVersion) || !string.IsNullOrWhiteSpace(AppInstallationId)) && (!(!string.IsNullOrWhiteSpace(AuthorizerTokenSecretVersion))))
+        if ((AuthorizerTokenSecretVersion is not null || AppInstallationId is not null) && (!(!string.IsNullOrWhiteSpace(AuthorizerTokenSecretVersion))))
         {
             yield return new ValidationResult("AuthorizerTokenSecretVersion must be specified when other arguments in this group are specified.", [nameof(AuthorizerTokenSecretVersion)]);
         }

@@ -152,7 +152,7 @@ public record GcloudAiPlatformJobsSubmitPredictionOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Model) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ModelDir) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Model) || !string.IsNullOrWhiteSpace(ModelDir)) || (Model is not null ? 1 : 0) + (ModelDir is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Model or ModelDir must be specified.", [nameof(Model), nameof(ModelDir)]);
         }

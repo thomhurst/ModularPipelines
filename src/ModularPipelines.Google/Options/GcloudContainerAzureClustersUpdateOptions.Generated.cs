@@ -190,11 +190,11 @@ public record GcloudContainerAzureClustersUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of Annotations or ClearAnnotations may be specified.", [nameof(Annotations), nameof(ClearAnnotations)]);
         }
-        if ((ClearDescription == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(Description) ? 1 : 0) > 1)
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
         }
-        if (((!string.IsNullOrWhiteSpace(Client)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true) ? 1 : 0) > 1)
+        if (((Client is not null) ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null || ClearClient == true) ? 1 : 0) > 1 || ((Client is not null || AzureApplicationId is not null || AzureTenantId is not null || ClearClient == true) && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true)))
         {
             yield return new ValidationResult("At most one of (Client) or (AzureApplicationId, AzureTenantId, or ClearClient) may be specified.", [nameof(Client), nameof(AzureApplicationId), nameof(AzureTenantId), nameof(ClearClient)]);
         }

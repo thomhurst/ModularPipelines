@@ -108,7 +108,7 @@ public record GcloudPreviewComputeRoutersUpdateInterfaceOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InterconnectAttachment) ? 1 : 0) + (!string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpnTunnel) ? 1 : 0) + (!string.IsNullOrWhiteSpace(VpnTunnelRegion) ? 1 : 0) > 1)
+        if ((InterconnectAttachment is not null ? 1 : 0) + (InterconnectAttachmentRegion is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) + (VpnTunnelRegion is not null ? 1 : 0) > 1 || ((InterconnectAttachment is not null || InterconnectAttachmentRegion is not null || VpnTunnel is not null || VpnTunnelRegion is not null) && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion))))
         {
             yield return new ValidationResult("At most one of InterconnectAttachment, InterconnectAttachmentRegion, VpnTunnel, or VpnTunnelRegion may be specified.", [nameof(InterconnectAttachment), nameof(InterconnectAttachmentRegion), nameof(VpnTunnel), nameof(VpnTunnelRegion)]);
         }

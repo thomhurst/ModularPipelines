@@ -73,7 +73,7 @@ public record GcloudComposerEnvironmentsCheckUpgradeOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AirflowVersion) ? 1 : 0) + (!string.IsNullOrWhiteSpace(ImageVersion) ? 1 : 0) > 1)
+        if ((AirflowVersion is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1 || ((AirflowVersion is not null || ImageVersion is not null) && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion))))
         {
             yield return new ValidationResult("At most one of AirflowVersion or ImageVersion may be specified.", [nameof(AirflowVersion), nameof(ImageVersion)]);
         }

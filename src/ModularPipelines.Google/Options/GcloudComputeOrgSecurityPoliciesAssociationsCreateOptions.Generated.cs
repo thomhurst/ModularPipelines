@@ -91,7 +91,7 @@ public record GcloudComputeOrgSecurityPoliciesAssociationsCreateOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + ((object?)ProjectNumber is not null ? 1 : 0) > 1)
+        if ((Folder is not null ? 1 : 0) + ((object?)ProjectNumber is not null ? 1 : 0) > 1 || ((Folder is not null || (object?)ProjectNumber is not null) && !(!string.IsNullOrWhiteSpace(Folder) || (object?)ProjectNumber is not null)))
         {
             yield return new ValidationResult("At most one of Folder or ProjectNumber may be specified.", [nameof(Folder), nameof(ProjectNumber)]);
         }

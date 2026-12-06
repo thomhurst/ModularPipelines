@@ -99,7 +99,7 @@ public record GcloudLoggingViewsDeleteOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BillingAccount) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Folder) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Organization) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Project) ? 1 : 0) > 1)
+        if ((BillingAccount is not null ? 1 : 0) + (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1 || ((BillingAccount is not null || Folder is not null || Organization is not null || Project is not null) && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project))))
         {
             yield return new ValidationResult("At most one of BillingAccount, Folder, Organization, or Project may be specified.", [nameof(BillingAccount), nameof(Folder), nameof(Organization), nameof(Project)]);
         }

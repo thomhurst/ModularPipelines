@@ -216,19 +216,19 @@ public record GcloudAlloydbClustersCreateSecondaryOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKey) || !string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKeyKeyring) || !string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKeyLocation) || !string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKeyProject)) && (!(!string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKey))))
+        if ((AutomatedBackupEncryptionKey is not null || AutomatedBackupEncryptionKeyKeyring is not null || AutomatedBackupEncryptionKeyLocation is not null || AutomatedBackupEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(AutomatedBackupEncryptionKey))))
         {
             yield return new ValidationResult("AutomatedBackupEncryptionKey must be specified when other arguments in this group are specified.", [nameof(AutomatedBackupEncryptionKey)]);
         }
-        if (((object?)AutomatedBackupRetentionCount is not null ? 1 : 0) + (!string.IsNullOrWhiteSpace(AutomatedBackupRetentionPeriod) ? 1 : 0) > 1)
+        if (((object?)AutomatedBackupRetentionCount is not null ? 1 : 0) + (AutomatedBackupRetentionPeriod is not null ? 1 : 0) > 1 || (((object?)AutomatedBackupRetentionCount is not null || AutomatedBackupRetentionPeriod is not null) && !((object?)AutomatedBackupRetentionCount is not null || !string.IsNullOrWhiteSpace(AutomatedBackupRetentionPeriod))))
         {
             yield return new ValidationResult("At most one of AutomatedBackupRetentionCount or AutomatedBackupRetentionPeriod may be specified.", [nameof(AutomatedBackupRetentionCount), nameof(AutomatedBackupRetentionPeriod)]);
         }
-        if ((!string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKey) || !string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKeyKeyring) || !string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKeyLocation) || !string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKeyProject)) && (!(!string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKey))))
+        if ((ContinuousBackupEncryptionKey is not null || ContinuousBackupEncryptionKeyKeyring is not null || ContinuousBackupEncryptionKeyLocation is not null || ContinuousBackupEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKey))))
         {
             yield return new ValidationResult("ContinuousBackupEncryptionKey must be specified when other arguments in this group are specified.", [nameof(ContinuousBackupEncryptionKey)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }

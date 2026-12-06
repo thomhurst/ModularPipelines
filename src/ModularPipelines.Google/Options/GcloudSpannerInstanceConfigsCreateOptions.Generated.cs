@@ -109,19 +109,19 @@ public record GcloudSpannerInstanceConfigsCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas) || !string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) || ((BaseConfig is not null || Replicas is not null) ? 1 : 0) + ((CloneConfig is not null || AddReplicas is not null || SkipReplicas is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (BaseConfig or Replicas) or (CloneConfig, AddReplicas, or SkipReplicas) must be specified.", [nameof(BaseConfig), nameof(Replicas), nameof(CloneConfig), nameof(AddReplicas), nameof(SkipReplicas)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas) || !string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) && (!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas)) && (!(!string.IsNullOrWhiteSpace(BaseConfig))))
+        if ((BaseConfig is not null || Replicas is not null || CloneConfig is not null || AddReplicas is not null || SkipReplicas is not null) && (BaseConfig is not null || Replicas is not null) && (!(!string.IsNullOrWhiteSpace(BaseConfig))))
         {
             yield return new ValidationResult("BaseConfig must be specified when other arguments in this group are specified.", [nameof(BaseConfig)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas) || !string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) && (!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas)) && (!(!string.IsNullOrWhiteSpace(Replicas))))
+        if ((BaseConfig is not null || Replicas is not null || CloneConfig is not null || AddReplicas is not null || SkipReplicas is not null) && (BaseConfig is not null || Replicas is not null) && (!(!string.IsNullOrWhiteSpace(Replicas))))
         {
             yield return new ValidationResult("Replicas must be specified when other arguments in this group are specified.", [nameof(Replicas)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BaseConfig) || !string.IsNullOrWhiteSpace(Replicas) || !string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) && (!string.IsNullOrWhiteSpace(CloneConfig) || !string.IsNullOrWhiteSpace(AddReplicas) || !string.IsNullOrWhiteSpace(SkipReplicas)) && (!(!string.IsNullOrWhiteSpace(CloneConfig))))
+        if ((BaseConfig is not null || Replicas is not null || CloneConfig is not null || AddReplicas is not null || SkipReplicas is not null) && (CloneConfig is not null || AddReplicas is not null || SkipReplicas is not null) && (!(!string.IsNullOrWhiteSpace(CloneConfig))))
         {
             yield return new ValidationResult("CloneConfig must be specified when other arguments in this group are specified.", [nameof(CloneConfig)]);
         }

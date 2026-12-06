@@ -108,19 +108,19 @@ public record GcloudSqlInstancesCloneOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition)) ? 1 : 0) + ((!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) ? 1 : 0) > 1)
+        if (((BinLogFileName is not null || BinLogPosition is not null) ? 1 : 0) + ((PointInTime is not null || RestoreDatabaseName is not null) ? 1 : 0) > 1 || ((BinLogFileName is not null || BinLogPosition is not null || PointInTime is not null || RestoreDatabaseName is not null) && !(!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName))))
         {
             yield return new ValidationResult("At most one of (BinLogFileName or BinLogPosition) or (PointInTime or RestoreDatabaseName) may be specified.", [nameof(BinLogFileName), nameof(BinLogPosition), nameof(PointInTime), nameof(RestoreDatabaseName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) && (!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition)) && (!(!string.IsNullOrWhiteSpace(BinLogFileName))))
+        if ((BinLogFileName is not null || BinLogPosition is not null || PointInTime is not null || RestoreDatabaseName is not null) && (BinLogFileName is not null || BinLogPosition is not null) && (!(!string.IsNullOrWhiteSpace(BinLogFileName))))
         {
             yield return new ValidationResult("BinLogFileName must be specified when other arguments in this group are specified.", [nameof(BinLogFileName)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) && (!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition)) && (!(!string.IsNullOrWhiteSpace(BinLogPosition))))
+        if ((BinLogFileName is not null || BinLogPosition is not null || PointInTime is not null || RestoreDatabaseName is not null) && (BinLogFileName is not null || BinLogPosition is not null) && (!(!string.IsNullOrWhiteSpace(BinLogPosition))))
         {
             yield return new ValidationResult("BinLogPosition must be specified when other arguments in this group are specified.", [nameof(BinLogPosition)]);
         }
-        if ((!string.IsNullOrWhiteSpace(BinLogFileName) || !string.IsNullOrWhiteSpace(BinLogPosition) || !string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) && (!string.IsNullOrWhiteSpace(PointInTime) || !string.IsNullOrWhiteSpace(RestoreDatabaseName)) && (!(!string.IsNullOrWhiteSpace(PointInTime))))
+        if ((BinLogFileName is not null || BinLogPosition is not null || PointInTime is not null || RestoreDatabaseName is not null) && (PointInTime is not null || RestoreDatabaseName is not null) && (PointInTime is not null || RestoreDatabaseName is not null) && (!(!string.IsNullOrWhiteSpace(PointInTime))))
         {
             yield return new ValidationResult("PointInTime must be specified when other arguments in this group are specified.", [nameof(PointInTime)]);
         }

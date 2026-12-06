@@ -38,7 +38,7 @@ public record GcloudContainerFleetIngressEnableOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ConfigMembership) || !string.IsNullOrWhiteSpace(Location)) && (!(!string.IsNullOrWhiteSpace(ConfigMembership))))
+        if ((ConfigMembership is not null || Location is not null) && (!(!string.IsNullOrWhiteSpace(ConfigMembership))))
         {
             yield return new ValidationResult("ConfigMembership must be specified when other arguments in this group are specified.", [nameof(ConfigMembership)]);
         }

@@ -283,19 +283,19 @@ public record GcloudPreviewComputeInstanceGroupsManagedUpdateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearAutohealing == true ? 1 : 0) + ((!string.IsNullOrWhiteSpace(InitialDelay) || !string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)) ? 1 : 0) > 1)
+        if ((ClearAutohealing == true ? 1 : 0) + ((InitialDelay is not null || HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) ? 1 : 0) > 1 || ((ClearAutohealing == true || InitialDelay is not null || HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && !(ClearAutohealing == true || !string.IsNullOrWhiteSpace(InitialDelay) || !string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck))))
         {
             yield return new ValidationResult("At most one of ClearAutohealing or (InitialDelay, HealthCheck, HttpHealthCheck, or HttpsHealthCheck) may be specified.", [nameof(ClearAutohealing), nameof(InitialDelay), nameof(HealthCheck), nameof(HttpHealthCheck), nameof(HttpsHealthCheck)]);
         }
-        if ((ClearAutohealing == true || !string.IsNullOrWhiteSpace(InitialDelay) || !string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)) && (!string.IsNullOrWhiteSpace(InitialDelay) || !string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)) && ((!string.IsNullOrWhiteSpace(HealthCheck) ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpHealthCheck) ? 1 : 0) + (!string.IsNullOrWhiteSpace(HttpsHealthCheck) ? 1 : 0) > 1))
+        if ((ClearAutohealing == true || InitialDelay is not null || HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && (InitialDelay is not null || HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && ((HealthCheck is not null ? 1 : 0) + (HttpHealthCheck is not null ? 1 : 0) + (HttpsHealthCheck is not null ? 1 : 0) > 1 || ((HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)))))
         {
             yield return new ValidationResult("At most one of HealthCheck, HttpHealthCheck, or HttpsHealthCheck may be specified.", [nameof(HealthCheck), nameof(HttpHealthCheck), nameof(HttpsHealthCheck)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Region) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Zone) ? 1 : 0) > 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((RemoveWorkloadPolicy == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(WorkloadPolicy) ? 1 : 0) > 1)
+        if ((RemoveWorkloadPolicy == true ? 1 : 0) + (WorkloadPolicy is not null ? 1 : 0) > 1 || ((RemoveWorkloadPolicy == true || WorkloadPolicy is not null) && !(RemoveWorkloadPolicy == true || !string.IsNullOrWhiteSpace(WorkloadPolicy))))
         {
             yield return new ValidationResult("At most one of RemoveWorkloadPolicy or WorkloadPolicy may be specified.", [nameof(RemoveWorkloadPolicy), nameof(WorkloadPolicy)]);
         }

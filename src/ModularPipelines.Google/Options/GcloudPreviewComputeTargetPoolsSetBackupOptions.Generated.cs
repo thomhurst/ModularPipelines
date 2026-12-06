@@ -73,7 +73,7 @@ public record GcloudPreviewComputeTargetPoolsSetBackupOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(BackupPool) ? 1 : 0) + (NoBackupPool == true ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(BackupPool) || NoBackupPool == true) || (BackupPool is not null ? 1 : 0) + (NoBackupPool == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of BackupPool or NoBackupPool must be specified.", [nameof(BackupPool), nameof(NoBackupPool)]);
         }

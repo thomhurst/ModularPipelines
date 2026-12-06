@@ -119,7 +119,7 @@ public record GcloudApiGatewayGatewaysUpdateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ApiConfig) || !string.IsNullOrWhiteSpace(Api)) && (!(!string.IsNullOrWhiteSpace(ApiConfig))))
+        if ((ApiConfig is not null || Api is not null) && (!(!string.IsNullOrWhiteSpace(ApiConfig))))
         {
             yield return new ValidationResult("ApiConfig must be specified when other arguments in this group are specified.", [nameof(ApiConfig)]);
         }

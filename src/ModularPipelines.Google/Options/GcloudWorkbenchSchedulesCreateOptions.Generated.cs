@@ -237,15 +237,15 @@ public record GcloudWorkbenchSchedulesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
+        if ((GcsNotebookUri is not null || Generation is not null) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
         {
             yield return new ValidationResult("GcsNotebookUri must be specified when other arguments in this group are specified.", [nameof(GcsNotebookUri)]);
         }
-        if ((!string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion)) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
+        if ((Subnetwork is not null || SubnetworkRegion is not null) && (!(!string.IsNullOrWhiteSpace(Subnetwork))))
         {
             yield return new ValidationResult("Subnetwork must be specified when other arguments in this group are specified.", [nameof(Subnetwork)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }

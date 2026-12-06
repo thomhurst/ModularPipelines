@@ -341,31 +341,31 @@ public record GcloudStorageBucketsUpdateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearCors == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(CorsFile) ? 1 : 0) > 1)
+        if ((ClearCors == true ? 1 : 0) + (CorsFile is not null ? 1 : 0) > 1 || ((ClearCors == true || CorsFile is not null) && !(ClearCors == true || !string.IsNullOrWhiteSpace(CorsFile))))
         {
             yield return new ValidationResult("At most one of ClearCors or CorsFile may be specified.", [nameof(ClearCors), nameof(CorsFile)]);
         }
-        if ((ClearDefaultEncryptionKey == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(DefaultEncryptionKey) ? 1 : 0) > 1)
+        if ((ClearDefaultEncryptionKey == true ? 1 : 0) + (DefaultEncryptionKey is not null ? 1 : 0) > 1 || ((ClearDefaultEncryptionKey == true || DefaultEncryptionKey is not null) && !(ClearDefaultEncryptionKey == true || !string.IsNullOrWhiteSpace(DefaultEncryptionKey))))
         {
             yield return new ValidationResult("At most one of ClearDefaultEncryptionKey or DefaultEncryptionKey may be specified.", [nameof(ClearDefaultEncryptionKey), nameof(DefaultEncryptionKey)]);
         }
-        if ((ClearIpFilter == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(IpFilterFile) ? 1 : 0) > 1)
+        if ((ClearIpFilter == true ? 1 : 0) + (IpFilterFile is not null ? 1 : 0) > 1 || ((ClearIpFilter == true || IpFilterFile is not null) && !(ClearIpFilter == true || !string.IsNullOrWhiteSpace(IpFilterFile))))
         {
             yield return new ValidationResult("At most one of ClearIpFilter or IpFilterFile may be specified.", [nameof(ClearIpFilter), nameof(IpFilterFile)]);
         }
-        if ((ClearLabels == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LabelsFile) ? 1 : 0) + ((((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) || ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)UpdateLabels is not string || !string.IsNullOrWhiteSpace(UpdateLabels?.ToString()) : ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)UpdateLabels, static item => item is not null) : (UpdateLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)UpdateLabels), static item => item is not null))))) ? 1 : 0) > 1)
+        if ((ClearLabels == true ? 1 : 0) + (LabelsFile is not null ? 1 : 0) + ((((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) || ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)UpdateLabels is not string || !string.IsNullOrWhiteSpace(UpdateLabels?.ToString()) : ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)UpdateLabels, static item => item is not null) : (UpdateLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)UpdateLabels), static item => item is not null))))) ? 1 : 0) > 1 || ((ClearLabels == true || LabelsFile is not null || ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) || ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)UpdateLabels is not string || !string.IsNullOrWhiteSpace(UpdateLabels?.ToString()) : ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)UpdateLabels, static item => item is not null) : (UpdateLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)UpdateLabels), static item => item is not null))))) && !(ClearLabels == true || !string.IsNullOrWhiteSpace(LabelsFile) || ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) || ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)UpdateLabels is not string || !string.IsNullOrWhiteSpace(UpdateLabels?.ToString()) : ((object?)UpdateLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)UpdateLabels, static item => item is not null) : (UpdateLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)UpdateLabels), static item => item is not null)))))))
         {
             yield return new ValidationResult("At most one of ClearLabels, LabelsFile, or (RemoveLabels or UpdateLabels) may be specified.", [nameof(ClearLabels), nameof(LabelsFile), nameof(RemoveLabels), nameof(UpdateLabels)]);
         }
-        if ((ClearLifecycle == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LifecycleFile) ? 1 : 0) > 1)
+        if ((ClearLifecycle == true ? 1 : 0) + (LifecycleFile is not null ? 1 : 0) > 1 || ((ClearLifecycle == true || LifecycleFile is not null) && !(ClearLifecycle == true || !string.IsNullOrWhiteSpace(LifecycleFile))))
         {
             yield return new ValidationResult("At most one of ClearLifecycle or LifecycleFile may be specified.", [nameof(ClearLifecycle), nameof(LifecycleFile)]);
         }
-        if ((ClearLogBucket == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LogBucket) ? 1 : 0) > 1)
+        if ((ClearLogBucket == true ? 1 : 0) + (LogBucket is not null ? 1 : 0) > 1 || ((ClearLogBucket == true || LogBucket is not null) && !(ClearLogBucket == true || !string.IsNullOrWhiteSpace(LogBucket))))
         {
             yield return new ValidationResult("At most one of ClearLogBucket or LogBucket may be specified.", [nameof(ClearLogBucket), nameof(LogBucket)]);
         }
-        if ((ClearLogObjectPrefix == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(LogObjectPrefix) ? 1 : 0) > 1)
+        if ((ClearLogObjectPrefix == true ? 1 : 0) + (LogObjectPrefix is not null ? 1 : 0) > 1 || ((ClearLogObjectPrefix == true || LogObjectPrefix is not null) && !(ClearLogObjectPrefix == true || !string.IsNullOrWhiteSpace(LogObjectPrefix))))
         {
             yield return new ValidationResult("At most one of ClearLogObjectPrefix or LogObjectPrefix may be specified.", [nameof(ClearLogObjectPrefix), nameof(LogObjectPrefix)]);
         }
@@ -373,15 +373,15 @@ public record GcloudStorageBucketsUpdateOptions : GcloudOptions, IValidatableObj
         {
             yield return new ValidationResult("At most one of ClearPap may be specified.", [nameof(ClearPap)]);
         }
-        if ((ClearRetentionPeriod == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(RetentionPeriod) ? 1 : 0) > 1)
+        if ((ClearRetentionPeriod == true ? 1 : 0) + (RetentionPeriod is not null ? 1 : 0) > 1 || ((ClearRetentionPeriod == true || RetentionPeriod is not null) && !(ClearRetentionPeriod == true || !string.IsNullOrWhiteSpace(RetentionPeriod))))
         {
             yield return new ValidationResult("At most one of ClearRetentionPeriod or RetentionPeriod may be specified.", [nameof(ClearRetentionPeriod), nameof(RetentionPeriod)]);
         }
-        if ((ClearWebErrorPage == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(WebErrorPage) ? 1 : 0) > 1)
+        if ((ClearWebErrorPage == true ? 1 : 0) + (WebErrorPage is not null ? 1 : 0) > 1 || ((ClearWebErrorPage == true || WebErrorPage is not null) && !(ClearWebErrorPage == true || !string.IsNullOrWhiteSpace(WebErrorPage))))
         {
             yield return new ValidationResult("At most one of ClearWebErrorPage or WebErrorPage may be specified.", [nameof(ClearWebErrorPage), nameof(WebErrorPage)]);
         }
-        if ((ClearWebMainPageSuffix == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(WebMainPageSuffix) ? 1 : 0) > 1)
+        if ((ClearWebMainPageSuffix == true ? 1 : 0) + (WebMainPageSuffix is not null ? 1 : 0) > 1 || ((ClearWebMainPageSuffix == true || WebMainPageSuffix is not null) && !(ClearWebMainPageSuffix == true || !string.IsNullOrWhiteSpace(WebMainPageSuffix))))
         {
             yield return new ValidationResult("At most one of ClearWebMainPageSuffix or WebMainPageSuffix may be specified.", [nameof(ClearWebMainPageSuffix), nameof(WebMainPageSuffix)]);
         }

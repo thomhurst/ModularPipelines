@@ -97,7 +97,7 @@ public record GcloudNetworkSecurityMirroringEndpointGroupsCreateOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(MirroringDeploymentGroup) || !string.IsNullOrWhiteSpace(MirroringDeploymentGroupLocation) || !string.IsNullOrWhiteSpace(MirroringDeploymentGroupProject)) && (!(!string.IsNullOrWhiteSpace(MirroringDeploymentGroup))))
+        if ((MirroringDeploymentGroup is not null || MirroringDeploymentGroupLocation is not null || MirroringDeploymentGroupProject is not null) && (!(!string.IsNullOrWhiteSpace(MirroringDeploymentGroup))))
         {
             yield return new ValidationResult("MirroringDeploymentGroup must be specified when other arguments in this group are specified.", [nameof(MirroringDeploymentGroup)]);
         }

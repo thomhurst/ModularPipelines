@@ -273,7 +273,7 @@ public record GcloudNetappVolumesCreateOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SourceBackup) || !string.IsNullOrWhiteSpace(BackupVault)) && (!(!string.IsNullOrWhiteSpace(SourceBackup))))
+        if ((SourceBackup is not null || BackupVault is not null) && (!(!string.IsNullOrWhiteSpace(SourceBackup))))
         {
             yield return new ValidationResult("SourceBackup must be specified when other arguments in this group are specified.", [nameof(SourceBackup)]);
         }

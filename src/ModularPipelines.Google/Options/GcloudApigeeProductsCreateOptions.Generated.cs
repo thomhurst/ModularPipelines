@@ -219,7 +219,7 @@ public record GcloudApigeeProductsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(InternalName) || !string.IsNullOrWhiteSpace(Organization)) && (!(!string.IsNullOrWhiteSpace(InternalName))))
+        if ((InternalName is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(InternalName))))
         {
             yield return new ValidationResult("InternalName must be specified when other arguments in this group are specified.", [nameof(InternalName)]);
         }

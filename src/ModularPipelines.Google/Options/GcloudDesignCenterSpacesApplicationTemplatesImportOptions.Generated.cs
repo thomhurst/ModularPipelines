@@ -62,7 +62,7 @@ public record GcloudDesignCenterSpacesApplicationTemplatesImportOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(SharedTemplateRevisionUri) || !string.IsNullOrWhiteSpace(SharedTemplate)) && (!(!string.IsNullOrWhiteSpace(SharedTemplateRevisionUri))))
+        if ((SharedTemplateRevisionUri is not null || SharedTemplate is not null) && (!(!string.IsNullOrWhiteSpace(SharedTemplateRevisionUri))))
         {
             yield return new ValidationResult("SharedTemplateRevisionUri must be specified when other arguments in this group are specified.", [nameof(SharedTemplateRevisionUri)]);
         }

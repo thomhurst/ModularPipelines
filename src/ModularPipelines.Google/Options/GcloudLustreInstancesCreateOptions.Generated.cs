@@ -316,11 +316,11 @@ public record GcloudLustreInstancesCreateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DefaultSquashMode) || ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AccessRules, static item => item is not null) : ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<char> ? (object?)AccessRules is not string || !string.IsNullOrWhiteSpace(AccessRules?.ToString()) : ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AccessRules, static item => item is not null) : (AccessRules is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AccessRules), static item => item is not null))))) || !string.IsNullOrWhiteSpace(DefaultSquashGid) || !string.IsNullOrWhiteSpace(DefaultSquashUid)) && (!(!string.IsNullOrWhiteSpace(DefaultSquashMode))))
+        if ((DefaultSquashMode is not null || ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AccessRules, static item => item is not null) : ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<char> ? (object?)AccessRules is not string || !string.IsNullOrWhiteSpace(AccessRules?.ToString()) : ((object?)AccessRules is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AccessRules, static item => item is not null) : (AccessRules is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AccessRules), static item => item is not null))))) || DefaultSquashGid is not null || DefaultSquashUid is not null) && (!(!string.IsNullOrWhiteSpace(DefaultSquashMode))))
         {
             yield return new ValidationResult("DefaultSquashMode must be specified when other arguments in this group are specified.", [nameof(DefaultSquashMode)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KeyRing)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KeyRing is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
@@ -328,7 +328,7 @@ public record GcloudLustreInstancesCreateOptions : GcloudOptions, IValidatableOb
         {
             yield return new ValidationResult("MaintenancePolicyWeeklyWindows must be specified when other arguments in this group are specified.", [nameof(MaintenancePolicyWeeklyWindows)]);
         }
-        if ((!string.IsNullOrWhiteSpace(PlacementPolicy) || !string.IsNullOrWhiteSpace(Region)) && (!(!string.IsNullOrWhiteSpace(PlacementPolicy))))
+        if ((PlacementPolicy is not null || Region is not null) && (!(!string.IsNullOrWhiteSpace(PlacementPolicy))))
         {
             yield return new ValidationResult("PlacementPolicy must be specified when other arguments in this group are specified.", [nameof(PlacementPolicy)]);
         }

@@ -245,23 +245,23 @@ public record GcloudAiPlatformJobsSubmitTrainingOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of Async or StreamLogs may be specified.", [nameof(Async), nameof(StreamLogs)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if (((object?)ParameterServerCount is not null || !string.IsNullOrWhiteSpace(ParameterServerMachineType)) && (!((object?)ParameterServerCount is not null)))
+        if (((object?)ParameterServerCount is not null || ParameterServerMachineType is not null) && (!((object?)ParameterServerCount is not null)))
         {
             yield return new ValidationResult("ParameterServerCount must be specified when other arguments in this group are specified.", [nameof(ParameterServerCount)]);
         }
-        if (((object?)ParameterServerCount is not null || !string.IsNullOrWhiteSpace(ParameterServerMachineType)) && (!(!string.IsNullOrWhiteSpace(ParameterServerMachineType))))
+        if (((object?)ParameterServerCount is not null || ParameterServerMachineType is not null) && (!(!string.IsNullOrWhiteSpace(ParameterServerMachineType))))
         {
             yield return new ValidationResult("ParameterServerMachineType must be specified when other arguments in this group are specified.", [nameof(ParameterServerMachineType)]);
         }
-        if (((object?)WorkerCount is not null || !string.IsNullOrWhiteSpace(WorkerMachineType)) && (!((object?)WorkerCount is not null)))
+        if (((object?)WorkerCount is not null || WorkerMachineType is not null) && (!((object?)WorkerCount is not null)))
         {
             yield return new ValidationResult("WorkerCount must be specified when other arguments in this group are specified.", [nameof(WorkerCount)]);
         }
-        if (((object?)WorkerCount is not null || !string.IsNullOrWhiteSpace(WorkerMachineType)) && (!(!string.IsNullOrWhiteSpace(WorkerMachineType))))
+        if (((object?)WorkerCount is not null || WorkerMachineType is not null) && (!(!string.IsNullOrWhiteSpace(WorkerMachineType))))
         {
             yield return new ValidationResult("WorkerMachineType must be specified when other arguments in this group are specified.", [nameof(WorkerMachineType)]);
         }

@@ -143,11 +143,11 @@ public record GcloudDataplexDatascansUpdateDataProfileOptions : GcloudOptions, I
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((!string.IsNullOrWhiteSpace(DataProfileSpecFile) ? 1 : 0) + ((EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)) ? 1 : 0) > 1)
+        if ((DataProfileSpecFile is not null ? 1 : 0) + ((EnableCatalogPublishing == true || ExcludeFieldNames is not null || IncludeFieldNames is not null || Mode is not null || RowFilter is not null || SamplingPercent is not null) ? 1 : 0) > 1 || ((DataProfileSpecFile is not null || EnableCatalogPublishing == true || ExcludeFieldNames is not null || IncludeFieldNames is not null || Mode is not null || RowFilter is not null || SamplingPercent is not null) && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent))))
         {
             yield return new ValidationResult("At most one of DataProfileSpecFile or (EnableCatalogPublishing, ExcludeFieldNames, IncludeFieldNames, Mode, RowFilter, or SamplingPercent) may be specified.", [nameof(DataProfileSpecFile), nameof(EnableCatalogPublishing), nameof(ExcludeFieldNames), nameof(IncludeFieldNames), nameof(Mode), nameof(RowFilter), nameof(SamplingPercent)]);
         }
-        if ((!string.IsNullOrWhiteSpace(OnDemand) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Schedule) ? 1 : 0) > 1)
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule))))
         {
             yield return new ValidationResult("At most one of OnDemand or Schedule may be specified.", [nameof(OnDemand), nameof(Schedule)]);
         }

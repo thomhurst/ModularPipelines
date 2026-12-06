@@ -97,7 +97,7 @@ public record GcloudDatabaseMigrationConversionWorkspacesSeedOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DestinationConnectionProfile) ? 1 : 0) + (!string.IsNullOrWhiteSpace(GcsPath) ? 1 : 0) + (!string.IsNullOrWhiteSpace(SourceConnectionProfile) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DestinationConnectionProfile) || !string.IsNullOrWhiteSpace(GcsPath) || !string.IsNullOrWhiteSpace(SourceConnectionProfile)) || (DestinationConnectionProfile is not null ? 1 : 0) + (GcsPath is not null ? 1 : 0) + (SourceConnectionProfile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DestinationConnectionProfile, GcsPath, or SourceConnectionProfile must be specified.", [nameof(DestinationConnectionProfile), nameof(GcsPath), nameof(SourceConnectionProfile)]);
         }

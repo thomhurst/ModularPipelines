@@ -161,11 +161,11 @@ public record GcloudComputeServiceAttachmentsCreateOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(ProducerForwardingRule) ? 1 : 0) + (!string.IsNullOrWhiteSpace(TargetService) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(ProducerForwardingRule) || !string.IsNullOrWhiteSpace(TargetService)) || (ProducerForwardingRule is not null ? 1 : 0) + (TargetService is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ProducerForwardingRule or TargetService must be specified.", [nameof(ProducerForwardingRule), nameof(TargetService)]);
         }
-        if ((GlobalProducerForwardingRule == true ? 1 : 0) + (!string.IsNullOrWhiteSpace(ProducerForwardingRuleRegion) ? 1 : 0) > 1)
+        if ((GlobalProducerForwardingRule == true ? 1 : 0) + (ProducerForwardingRuleRegion is not null ? 1 : 0) > 1 || ((GlobalProducerForwardingRule == true || ProducerForwardingRuleRegion is not null) && !(GlobalProducerForwardingRule == true || !string.IsNullOrWhiteSpace(ProducerForwardingRuleRegion))))
         {
             yield return new ValidationResult("At most one of GlobalProducerForwardingRule or ProducerForwardingRuleRegion may be specified.", [nameof(GlobalProducerForwardingRule), nameof(ProducerForwardingRuleRegion)]);
         }

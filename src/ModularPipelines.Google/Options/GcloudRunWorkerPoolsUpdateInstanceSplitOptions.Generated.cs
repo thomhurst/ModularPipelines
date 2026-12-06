@@ -88,7 +88,7 @@ public record GcloudRunWorkerPoolsUpdateInstanceSplitOptions : GcloudOptions, IV
         {
             yield return new ValidationResult("At most one of ToLatest or ToRevisions may be specified.", [nameof(ToLatest), nameof(ToRevisions)]);
         }
-        if ((!string.IsNullOrWhiteSpace(WorkerPool) || !string.IsNullOrWhiteSpace(Region)) && (!(!string.IsNullOrWhiteSpace(Region))))
+        if ((WorkerPool is not null || Region is not null) && (!(!string.IsNullOrWhiteSpace(Region))))
         {
             yield return new ValidationResult("Region must be specified when other arguments in this group are specified.", [nameof(Region)]);
         }

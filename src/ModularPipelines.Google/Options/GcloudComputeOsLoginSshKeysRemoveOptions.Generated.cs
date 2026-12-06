@@ -38,7 +38,7 @@ public record GcloudComputeOsLoginSshKeysRemoveOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(Key) ? 1 : 0) + (!string.IsNullOrWhiteSpace(KeyFile) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(Key) || !string.IsNullOrWhiteSpace(KeyFile)) || (Key is not null ? 1 : 0) + (KeyFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Key or KeyFile must be specified.", [nameof(Key), nameof(KeyFile)]);
         }

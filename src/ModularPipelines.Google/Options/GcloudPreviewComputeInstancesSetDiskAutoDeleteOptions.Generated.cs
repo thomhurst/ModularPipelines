@@ -73,7 +73,7 @@ public record GcloudPreviewComputeInstancesSetDiskAutoDeleteOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((!string.IsNullOrWhiteSpace(DeviceName) ? 1 : 0) + (!string.IsNullOrWhiteSpace(Disk) ? 1 : 0) != 1)
+        if (!(!string.IsNullOrWhiteSpace(DeviceName) || !string.IsNullOrWhiteSpace(Disk)) || (DeviceName is not null ? 1 : 0) + (Disk is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DeviceName or Disk must be specified.", [nameof(DeviceName), nameof(Disk)]);
         }

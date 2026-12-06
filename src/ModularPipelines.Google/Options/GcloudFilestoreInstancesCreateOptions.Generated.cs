@@ -173,11 +173,11 @@ public record GcloudFilestoreInstancesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((DeletionProtection == true || !string.IsNullOrWhiteSpace(DeletionProtectionReason)) && (!(DeletionProtection == true)))
+        if ((DeletionProtection == true || DeletionProtectionReason is not null) && (!(DeletionProtection == true)))
         {
             yield return new ValidationResult("DeletionProtection must be specified when other arguments in this group are specified.", [nameof(DeletionProtection)]);
         }
-        if ((!string.IsNullOrWhiteSpace(KmsKey) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
+        if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
