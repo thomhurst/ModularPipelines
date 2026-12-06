@@ -219,7 +219,8 @@ jobs:
             --add-dir pr-head --tools "Read,Glob,Grep" --allowedTools "Read,Glob,Grep"
             --append-system-prompt-file .github/prompts/claude-review-system.md
             --settings .github/claude-review-settings.json
-          allowed_bots: 'dependabot[bot]'
+          # The default-branch relay dispatches as GitHub Actions.
+          allowed_bots: 'dependabot[bot],github-actions[bot]'
 
       - name: Classify failed Claude execution without exposing its transcript
         if: failure() && steps.claude-review.outcome == 'failure'
