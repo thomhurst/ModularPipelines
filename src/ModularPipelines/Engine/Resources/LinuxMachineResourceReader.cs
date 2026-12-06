@@ -68,8 +68,7 @@ internal sealed class LinuxMachineResourceReader : IMachineResourceReader
     private (long Total, long Available) ReadCgroupMemory(string? directory, string? mount, long hostTotal, long hostAvailable)
     {
         long total = hostTotal, available = hostAvailable;
-        var found = false;
-        // Compare each visible cgroup against its own limit: siblings can exhaust a larger parent.
+        // Start with the host and compare each visible cgroup against its own limit.
         for (var ancestor = directory; ancestor is not null && mount is not null; ancestor = GetLinuxParent(ancestor))
         {
             if (TryNonNegative(Read(CombineLinuxPath(ancestor, "memory.max"))?.Trim(), out var limit)
@@ -79,11 +78,10 @@ internal sealed class LinuxMachineResourceReader : IMachineResourceReader
                 var inactiveFile = FindCounter(Read(CombineLinuxPath(ancestor, "memory.stat")), "inactive_file") ?? 0;
                 used -= Math.Min(used, inactiveFile);
                 var headroom = Math.Clamp(limit - used, 0, limit);
-                if (!found || (double) headroom / limit < (double) available / total)
+                if ((double) headroom / limit < (double) available / total)
                 {
                     total = limit;
                     available = headroom;
-                    found = true;
                 }
             }
 
