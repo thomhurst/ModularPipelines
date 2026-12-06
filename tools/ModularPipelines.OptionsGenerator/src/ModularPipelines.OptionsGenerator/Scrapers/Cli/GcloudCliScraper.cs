@@ -989,6 +989,8 @@ public partial class GcloudCliScraper : CliScraperBase
             Description = AddDelimitedListGuidance(description, isDelimitedList, isNumeric, enumDefinition),
             ValueShapeDescription = argument.Description ?? string.Empty,
             AllowsEmptyValue = AllowsEmptyScalarValue(argument.Description, isFlag, acceptsMultipleValues),
+            // Cloud Tasks encodes explicitly supplied inline body data verbatim.
+            AllowsBlankValue = longForm == "--body-content" && valueHint == "BODY_CONTENT",
             IsFlag = isFlag,
             IsRequired = false,
             AcceptsMultipleValues = acceptsMultipleValues,

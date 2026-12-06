@@ -27,6 +27,9 @@ public record CliOptionDefinition
     /// <summary>Whether an explicitly empty scalar string is a documented value, such as a reset to defaults.</summary>
     internal bool AllowsEmptyValue { get; init; }
 
+    /// <summary>Whether any explicit scalar string, including empty or whitespace-only content, counts as supplied.</summary>
+    internal bool AllowsBlankValue { get; init; }
+
     /// <summary>Whether this command's definition replaces a same-scope global property.</summary>
     internal bool ShadowsGlobalOption { get; init; }
 
