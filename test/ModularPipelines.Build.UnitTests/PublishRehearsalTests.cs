@@ -49,7 +49,7 @@ public class PublishRehearsalTests
 
             var result = await tester.ExecuteAsync();
             await Assert.That(result.Exception).IsNull();
-            await Assert.That(commands).IsEqualTo(4);
+            await Assert.That(commands).IsEqualTo(6);
             foreach (var package in new[] { library, Path.ChangeExtension(library, ".snupkg"), content })
             {
                 var uploaded = Directory.GetFiles(feed, Path.GetFileName(package), SearchOption.AllDirectories).Single();

@@ -45,7 +45,23 @@ public class RehearsePublishModule(IOptions<PublishSettings> settings) : Module<
         }
 
         var first = await NugetUploadHelper.UploadPackagesAsync(context, packages, server.PackageSource, null, cancellationToken, ConfigurePush).ConfigureAwait(false);
-        // Re-run the same push to exercise the release workflow's retry behavior.
+        // Simulate a partial release by removing symbols while leaving the primary packages on the feed.
+        foreach (var package in packages)
+        {
+            var symbols = Path.ChangeExtension(package.Path, ".snupkg");
+            if (File.Exists(symbols))
+            {
+                var uploaded = Path.Combine(feed, Path.GetFileName(symbols));
+                if (!File.Exists(uploaded))
+                {
+                    throw new InvalidOperationException($"The scratch feed is missing '{Path.GetFileName(symbols)}' after the first push.");
+                }
+
+                File.Delete(uploaded);
+            }
+        }
+
+        // The retry must restore the symbols even though the primary packages now return duplicate responses.
         var retry = await NugetUploadHelper.UploadPackagesAsync(context, packages, server.PackageSource, null, cancellationToken, ConfigurePush).ConfigureAwait(false);
 
         var verified = new List<object>();

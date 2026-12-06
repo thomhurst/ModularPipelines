@@ -41,11 +41,12 @@ foreach ($file in $manifest.Files) {
         throw "Release package '$($file.File)' does not match the validated bytes."
     }
 }
-$packages = @($files | Where-Object { $_.EndsWith('.nupkg', [StringComparison]::Ordinal) })
+$packages = @($files | Where-Object { $_.EndsWith('.nupkg', [StringComparison]::OrdinalIgnoreCase) })
 if ($packages.Count -ne $manifest.PackageCount) {
     throw 'The release package count does not match the publishing rehearsal.'
 }
-foreach ($symbols in @($files | Where-Object { $_.EndsWith('.snupkg', [StringComparison]::Ordinal) })) {
+$symbolPackages = @($files | Where-Object { $_.EndsWith('.snupkg', [StringComparison]::OrdinalIgnoreCase) })
+foreach ($symbols in $symbolPackages) {
     if ([IO.Path]::ChangeExtension($symbols, '.nupkg') -notin $packages) {
         throw "Symbol package '$symbols' has no primary package."
     }
@@ -110,9 +111,11 @@ if ($LASTEXITCODE -ne 0 -or "$releaseState" -ne 'false') {
     throw "Release '$tag' is not a published GitHub release; publication stopped."
 }
 
-# Push symbols explicitly as well: NuGet skips automatic symbols when the primary already exists.
-# --skip-duplicate keeps what an earlier attempt pushed, so a failed release can be re-run.
-foreach ($file in $files) {
-    & dotnet nuget push (Join-Path $PackageDirectory $file) --source 'https://api.nuget.org/v3/index.json' --api-key $env:NUGET_API_KEY --skip-duplicate
+# Submit each manifest artifact once. Automatic symbol uploads are skipped when the primary already exists.
+foreach ($file in ($packages + $symbolPackages)) {
+    $pushArguments = @('nuget', 'push', (Join-Path $PackageDirectory $file), '--source', 'https://api.nuget.org/v3/index.json',
+        '--api-key', $env:NUGET_API_KEY, '--skip-duplicate')
+    if ($file.EndsWith('.nupkg', [StringComparison]::OrdinalIgnoreCase)) { $pushArguments += '--no-symbols' }
+    & dotnet @pushArguments
     if ($LASTEXITCODE -ne 0) { throw "NuGet upload failed for '$file'; publication stopped." }
 }

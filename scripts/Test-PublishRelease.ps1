@@ -8,6 +8,7 @@ $originalGitHubToken = $env:GH_TOKEN
 $originalExitCode = $global:LASTEXITCODE
 $calls = [Collections.Generic.List[object]]::new()
 $failUpload = $false
+$failSymbolUpload = $false
 $preflightStatus = 200
 $releaseLookupStatus = 200
 $releaseDraft = 'false'
@@ -28,7 +29,7 @@ function git {
 }
 function dotnet {
     $calls.Add(@($args))
-    $global:LASTEXITCODE = if ($failUpload) { 1 } else { 0 }
+    $global:LASTEXITCODE = if ($failUpload -or ($failSymbolUpload -and $args[2] -like '*.snupkg')) { 1 } else { 0 }
 }
 function gh {
     $calls.Add(@($args))
@@ -50,7 +51,8 @@ function Write-Fixture([string]$Version = '4.2.3') {
     finally { $archive.Dispose() }
     $symbols = [IO.Path]::ChangeExtension($package, '.snupkg')
     Set-Content -LiteralPath $symbols -Value 'symbols fixture'
-    $files = @($package, $symbols | ForEach-Object {
+    # The manifest order must not control whether a symbol is pushed before its primary.
+    $files = @($symbols, $package | ForEach-Object {
         @{ File = [IO.Path]::GetFileName($_); Sha256 = (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash }
     })
     @{ PackageCount = 1; RetrySucceeded = $true; Files = $files } |
@@ -115,7 +117,8 @@ try {
             $calls[2][0] -ne 'api' -or $calls[2][1] -ne "repos/owner/repo/releases/tags/$([Uri]::EscapeDataString("v$version"))" -or
             $calls[3][0] -ne 'nuget' -or $calls[4][0] -ne 'nuget' -or
             $calls[3] -notcontains '--skip-duplicate' -or $calls[4] -notcontains '--skip-duplicate' -or
-            $calls[4][2] -notlike '*.snupkg') {
+            $calls[3][2] -notlike '*.nupkg' -or $calls[3] -notcontains '--no-symbols' -or
+            $calls[4][2] -notlike '*.snupkg' -or $calls[4] -contains '--no-symbols') {
             throw "Publication must check the published release, then upload the verified packages and symbols ($version)."
         }
         if (@($calls | Where-Object { $_[0] -eq 'release' -or $_ -contains 'POST' -or $_ -contains 'PATCH' })) {
@@ -173,6 +176,18 @@ try {
     $failUpload = $false
 
     Write-Fixture
+    $failSymbolUpload = $true
+    $failed = $false
+    try { & $publishScript @parameters } catch { $failed = $_.Exception.Message -like "NuGet upload failed for '*.snupkg'*" }
+    if (-not $failed -or $calls.Count -ne 5) { throw 'A symbol upload failure must fail publication.' }
+    $failSymbolUpload = $false
+    $calls.Clear()
+    & $publishScript @parameters
+    if ($calls.Count -ne 5 -or $calls[3] -notcontains '--skip-duplicate' -or $calls[4][2] -notlike '*.snupkg') {
+        throw 'A retry must push the symbols even when the primary is already published.'
+    }
+
+    Write-Fixture
     $manifestPath = Join-Path $directory 'manifest.json'
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     $contentPackage = Join-Path $directory 'ModularPipelines.Templates.4.2.3.nupkg'
@@ -181,7 +196,9 @@ try {
     $manifest.Files += @{ File = [IO.Path]::GetFileName($contentPackage); Sha256 = (Get-FileHash -LiteralPath $contentPackage).Hash }
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifestPath
     & $publishScript @parameters
-    if ($calls.Count -ne 6 -or $calls[5][2] -notlike '*Templates*.nupkg') { throw 'Content-only packages must publish without symbols.' }
+    if ($calls.Count -ne 6 -or $calls[4][2] -notlike '*Templates*.nupkg' -or $calls[5][2] -notlike '*.snupkg') {
+        throw 'Content-only packages must publish without symbols.'
+    }
 
     Write-Fixture
     $env:NUGET_API_KEY = ''
