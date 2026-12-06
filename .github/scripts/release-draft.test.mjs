@@ -40,22 +40,30 @@ gh() {
     "GET repos/o/r/git/matching-refs/tags/"*)
       jq --arg endpoint "$endpoint" '($endpoint | sub("^repos/o/r/git/matching-refs/"; "refs/")) as $prefix
         | [.[] | select(.ref | startswith($prefix))]' "$FIXTURES/tags.json" | jq -r "$filter" ;;
-    "POST repos/o/r/releases/generate-notes") jq -r "$filter" "$FIXTURES/notes.json" ;;
+    "POST repos/o/r/releases/generate-notes")
+      if [ -f "$FIXTURES/release-after-notes.json" ]; then
+        cp "$FIXTURES/release-after-notes.json" "$FIXTURES/release.json"
+      fi
+      jq -r "$filter" "$FIXTURES/notes.json" | sed 's/\r$//' ;;
     *) jq -r "$filter" "$FIXTURES/release.json" ;;
   esac
 }
 `;
 
-function run(script, { releases = [], tags = [], release = {}, onMain = true, mainTip = sha, env = {} } = {}) {
+function run(script, { releases = [], tags = [], release = {}, releaseAfterNotes, onMain = true, mainTip = sha, env = {} } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'release-draft-'));
   try {
     writeFileSync(join(directory, 'releases.json'), JSON.stringify(releases));
     writeFileSync(join(directory, 'tags.json'), JSON.stringify(tags.map(tag => ({ ref: `refs/tags/${tag}` }))));
     writeFileSync(join(directory, 'notes.json'), JSON.stringify({ body: '## Changes\n* Something (#1)' }));
     writeFileSync(join(directory, 'release.json'), JSON.stringify({ html_url: 'https://example.test/release', ...release }));
+    if (releaseAfterNotes) {
+      writeFileSync(join(directory, 'release-after-notes.json'), JSON.stringify(releaseAfterNotes));
+    }
     for (const file of ['gh.log', 'output', 'summary']) writeFileSync(join(directory, file), '');
     const gitStub = `git() { [ "$1 $2" = "merge-base --is-ancestor" ] && [ "$ON_MAIN" = true ]; }\n`;
-    const result = spawnSync('bash', ['--noprofile', '--norc', '-c', ghStub + gitStub + script], {
+    const result = spawnSync('bash', ['--noprofile', '--norc', '-s'], {
+      input: ghStub + gitStub + script,
       env: {
         MAIN_TIP: mainTip, FAIL_MATCH: '', ...process.env, ...env, FIXTURES: directory, GH_LOG: join(directory, 'gh.log'), ON_MAIN: String(onMain),
         GITHUB_REPOSITORY: 'o/r', GITHUB_SHA: sha, GITHUB_OUTPUT: join(directory, 'output'),
@@ -135,8 +143,19 @@ test('the draft updates only its own draft release, without resending draft', ()
   assert.equal(field(writes[0], 'tag_name'), 'v4.0.5');
   assert.equal(field(writes[0], 'draft'), undefined, 'An update must never set draft');
   assert.equal(field(writes[0], 'prerelease'), undefined);
-  const reread = result.calls.findIndex(call => call[1] === 'repos/o/r/releases/77');
-  assert.ok(reread >= 0 && reread < result.calls.indexOf(writes[0]), 'Re-read the draft right before updating it');
+  const reread = result.calls.findLastIndex(call => call[1] === 'repos/o/r/releases/77');
+  assert.equal(reread, result.calls.indexOf(writes[0]) - 1, 'Re-read the draft right before updating it');
+});
+
+test('publishing while notes are generated prevents a draft update', () => {
+  const result = run(stepScript(draftWorkflow, 'Update draft release'), {
+    releases: ownedReleases,
+    release: { draft: true, tag_name: 'v4.0.5' },
+    releaseAfterNotes: { draft: false, tag_name: 'v4.0.5' },
+  });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /changed while generating notes/);
+  assert.deepEqual(releaseWrites(result.calls), []);
 });
 
 // Owner overrides: the draft's current tag (release.json) against the suggestion v4.0.1.
@@ -320,10 +339,13 @@ for (const [tag, prerelease] of [['v4.1.0', false], ['v4.1.0-rc.1', true]]) {
   });
 }
 
-test('the release is renamed even when publishing failed part-way', () => {
-  const step = dotnetWorkflow.match(/- name: Name release after its tag\r?\n([\s\S]*?)run: \|/)?.[1];
-  assert.match(step, /^ {8}if: always\(\)$/m);
-  assert.match(step, /^ {8}continue-on-error: true$/m);
+test('release metadata is updated before build and package validation', () => {
+  const job = dotnetWorkflow.match(/^ {2}prepare-release:\r?\n([\s\S]*?)(?=^ {2}fast-fail:)/m)?.[1];
+  assert.ok(job);
+  assert.match(job, /^ {4}if: github.event_name == 'release'$/m);
+  assert.doesNotMatch(job, /^ {4}(needs|environment):/m);
+  assert.match(job, /- name: Verify release[\s\S]*- name: Name release after its tag/);
+  assert.match(dotnetWorkflow, /^ {2}fast-fail:\r?\n[\s\S]*?^ {4}needs: prepare-release$/m);
 });
 
 test('release metadata reaches scripts only through env', () => {

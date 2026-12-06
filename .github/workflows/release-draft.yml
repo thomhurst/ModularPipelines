@@ -152,10 +152,6 @@ jobs:
           fi
           keep=false
           if [ -n "$draft_id" ]; then
-            # The draft may have been published since it was listed. Re-read it and leave a
-            # published release alone. Publishing between this read and the update below (one
-            # notes request later) is not prevented; the update never sends draft, so it cannot
-            # unpublish a release.
             current=$(gh api "$repo/releases/$draft_id" --jq '[.draft, .tag_name] | @tsv')
             IFS=$'\t' read -r still_draft current_tag <<< "$current"
             if [ "$still_draft" != true ]; then
@@ -193,6 +189,13 @@ jobs:
             fields+=(-f tag_name="$tag" -f name="$version")
           fi
           if [ -n "$draft_id" ]; then
+            # Recheck after generating notes and looking up tags. The update endpoint
+            # has no atomic draft guard, so keep the last check adjacent to the write.
+            latest=$(gh api "$repo/releases/$draft_id" --jq '[.draft, .tag_name] | @tsv')
+            if [ "$latest" != "$current" ]; then
+              echo "Release $draft_id changed while generating notes; leaving it unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             url=$(gh api -X PATCH "$repo/releases/$draft_id" "${fields[@]}" --jq .html_url)
           else
             url=$(gh api -X POST "$repo/releases" "${fields[@]}" -F draft=true -F prerelease=false --jq .html_url)

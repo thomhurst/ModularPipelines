@@ -27,7 +27,7 @@ test('only a published release supplies the version and publishes', () => {
   for (const input of ['publish-packages', 'expected-version', 'prerelease-version', 'is-alpha']) {
     assert.doesNotMatch(workflow, new RegExp(`^ {6}${input}:`, 'm'), `The ${input} dispatch input is replaced by publishing a release`);
   }
-  assert.match(workflow, /release_version: \$\{\{ steps.release.outputs.version \}\}/);
+  assert.match(workflow, /release_version: \$\{\{ needs.prepare-release.outputs.version \}\}/);
   for (const value of [...workflow.matchAll(/Publish__ShouldPublish:\s*\$\{\{\s*(.*?)\s*\}\}/g)].map(match => match[1])) {
     assert.equal(value, "github.event_name == 'release' && matrix.instance == 0");
   }

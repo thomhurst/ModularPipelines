@@ -27,60 +27,23 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'release' }}
 
 jobs:
-  fast-fail:
-    name: Fast fail
-    # Skip drafts before renting a runner. Every other job depends on this one.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+  prepare-release:
+    name: Verify release and update metadata
+    # Run before build and package validation so a failed build still leaves a correctly classified release.
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    outputs:
-      test_results_artifact: options-generator-test-results-${{ github.run_attempt }}
-      distributed: ${{ steps.distribution.outputs.distributed }}
-      matrix: ${{ steps.distribution.outputs.matrix }}
-      worker_matrix: ${{ steps.distribution.outputs.worker_matrix }}
-      run_identifier: ${{ steps.distribution.outputs.run_identifier }}
-      run_full_pipeline: ${{ steps.full_pipeline.outputs.run_full_pipeline }}
-      run_integration_validation: ${{ steps.full_pipeline.outputs.run_integration_validation }}
-      run_distributed_template: ${{ steps.full_pipeline.outputs.run_distributed_template }}
-      run_go_validation: ${{ steps.full_pipeline.outputs.run_go_validation }}
-      run_docs_deploy: ${{ steps.full_pipeline.outputs.run_docs_deploy }}
-      integration_matrix: ${{ steps.full_pipeline.outputs.integration_matrix }}
-      is_generated_integration: ${{ steps.generated_integration.outputs.is_generated_integration }}
-      integration_tool: ${{ steps.generated_integration.outputs.tool }}
-      integration_namespace_prefix: ${{ steps.generated_integration.outputs.namespace_prefix }}
-      integration_package: ${{ steps.generated_integration.outputs.package }}
-      integration_project: ${{ steps.generated_integration.outputs.project }}
-      integration_test_project: ${{ steps.generated_integration.outputs.test_project }}
-      release_version: ${{ steps.release.outputs.version }}
+    timeout-minutes: 5
     permissions:
-      contents: read
-    services:
-      redis:
-        # Hash field expiry in the coordinator requires Redis 7.4 or later.
-        image: redis:8.10-alpine
-        ports:
-          - 6379/tcp
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
+      contents: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate SDK pins for the GA switch
-        shell: pwsh
-        run: |
-          ./scripts/Test-SdkPins.ps1
-          ./scripts/Assert-SdkPins.ps1
-      - name: Detect generated integration pull request
-        id: generated_integration
-        uses: ./.github/actions/detect-generated-integration
       # A release ships the version its tag names, and only a commit that is on main.
       - name: Verify release
-        if: github.event_name == 'release' && steps.generated_integration.outputs.is_generated_integration != 'true'
         id: release
         shell: bash
         env:
@@ -118,6 +81,78 @@ jobs:
           fi
           echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
           echo "Release version: ${RELEASE_TAG#v}"
+      - name: Name release after its tag
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          shopt -s inherit_errexit 2>/dev/null || true
+          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.body // ""')
+          # Only the generated "**Full Changelog**: .../compare/A...B" line; other links stay as written.
+          body=$(printf '%s' "$body" | sed -E "/^\*\*Full Changelog\*\*: /s#(/compare/[^ )]+)\.\.\.[^ )]+#\1...$RELEASE_TAG#")
+          arguments=(-f name="$VERSION" -f body="$body")
+          if [[ "$VERSION" == *-* ]]; then
+            arguments+=(-F prerelease=true -f make_latest=false)
+          fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" "${arguments[@]}" > /dev/null
+
+  fast-fail:
+    name: Fast fail
+    needs: prepare-release
+    # Skip drafts before renting a runner. Only release events require preparation to succeed.
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'release' || needs.prepare-release.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      test_results_artifact: options-generator-test-results-${{ github.run_attempt }}
+      distributed: ${{ steps.distribution.outputs.distributed }}
+      matrix: ${{ steps.distribution.outputs.matrix }}
+      worker_matrix: ${{ steps.distribution.outputs.worker_matrix }}
+      run_identifier: ${{ steps.distribution.outputs.run_identifier }}
+      run_full_pipeline: ${{ steps.full_pipeline.outputs.run_full_pipeline }}
+      run_integration_validation: ${{ steps.full_pipeline.outputs.run_integration_validation }}
+      run_distributed_template: ${{ steps.full_pipeline.outputs.run_distributed_template }}
+      run_go_validation: ${{ steps.full_pipeline.outputs.run_go_validation }}
+      run_docs_deploy: ${{ steps.full_pipeline.outputs.run_docs_deploy }}
+      integration_matrix: ${{ steps.full_pipeline.outputs.integration_matrix }}
+      is_generated_integration: ${{ steps.generated_integration.outputs.is_generated_integration }}
+      integration_tool: ${{ steps.generated_integration.outputs.tool }}
+      integration_namespace_prefix: ${{ steps.generated_integration.outputs.namespace_prefix }}
+      integration_package: ${{ steps.generated_integration.outputs.package }}
+      integration_project: ${{ steps.generated_integration.outputs.project }}
+      integration_test_project: ${{ steps.generated_integration.outputs.test_project }}
+      release_version: ${{ needs.prepare-release.outputs.version }}
+    permissions:
+      contents: read
+    services:
+      redis:
+        # Hash field expiry in the coordinator requires Redis 7.4 or later.
+        image: redis:8.10-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate SDK pins for the GA switch
+        shell: pwsh
+        run: |
+          ./scripts/Test-SdkPins.ps1
+          ./scripts/Assert-SdkPins.ps1
+      - name: Detect generated integration pull request
+        id: generated_integration
+        uses: ./.github/actions/detect-generated-integration
       - name: Detect validation routes
         id: full_pipeline
         shell: pwsh
@@ -1260,30 +1295,6 @@ jobs:
           EXPECTED_VERSION: ${{ needs.fast-fail.outputs.release_version }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: ./scripts/Publish-Release.ps1 -PackageDirectory "$env:RUNNER_TEMP/release-packages" -ExpectedVersion $env:EXPECTED_VERSION -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY -Commit $env:GITHUB_SHA
-      # The draft was named, and its compare link written, for the version release-draft.yml
-      # suggested. Follow the tag if it was edited before publishing, and keep a prerelease
-      # version from becoming the latest release. Cosmetic: it runs whatever happened to the
-      # steps above, so packages that went up still get a matching release, and never fails.
-      - name: Name release after its tag
-        if: always()
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_ID: ${{ github.event.release.id }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          VERSION: ${{ needs.fast-fail.outputs.release_version }}
-        run: |
-          set -euo pipefail
-          shopt -s inherit_errexit 2>/dev/null || true
-          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.body // ""')
-          # Only the generated "**Full Changelog**: .../compare/A...B" line; other links stay as written.
-          body=$(printf '%s' "$body" | sed -E "/^\*\*Full Changelog\*\*: /s#(/compare/[^ )]+)\.\.\.[^ )]+#\1...$RELEASE_TAG#")
-          arguments=(-f name="$VERSION" -f body="$body")
-          if [[ "$VERSION" == *-* ]]; then
-            arguments+=(-F prerelease=true -f make_latest=false)
-          fi
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" "${arguments[@]}" > /dev/null
 
   trim-aot:
     name: trim and Native AOT
