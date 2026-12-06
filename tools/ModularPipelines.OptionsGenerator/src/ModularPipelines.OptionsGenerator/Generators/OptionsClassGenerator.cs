@@ -533,8 +533,12 @@ public class OptionsClassGenerator : ICodeGenerator
         var otherValueOptions = switches.Where(entry => !targetSwitches.Contains(entry.Option.SwitchName)
                 && !entry.Option.IsFlag && entry.Option.ValueArity == CliOptionValueArity.Required)
             .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var shortFlags = switches.Where(static entry => entry.Name.Length == 2 && entry.Name[0] == '-'
+                && (entry.Option.IsFlag || entry.Option.ValueArity == CliOptionValueArity.Optional))
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
         var targetPattern = string.Join(" or ", targetOptions.DefaultIfEmpty("null"));
         var valuePattern = string.Join(" or ", otherValueOptions.DefaultIfEmpty("null"));
+        var shortFlagPattern = string.Join(" or ", shortFlags.DefaultIfEmpty("null"));
 
         sb.AppendLine($$"""
                 private static bool HasManualUsageInput(IEnumerable<string>? arguments)
@@ -566,22 +570,30 @@ public class OptionsClassGenerator : ICodeGenerator
                             return true;
                         }
 
-                        // Long switches attach a value with '='. Short switches may omit '='.
+                        // A short flag can precede another switch in the same token.
+                        var isShortSwitch = argument.Length >= 2 && argument[1] != '-';
                         var valueSeparator = argument.IndexOf('=');
-                        var switchLength = argument.Length > 2 && argument[1] != '-' ? 2
+                        var valueStart = isShortSwitch ? 2
                             : valueSeparator >= 0 ? valueSeparator : argument.Length;
-                        var switchName = argument[..switchLength];
+                        var switchName = argument[..valueStart];
+                        while (isShortSwitch && valueStart < argument.Length && argument[valueStart] != '='
+                            && switchName is ({{shortFlagPattern}}))
+                        {
+                            switchName = "-" + argument[valueStart];
+                            valueStart++;
+                        }
+
                         if (switchName is {{targetPattern}})
                         {
-                            var value = switchLength == argument.Length
+                            var value = valueStart == argument.Length
                                 ? (tokens.MoveNext() ? tokens.Current : null)
-                                : argument[(argument[switchLength] == '=' ? switchLength + 1 : switchLength)..];
+                                : argument[(argument[valueStart] == '=' ? valueStart + 1 : valueStart)..];
                             if (!string.IsNullOrWhiteSpace(value) && value != "--")
                             {
                                 return true;
                             }
                         }
-                        else if (switchLength == argument.Length && switchName is {{valuePattern}})
+                        else if (valueStart == argument.Length && switchName is {{valuePattern}})
                         {
                             _ = tokens.MoveNext();
                         }

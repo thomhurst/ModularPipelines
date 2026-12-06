@@ -33,6 +33,7 @@ public partial class RequiredConstructorValidationTests
               -f, --filename stringArray   Files identifying resources.
               -k, --kustomize string       Kustomization directory.
               -l, --selector string        Label selector.
+              -R, --recursive              Process directories recursively.
             """);
         var globalOptions = new CliOptionDefinition[]
         {
@@ -132,6 +133,14 @@ public partial class RequiredConstructorValidationTests
             (ManualFilenameArguments, true),
             (["--filename=manifest.yaml"], true),
             (["-fmanifest.yaml"], true),
+            (["-Rfmanifest.yaml"], true),
+            (["-Rf=manifest.yaml"], true),
+            (["-Rf", "manifest.yaml"], true),
+            (["-Rf="], false),
+            (["-R=false"], false),
+            (["-Rn", "staging"], false),
+            (["-Rnf"], false),
+            (["-Rn", "staging", "deployment/web"], true),
             (["--kustomize", "overlay"], true),
             (["--filename"], false),
             (["--filename="], false),
