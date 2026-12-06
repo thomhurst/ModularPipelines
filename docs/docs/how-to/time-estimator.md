@@ -9,10 +9,16 @@ durations. ModularPipelines registers a default provider, so estimates work with
 it stores the latest measured duration of each module and sub-module as a small text file under
 `%APPDATA%/ModularPipelines/EstimatedTimes` (the user's application-data folder on each platform).
 
-Estimates are best-effort. If the provider cannot read or write its storage (for example a
-read-only profile, or several pipelines saving at once), the failure is logged, a default
-estimate of two minutes is used, and the module's outcome is unaffected. The default provider
-replaces entries atomically, so concurrent pipelines never read a partially written value.
+Estimates are best-effort. The default file provider treats unreadable or malformed entries as
+missing without logging a warning. When no stored module duration is available, ModularPipelines
+uses a two-minute estimate. Missing sub-module entries are omitted from the stored estimates.
+
+If a provider exception reaches the framework's estimate wrapper, it logs a warning. A failed
+module lookup uses the same two-minute fallback, and a failed sub-module lookup returns no stored
+estimates. After a failed save, the duration may be missing from storage, but the module's
+outcome is unaffected.
+The default provider writes to a temporary file and replaces the entry atomically, so concurrent
+pipelines never read a partially written value.
 
 ## Custom providers
 
