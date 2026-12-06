@@ -10,8 +10,12 @@ namespace ModularPipelines.Secrets;
 /// </summary>
 internal static class SecretMaskingPatternGenerator
 {
-    public static IReadOnlyList<string> Generate(string secret, int minimumSecretLength = 1)
+    public static IReadOnlyList<string> Generate(string secret, int minimumSecretLength = 1) =>
+        Generate(secret, minimumSecretLength, out _);
+
+    public static IReadOnlyList<string> Generate(string secret, int minimumSecretLength, out bool excludedJsonDelimiters)
     {
+        excludedJsonDelimiters = false;
         var patterns = new HashSet<string>(StringComparer.Ordinal);
         AddPatterns(patterns, secret);
 
@@ -22,9 +26,12 @@ internal static class SecretMaskingPatternGenerator
             AddPatterns(patterns, normalized.Replace("\n", "\r\n"));
 
             // Command streams and native CI maskers match one line at a time.
-            foreach (var line in normalized.Split('\n'))
+            var lines = normalized.Split('\n');
+            excludedJsonDelimiters = lines.Any(IsJsonDelimiterLine) && IsJsonContainer(normalized);
+            foreach (var line in lines)
             {
-                if (line.Length >= Math.Max(1, minimumSecretLength) && !string.IsNullOrWhiteSpace(line))
+                if (line.Length >= Math.Max(1, minimumSecretLength) && !string.IsNullOrWhiteSpace(line)
+                    && !(excludedJsonDelimiters && IsJsonDelimiterLine(line)))
                 {
                     AddPatterns(patterns, line);
                 }
@@ -32,6 +39,49 @@ internal static class SecretMaskingPatternGenerator
         }
 
         return [.. patterns];
+    }
+
+    internal static IEnumerable<string> ForGitHubLineMasking(IReadOnlyList<string> patterns)
+    {
+        foreach (var pattern in patterns)
+        {
+            if (!pattern.Contains('\r') && !pattern.Contains('\n'))
+            {
+                yield return pattern;
+                continue;
+            }
+
+            // Preserve the runner's Base64StringEscape, Shift1 and Shift2 for whole multiline values.
+            // Base64 encoding a line separately loses byte alignment across newlines.
+            var bytes = Encoding.UTF8.GetBytes(pattern);
+            for (var offset = 0; offset < 3 && offset < bytes.Length; offset++)
+            {
+                yield return Convert.ToBase64String(bytes, offset, bytes.Length - offset);
+            }
+        }
+    }
+
+    private static bool IsJsonDelimiterLine(string line) =>
+        !string.IsNullOrWhiteSpace(line) && line.AsSpan().IndexOfAnyExcept("{}[],: \t") < 0;
+
+    private static bool IsJsonContainer(string value)
+    {
+        var trimmed = value.AsSpan().TrimStart();
+        if (trimmed.IsEmpty || trimmed[0] is not ('{' or '['))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(value);
+            return true;
+        }
+        catch (JsonException)
+        {
+            // Opaque credentials can contain punctuation on its own line. Keep masking those lines.
+            return false;
+        }
     }
 
     private static void AddPatterns(HashSet<string> patterns, string secret)
