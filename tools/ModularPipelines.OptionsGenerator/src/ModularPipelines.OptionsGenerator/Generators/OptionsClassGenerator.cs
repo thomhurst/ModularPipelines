@@ -691,7 +691,7 @@ public class OptionsClassGenerator : ICodeGenerator
 
         if (csharpType.TrimEnd('?').Equals("string", StringComparison.Ordinal))
         {
-            if (includeBlankValues)
+            if (includeBlankValues || option?.AllowsBlankValue == true)
             {
                 return $"{propertyName} is not null";
             }

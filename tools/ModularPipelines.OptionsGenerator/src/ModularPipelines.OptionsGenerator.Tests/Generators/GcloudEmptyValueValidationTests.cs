@@ -41,6 +41,53 @@ public partial class RequiredConstructorValidationTests
     }
 
     [Test]
+    [Arguments("tasks create-http-task")]
+    [Arguments("tasks create-app-engine-task")]
+    public async Task Gcloud_Task_Body_Choices_Preserve_Blank_Inline_Content(string path)
+    {
+        // Body flags shared by both commands in Google Cloud CLI 589.0.0 help.
+        var help = $$"""
+            NAME
+                gcloud {{path}} - create a task
+            SYNOPSIS
+                gcloud {{path}} [--body-content=BODY_CONTENT | --body-file=BODY_FILE]
+            FLAGS
+                 At most one of these can be specified:
+
+                   --body-content=BODY_CONTENT
+                      HTTP Body data sent to the task worker processing the task.
+
+                   --body-file=BODY_FILE
+                      File containing HTTP body data sent to the task worker processing the
+                      task.
+            """;
+        var command = (await GcloudResourceArgumentTests.ScrapeFixture(path, help)).Single();
+        var group = command.RequiredAlternativeGroups.Single(group => group.PropertyNames.Contains("BodyContent"));
+        var generated = await Generate([.. command.Options.Where(option => group.PropertyNames.Contains(option.PropertyName))],
+            alternativeGroups: [group]);
+        var optionsType = Compile(generated).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
+        var instance = Activator.CreateInstance(optionsType)!;
+        var contentProperty = optionsType.GetProperty("BodyContent")!;
+        var fileProperty = optionsType.GetProperty("BodyFile")!;
+
+        foreach (var (content, file, valid) in new (string?, string?, bool)[]
+                 { (null, null, true), ("", null, true), (" \t", null, true), ("data", null, true),
+                     (null, "data.txt", true), (null, "", false), (null, " ", false),
+                     ("", "data.txt", false), (" \t", "data.txt", false), ("data", " ", false) })
+        {
+            contentProperty.SetValue(instance, content);
+            fileProperty.SetValue(instance, file);
+            await Assert.That(Validator.TryValidateObject(instance, new(instance), [], true)).IsEqualTo(valid)
+                .Because($"Body content '{content ?? "<omitted>"}', body file '{file ?? "<omitted>"}'.");
+
+            if (valid && content is not null)
+            {
+                await Assert.That(RenderGcloudOption(instance, contentProperty)).IsEquivalentTo([$"--body-content={content}"]);
+            }
+        }
+    }
+
+    [Test]
     public async Task Gcloud_Optional_Collection_Choices_Only_Check_Cardinality()
     {
         var command = await ScrapeGcloudOptionalChoiceFixture("access-context-manager authorized-orgs update");
