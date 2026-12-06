@@ -538,7 +538,16 @@ public class OptionsClassGenerator : ICodeGenerator
             // when unrelated options also supply part of another form.
             if (required)
             {
-                WriteValidationFailure(sb, $"!{GetCompleteUsageExpression(group, Presence)}", activation,
+                var completeUsage = GetCompleteUsageExpression(group, Presence);
+                var missingUsage = $"!{completeUsage}";
+                if (group.AllowManualArguments)
+                {
+                    // Leave manual token parsing to the CLI. Global arguments cannot provide command inputs.
+                    missingUsage += " && (Arguments is null || !global::System.Linq.Enumerable.Any(Arguments, static argument => !string.IsNullOrWhiteSpace(argument) && argument != \"--\"))"
+                        + " && (AdditionalArguments is null || !global::System.Linq.Enumerable.Any(AdditionalArguments, static argument => argument is { IsGlobalOption: false } && !string.IsNullOrWhiteSpace(argument.Value)))";
+                }
+
+                WriteValidationFailure(sb, missingUsage, activation,
                     "At least one complete usage alternative must be specified.", propertyNames);
             }
 

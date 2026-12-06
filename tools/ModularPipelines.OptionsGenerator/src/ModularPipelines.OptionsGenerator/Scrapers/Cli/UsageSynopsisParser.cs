@@ -2808,6 +2808,8 @@ public sealed record UsageRequiredAlternativeGroup
 {
     internal bool IsMutuallyExclusive { get; init; }
 
+    internal bool AllowManualArguments { get; init; }
+
     /// <summary>Whether this constraint requires the group to be supplied.</summary>
     public bool IsRequired { get; init; } = true;
 
