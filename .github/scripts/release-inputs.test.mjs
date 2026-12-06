@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const workflow = readFileSync(new URL('../workflows/dotnet.yml', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../workflows/dotnet.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const expression = [...workflow.matchAll(/Publish__IsAlpha:\s*\$\{\{\s*(.*?)\s*\}\}/g)].at(-1)?.[1];
 assert.ok(expression, 'The workflow must set Publish__IsAlpha');
 
