@@ -50,9 +50,9 @@ Two behaviors differ:
   against `Current` for every value, including `BuildSystem.Unknown`. Review callers that relied
   on the old fallback.
 - **`IsCI` also honors the `CI` environment variable.** It is `true` when `CI` is set to a truthy
-  value, not only on a recognized build agent. `OnCI`, `OnLocal`, and `Require.Ci()` share this one
-  definition, so they always agree. As a result, `CI=0` counts as local, and `CI=false` no longer
-  satisfies `Require.Ci()`.
+  value or a recognized build agent is detected. `OnCI`, `OnLocal`, and `Require.Ci()` use the
+  [same CI detection rules](../how-to/run-conditions.md#built-in-conditions). Without a recognized
+  build agent, `CI=0` and `CI=false` both count as local in V4.
 
 When the `CI` variable is the only reason a run counts as CI, V4 logs this once at startup:
 `Treating this run as CI because CI=<value> and no known build agent was detected.`

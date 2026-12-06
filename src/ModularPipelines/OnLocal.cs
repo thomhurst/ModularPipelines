@@ -7,8 +7,7 @@ namespace ModularPipelines;
 /// A condition that returns true when running locally (not in CI).
 /// </summary>
 /// <remarks>
-/// The inverse of <see cref="OnCI"/>: no known build system is detected and the <c>CI</c> environment
-/// variable is unset, <c>false</c> or <c>0</c>. See <see cref="IBuildSystemContext.IsCI"/>.
+/// The inverse of <see cref="OnCI"/>. See <see cref="IBuildSystemContext.IsCI"/>.
 /// </remarks>
 /// <example>
 /// <code>

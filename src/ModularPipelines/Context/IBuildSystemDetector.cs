@@ -63,8 +63,7 @@ internal interface IBuildSystemDetector
     bool IsKnownBuildAgent => !Is(BuildSystem.Unknown);
 
     /// <summary>
-    /// Gets a value indicating whether the pipeline runs on a CI/CD build server: a known build agent
-    /// was detected, or the <c>CI</c> environment variable is set to a value other than <c>false</c> or <c>0</c>.
+    /// Gets a value indicating whether the pipeline runs on a CI/CD build server.
     /// </summary>
     bool IsCI => IsKnownBuildAgent;
 
