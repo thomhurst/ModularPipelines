@@ -10,6 +10,50 @@ namespace ModularPipelines.OptionsGenerator.Tests.Generators;
 public partial class RequiredConstructorValidationTests
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Gcloud_Password_Choice_Distinguishes_Blank_Password_From_Conflict(bool required)
+    {
+        var generated = await Generate(
+            [
+                new() { SwitchName = "--password", PropertyName = "Password", CSharpType = "string?" },
+                new() { SwitchName = "--prompt-for-password", PropertyName = "PromptForPassword", CSharpType = "bool?", IsFlag = true },
+            ],
+            alternativeGroups:
+            [new()
+            {
+                IsRequired = required,
+                IsMutuallyExclusive = true,
+                Members =
+                [
+                    new() { PropertyName = "Password", OptionSwitch = "--password" },
+                    new() { PropertyName = "PromptForPassword", OptionSwitch = "--prompt-for-password" },
+                ],
+            }]);
+        var optionsType = Compile(generated).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
+        var instance = Activator.CreateInstance(optionsType)!;
+        var passwordProperty = optionsType.GetProperty("Password")!;
+        var promptProperty = optionsType.GetProperty("PromptForPassword")!;
+        const string blank = "Password must not be blank.";
+        var conflict = required
+            ? "Exactly one of Password or PromptForPassword must be specified."
+            : "At most one of Password or PromptForPassword may be specified.";
+
+        foreach (var (password, prompt, expectedMessage) in new (string, bool?, string)[]
+                 { ("", null, blank), (" \t", null, blank), (" \t", false, blank),
+                     ("", true, conflict), (" \t", true, conflict), ("test-password", true, conflict) })
+        {
+            passwordProperty.SetValue(instance, password);
+            promptProperty.SetValue(instance, prompt);
+
+            var error = ((IValidatableObject) instance).Validate(new(instance)).Single();
+            await Assert.That(error.ErrorMessage).IsEqualTo(expectedMessage);
+            string[] expectedMembers = prompt == true ? ["Password", "PromptForPassword"] : ["Password"];
+            await Assert.That(error.MemberNames).IsEquivalentTo(expectedMembers);
+        }
+    }
+
+    [Test]
     [Arguments("compute instances network-interfaces add", "Address", "NoAddress")]
     [Arguments("preview compute instances network-interfaces add", "Address", "NoAddress")]
     [Arguments("dataproc clusters update", "AutoscalingPolicy", "DisableAutoscaling")]
