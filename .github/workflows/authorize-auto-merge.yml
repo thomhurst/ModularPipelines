@@ -1,0 +1,41 @@
+name: Authorize auto-merge
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Reviewed pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Full SHA approved for auto-merge
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/Publish-HeadAutoMergeApproval.ps1
+          sparse-checkout-cone-mode: false
+      - name: Authorize the reviewed commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          ./scripts/Publish-HeadAutoMergeApproval.ps1 -Repo $env:GITHUB_REPOSITORY `
+            -DefaultBranch $env:DEFAULT_BRANCH -Pr $env:PR_NUMBER -HeadSha $env:HEAD_SHA
