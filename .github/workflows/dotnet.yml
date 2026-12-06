@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -47,7 +47,7 @@ jobs:
 
           $project = 'test/ModularPipelines.UnitTests/ModularPipelines.UnitTests.csproj'
           $limiterPaths = @('test/Directory.Build.props', 'test/ModularPipelines.UnitTests/PipelineTestParallelLimit.cs')
-          $revisions = @{ fixed = 'HEAD~2'; adaptive = 'HEAD~1' }
+          $revisions = @{ fixed = '558ff8aa232a8837c2b911d3d13631b1f8b50625'; adaptive = 'HEAD' }
           $limits = if ([int]$env:COMPARISON_ROUND % 2 -eq 0) { 'adaptive', 'fixed' } else { 'fixed', 'adaptive' }
           $coverage = if ($IsLinux) {
               '--coverage', '--coverage-output-format', 'cobertura', '--coverage-settings', (Join-Path $PWD 'test/coverage-linux-x64.config')
