@@ -127,13 +127,18 @@ will skip the consuming module on the current platform or environment.
 `PlanAsync()` and `--dry-run` can also evaluate planning-safe conditions registered with `WithRunIf`
 or `WithSkipIf`. Implement `IPlanningSafe` on conditions, condition attributes, and condition groups
 that are free of side effects, blocking work, and remote I/O. Unmarked typed conditions stay
-unresolved until execution. The same marker applies to dependency selectors derived from
-`DependsOnBaseAttribute` and to module registration handlers.
+unresolved until execution unless they belong to a condition group marked with `IPlanningSafe`.
+Planning can evaluate any member of a marked group, even if the member has no marker of its own.
+Every member must be free of side effects, blocking work, and remote I/O.
+
+The same marker applies to dependency selectors derived from `DependsOnBaseAttribute` and to
+module registration handlers.
 
 `PlanAsync()` and `--dry-run` can invoke fluent delegates passed to `WithSkipWhen` or
 `WithSkipWhenAll`, including asynchronous delegates, without an `IPlanningSafe` marker.
 Keep execution-only HTTP, Git, or other remote checks in an unmarked `IRunCondition` registered
-with `WithRunIf` or `WithSkipIf`. A dry-run does not prevent I/O performed by a delegate.
+with `WithRunIf` or `WithSkipIf`. Keep these conditions out of groups marked with `IPlanningSafe`.
+A dry-run does not prevent I/O performed by a delegate.
 
 Not every delegate runs on every plan. Module selection and earlier skip decisions can bypass it,
 and composed conditions short-circuit. If a delegate accesses an unavailable module result, that
