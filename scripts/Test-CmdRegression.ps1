@@ -80,13 +80,18 @@ try {
         $project -notin $calls[2].Arguments) {
         throw 'Every phase must target the Cmd regression test project.'
     }
+    $restoreArguments = $calls[0].Arguments
+    $verbosityIndex = [Array]::IndexOf($restoreArguments, '--verbosity')
+    if ($verbosityIndex -lt 0 -or $restoreArguments[$verbosityIndex + 1] -ne 'detailed') {
+        throw 'Cmd restore must request detailed progress logging.'
+    }
     if (($calls.Timeout -join ',') -ne '180,300,120') { throw 'Guard phase budgets changed.' }
     if (($calls.SingleNode -join ',') -ne 'False,True,False') { throw 'Single-node build flag changed.' }
     if ('--disable-parallel' -notin $calls[0].Arguments -or '--no-restore' -notin $calls[1].Arguments -or
         '--no-build' -notin $calls[2].Arguments -or '--report-trx' -notin $calls[2].Arguments) {
         throw 'Restore/build/test invocation flags changed.'
     }
-    $null = Invoke-Case -Name restore-failure -Expected 7 -Phases 1 -FailPhase restore -FailCode 7
+    $null = Invoke-Case -Name restore-timeout -Expected 124 -Phases 1 -FailPhase restore -FailCode 124
     $null = Invoke-Case -Name memory-limit -Expected 137 -Phases 2 -FailPhase build -FailCode 137
     $null = Invoke-Case -Name test-failure -Expected 42 -Phases 3 -FailPhase run -FailCode 42
     $null = Invoke-Case -Name probe-failure -Expected 23 -Phases 1 -ProbeCommand 'exit 23'
