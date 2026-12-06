@@ -26,6 +26,7 @@ internal sealed class ResourceUsageMonitor(
     private bool _monitoring;
     private long _previousTimestamp;
     private int _sampleCount;
+    private int _cpuSampleCount;
     private double _cpuSum;
     private double _peakCpu;
     private double _peakMemory;
@@ -57,7 +58,7 @@ internal sealed class ResourceUsageMonitor(
             return new ResourceUsage
             {
                 PeakCpu = _peakCpu,
-                AverageCpu = _cpuSum / _sampleCount,
+                AverageCpu = _cpuSampleCount == 0 ? 0 : _cpuSum / _cpuSampleCount,
                 PeakMemory = _peakMemory,
                 SampleCount = _sampleCount,
                 SaturatedDuration = GetSaturatedDuration(_periods),
@@ -104,46 +105,69 @@ internal sealed class ResourceUsageMonitor(
             return true;
         }
 
-        var totalDelta = reading.CpuTotal - last.CpuTotal;
-        var idleDelta = reading.CpuIdle - last.CpuIdle;
-        if (totalDelta <= 0 || idleDelta < 0 || reading.MemoryTotalBytes <= 0)
+        if (reading.MemoryTotalBytes <= 0)
         {
-            // Counters did not advance, or wrapped.
             return true;
         }
 
-        var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
         var memory = Math.Clamp(1 - ((double) reading.MemoryAvailableBytes / reading.MemoryTotalBytes), 0, 1);
         var now = timeProvider.GetUtcNow();
 
         lock (_lock)
         {
-            if (_monitoring)
+            var totalDelta = reading.CpuTotal - last.CpuTotal;
+            var idleDelta = reading.CpuIdle - last.CpuIdle;
+            if (totalDelta > 0 && idleDelta >= 0)
             {
-                ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
+                var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
+                if (_monitoring)
+                {
+                    ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
+                }
+
+                _cpuSampleCount++;
+                _cpuSum += cpu;
+                _peakCpu = Math.Max(_peakCpu, cpu);
+                var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
+                    ? "Linux task stalls or CPU throttling"
+                    : null;
+                Track(_cpu, cpu, _options.CpuThreshold, now, cpuSignal);
             }
 
             _sampleCount++;
-            _cpuSum += cpu;
-            _peakCpu = Math.Max(_peakCpu, cpu);
             _peakMemory = Math.Max(_peakMemory, memory);
             var pressure = reading.Pressure;
             var baseline = last.Pressure;
-            var sameSource = pressure is not null && baseline is not null && pressure.Source == baseline.Source;
-            var cpuStalled = sameSource
-                && SignificantStall(pressure!.ThrottledMicroseconds, baseline!.ThrottledMicroseconds, elapsed);
-            cpuStalled |= AncestorThrottled(pressure?.AncestorThrottling, baseline?.AncestorThrottling, elapsed);
-            cpuStalled |= pressure is not null && baseline is not null
-                && (pressure.CpuPressureSource ?? pressure.Source) == (baseline.CpuPressureSource ?? baseline.Source)
-                && SignificantStall(pressure.CpuStallMicroseconds, baseline.CpuStallMicroseconds, elapsed);
             var memoryStalled = pressure is not null && baseline is not null
                 && (pressure.MemoryPressureSource ?? pressure.Source) == (baseline.MemoryPressureSource ?? baseline.Source)
                 && SignificantStall(pressure.MemoryStallMicroseconds, baseline.MemoryStallMicroseconds, elapsed);
-            Track(_cpu, cpu, _options.CpuThreshold, now, cpuStalled);
-            Track(_memory, memory, _options.MemoryThreshold, now, memoryStalled);
+            var memorySignal = memoryStalled ? "Linux task stalls" : null;
+            if (reading.HasMemoryPressure)
+            {
+                memorySignal = "OS memory pressure";
+            }
+
+            Track(_memory, memory, _options.MemoryThreshold, now, memorySignal);
         }
 
         return true;
+    }
+
+    private static bool HasCpuStalls(
+        ResourcePressureCounters? current,
+        ResourcePressureCounters? previous,
+        TimeSpan elapsed)
+    {
+        if (current is null || previous is null)
+        {
+            return false;
+        }
+
+        return (current.Source == previous.Source
+                && SignificantStall(current.ThrottledMicroseconds, previous.ThrottledMicroseconds, elapsed))
+            || AncestorThrottled(current.AncestorThrottling, previous.AncestorThrottling, elapsed)
+            || ((current.CpuPressureSource ?? current.Source) == (previous.CpuPressureSource ?? previous.Source)
+                && SignificantStall(current.CpuStallMicroseconds, previous.CpuStallMicroseconds, elapsed));
     }
 
     private static bool AncestorThrottled(
@@ -170,9 +194,10 @@ internal sealed class ResourceUsageMonitor(
 
     private static int ToPercent(double fraction) => (int) Math.Round(fraction * 100);
 
-    private void Track(SaturationTracker tracker, double value, double threshold, DateTimeOffset now, bool stalled)
+    private void Track(SaturationTracker tracker, double value, double threshold, DateTimeOffset now, string? signal)
     {
-        if (value < threshold && !stalled)
+        var belowThreshold = value < threshold;
+        if (belowThreshold && signal is null)
         {
             Close(tracker, now);
             return;
@@ -182,11 +207,11 @@ internal sealed class ResourceUsageMonitor(
         {
             tracker.Start = now;
             tracker.Peak = 0;
-            tracker.HadStalls = false;
+            tracker.HadBelowThresholdSample = false;
             tracker.Modules.Clear();
         }
 
-        tracker.HadStalls |= stalled;
+        tracker.HadBelowThresholdSample |= belowThreshold;
         tracker.Consecutive++;
         tracker.Peak = Math.Max(tracker.Peak, value);
         foreach (var module in metricsCollector.GetRunningModules())
@@ -202,15 +227,27 @@ internal sealed class ResourceUsageMonitor(
         }
 
         tracker.IsOpen = true;
-        if (tracker.HadStalls)
+        var modules = tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.Modules);
+        if (signal is not null)
         {
             logger.LogWarning(
-                "Machine {Resource} saturation since {Start:HH:mm:ss}: Linux {Signal} detected (usage {Usage}%). Running modules: {Modules}",
+                "Machine {Resource} saturation since {Start:HH:mm:ss}: {Signal} detected (usage {Usage}%). Running modules: {Modules}",
                 tracker.DisplayName,
                 tracker.Start.ToLocalTime(),
-                tracker.Kind == ResourceKind.Cpu ? "task stalls or CPU throttling" : "task stalls",
+                signal,
                 ToPercent(value),
-                tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.Modules));
+                modules);
+            return;
+        }
+
+        if (tracker.HadBelowThresholdSample)
+        {
+            logger.LogWarning(
+                "Machine {Resource} saturation since {Start:HH:mm:ss} (usage now {Usage}%). Running modules: {Modules}",
+                tracker.DisplayName,
+                tracker.Start.ToLocalTime(),
+                ToPercent(value),
+                modules);
             return;
         }
 
@@ -220,7 +257,7 @@ internal sealed class ResourceUsageMonitor(
             ToPercent(threshold),
             tracker.Start.ToLocalTime(),
             ToPercent(value),
-            tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.Modules));
+            modules);
     }
 
     private void Close(SaturationTracker tracker, DateTimeOffset now)
@@ -314,7 +351,7 @@ internal sealed class ResourceUsageMonitor(
 
         public bool IsOpen { get; set; }
 
-        public bool HadStalls { get; set; }
+        public bool HadBelowThresholdSample { get; set; }
 
         public DateTimeOffset Start { get; set; }
 

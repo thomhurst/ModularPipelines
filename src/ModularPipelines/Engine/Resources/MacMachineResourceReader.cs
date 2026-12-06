@@ -53,7 +53,7 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
                         + vm[WireCountIndex] + vm[CompressorPageCountIndex];
         var available = Math.Clamp(_totalMemoryBytes - (usedPages * Environment.SystemPageSize), 0, _totalMemoryBytes);
 
-        reading = new MachineResourceReading(idle, total, _totalMemoryBytes, available);
+        reading = new MachineResourceReading(idle, total, _totalMemoryBytes, available, HasMemoryPressure: MacMemoryPressureReader.Read());
         return true;
     }
 

@@ -225,6 +225,77 @@ public class ResourceUsageMonitorTests
     }
 
     [Test]
+    public async Task Sample_SustainedMemoryPressureWarnsBelowThreshold()
+    {
+        var harness = new Harness();
+        harness.Sample(cpu: 0.1, memory: 0.819);
+        harness.Reader.HasMemoryPressure = true;
+        harness.Sample(cpu: 0.1, memory: 0.819);
+        harness.Sample(cpu: 0.1, memory: 0.819);
+        await Assert.That(harness.Log.ToString()).IsEmpty();
+
+        harness.Sample(cpu: 0.1, memory: 0.819);
+        await Assert.That(harness.Log.ToString()).Contains("OS memory pressure detected (usage 82%)");
+
+        harness.Reader.HasMemoryPressure = false;
+        harness.Sample(cpu: 0.1, memory: 0.819);
+
+        var result = harness.Monitor.GetResult()!;
+        await Assert.That(result.PeakMemory).IsEqualTo(0.819).Within(0.001);
+        var period = result.Periods.Single();
+        await Assert.That(period.Kind).IsEqualTo(ResourceKind.Memory);
+        await Assert.That(period.Start).IsEqualTo(Start.AddSeconds(2));
+        await Assert.That(period.End).IsEqualTo(Start.AddSeconds(5));
+    }
+
+    [Test]
+    public async Task Sample_MemoryPressureCountsWhenCpuCountersDoNotAdvance()
+    {
+        var harness = new Harness();
+        harness.Sample(cpu: 0.2);
+        harness.Reader.AdvanceCpuCounters = false;
+        harness.Reader.HasMemoryPressure = true;
+
+        harness.Sample(cpu: 0.99, memory: 0.819);
+        harness.Sample(cpu: 0.99, memory: 0.819);
+        await Assert.That(harness.Log.ToString()).IsEmpty();
+
+        harness.Sample(cpu: 0.99, memory: 0.819);
+        await Assert.That(harness.Log.ToString()).Contains("OS memory pressure detected (usage 82%)");
+
+        harness.Reader.HasMemoryPressure = false;
+        harness.Sample(cpu: 0.99);
+        harness.Reader.AdvanceCpuCounters = true;
+        harness.Sample(cpu: 0.6);
+
+        var result = harness.Monitor.GetResult()!;
+        await Assert.That(result.SampleCount).IsEqualTo(6);
+        await Assert.That(result.PeakCpu).IsEqualTo(0.6).Within(0.001);
+        await Assert.That(result.AverageCpu).IsEqualTo(0.4).Within(0.001);
+        await Assert.That(result.PeakMemory).IsEqualTo(0.819).Within(0.001);
+        var period = result.Periods.Single();
+        await Assert.That(period.Kind).IsEqualTo(ResourceKind.Memory);
+        await Assert.That(period.Start).IsEqualTo(Start.AddSeconds(2));
+        await Assert.That(period.End).IsEqualTo(Start.AddSeconds(5));
+    }
+
+    [Test]
+    public async Task Sample_WarningReportsCurrentUsageWhenMemoryPressureClears()
+    {
+        var harness = new Harness();
+        harness.Reader.HasMemoryPressure = true;
+        harness.Sample(cpu: 0.1, memory: 0.819);
+        harness.Reader.HasMemoryPressure = false;
+        harness.Sample(cpu: 0.1, memory: 0.95);
+        harness.Sample(cpu: 0.1, memory: 0.95);
+
+        await Assert.That(harness.Log.ToString())
+            .Contains("Machine memory saturation since")
+            .And.Contains("usage now 95%")
+            .And.DoesNotContain("OS memory pressure detected");
+    }
+
+    [Test]
     [Arguments(0)]
     [Arguments(1)]
     [Arguments(2)]
@@ -604,6 +675,8 @@ public class ResourceUsageMonitorTests
 
         public double Cpu { get; set; }
 
+        public bool AdvanceCpuCounters { get; set; } = true;
+
         public double Memory { get; set; } = 0.5;
 
         public bool Throw { get; set; }
@@ -611,6 +684,8 @@ public class ResourceUsageMonitorTests
         public bool Available { get; set; } = true;
 
         public ResourcePressureCounters? Pressure { get; set; }
+
+        public bool HasMemoryPressure { get; set; }
 
         public int ReadCount { get; private set; }
 
@@ -634,9 +709,13 @@ public class ResourceUsageMonitorTests
             }
 
             ReadCount++;
-            _total += 1000;
-            _idle += (long) Math.Round(1000 * (1 - Cpu));
-            reading = new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure);
+            if (AdvanceCpuCounters)
+            {
+                _total += 1000;
+                _idle += (long) Math.Round(1000 * (1 - Cpu));
+            }
+
+            reading = new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure, HasMemoryPressure);
             _nextRead?.TrySetResult();
             return true;
         }

@@ -105,6 +105,12 @@ counters. Historical totals alone do not trigger warnings. Missing counters are 
 See the kernel documentation for [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
 and [pressure stall information](https://docs.kernel.org/accounting/psi.html).
 
+## macOS memory pressure
+
+A kernel memory pressure warning or critical state counts as a saturated memory sample, even below
+`MemoryThreshold`. The monitor still requires `SustainedSamples` consecutive saturated samples.
+If the kernel pressure reading is unavailable, the monitor uses memory utilization alone.
+
 ## Limits
 
 - cgroup v1 limits are not read. CPU percentages always describe the host. Ancestor limits or throttling outside the visible cgroup mount cannot be observed. Ambiguous namespace-root bind mounts are used only when `cgroup.procs` confirms process membership; otherwise monitoring tries another mount or host data.
