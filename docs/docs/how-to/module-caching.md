@@ -51,7 +51,12 @@ The fingerprint contains:
 - normalized results from all direct, selector-based, and dynamic dependencies.
 
 A history hit has `ModuleStatus.RestoredFromHistory`; a fingerprint-cache hit has
-`ModuleStatus.RestoredFromCache`. Cache lookup or storage failures are logged and the module executes normally.
+`ModuleStatus.RestoredFromCache`.
+
+If a recoverable cache read error occurs, the pipeline logs it and runs the module normally.
+Cancellation requested through the module execution token during the read still propagates.
+If a recoverable cache write error occurs after execution, the pipeline logs it and keeps the
+completed module result without rerunning the module.
 
 Use `--no-cache` to bypass all module cache reads and writes for one command-line run. For programmatic control, set `PipelineOptions.DisableModuleCache` to `true`.
 
