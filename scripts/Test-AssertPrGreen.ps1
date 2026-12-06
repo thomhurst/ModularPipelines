@@ -62,7 +62,7 @@ exit $LASTEXITCODE
         }
         cancelledRun = @{ workflow_id = 7; conclusion = 'cancelled'; run_started_at = '2026-11-10T09:00:00Z' }
         recoveryRuns = @(@{
-            id = 20; workflow_id = 7; path = '.github/workflows/claude-code-review.yml'; name = 'Claude Code Review'
+            id = 20; workflow_id = 7; path = '.github/workflows/claude-code-review.yml'; name = 'Claude review #123'
             event = 'workflow_dispatch'; status = 'completed'; conclusion = 'success'
             display_title = 'Claude review #123'; head_branch = 'main'; head_repository = @{ full_name = 'owner/repo' }
             head_sha = 'b' * 40 # Recovery checks attach to main, not the PR head.

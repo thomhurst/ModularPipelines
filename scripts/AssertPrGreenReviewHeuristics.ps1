@@ -108,6 +108,7 @@ function Test-StaleBotReviewCanBeIgnored {
 
 # Dispatch and pull_request_target checks may belong to the base ref, not the PR.
 # Normalize only jobs returned by this repository's trusted review workflow.
+# GitHub can put the per-run title in name. Identify the workflow by its file path.
 function ConvertTo-WorkflowReviewChecks {
     [CmdletBinding()]
     param(
@@ -116,7 +117,7 @@ function ConvertTo-WorkflowReviewChecks {
     )
 
     if ($Run.path -ne '.github/workflows/claude-code-review.yml' -or
-        $Run.name -ne 'Claude Code Review' -or $Run.event -notin @('workflow_dispatch', 'pull_request_target') -or
+        $Run.event -notin @('workflow_dispatch', 'pull_request_target') -or
         $Run.status -ne 'completed' -or $Run.conclusion -ne 'success' -or
         [string]$Run.id -notmatch '^[1-9]\d*$') { return }
 
@@ -124,7 +125,7 @@ function ConvertTo-WorkflowReviewChecks {
         if ([string]$job.run_id -ne [string]$Run.id -or $job.name -ne 'claude-review') { continue }
         [pscustomobject]@{
             name = $job.name
-            workflowName = $Run.name
+            workflowName = 'Claude Code Review'
             workflowId = $Run.workflow_id
             status = $job.status
             conclusion = $job.conclusion

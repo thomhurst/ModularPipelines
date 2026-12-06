@@ -1309,7 +1309,7 @@ $workflowProvenanceCaseCount++
 $dispatchRun = @{
     id = 123
     path = '.github/workflows/claude-code-review.yml'
-    name = 'Claude Code Review'
+    name = 'Claude review #42'
     event = 'workflow_dispatch'
     status = 'completed'
     conclusion = 'success'
@@ -1343,7 +1343,7 @@ if (@(ConvertTo-WorkflowReviewChecks -Run ([pscustomobject]$targetRun) -Jobs @([
 }
 $dispatchCaseCount++
 foreach ($change in @(
-    @{ path = '.github/workflows/other.yml' }, @{ name = 'Other workflow' },
+    @{ path = '.github/workflows/other.yml' },
     @{ event = 'push' }, @{ status = 'in_progress' }, @{ conclusion = 'failure' }, @{ id = $null }
 )) {
     $run = $dispatchRun.Clone()
