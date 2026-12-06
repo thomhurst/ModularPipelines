@@ -29,6 +29,17 @@ public class HelmCliScraper(ICliCommandExecutor executor, IHelpTextCache helpCac
     protected override IReadOnlyList<CliOptionDefinition> ParseOptions(string helpText, string[] commandParts) =>
         ParseOptionsWithoutRootGlobals(helpText, commandParts);
 
+    protected override UsageSynopsisParseResult ParseUsageSynopsis(string[] commandPath, string helpText)
+    {
+        // Helm requires at least one chart reference, either a URL or a repository chart name.
+        if (commandPath is ["helm", "pull"])
+        {
+            helpText = helpText.Replace("helm pull [chart URL | repo/chartname] [...]", "helm pull CHART_REFERENCES...", StringComparison.Ordinal);
+        }
+
+        return base.ParseUsageSynopsis(commandPath, helpText);
+    }
+
     protected override string NormalizeOptionDescription(string description)
     {
         // These defaults contain platform-dependent user directories. Keep generated docs reproducible.
