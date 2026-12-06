@@ -37,7 +37,7 @@ public partial class PodmanCliScraper(ICliCommandExecutor executor, IHelpTextCac
 
     protected override bool TreatParseErrorsAsFatal => true;
 
-    // Buildah's pflag StringArray uses the value label "command" in help instead of its type.
+    // Podman's pflag StringArray uses the value label "command" in help instead of its type.
     protected override bool IsRepeatableOption(
         string[] commandParts,
         string switchName,

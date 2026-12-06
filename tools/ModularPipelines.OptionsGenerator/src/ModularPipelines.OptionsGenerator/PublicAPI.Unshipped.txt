@@ -274,6 +274,7 @@ override ModularPipelines.OptionsGenerator.Scrapers.Cli.FluxCliScraper.ApplyOpti
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.FluxCliScraper.NormalizeOptionDescription(string! description) -> string!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.PodmanCliScraper.ParseGlobalOptions(string! helpText) -> System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.PodmanCliScraper.TreatParseErrorsAsFatal.get -> bool
+override ModularPipelines.OptionsGenerator.Scrapers.Cli.PodmanCliScraper.IsRepeatableOption(string![]! commandParts, string! switchName, string! typeHint, string! description, string! helpText) -> bool
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.ArgoCdCliScraper.GlobalOptionsBeforeSubcommands.get -> bool
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.ArgoCdCliScraper.ParseGlobalOptions(string! helpText) -> System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.ArgoCdCliScraper.IsSecretOption(string! propertyName, bool isFlag, string! description) -> bool
@@ -293,6 +294,7 @@ override ModularPipelines.OptionsGenerator.Scrapers.Cli.SkopeoCliScraper.IsSecre
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.SkopeoCliScraper.ApplyOptionFixes(string![]! commandParts, System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>! options) -> System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.GlobalOptionsBeforeSubcommands.get -> bool
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.TreatParseErrorsAsFatal.get -> bool
+override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.IsRepeatableOption(string![]! commandParts, string! switchName, string! typeHint, string! description, string! helpText) -> bool
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.ParseGlobalOptions(string! helpText) -> System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.ApplyOptionFixes(string![]! commandParts, System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>! options) -> System.Collections.Generic.IReadOnlyList<ModularPipelines.OptionsGenerator.Models.CliOptionDefinition!>!
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.BuildahCliScraper.ParseCommandAsync(string![]! commandParts, string! helpText, ModularPipelines.OptionsGenerator.Scrapers.Cli.UsageSynopsisParseResult! synopsis, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<ModularPipelines.OptionsGenerator.Models.CliCommandDefinition?>!
