@@ -5,12 +5,12 @@
 #   1. runs  Assert-PrGreen.ps1 -ForAutoMerge -Json  (not a draft, no conflicts, no failed
 #      checks, a CLEAR Claude Code Review verdict for the current head, no actionable
 #      reviews or unresolved threads) and stops on any denial
-#   2. arms  gh pr merge --auto --squash --match-head-commit <validated head>
+#   2. verifies the default branch requires the GitHub Actions approval status
+#   3. dispatches approval for the validated head and arms native auto-merge
 #
 # Use it right after `gh pr ready`: readiness starts build/test CI, and GitHub merges once
-# branch protection's required checks pass. A later push to the PR disarms auto-merge
-# (disarm-auto-merge.yml), so each new head needs its own
-# review cycle and a new call to this script.
+# branch protection's required checks pass. A later head needs its own approval
+# status, review cycle, and call to this script.
 #
 # The caller must read and disposition every review body, inline finding, and issue
 # comment (including Codex's verdict) BEFORE running this; the gate cannot judge them all.
@@ -55,8 +55,29 @@ if ($ExpectedHeadSha -and $headSha -ne $ExpectedHeadSha) {
     Fail "the gate validated $headSha, not the expected head $ExpectedHeadSha"
 }
 
+$repoTarget = @(if ($Repo) { $Repo })
+$repository = gh repo view @repoTarget --json nameWithOwner,defaultBranchRef | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $repository.nameWithOwner -or -not $repository.defaultBranchRef.name) {
+    Fail 'could not identify the repository and default branch'
+}
+$repoName = $repository.nameWithOwner
+$defaultBranch = $repository.defaultBranchRef.name
+$base = gh pr view $Pr --repo $repoName --json baseRefName --jq .baseRefName
+if ($LASTEXITCODE -ne 0 -or $base -cne $defaultBranch) {
+    Fail 'the PR must target the default branch'
+}
+try {
+    & (Join-Path $PSScriptRoot 'Assert-HeadAutoMergeProtection.ps1') -Repo $repoName -Branch $defaultBranch
+}
+catch {
+    Fail $_.Exception.Message
+}
+
+gh workflow run authorize-auto-merge.yml --repo $repoName --ref $defaultBranch -f "pr_number=$Pr" -f "head_sha=$headSha"
+if ($LASTEXITCODE -ne 0) { Fail 'could not dispatch approval for the validated head' }
+
 # --match-head-commit makes GitHub refuse if a push moved the head after the gate ran.
-gh pr merge $Pr @repoArgs --auto --squash --match-head-commit $headSha
+gh pr merge $Pr --repo $repoName --auto --squash --match-head-commit $headSha
 if ($LASTEXITCODE -ne 0) { Fail "gh pr merge --auto failed (exit $LASTEXITCODE)" }
 
 Write-Host "Armed auto-merge for #${Pr} at $headSha."

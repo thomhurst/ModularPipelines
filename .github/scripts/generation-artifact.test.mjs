@@ -349,7 +349,8 @@ test('publisher only requests a merge for the eligible published commit', t => {
   const sha = 'a'.repeat(40);
   const branch = 'automated/update-cli-options-git';
   const eligible = { state: 'OPEN', isDraft: false, isCrossRepository: false, baseRefName: 'main', headRefName: branch, headRefOid: sha };
-  const mock = `gh() {
+  const mock = `pwsh() { printf 'publisher call: %s\\n' "$*"; }
+gh() {
     case "$1 $2" in
       'pr view') printf '%s\\n' "$TEST_PR" ;;
       'pr merge') printf 'merge call: %s\\n' "$*" ;;
@@ -360,12 +361,16 @@ test('publisher only requests a merge for the eligible published commit', t => {
     { baseRefName: 'release' }, { headRefName: 'other' }, { headRefOid: 'b'.repeat(40) }]) {
     const output = run(bash, ['-e', '-c', `${mock}\n${script}`], {
       env: { ...process.env, PR_NUMBER: '7', PUBLISHED_SHA: sha, GENERATED_OPTIONS_BRANCH: branch,
-        DEFAULT_BRANCH: 'main', TEST_PR: JSON.stringify({ ...eligible, ...overrides }) },
+        DEFAULT_BRANCH: 'main', GITHUB_REPOSITORY: 'owner/repo', TEST_PR: JSON.stringify({ ...eligible, ...overrides }) },
     });
     if (Object.keys(overrides).length === 0) {
-      assert.equal(output, `merge call: pr merge 7 --auto --squash --match-head-commit ${sha}`);
+      assert.deepEqual(output.split('\n'), [
+        'publisher call: -NoProfile -File scripts/Assert-HeadAutoMergeProtection.ps1 -Repo owner/repo -Branch main',
+        `publisher call: -NoProfile -File scripts/Publish-HeadAutoMergeApproval.ps1 -Repo owner/repo -DefaultBranch main -Pr 7 -HeadSha ${sha}`,
+        `merge call: pr merge 7 --auto --squash --match-head-commit ${sha}`,
+      ]);
     } else {
-      assert.doesNotMatch(output, /merge call:/, JSON.stringify(overrides));
+      assert.doesNotMatch(output, /publisher call:|merge call:/, JSON.stringify(overrides));
     }
   }
 });

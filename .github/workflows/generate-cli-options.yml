@@ -1093,6 +1093,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
+      statuses: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.tool-catalog.outputs.publication) }}
@@ -1215,7 +1217,7 @@ jobs:
             ## Verification
             - [x] Solution builds successfully in the read-only generation job
 
-            For PRs targeting the default branch, GitHub automatically squash-merges the generated update once required CI checks pass.
+            For PRs targeting the default branch, GitHub waits for required CI and approval of the published commit before squash-merging.
 
             ---
             🤖 Generated with ModularPipelines.OptionsGenerator
@@ -1235,6 +1237,7 @@ jobs:
           GH_TOKEN: ${{ secrets.CLI_SCRAPER_PAT_TOKEN }}
           PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
           PUBLISHED_SHA: ${{ steps.create-pr.outputs.pull-request-head-sha }}
+          STATUS_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           pr="$(gh pr view "$PR_NUMBER" --json state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid)"
@@ -1242,6 +1245,9 @@ jobs:
             .state == "OPEN" and .isDraft == false and .isCrossRepository == false
             and .baseRefName == $base and .headRefName == $branch and .headRefOid == $sha
           ' <<< "$pr" > /dev/null; then
+            pwsh -NoProfile -File scripts/Assert-HeadAutoMergeProtection.ps1 -Repo "$GITHUB_REPOSITORY" -Branch "$DEFAULT_BRANCH"
+            GH_TOKEN="$STATUS_TOKEN" pwsh -NoProfile -File scripts/Publish-HeadAutoMergeApproval.ps1 \
+              -Repo "$GITHUB_REPOSITORY" -DefaultBranch "$DEFAULT_BRANCH" -Pr "$PR_NUMBER" -HeadSha "$PUBLISHED_SHA"
             gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$PUBLISHED_SHA"
           else
             echo "::notice::Skipping auto-merge because PR #$PR_NUMBER is no longer eligible at $PUBLISHED_SHA."
