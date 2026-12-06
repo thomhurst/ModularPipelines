@@ -16,7 +16,8 @@ internal readonly record struct MachineResourceReading(
     long CpuTotal,
     long MemoryTotalBytes,
     long MemoryAvailableBytes,
-    ResourcePressureCounters? Pressure = null);
+    ResourcePressureCounters? Pressure = null,
+    bool HasMemoryPressure = false);
 
 /// <summary>
 /// Optional Linux cumulative counters. A changed source requires a new baseline.

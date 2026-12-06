@@ -11,6 +11,10 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
     private const int HostCpuLoadInfo = 3;
     private const int HostVmInfo64 = 4;
 
+    // Pressure levels exported by XNU (NOTE_MEMORYSTATUS_PRESSURE_* in sys/event_private.h).
+    private const uint MemoryPressureWarning = 2;
+    private const uint MemoryPressureCritical = 4;
+
     // host_cpu_load_info: user, system, idle, nice ticks.
     private const int CpuLoadInfoCount = 4;
 
@@ -53,8 +57,17 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
                         + vm[WireCountIndex] + vm[CompressorPageCountIndex];
         var available = Math.Clamp(_totalMemoryBytes - (usedPages * Environment.SystemPageSize), 0, _totalMemoryBytes);
 
-        reading = new MachineResourceReading(idle, total, _totalMemoryBytes, available);
+        reading = new MachineResourceReading(idle, total, _totalMemoryBytes, available, HasMemoryPressure: ReadMemoryPressure());
         return true;
+    }
+
+    private static unsafe bool ReadMemoryPressure()
+    {
+        uint level = 0;
+        var length = (nuint) sizeof(uint);
+        return GetSystemControlValue("kern.memorystatus_vm_pressure_level", &level, ref length, null, 0) == 0
+            && length == sizeof(uint)
+            && level is MemoryPressureWarning or MemoryPressureCritical;
     }
 
     private static unsafe long ReadTotalMemoryBytes()

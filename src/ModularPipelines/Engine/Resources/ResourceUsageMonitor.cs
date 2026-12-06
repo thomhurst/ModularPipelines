@@ -139,8 +139,14 @@ internal sealed class ResourceUsageMonitor(
             var memoryStalled = pressure is not null && baseline is not null
                 && (pressure.MemoryPressureSource ?? pressure.Source) == (baseline.MemoryPressureSource ?? baseline.Source)
                 && SignificantStall(pressure.MemoryStallMicroseconds, baseline.MemoryStallMicroseconds, elapsed);
-            Track(_cpu, cpu, _options.CpuThreshold, now, cpuStalled);
-            Track(_memory, memory, _options.MemoryThreshold, now, memoryStalled);
+            Track(_cpu, cpu, _options.CpuThreshold, now, cpuStalled ? "Linux task stalls or CPU throttling" : null);
+            var memorySignal = memoryStalled ? "Linux task stalls" : null;
+            if (reading.HasMemoryPressure)
+            {
+                memorySignal = "OS memory pressure";
+            }
+
+            Track(_memory, memory, _options.MemoryThreshold, now, memorySignal);
         }
 
         return true;
@@ -170,9 +176,9 @@ internal sealed class ResourceUsageMonitor(
 
     private static int ToPercent(double fraction) => (int) Math.Round(fraction * 100);
 
-    private void Track(SaturationTracker tracker, double value, double threshold, DateTimeOffset now, bool stalled)
+    private void Track(SaturationTracker tracker, double value, double threshold, DateTimeOffset now, string? signal)
     {
-        if (value < threshold && !stalled)
+        if (value < threshold && signal is null)
         {
             Close(tracker, now);
             return;
@@ -182,11 +188,11 @@ internal sealed class ResourceUsageMonitor(
         {
             tracker.Start = now;
             tracker.Peak = 0;
-            tracker.HadStalls = false;
+            tracker.Signal = null;
             tracker.Modules.Clear();
         }
 
-        tracker.HadStalls |= stalled;
+        tracker.Signal ??= signal;
         tracker.Consecutive++;
         tracker.Peak = Math.Max(tracker.Peak, value);
         foreach (var module in metricsCollector.GetRunningModules())
@@ -202,13 +208,13 @@ internal sealed class ResourceUsageMonitor(
         }
 
         tracker.IsOpen = true;
-        if (tracker.HadStalls)
+        if (tracker.Signal is { } saturationSignal)
         {
             logger.LogWarning(
-                "Machine {Resource} saturation since {Start:HH:mm:ss}: Linux {Signal} detected (usage {Usage}%). Running modules: {Modules}",
+                "Machine {Resource} saturation since {Start:HH:mm:ss}: {Signal} detected (usage {Usage}%). Running modules: {Modules}",
                 tracker.DisplayName,
                 tracker.Start.ToLocalTime(),
-                tracker.Kind == ResourceKind.Cpu ? "task stalls or CPU throttling" : "task stalls",
+                saturationSignal,
                 ToPercent(value),
                 tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.Modules));
             return;
@@ -314,7 +320,7 @@ internal sealed class ResourceUsageMonitor(
 
         public bool IsOpen { get; set; }
 
-        public bool HadStalls { get; set; }
+        public string? Signal { get; set; }
 
         public DateTimeOffset Start { get; set; }
 
