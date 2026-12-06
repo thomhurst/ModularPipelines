@@ -43,7 +43,7 @@ public class GitHubMarkdownSummaryGeneratorTests
 
         using (Assert.Multiple())
         {
-            await Assert.That(status).Contains("lightgreen");
+            await Assert.That(status).StartsWith("🟢 ");
             await Assert.That(status).Contains(nameof(ModuleStatus.RestoredFromCache));
         }
     }
