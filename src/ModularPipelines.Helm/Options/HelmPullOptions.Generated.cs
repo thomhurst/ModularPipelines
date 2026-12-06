@@ -22,6 +22,34 @@ namespace ModularPipelines.Helm.Options;
 public record HelmPullOptions : HelmOptions
 {
     /// <summary>
+    /// Retrieve a package from a package repository, and download it locally.
+    /// </summary>
+    /// <param name="ChartReferences">The CHART_REFERENCES operand.</param>
+    public HelmPullOptions(
+        IEnumerable<string> ChartReferences
+    )
+    {
+        {
+            global::System.ArgumentNullException.ThrowIfNull(ChartReferences);
+            var materialized = global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Cast<string>(ChartReferences));
+            if (!global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>(materialized), static value => value is not null))
+            {
+                throw new global::System.ArgumentException(
+                    "Required collection must contain at least one value.",
+                    nameof(ChartReferences));
+            }
+
+            ChartReferences = materialized;
+        }
+        this.ChartReferences = ChartReferences;
+    }
+
+    public void Deconstruct(out IEnumerable<string> ChartReferences)
+    {
+        ChartReferences = this.ChartReferences;
+    }
+
+    /// <summary>
     /// verify certificates of HTTPS-enabled servers using this CA bundle
     /// </summary>
     [CliOption("--ca-file", Format = OptionFormat.EqualsSeparated)]
@@ -125,10 +153,10 @@ public record HelmPullOptions : HelmOptions
     public string? Version { get; set; }
 
     /// <summary>
-    /// The chart URL operand.
+    /// The CHART_REFERENCES operand.
     /// </summary>
-    [CliArgument(0, Phase = CommandLinePhase.EarlyOperand)]
-    public IEnumerable<string>? ChartUrl { get; set; }
+    [CliArgument(0, Phase = CommandLinePhase.EarlyOperand, Required = true)]
+    public IEnumerable<string> ChartReferences { get; private init; }
 
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
