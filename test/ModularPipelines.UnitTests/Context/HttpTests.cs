@@ -103,6 +103,48 @@ public partial class HttpTests : TestBase
     }
 
     [Test]
+    public async Task StatusLogging_DisposesResponseWhenLoggingThrows()
+    {
+        var failure = new InvalidOperationException("Status logging failed.");
+        var logger = new Mock<IHttpLogger>();
+        logger.Setup(x => x.PrintStatusCode(HttpStatusCode.OK, It.IsAny<ILogger>())).Throws(failure);
+        var content = new TrackingStringContent("response");
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        using var invoker = new HttpMessageInvoker(new StatusCodeLoggingHttpHandler(Mock.Of<IModuleLoggerAccessor>(), logger.Object)
+        {
+            InnerHandler = new SequenceResponseHandler(response),
+        });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test");
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => invoker.SendAsync(request, CancellationToken.None));
+
+        await Assert.That(exception).IsSameReferenceAs(failure);
+        await Assert.That(content.IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task StatusLogging_TransfersResponseOwnershipToCaller()
+    {
+        var logger = new Mock<IHttpLogger>();
+        var content = new TrackingStringContent("response");
+        using var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        using var invoker = new HttpMessageInvoker(new StatusCodeLoggingHttpHandler(Mock.Of<IModuleLoggerAccessor>(), logger.Object)
+        {
+            InnerHandler = new SequenceResponseHandler(response),
+        });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test");
+
+        using (var result = await invoker.SendAsync(request, CancellationToken.None))
+        {
+            await Assert.That(result).IsSameReferenceAs(response);
+            await Assert.That(content.IsDisposed).IsFalse();
+            logger.Verify(x => x.PrintStatusCode(HttpStatusCode.OK, It.IsAny<ILogger>()), Times.Once);
+        }
+
+        await Assert.That(content.IsDisposed).IsTrue();
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task SendAsync_PreCanceledTokenDoesNotLogOrSendRequest(bool customClient)
