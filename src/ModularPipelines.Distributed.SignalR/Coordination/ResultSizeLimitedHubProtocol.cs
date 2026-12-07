@@ -57,15 +57,17 @@ internal sealed class ResultSizeLimitedHubProtocol(IHubProtocol inner, long maxM
         };
         var lease = (ModuleLease?) invocation.Arguments[1];
         // The hub needs only lease identity. Do not echo large dependency or artifact metadata.
-        var compactLease = lease is null ? null : lease with
-        {
-            Assignment = new ModuleAssignment
+        var compactLease = lease is null
+            ? null
+            : lease with
             {
-                ModuleId = lease.Assignment.ModuleId,
-                RequiredCapabilities = CapabilityRequirement.None,
-                PipelineSchemaVersion = string.Empty,
-            },
-        };
+                Assignment = new ModuleAssignment
+                {
+                    ModuleId = lease.Assignment.ModuleId,
+                    RequiredCapabilities = CapabilityRequirement.None,
+                    PipelineSchemaVersion = string.Empty,
+                },
+            };
         var replacement = new InvocationMessage(invocation.InvocationId, invocation.Target, [failure, compactLease])
         {
             Headers = invocation.Headers,

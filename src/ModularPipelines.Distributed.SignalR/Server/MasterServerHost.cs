@@ -216,8 +216,8 @@ internal sealed class MasterServerHost : IAsyncDisposable
     {
         // Negotiation sends the token as a bearer header; WebSockets and server-sent events send it
         // in the access_token query string because browsers cannot set headers for them.
-        var presented = request.Headers.Authorization.ToString() is { } header
-                        && header.StartsWith("Bearer ", StringComparison.Ordinal)
+        var header = request.Headers.Authorization.ToString();
+        var presented = header.StartsWith("Bearer ", StringComparison.Ordinal)
             ? header["Bearer ".Length..]
             : request.Query["access_token"].ToString();
         return !string.IsNullOrEmpty(presented)
