@@ -93,6 +93,8 @@ internal sealed partial class Command(
 
         TimeoutValidation.ThrowIfInvalid(options.GracefulShutdownTimeout,
             nameof(CommandExecutionOptions.GracefulShutdownTimeout), allowZero: true);
+        TimeoutValidation.ThrowIfInvalid(options.OutputDrainTimeout,
+            nameof(CommandExecutionOptions.OutputDrainTimeout), allowZero: true);
     }
 
     private async Task<CommandResult> ExecuteValidatedCommandAsync(

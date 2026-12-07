@@ -82,8 +82,9 @@ Both options are validated before launching a process, including on Windows.
 exits. By default, the framework waits up to two seconds for stdout and stderr to reach end of
 file (EOF). A descendant can keep either pipe open after the command exits. If the deadline
 expires, the framework stops reading and sets `CommandResult.OutputMayBeIncomplete`. The drain
-deadline itself leaves descendants running. Set `OutputDrainTimeout` to `Timeout.InfiniteTimeSpan` to
-wait for EOF without a drain deadline.
+deadline itself leaves descendants running. Finite values from zero through 4,294,967,294
+milliseconds are supported. Zero schedules cancellation of pending reads immediately. Set
+`OutputDrainTimeout` to `Timeout.InfiniteTimeSpan` to wait for EOF without a drain deadline.
 
 Check the flag before parsing, even when the command exits successfully. If you need complete
 stdout, also check for output omitted by the capture limit. This example checks both before

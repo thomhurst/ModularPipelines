@@ -134,6 +134,8 @@ public record CommandExecutionOptions
     /// Gets the time allowed for standard output and error to reach EOF after the direct child exits.
     /// Defaults to two seconds. When the deadline expires, remaining reads stop and the result's
     /// <see cref="CommandResult.OutputMayBeIncomplete"/> is set. The drain deadline itself does not terminate descendants.
+    /// Finite values must be non-negative and no greater than 4,294,967,294 milliseconds.
+    /// Zero schedules cancellation of pending reads immediately.
     /// Set to <see cref="Timeout.InfiniteTimeSpan"/> to wait for EOF without a drain deadline.
     /// </summary>
     /// <remarks>
