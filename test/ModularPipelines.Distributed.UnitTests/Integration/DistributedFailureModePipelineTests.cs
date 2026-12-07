@@ -198,6 +198,33 @@ public class DistributedFailureModePipelineTests
         await Assert.That(results.GetResult(typeof(IgnoredFailureDependent))?.Status).IsEqualTo(ModuleStatus.Succeeded);
     }
 
+    [Test]
+    [Arguments(true, ModuleStatus.DependencyFailed)]
+    [Arguments(false, ModuleStatus.Succeeded)]
+    [Timeout(30_000)]
+    public async Task Optional_Dependency_Blocks_Dependent_Only_When_Registered_And_Failed(
+        bool registerDependency, ModuleStatus expectedStatus, CancellationToken cancellationToken)
+    {
+        var builder = TestPipelineBuilder.Create();
+        builder.ConfigureOptions(options => options with { FailureMode = FailureMode.ContinueOnFailure });
+        builder.AddDistributedMode(options => options with
+        {
+            TotalInstances = 1,
+            Capabilities = [new Capability(WorkerCapability)],
+        });
+        builder.AddModule<OptionalFailureDependent>();
+        if (registerDependency)
+        {
+            builder.AddModule<RemoteFailingModule>();
+        }
+
+        await using var pipeline = await builder.BuildAsync();
+        await pipeline.RunAsync(cancellationToken);
+
+        var results = pipeline.Services.GetRequiredService<IModuleResultRegistry>();
+        await Assert.That(results.GetResult(typeof(OptionalFailureDependent))?.Status).IsEqualTo(expectedStatus);
+    }
+
     private sealed class CompletionTrackingCoordinator : InMemoryDistributedCoordinator, IDistributedMasterCoordinator
     {
         public TaskCompletionSource Completed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -227,6 +254,12 @@ public class DistributedFailureModePipelineTests
     {
         protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
             throw new InvalidDataException(FailureMessage);
+    }
+
+    [DependsOn<RemoteFailingModule>(Optional = true)]
+    private sealed class OptionalFailureDependent : SimpleTestModule<bool>
+    {
+        protected override bool Result => true;
     }
 
     private sealed class WorkerExecution

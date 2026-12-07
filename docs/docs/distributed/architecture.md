@@ -84,7 +84,8 @@ In `FailFast` mode, a module failure causes the master to broadcast `Distributed
 It withdraws queued non-AlwaysRun assignments with `WithdrawAssignmentAsync` and records them as canceled.
 AlwaysRun modules keep running on the workers that hold them, and late AlwaysRun modules are still
 dispatched. In `ContinueOnFailure` mode, the master records the failure and continues scheduling independent work.
-A module whose required dependency fails does not run unless configured to always run. When the host stops,
+A module whose registered dependency fails does not run unless configured to always run. An optional
+dependency can be absent, but its failure blocks dependents when it is registered. When the host stops,
 the master broadcasts `Stopped` in either mode. It always signals completion last.
 
 ### Module Execution (Worker Side)

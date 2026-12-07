@@ -324,7 +324,7 @@ internal class DistributedModuleExecutor(
     {
         plan.PipelineCts.Token.ThrowIfCancellationRequested();
 
-        if (GetRequiredDependencyFailure(moduleState, plan.Scheduler) is { } dependencyFailure)
+        if (GetDependencyFailure(moduleState, plan.Scheduler) is { } dependencyFailure)
         {
             var moduleType = moduleState.ModuleType;
             var result = RegisterFailureResult(
@@ -353,17 +353,16 @@ internal class DistributedModuleExecutor(
         }
     }
 
-    private DependencyFailedException? GetRequiredDependencyFailure(ModuleState moduleState, IModuleScheduler scheduler)
+    private DependencyFailedException? GetDependencyFailure(ModuleState moduleState, IModuleScheduler scheduler)
     {
         if (moduleState.Module.Configuration.AlwaysRun)
         {
             return null;
         }
 
-        foreach (var (dependencyType, optional) in moduleState.Dependencies)
+        foreach (var (dependencyType, _) in moduleState.Dependencies)
         {
-            if (!optional
-                && _resultRegistry.GetResult(dependencyType) is { ExceptionOrDefault: { } exception } result
+            if (_resultRegistry.GetResult(dependencyType) is { ExceptionOrDefault: { } exception } result
                 && PipelineSummary.IsFailure(result)
                 && scheduler.GetModuleState(dependencyType) is { } dependencyState)
             {
