@@ -205,9 +205,10 @@ Extension points use `Task` rather than `ValueTask`.
 
 During ordinary completion, `IPipelineEventHandler.OnPipelineEndAsync` has no shutdown deadline.
 On host shutdown (for example, Ctrl+C or SIGTERM), the pipeline gives all pipeline-end handlers
-a shared five-second window for asynchronous cleanup. The window starts when the pipeline
-observes shutdown, including if a handler is already running. When the deadline expires, the
-pipeline cancels the token and stops waiting for cleanup, even if a handler ignores cancellation.
+a shared five-second window for asynchronous cleanup by default. If shutdown was already
+requested, the window starts when pipeline-end cleanup begins. If shutdown is requested during
+cleanup, the window starts when the pipeline observes the request. When the deadline expires,
+the pipeline cancels the token and stops waiting for cleanup, even if a handler ignores cancellation.
 Explicit pipeline cancellation cancels the token immediately and stops the asynchronous wait.
 Synchronous work before a handler returns its task is outside this deadline.
 
