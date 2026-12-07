@@ -235,11 +235,15 @@ Pipeline handlers also inherit `IEventHandler` and run in ascending `Order`.
 
 Handlers, requirements, validators, and providers follow the same conventions:
 
-- **Ordering.** Extension points that run in sequence expose an `Order` property, ascending (lower
-  values run first), defaulting to `0`. This applies to event handlers, requirements
-  (`IPipelineRequirement.Order`), and validators (`IPipelineValidator.Order`). Plugins apply in the
-  order they are added. Module scheduling priority (`ModulePriority`, `[Priority]`) is a different
-  concept: it decides which ready module starts first, and higher priorities start first.
+- **Ordering.** Event handlers and validators run in ascending `Order` (default `0`).
+  Set this through `IEventHandler.Order` or `IPipelineValidator.Order`, respectively.
+  Requirements run in ascending `Order` (default `0`). Requirements with the same
+  `Order` can run concurrently. Each higher-order group starts after the lower-order
+  group finishes. If one requirement needs another to finish first, give the prerequisite
+  a lower `Order` value.
+  Plugins apply in the order they are added. Module scheduling priority
+  (`ModulePriority`, `[Priority]`) is a different concept: it decides which ready module
+  starts first, and higher priorities start first.
 - **Async shape.** Asynchronous members return `Task` or `Task<T>` (not `ValueTask`) and take a
   `CancellationToken` as their last parameter.
 - **Evolution.** Interfaces that are likely to grow give new members default implementations when
