@@ -113,8 +113,10 @@ After a `PipelineFailed` broadcast, a worker cancels the non-AlwaysRun modules i
 and keeps claiming, because coordinators then return only AlwaysRun leases. After `Stopped`, it
 cancels everything.
 
-`ExecutionHint` throttles and `[ParallelLimiter]` semaphores remain process-local. They
-bound concurrency within each node, but do not coordinate a shared limit across nodes.
+`ExecutionHint` throttles, typed limiters (`[ParallelLimiter]` or `WithParallelLimiter<TParallelLimit>()`),
+and named limits (`WithParallelLimit(string)`) apply within each worker process. Each worker
+process has its own slots, so the same limit can be used concurrently by multiple workers.
+See [Scope in distributed mode](../how-to/parallelization.md#scope-in-distributed-mode).
 
 ### Timeouts
 
