@@ -104,9 +104,13 @@ delays.
 
 When a timeout occurs:
 
-- The `CancellationToken` passed to `ExecuteAsync` will be canceled
-- The module will fail with a `ModuleTimeoutException`
-- If retry policies are configured and the attempt stops within the cancellation grace period,
-  the module may be retried. An attempt that remains active after the grace period is never retried,
-  preventing concurrent executions of the same module instance.
-- If `WithIgnoreFailures()` is configured, the pipeline will continue despite the timeout
+- The engine cancels the `CancellationToken` passed to `ExecuteAsync` and waits up to one second
+  for the attempt to stop.
+- The engine treats the attempt as a failure with a `ModuleTimeoutException`. If the attempt stops
+  within that second, the retry policy can retry it. If the attempt is still running after one
+  second, the engine skips retries to avoid concurrent executions of the same module instance.
+- If `WithIgnoreFailures()` is configured, the pipeline will continue despite the timeout.
+
+`PipelineOptions.ModuleCancellationGracePeriod` controls how long the engine waits for a running
+module to finish cleanup after pipeline cancellation. It defaults to 30 seconds. The one-second
+wait after a module timeout is fixed.
