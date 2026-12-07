@@ -133,13 +133,15 @@ internal class PipelineOutputCoordinator : IPipelineOutputCoordinator
 
     private static void ValidateLiveFlushInterval(TimeSpan liveFlushInterval)
     {
-        if (liveFlushInterval < TimeSpan.Zero
-            || liveFlushInterval > PipelineConsoleOptions.MaximumModuleOutputFlushInterval)
+        if (liveFlushInterval != TimeSpan.Zero
+            && (liveFlushInterval < PipelineConsoleOptions.MinimumModuleOutputFlushInterval
+                || liveFlushInterval > PipelineConsoleOptions.MaximumModuleOutputFlushInterval))
         {
             throw new ArgumentOutOfRangeException(
                 nameof(liveFlushInterval),
                 liveFlushInterval,
-                $"The interval must be between {TimeSpan.Zero} and " +
+                $"Console.ModuleOutputFlushInterval must be zero or between " +
+                $"{PipelineConsoleOptions.MinimumModuleOutputFlushInterval} and " +
                 $"{PipelineConsoleOptions.MaximumModuleOutputFlushInterval}.");
         }
     }

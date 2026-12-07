@@ -113,6 +113,14 @@ internal class OptionsValidator : IOptionsValidator
                 ValidationErrorCategory.Options,
                 $"Console.ModuleOutputFlushInterval cannot be negative. Current value: {options.ModuleOutputFlushInterval}"));
         }
+        else if (options.ModuleOutputFlushInterval != TimeSpan.Zero
+            && options.ModuleOutputFlushInterval < PipelineConsoleOptions.MinimumModuleOutputFlushInterval)
+        {
+            result.AddError(new ValidationError(
+                ValidationErrorCategory.Options,
+                $"Console.ModuleOutputFlushInterval must be at least {PipelineConsoleOptions.MinimumModuleOutputFlushInterval} when enabled. " +
+                $"Current value: {options.ModuleOutputFlushInterval}"));
+        }
         else if (options.ModuleOutputFlushInterval > PipelineConsoleOptions.MaximumModuleOutputFlushInterval)
         {
             result.AddError(new ValidationError(

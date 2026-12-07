@@ -700,6 +700,36 @@ public class ValidationTests
     }
 
     [Test]
+    public async Task ValidateAsync_WithSubMillisecondModuleOutputFlushInterval_ReturnsError()
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureConsole(console => console with { ModuleOutputFlushInterval = TimeSpan.FromTicks(5_000) });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.HasErrors).IsTrue();
+        await Assert.That(result.Errors.Any(e =>
+            e.Category == ValidationErrorCategory.Options &&
+            e.Message.Contains("Console.ModuleOutputFlushInterval"))).IsTrue();
+    }
+
+    [Test]
+    [Arguments(0L)]
+    [Arguments(1L)]
+    [Arguments((long) uint.MaxValue - 1)]
+    public async Task ValidateAsync_WithSupportedModuleOutputFlushInterval_ReturnsNoErrors(long milliseconds)
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureConsole(console => console with { ModuleOutputFlushInterval = TimeSpan.FromMilliseconds(milliseconds) });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.HasErrors).IsFalse();
+    }
+
+    [Test]
     public async Task ValidateAsync_WithTooLargeModuleOutputFlushInterval_ReturnsError()
     {
         var builder = Pipeline.CreateBuilder();

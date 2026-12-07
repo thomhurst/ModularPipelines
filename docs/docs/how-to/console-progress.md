@@ -22,8 +22,8 @@ Buffered output from modules that are still running is flushed once per minute b
 This preserves recent diagnostic output if the process is killed before normal pipeline
 teardown. Incremental sections use an ellipsis (`…`) because the module has not completed.
 
-Configure the interval globally. Setting it to zero disables time-based flushing, but the
-entry threshold still protects against unbounded buffering:
+Configure a global interval from 1 to 4,294,967,294 milliseconds, inclusive. Setting it to
+zero disables time-based flushing. The entry threshold still protects against unbounded buffering:
 
 ```csharp
 builder.ConfigureConsole(console => console with
