@@ -118,7 +118,8 @@ public sealed record DistributedOptions
     /// it allows every configured attempt at that timeout plus this period. When the effective
     /// per-attempt timeout is infinite or no module or pipeline timeout is configured, this period
     /// is the entire deadline, so disabling the module timeout alone still leaves a finite backstop.
-    /// Zero and other negative durations except <see cref="Timeout.InfiniteTimeSpan"/> are invalid.
+    /// Finite durations must be positive and the combined deadline must not exceed 4,294,967,294 milliseconds.
+    /// <see cref="Timeout.InfiniteTimeSpan"/> disables this backstop.
     /// </summary>
     /// <remarks>
     /// The worker enforces the per-attempt timeout independently. To remove both execution limits,
@@ -139,6 +140,7 @@ public sealed record DistributedOptions
     /// Gets how long run cleanup waits for workers to publish their final status, and how long each
     /// <see cref="IDistributedRunCleanup"/> backend may take to delete a run's data, before the pipeline stops
     /// waiting. Cleanup is skipped when a worker does not finish in time. Defaults to 2 minutes.
+    /// Must be positive and no greater than 4,294,967,294 milliseconds.
     /// </summary>
     public TimeSpan RunCleanupTimeout { get; init; } = TimeSpan.FromMinutes(2);
 

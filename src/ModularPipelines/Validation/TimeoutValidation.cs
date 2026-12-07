@@ -2,7 +2,7 @@ namespace ModularPipelines.Validation;
 
 internal static class TimeoutValidation
 {
-    private static readonly TimeSpan MaximumTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+    public static readonly TimeSpan MaximumTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
 
     public static bool IsValid(TimeSpan timeout, bool allowZero = false) =>
         timeout == Timeout.InfiniteTimeSpan
