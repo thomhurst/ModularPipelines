@@ -79,6 +79,7 @@ public class DistributedAssignmentDependencyWaitTests
             clock.GetUtcNow(),
             DependencyResultApplicator.BuildModuleLookup(modules),
             new DependencyResultCache(coordinator.Object, cancellationToken, clock),
+            localFailureCancellation: null,
             execution.Token,
             leaseLost.Token);
 

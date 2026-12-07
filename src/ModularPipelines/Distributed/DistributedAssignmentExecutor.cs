@@ -44,9 +44,9 @@ internal sealed class DistributedAssignmentExecutor(
         DateTimeOffset claimedAt,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        LocalFailureCancellation? localFailureCancellation,
         CancellationToken cancellationToken,
-        CancellationToken leaseLostToken = default,
-        LocalFailureCancellation? localFailureCancellation = null)
+        CancellationToken leaseLostToken = default)
     {
         var assignment = lease.Assignment;
         var executionTimer = new DistributedModuleExecutionTimer(claimedAt);
@@ -97,6 +97,13 @@ internal sealed class DistributedAssignmentExecutor(
                 // Dependencies and summaries read the coordinator's final result and artifacts.
                 if (execution.FailureObserved)
                 {
+                    executionTimer.FinishExecution();
+                    serialized = serialized with
+                    {
+                        CommandCount = serializer.GetCommandCount(module.GetType()),
+                        CompletedAt = DateTimeOffset.UtcNow,
+                        ExecutionTelemetry = executionTimer.CreateTelemetry(),
+                    };
                     await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
                 }
                 else
@@ -118,6 +125,11 @@ internal sealed class DistributedAssignmentExecutor(
 
             if (!leaseLostToken.IsCancellationRequested)
             {
+                if (execution.FailureObserved && serialized is null)
+                {
+                    executionTimer.FinishExecution();
+                }
+
                 await PublishFailureAsync(lease, resolved.Value.ResultType, module, exception, executionTimer, serialized)
                     .ConfigureAwait(false);
             }

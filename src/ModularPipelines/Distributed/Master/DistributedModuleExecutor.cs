@@ -448,6 +448,8 @@ internal class DistributedModuleExecutor(
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(250), cleanupCts.Token).ConfigureAwait(false);
             }
+
+            await _resultCollector.RefreshFailureReportsAsync(cleanupCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cleanupCts.IsCancellationRequested)
         {
@@ -863,10 +865,10 @@ internal class DistributedModuleExecutor(
                     claimedAt,
                     moduleLookup,
                     dependencyResultCache,
+                    localFailureCancellation,
                     executionCts.Token,
                     leaseToken,
-                    inFlightLeases.GetLossToken(lease),
-                    localFailureCancellation).ConfigureAwait(false);
+                    inFlightLeases.GetLossToken(lease)).ConfigureAwait(false);
             },
             maxConcurrency,
             exception => _logger.LogError(exception, "Coordinator worker loop encountered an error"),
@@ -919,10 +921,10 @@ internal class DistributedModuleExecutor(
         DateTimeOffset claimedAt,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        LocalFailureCancellation localFailureCancellation,
         CancellationToken pipelineCancellationToken,
         CancellationToken workerCancellationToken,
-        CancellationToken leaseLostToken,
-        LocalFailureCancellation localFailureCancellation)
+        CancellationToken leaseLostToken)
     {
         var assignment = lease.Assignment;
         var executionCancellationToken = assignment.AlwaysRun
@@ -950,9 +952,9 @@ internal class DistributedModuleExecutor(
                     claimedAt,
                     moduleLookup,
                     dependencyResultCache,
+                    localFailureCancellation,
                     executionCancellationToken,
-                    leaseLostToken,
-                    localFailureCancellation)
+                    leaseLostToken)
                 .ConfigureAwait(false);
             return;
         }
@@ -968,9 +970,9 @@ internal class DistributedModuleExecutor(
                     claimedAt,
                     moduleLookup,
                     dependencyResultCache,
+                    localFailureCancellation,
                     executionCancellationToken,
-                    leaseLostToken,
-                    localFailureCancellation)
+                    leaseLostToken)
                 .ConfigureAwait(false);
         }
         finally

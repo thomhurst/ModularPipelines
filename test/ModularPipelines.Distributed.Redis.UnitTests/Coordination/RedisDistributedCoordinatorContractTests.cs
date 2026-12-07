@@ -131,10 +131,17 @@ public class RedisDistributedCoordinatorContractTests
             await coordinator.PublishResultAsync(failure with { Payload = "canceled" }, lease: null, token);
             await Assert.That((await coordinator.GetActiveLeasesAsync(token)).Single().FailureCleanupPending).IsTrue();
 
-            await coordinator.PublishResultAsync(failure, lease, token);
+            var provisional = await coordinator.WaitForResultAsync(assignment.ModuleId, token);
+            await Assert.That(provisional.FailureCleanupPending).IsTrue();
+            await Assert.That(provisional.CommandCount).IsEqualTo(0);
+
+            await coordinator.PublishResultAsync(failure with { CommandCount = 1 }, lease, token);
+            await coordinator.PublishResultAsync(failure with { CommandCount = 2 }, lease, token);
             await Assert.That(await coordinator.GetActiveLeasesAsync(token)).IsEmpty();
-            await Assert.That((await coordinator.WaitForResultAsync(assignment.ModuleId, token)).Payload)
-                .IsEqualTo(failure.Payload);
+            var finalResult = await coordinator.WaitForResultAsync(assignment.ModuleId, token);
+            await Assert.That(finalResult.FailureCleanupPending).IsFalse();
+            await Assert.That(finalResult.Payload).IsEqualTo(failure.Payload);
+            await Assert.That(finalResult.CommandCount).IsEqualTo(1);
         });
 
     [Test]

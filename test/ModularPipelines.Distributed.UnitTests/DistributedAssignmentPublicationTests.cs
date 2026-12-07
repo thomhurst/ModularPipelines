@@ -100,8 +100,8 @@ public class DistributedAssignmentPublicationTests
         var failureCancellation = new LocalFailureCancellation(ordinaryWork, cancellationToken);
         var lookup = DependencyResultApplicator.BuildModuleLookup([module, sibling]);
         var results = new DependencyResultCache(workerCoordinator, cancellationToken);
-        var execution = executor.ExecuteAsync(lease, DateTimeOffset.UtcNow, lookup, results, ordinaryWork.Token,
-            localFailureCancellation: failureCancellation);
+        var execution = executor.ExecuteAsync(lease, DateTimeOffset.UtcNow, lookup, results,
+            failureCancellation, ordinaryWork.Token);
 
         Task siblingExecution = Task.CompletedTask;
         try
@@ -112,8 +112,8 @@ public class DistributedAssignmentPublicationTests
 
             if (failFast)
             {
-                siblingExecution = executor.ExecuteAsync(siblingLease, DateTimeOffset.UtcNow, lookup, results, ordinaryWork.Token,
-                    localFailureCancellation: failureCancellation);
+                siblingExecution = executor.ExecuteAsync(siblingLease, DateTimeOffset.UtcNow, lookup, results,
+                    failureCancellation, ordinaryWork.Token);
                 await Assert.That(siblingExecution.IsCompleted).IsFalse();
             }
         }
@@ -219,7 +219,7 @@ public class DistributedAssignmentPublicationTests
 
             await executor.ExecuteAsync(lease, DateTimeOffset.UtcNow,
                 DependencyResultApplicator.BuildModuleLookup([module]),
-                new DependencyResultCache(coordinator.Object, cancellationToken), execution.Token, leaseLost.Token);
+                new DependencyResultCache(coordinator.Object, cancellationToken), localFailureCancellation: null, execution.Token, leaseLost.Token);
 
             await Assert.That(publications.Count).IsEqualTo(loseLease ? 1 : 2);
             var first = publications[0];

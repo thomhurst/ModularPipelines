@@ -83,7 +83,7 @@ public class RejectedAttemptTests
             var lookup = DependencyResultApplicator.BuildModuleLookup([module]);
             var cache = new DependencyResultCache(coordinator, cancellationToken);
 
-            await executor.ExecuteAsync(lease!, clock.GetUtcNow(), lookup, cache, cancellationToken);
+            await executor.ExecuteAsync(lease!, clock.GetUtcNow(), lookup, cache, localFailureCancellation: null, cancellationToken);
 
             await Assert.That((await store.ListArtifactsAsync(assignment.ModuleId, cancellationToken)).Count).IsEqualTo(1);
             await Assert.That(artifacts.TryGet(assignment.ModuleId, out _)).IsFalse();

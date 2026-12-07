@@ -110,7 +110,7 @@ public class DistributedFailureModePipelineTests
         FailureMode mode, bool alwaysRunThrows, CancellationToken cancellationToken)
     {
         var coordinator = new CompletionTrackingCoordinator();
-        var cleanup = new BlockingFailureHandler();
+        var cleanup = new FailureCleanup();
         var alwaysRunFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var alwaysRunFailure = new InvalidOperationException("AlwaysRun finalization failed");
         var runId = Guid.NewGuid().ToString("N");
@@ -130,7 +130,8 @@ public class DistributedFailureModePipelineTests
                 ModuleResultTimeout = TimeSpan.FromSeconds(10),
                 Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
             });
-            builder.Services.AddSingleton<IModuleEventHandler>(cleanup);
+            builder.Services.AddSingleton(cleanup);
+            builder.Services.AddSingleton<IModuleEventHandler, BlockingFailureHandler>();
             if (index == 0 && alwaysRunThrows)
             {
                 var alwaysRun = new Mock<IAlwaysRunHandler>();
@@ -202,6 +203,15 @@ public class DistributedFailureModePipelineTests
         }
 
         await Assert.That(prematurelyCompleted).IsFalse();
+        var failedModuleId = ModuleId.FromType(typeof(RemoteFailingModule));
+        var finalResult = await coordinator.WaitForResultAsync(failedModuleId, cancellationToken);
+        await Assert.That(finalResult.CommandCount).IsEqualTo(2);
+        var masterCommands = master.Services.GetRequiredService<ICommandExecutionCounter>();
+        await Assert.That(masterCommands.GetCount(typeof(RemoteFailingModule))).IsEqualTo(2);
+        var report = master.Services.GetRequiredService<DistributedTelemetryTracker>()
+            .CreateReport(DateTimeOffset.MinValue, DateTimeOffset.UtcNow, 2);
+        await Assert.That(report!.Modules.Single(module => module.ModuleId == failedModuleId).ExecutionFinishedAt)
+            .IsGreaterThanOrEqualTo(cleanup.FinishedAt);
         if (alwaysRunThrows)
         {
             await Assert.That(masterRun.Exception?.InnerException).IsSameReferenceAs(alwaysRunFailure);
@@ -268,24 +278,35 @@ public class DistributedFailureModePipelineTests
         }
     }
 
-    private sealed class BlockingFailureHandler : IModuleEventHandler
+    private sealed class FailureCleanup
     {
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        public DateTimeOffset FinishedAt { get; set; }
+    }
+
+    private sealed class BlockingFailureHandler(
+        FailureCleanup cleanup, ICommandExecutionCounter commands) : IModuleEventHandler
+    {
         public async Task OnModuleFailureAsync(IModuleHookContext context, Exception exception, CancellationToken cancellationToken)
         {
-            Started.TrySetResult();
-            await Release.Task.WaitAsync(cancellationToken);
+            cleanup.Started.TrySetResult();
+            await cleanup.Release.Task.WaitAsync(cancellationToken);
+            commands.Record(typeof(RemoteFailingModule));
+            cleanup.FinishedAt = DateTimeOffset.UtcNow;
         }
     }
 
     [RequiresCapability(WorkerCapability)]
-    private sealed class RemoteFailingModule : Module<bool>
+    private sealed class RemoteFailingModule(ICommandExecutionCounter commands) : Module<bool>
     {
-        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
+        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
+        {
+            commands.Record(typeof(RemoteFailingModule));
             throw new InvalidDataException(FailureMessage);
+        }
     }
 
     [DependsOn<RemoteFailingModule>(Optional = true)]

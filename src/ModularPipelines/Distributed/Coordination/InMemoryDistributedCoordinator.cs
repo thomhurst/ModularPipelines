@@ -118,8 +118,9 @@ internal class InMemoryDistributedCoordinator(
 
         lock (_lock)
         {
+            _leases.TryGetValue(result.ModuleId, out var current);
             if (lease is not null
-                && (!_leases.TryGetValue(result.ModuleId, out var current)
+                && (current is null
                     || current.Lease.LeaseId != lease.LeaseId
                     || current.Lease.WorkerId != lease.WorkerId
                     || lease.Assignment.ModuleId != result.ModuleId
@@ -139,15 +140,23 @@ internal class InMemoryDistributedCoordinator(
                 var entry = _leases[result.ModuleId];
                 _leases[result.ModuleId] = entry with { Lease = entry.Lease with { FailureCleanupPending = true } };
             }
-            else if (lease is not null
-                || !_leases.TryGetValue(result.ModuleId, out var active)
-                || !active.Lease.FailureCleanupPending)
+            else if (lease is not null || current?.Lease.FailureCleanupPending != true)
             {
                 RemoveLeaseLocked(result.ModuleId);
             }
 
-            // Ownership validation and result acceptance must be atomic with reassignment.
-            GetResultSource(result.ModuleId).TrySetResult(result);
+            // Replace the provisional result only when its lease owner completes cleanup.
+            // Waiters already holding the provisional result can read the final snapshot again.
+            if (!retainLease && lease is not null && current?.Lease.FailureCleanupPending == true)
+            {
+                var finalResult = new TaskCompletionSource<SerializedModuleResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+                finalResult.SetResult(result);
+                _results[result.ModuleId] = finalResult;
+            }
+            else
+            {
+                GetResultSource(result.ModuleId).TrySetResult(retainLease ? result with { FailureCleanupPending = true } : result);
+            }
             RemoveQueuedLocked(result.ModuleId);
             _expiredLeaseWorkers.Remove(result.ModuleId);
             SignalStateChangedLocked();

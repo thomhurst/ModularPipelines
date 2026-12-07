@@ -416,7 +416,13 @@ internal static class RedisCoordinationScripts
         if retain_lease and (not lease or redis.call('EXISTS', KEYS[9], KEYS[10]) > 0) then
             return 0
         end
-        local stored = redis.call('HSETNX', KEYS[5], ARGV[2], ARGV[3])
+        local stored
+        if not retain_lease and ARGV[4] ~= '' and lease['FailureCleanupPending'] then
+            redis.call('HSET', KEYS[5], ARGV[2], ARGV[3])
+            stored = 1
+        else
+            stored = redis.call('HSETNX', KEYS[5], ARGV[2], ARGV[3])
+        end
         if retain_lease then
             if stored == 1 then
                 lease['FailureCleanupPending'] = true

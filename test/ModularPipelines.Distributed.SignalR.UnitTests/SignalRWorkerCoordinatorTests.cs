@@ -143,8 +143,11 @@ public class SignalRWorkerCoordinatorTests
         await Assert.That((await test.Master.GetActiveLeasesAsync(cancellationToken)).Single().FailureCleanupPending)
             .IsTrue();
 
-        await worker.PublishResultAsync(result, lease, cancellationToken);
+        await worker.PublishResultAsync(result with { CommandCount = 1 }, lease, cancellationToken);
         await Assert.That(await test.Master.GetActiveLeasesAsync(cancellationToken)).IsEmpty();
+        var finalResult = await test.Master.WaitForResultAsync(assignment.ModuleId, cancellationToken);
+        await Assert.That(finalResult.FailureCleanupPending).IsFalse();
+        await Assert.That(finalResult.CommandCount).IsEqualTo(1);
     }
 
     private static ModuleAssignment Assignment(string moduleId) => new()

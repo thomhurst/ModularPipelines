@@ -236,11 +236,11 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
             return;
         }
 
-        var json = JsonSerializer.Serialize(result);
+        var json = JsonSerializer.Serialize(retainLease ? result with { FailureCleanupPending = true } : result);
         RespireValue[] arguments = [_keyExpirationMilliseconds, result.ModuleId.Value, json, lease?.LeaseId ?? string.Empty, lease?.WorkerId.Value ?? string.Empty, retainLease ? 1 : 0];
 
         // Validate the lease atomically with accepting the result and releasing ownership.
-        // Replaying the same result and lease cannot overwrite a result already accepted by Redis.
+        // Only the owner of an active cleanup lease can replace a provisional result.
         await _scriptRetry.ExecuteAsync(
                 async token => await _redis.Scripts.ExecuteIntegerAsync(PublishResultScript, _scriptKeys, arguments, token)
                     .ConfigureAwait(false),
