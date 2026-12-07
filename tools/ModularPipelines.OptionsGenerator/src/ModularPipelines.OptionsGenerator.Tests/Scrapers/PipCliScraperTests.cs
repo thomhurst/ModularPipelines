@@ -112,6 +112,24 @@ public class PipCliScraperTests
     }
 
     [Test]
+    [Arguments("25.3")]
+    [Arguments("26.3")]
+    public async Task Root_Version_And_Verbosity_Keep_Distinct_Short_Aliases(string pipVersion)
+    {
+        var help = await File.ReadAllTextAsync(Path.Combine(
+            AppContext.BaseDirectory, "Fixtures", $"pip-{pipVersion}-root-help.txt"));
+        var options = new TestPipCliScraper().ParseGlobals(help);
+        var version = options.Single(option => option.SwitchName == "--version");
+        var verbosity = options.Single(option => option.SwitchName == "--verbose");
+
+        await Assert.That(version.ShortForm).IsEqualTo("-V");
+        await Assert.That(version.IsFlag).IsTrue();
+        await Assert.That(version.CSharpType).IsEqualTo("bool?");
+        await Assert.That(verbosity.ShortForm).IsEqualTo("-v");
+        await Assert.That(verbosity.CSharpType).IsEqualTo("int?");
+    }
+
+    [Test]
     [Arguments("--verbose", "-v")]
     [Arguments("--quiet", "-q")]
     public async Task Additive_General_Flags_Preserve_Counts(string name, string alias)

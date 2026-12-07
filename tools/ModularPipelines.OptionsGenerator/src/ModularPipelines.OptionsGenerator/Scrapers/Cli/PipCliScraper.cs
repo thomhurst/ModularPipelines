@@ -293,8 +293,13 @@ public partial class PipCliScraper(ICliCommandExecutor executor, IHelpTextCache 
         var options = new List<CliOptionDefinition>();
         var seenOptions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // Find all Options sections (e.g., "Install Options:", "General Options:")
         var optionsSectionMatches = OptionsSectionPattern().Matches(helpText);
+        if (globalsOnly && optionsSectionMatches.Count > 0)
+        {
+            // Pip 26.3 prints root parser options before the option groups, with one space of indentation.
+            ParseOptionSection(helpText[..optionsSectionMatches[0].Index], seenOptions, options, ungrouped: true);
+        }
+
         foreach (Match optionsMatch in optionsSectionMatches)
         {
             var isGeneral = optionsMatch.Groups["section"].Value.Equals("General Options", StringComparison.OrdinalIgnoreCase);
@@ -319,13 +324,19 @@ public partial class PipCliScraper(ICliCommandExecutor executor, IHelpTextCache 
         return options;
     }
 
-    private static void ParseOptionSection(string section, HashSet<string> seenOptions, List<CliOptionDefinition> options)
+    private static void ParseOptionSection(
+        string section, HashSet<string> seenOptions, List<CliOptionDefinition> options, bool ungrouped = false)
     {
         var lines = section.Split('\n');
 
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
+            if (ungrouped && !line.StartsWith(" -", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var match = PipOptionPattern().Match(line);
             if (!match.Success)
             {
