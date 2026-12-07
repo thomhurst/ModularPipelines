@@ -727,6 +727,7 @@ public class ResourceUsageMonitorTests
             return;
         }
 
+        using var readerLifetime = reader as IDisposable;
         await Assert.That(reader.TryRead(out var first)).IsTrue();
         await Task.Delay(200);
         await Assert.That(reader.TryRead(out var second)).IsTrue();

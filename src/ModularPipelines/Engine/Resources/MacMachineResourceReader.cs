@@ -5,7 +5,7 @@ using System.Runtime.Versioning;
 namespace ModularPipelines.Engine.Resources;
 
 [SupportedOSPlatform("macos")]
-internal sealed partial class MacMachineResourceReader : IMachineResourceReader
+internal sealed partial class MacMachineResourceReader : IMachineResourceReader, IDisposable
 {
     private const string SystemLibrary = "/usr/lib/libSystem.dylib";
     private const int HostCpuLoadInfo = 3;
@@ -21,13 +21,13 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
     private const int CompressorPageCountIndex = 32;
     private const int InternalPageCountIndex = 35;
 
-    private readonly uint _host = GetHostPort();
+    private readonly HostPortHandle _host = new();
     private readonly long _totalMemoryBytes = ReadTotalMemoryBytes();
 
     public unsafe bool TryRead(out MachineResourceReading reading)
     {
         reading = default;
-        if (_totalMemoryBytes <= 0)
+        if (_totalMemoryBytes <= 0 || _host.IsInvalid)
         {
             return false;
         }
@@ -36,12 +36,26 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
         var cpuCount = (uint) CpuLoadInfoCount;
         var vm = stackalloc uint[VmInfo64Count];
         var vmCount = (uint) VmInfo64Count;
-        if (GetHostStatistics(_host, HostCpuLoadInfo, cpu, ref cpuCount) != 0
-            || cpuCount < CpuLoadInfoCount
-            || GetHostStatistics64(_host, HostVmInfo64, vm, ref vmCount) != 0
-            || vmCount <= InternalPageCountIndex)
+        // Mach port names are 32-bit. Keep the SafeHandle alive across both native calls.
+        var addedReference = false;
+        try
         {
-            return false;
+            _host.DangerousAddRef(ref addedReference);
+            var hostPort = unchecked((uint) _host.DangerousGetHandle());
+            if (GetHostStatistics(hostPort, HostCpuLoadInfo, cpu, ref cpuCount) != 0
+                || cpuCount < CpuLoadInfoCount
+                || GetHostStatistics64(hostPort, HostVmInfo64, vm, ref vmCount) != 0
+                || vmCount <= InternalPageCountIndex)
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            if (addedReference)
+            {
+                _host.DangerousRelease();
+            }
         }
 
         long idle = cpu[2];
@@ -56,6 +70,8 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
         reading = new MachineResourceReading(idle, total, _totalMemoryBytes, available, HasMemoryPressure: MacMemoryPressureReader.Read());
         return true;
     }
+
+    public void Dispose() => _host.Dispose();
 
     private static unsafe long ReadTotalMemoryBytes()
     {
@@ -79,4 +95,38 @@ internal sealed partial class MacMachineResourceReader : IMachineResourceReader
     [LibraryImport(SystemLibrary, EntryPoint = "sysctlbyname", StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static unsafe partial int GetSystemControlValue(string name, void* oldValue, ref nuint oldLength, void* newValue, nuint newLength);
+
+    [LibraryImport(SystemLibrary, EntryPoint = "mach_port_deallocate")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial int DeallocatePort(uint task, uint port);
+
+    private sealed class HostPortHandle : SafeHandle
+    {
+        private static readonly uint TaskPort = ReadTaskPort();
+        private readonly uint _taskPort = TaskPort;
+
+        public HostPortHandle()
+            : base(0, ownsHandle: true)
+        {
+            SetHandle(unchecked((nint) GetHostPort()));
+        }
+
+        public override bool IsInvalid => unchecked((uint) handle) is 0 or uint.MaxValue;
+
+        protected override bool ReleaseHandle() => DeallocatePort(_taskPort, unchecked((uint) handle)) == 0;
+
+        private static uint ReadTaskPort()
+        {
+            // mach_task_self() reads a borrowed task port from this libSystem global.
+            var library = NativeLibrary.Load(SystemLibrary);
+            try
+            {
+                return unchecked((uint) Marshal.ReadInt32(NativeLibrary.GetExport(library, "mach_task_self_")));
+            }
+            finally
+            {
+                NativeLibrary.Free(library);
+            }
+        }
+    }
 }
