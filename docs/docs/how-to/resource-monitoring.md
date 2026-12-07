@@ -7,9 +7,12 @@ title: Machine resource monitoring
 A pipeline that runs many modules in parallel can use all of the machine's CPU or memory. Every
 module then slows down, and a slow module looks the same as an overloaded machine.
 
-ModularPipelines samples machine-wide CPU and memory about once per second during a run. The values
-cover the whole machine, including the child processes that modules start and anything else
-running on it. On Linux with cgroup v2, memory can instead describe the container limit, and
+ModularPipelines reads machine-wide CPU and memory at startup, then periodically at
+`SampleInterval` (one second by default). If monitoring is still active at normal shutdown,
+it attempts one final read.
+
+The values cover the whole machine, including the child processes that modules start and anything
+else running on it. On Linux with cgroup v2, memory can instead describe the container limit, and
 available pressure counters detect stalls. Other platforms use system calls.
 
 Monitoring is on by default on Linux, Windows, and macOS. On other platforms it does nothing.
@@ -98,8 +101,10 @@ The start and end of each period record the system clock in UTC when the monitor
 boundaries. If the clock changes during a period, subtracting its start from its end can give a
 different duration. A backward adjustment can even make the end appear earlier than the start.
 
-CPU utilization requires a valid interval between CPU counter readings. A run with memory
-readings but no valid CPU counter interval reports zero for both `PeakCpu` and `AverageCpu`,
+A short run can report CPU utilization before any periodic tick if the startup and shutdown
+reads yield a valid CPU counter delta. The total CPU counter must advance, and the idle CPU
+counter must stay the same or increase. A run with memory readings but no valid CPU
+counter interval reports zero for both `PeakCpu` and `AverageCpu`,
 including in the results output. These zeros can indicate missing CPU measurements.
 `SampleCount` includes readings without a CPU utilization value, such as the first reading.
 The CPU average uses only intervals that yielded a CPU utilization value.
@@ -135,7 +140,7 @@ builder.ConfigureResourceMonitoring(monitoring => monitoring with
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Enabled` | `true` | Whether the machine is sampled. |
-| `SampleInterval` | 1 second | Time between samples. Positive intervals must be at least 1 ms and below 4,294,967,295 ms. An out-of-range positive interval logs a warning and skips monitoring for the run. A zero or negative interval disables monitoring. |
+| `SampleInterval` | 1 second | Time between periodic reads. Positive intervals must be at least 1 ms and below 4,294,967,295 ms. An out-of-range positive interval logs a warning and skips monitoring for the run. A zero or negative interval disables monitoring. |
 | `CpuThreshold` | `0.9` | At or above this fraction of CPU in use, the CPU sample counts as saturated. |
 | `MemoryThreshold` | `0.9` | At or above this fraction of memory in use, the memory sample counts as saturated. |
 | `SustainedSamples` | `3` | Consecutive saturated samples of the same resource before a warning is logged. A sample can qualify through its utilization threshold, [Linux task stalls or CPU throttling](#linux-containers-and-pressure), or [macOS kernel memory pressure](#macos-memory-pressure). |
