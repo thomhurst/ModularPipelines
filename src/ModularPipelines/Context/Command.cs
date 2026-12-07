@@ -801,7 +801,7 @@ internal sealed partial class Command(
                     result = result with { TreeResourceUsage = treeResourceUsage };
                     if (diagnostic is not null)
                     {
-                        loggingFailures.Capture(() => _commandLogger.LogWindowsJobAccountingUnavailable(diagnostic));
+                        loggingFailures.Capture(() => _commandLogger.LogWindowsJobAccountingUnavailable(execOpts, diagnostic));
                     }
                 }
 

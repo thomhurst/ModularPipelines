@@ -18,7 +18,7 @@ namespace ModularPipelines.Logging;
 /// </remarks>
 internal interface ICommandLogger
 {
-    void LogWindowsJobAccountingUnavailable(string diagnostic);
+    void LogWindowsJobAccountingUnavailable(CommandExecutionOptions execOpts, string diagnostic);
 
     void LogOutputDrainTimeout(CommandLineToolOptions? options, CommandExecutionOptions execOpts);
 

@@ -213,8 +213,8 @@ public class CommandTests : TestBase
     {
         string? jobDiagnostic = null;
         var commandLogger = new Mock<ICommandLogger>();
-        commandLogger.Setup(logger => logger.LogWindowsJobAccountingUnavailable(It.IsAny<string>()))
-            .Callback<string>(diagnostic => jobDiagnostic = diagnostic);
+        commandLogger.Setup(logger => logger.LogWindowsJobAccountingUnavailable(It.IsAny<CommandExecutionOptions>(), It.IsAny<string>()))
+            .Callback<CommandExecutionOptions, string>((_, diagnostic) => jobDiagnostic = diagnostic);
         var (command, pipeline) = await GetService<ICommandContext>(services =>
             services.Replace(ServiceDescriptor.Scoped(_ => commandLogger.Object)));
         var counter = pipeline.Services.GetRequiredService<ICommandExecutionCounter>();
@@ -1308,6 +1308,7 @@ public class CommandTests : TestBase
         if (OperatingSystem.IsWindows())
         {
             commandLogger.Verify(logger => logger.LogWindowsJobAccountingUnavailable(
+                It.IsAny<CommandExecutionOptions>(),
                 It.Is<string>(diagnostic => diagnostic.Contains("active processes", StringComparison.Ordinal))), Times.Once());
         }
 
