@@ -41,7 +41,15 @@ Machine memory saturation since 14:02:11: Linux task stalls detected (usage 72%)
 On macOS, [kernel memory pressure](#macos-memory-pressure) can trigger a memory saturation warning
 even when memory utilization stays below `MemoryThreshold`.
 
-A second message is logged at information level when saturation ends.
+The monitor logs an information message when it closes a saturation period. A period can end
+because monitoring lost measurements. An invalid interval between CPU counter readings closes
+any open CPU saturation period and resets the count of consecutive saturated CPU samples.
+Memory monitoring can continue with the same reading.
+
+If a periodic read is unavailable or sampling fails with an error, the monitor closes any open
+CPU and memory saturation periods and stops sampling for the rest of the run. The pipeline can
+continue. The report keeps the measurements collected so far and excludes time after monitoring
+stops from the saturation duration.
 
 Each run has one shared cap of 50 warning periods across CPU and memory. Once 50 periods
 have triggered warnings, later episodes produce no saturation warning or recorded period.
