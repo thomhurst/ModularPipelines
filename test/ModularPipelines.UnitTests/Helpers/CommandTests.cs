@@ -1319,6 +1319,36 @@ public class CommandTests : TestBase
     [Test]
     [TUnit.Core.ParallelLimiter<ProcessFixtureParallelLimit>]
     [RequiresTool("dotnet")]
+    [Timeout(30_000)]
+    public async Task Command_Observes_Cancellation_During_Windows_Job_Accounting(CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test("Windows only test");
+            return;
+        }
+
+        await using var fixture = new ProcessTreeFixture();
+        var commandLogger = new Mock<ICommandLogger>();
+        // Cancel from the accounting diagnostic to avoid racing the short retry window.
+        commandLogger.Setup(logger => logger.LogWindowsJobAccountingUnavailable(
+                It.IsAny<CommandExecutionOptions>(),
+                It.Is<string>(diagnostic => diagnostic.Contains("active processes", StringComparison.Ordinal))))
+            .Callback(fixture.Cancel);
+        var (command, _) = await GetService<ICommandContext>(services =>
+            services.Replace(ServiceDescriptor.Scoped(_ => commandLogger.Object)));
+        fixture.Start(command, "parent-exit", TimeSpan.Zero,
+            executionOptions: new CommandExecutionOptions { OutputDrainTimeout = TimeSpan.Zero });
+        var child = await fixture.WaitForReadyProcessAsync("child", TimeSpan.FromSeconds(10));
+        await fixture.TriggerAsync("parent-exit");
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => fixture.Execution.WaitAsync(cancellationToken));
+        await Assert.That(await WaitForExitAsync(child, TimeSpan.FromSeconds(5))).IsTrue();
+    }
+
+    [Test]
+    [TUnit.Core.ParallelLimiter<ProcessFixtureParallelLimit>]
+    [RequiresTool("dotnet")]
     [Arguments(false)]
     [Arguments(true)]
     [Timeout(30_000)]

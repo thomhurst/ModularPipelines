@@ -804,6 +804,8 @@ internal sealed partial class Command(
                     {
                         loggingFailures.Capture(() => _commandLogger.LogWindowsJobAccountingUnavailable(execOpts, diagnostic));
                     }
+
+                    executionCancellationToken.ThrowIfCancellationRequested();
                 }
 
                 await WaitForForcefulCancellationAsync(
@@ -1376,10 +1378,9 @@ internal sealed partial class Command(
             // Windows can count an exited process until its last reference is released.
             // Limit the wait because a background descendant may intentionally outlive the command.
             var startedAt = Stopwatch.GetTimestamp();
-            while (jobStillActive && !cancellationToken.IsCancellationRequested &&
-                   Stopwatch.GetElapsedTime(startedAt) < TimeSpan.FromMilliseconds(100))
+            while (jobStillActive && Stopwatch.GetElapsedTime(startedAt) < TimeSpan.FromMilliseconds(100))
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(10)).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromMilliseconds(10), cancellationToken).ConfigureAwait(false);
                 usage = ReadWindowsJobResourceUsage(out diagnostic, out jobStillActive);
             }
 
