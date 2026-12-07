@@ -587,7 +587,12 @@ public class ValidationTests
     }
 
     [Test]
-    public async Task ValidateAsync_WithInvalidNestedHttpResilience_ReturnsError()
+    [Arguments(double.NaN, false)]
+    [Arguments(-0.1, false)]
+    [Arguments(2.0, false)]
+    [Arguments(0.0, true)]
+    [Arguments(1.0, true)]
+    public async Task ValidateAsync_ValidatesHttpResilienceJitterFactor(double jitterFactor, bool valid)
     {
         var builder = Pipeline.CreateBuilder();
         builder.AddModule<SimpleModule>();
@@ -595,15 +600,14 @@ public class ValidationTests
         {
             Http = options.Http with
             {
-                Resilience = new HttpResilienceOptions { JitterFactor = 2 },
+                Resilience = new HttpResilienceOptions { JitterFactor = jitterFactor },
             },
         });
 
         var result = await builder.ValidateAsync();
-
         await Assert.That(result.Errors.Any(error =>
             error.Category == ValidationErrorCategory.Options
-            && error.Message.Contains("Http.Resilience.JitterFactor"))).IsTrue();
+            && error.Message.Contains("Http.Resilience.JitterFactor"))).IsEqualTo(!valid);
     }
 
     [Test]

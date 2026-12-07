@@ -280,7 +280,7 @@ internal class OptionsValidator : IOptionsValidator
                 "Http.Resilience.InitialDelay cannot exceed MaxDelay."));
         }
 
-        if (options.JitterFactor is < 0 or > 1)
+        if (options.JitterFactor is not (>= 0 and <= 1))
         {
             result.AddError(new ValidationError(
                 ValidationErrorCategory.Options,
@@ -348,7 +348,7 @@ internal class OptionsValidator : IOptionsValidator
 
     private static void ValidateRunOnlyCategories(
         IReadOnlyList<string>? categories,
-        IReadOnlySet<string> registeredCategories,
+        HashSet<string> registeredCategories,
         ValidationResult result)
     {
         var configuredCategories = categories?
@@ -381,7 +381,7 @@ internal class OptionsValidator : IOptionsValidator
 
     private static void ValidateIgnoreCategories(
         IReadOnlyList<string>? categories,
-        IReadOnlySet<string> registeredCategories,
+        HashSet<string> registeredCategories,
         ValidationResult result)
     {
         var unmatchedCategories = categories?
