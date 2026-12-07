@@ -19,6 +19,7 @@ public sealed record ResourceUsage
 
     /// <summary>
     /// Gets the mean fraction of machine CPU in use across valid counter intervals.
+    /// Each valid interval has equal weight, regardless of its length.
     /// This value is zero when no valid interval was available, even if memory was sampled.
     /// </summary>
     public double AverageCpu { get; init; }
