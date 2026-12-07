@@ -153,7 +153,7 @@ public record PipListOptions : PipOptions
     public IEnumerable<string>? FindLinks { get; set; }
 
     /// <summary>
-    /// Only consider packages uploaded prior to the given value. Accepts an ISO 8601 datetime (e.g., '2023-01-01T00:00:00Z', uses local timezone if none specified) or a duration in days (e.g., 'P3D' for packages uploaded at least 3 days ago). Only effective when using indexes that provide upload-time metadata.
+    /// Only consider packages uploaded prior to the given value. Accepts an ISO 8601 datetime (e.g., '2023-01-01T00:00:00Z', uses local timezone if none specified) or duration in integer days with syntax `P&lt;n&gt;D` (e.g., 'P3D' for packages uploaded at least 3 days ago). Only effective when using indexes that provide upload-time metadata.
     /// </summary>
     [CliOption("--uploaded-prior-to")]
     public string? UploadedPriorTo { get; set; }
