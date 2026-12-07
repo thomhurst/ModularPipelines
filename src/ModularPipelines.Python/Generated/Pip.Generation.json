@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "pip",
-  "toolVersion": "26.2.2",
+  "toolVersion": "26.3",
   "commandTreeSha256": "adb68e6d885d4c64ba50d370d7a8aaf1cb5813da5967d50432fd8fc35de71773",
-  "generatorSourceSha256": "1f5964ade31be120b1069c5cb72e59cce37cae2568243c6764b65e54b83fbefe"
+  "generatorSourceSha256": "5b78e5c0a1e46eb4dafbb53d07600c099115c749a36035bc72ded54e0ea892a5"
 }
