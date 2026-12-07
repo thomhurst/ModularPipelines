@@ -9,17 +9,27 @@ const runBase = `https://github.com/${repo}/actions/runs/`;
 const runUrl = `${runBase}200`;
 const workflowPath = '.github/workflows/generate-cli-options.yml';
 const failure = id => `Scheduled CLI option generation failed.\n\n- Run: ${runBase}${id}\n- Linux generation: failure`;
-const alert = { number: 42, title, user: bot, body: failure(999) };
+const orderedFailure = (id, number, attempt) => failure(id)
+  .replace(`- Run: ${runBase}${id}`, `- Run: ${runBase}${id}\n- Run number: ${number} (attempt ${attempt})`);
+const alert = {
+  number: 42, title, user: bot, body: failure(999), created_at: '2026-12-06T05:00:00Z',
+};
+const currentRun = {
+  run_number: 20, run_attempt: 2, event: 'schedule', path: workflowPath,
+  status: 'completed', conclusion: 'success', created_at: '2026-12-07T05:00:00Z',
+};
 const environment = {
   GENERATION_EVENT: 'schedule',
   GENERATION_CONCLUSION: 'success',
   GENERATION_RUN_ID: '200',
   GENERATION_RUN_NUMBER: '20',
+  GENERATION_RUN_ATTEMPT: '2',
   GITHUB_SERVER_URL: 'https://github.com',
   GH_REPO: repo,
 };
 
-function fixture({ issues = [[alert]], comments = [[]], runs = { 999: 19 } } = {}) {
+function fixture({ issues = [[alert]], comments = [[]], runs = { 999: 19 }, recovery = currentRun } = {}) {
+  const workflowRuns = { 200: recovery, ...runs };
   const calls = [];
   function gh(...args) {
     calls.push(args);
@@ -34,10 +44,14 @@ function fixture({ issues = [[alert]], comments = [[]], runs = { 999: 19 } } = {
       return JSON.stringify(comments);
     }
     const id = endpoint.match(/\/actions\/runs\/(\d+)$/)?.[1];
-    assert.ok(Object.hasOwn(runs, id), `Unexpected API call for ${endpoint}`);
-    return JSON.stringify(typeof runs[id] === 'number'
-      ? { run_number: runs[id], event: 'schedule', path: workflowPath }
-      : runs[id]);
+    assert.ok(Object.hasOwn(workflowRuns, id), `Unexpected API call for ${endpoint}`);
+    const run = workflowRuns[id];
+    if (run instanceof Error) {
+      throw run;
+    }
+    return JSON.stringify(typeof run === 'number'
+      ? { run_number: run, event: 'schedule', path: workflowPath }
+      : run);
   }
   return {
     run: (overrides = {}) => syncScheduledAlert({ ...environment, ...overrides }, gh),
@@ -59,6 +73,75 @@ test('successful retry clears the previous failure of the same run', () => {
   const scenario = fixture({ issues: [[{ ...alert, body: failure(200) }]], runs: {} });
   scenario.run();
   assert.deepEqual(scenario.mutations().map(args => args.slice(0, 3)), [['issue', 'close', '42']]);
+});
+
+test('a successful retry closes a report from an earlier attempt of the same run', () => {
+  const scenario = fixture({ issues: [[{ ...alert, body: orderedFailure(200, 20, 1) }]] });
+  scenario.run();
+  assert.equal(scenario.mutations()[0][1], 'close');
+});
+
+test('a newer failed attempt keeps the alert open when recovery is replayed', () => {
+  const scenario = fixture({
+    comments: [[{ user: bot, body: orderedFailure(200, 20, 3) }]],
+    recovery: { ...currentRun, run_attempt: 3, conclusion: 'failure' },
+  });
+  scenario.run();
+  assert.deepEqual(scenario.mutations(), []);
+});
+
+test('a same-run report at or after the successful attempt keeps the alert open', () => {
+  for (const attempt of [2, 3]) {
+    const scenario = fixture({ issues: [[{ ...alert, body: orderedFailure(200, 20, attempt) }]] });
+    scenario.run();
+    assert.deepEqual(scenario.mutations(), []);
+  }
+});
+
+test('recovery leaves the alert open if a newer attempt has started', () => {
+  const scenario = fixture({ recovery: { ...currentRun, run_attempt: 3, status: 'in_progress', conclusion: null } });
+  scenario.run();
+  assert.deepEqual(scenario.mutations(), []);
+});
+
+test('a newer failure keeps the alert open even if the run has been deleted', () => {
+  const scenario = fixture({ comments: [[{ user: bot, body: orderedFailure(50, 21, 1) }]] });
+  scenario.run();
+  assert.deepEqual(scenario.mutations(), []);
+});
+
+test('an older failure with recorded ordering can recover without fetching the deleted run', () => {
+  const scenario = fixture({ issues: [[{ ...alert, body: orderedFailure(999, 19, 1) }]], runs: {} });
+  scenario.run();
+  assert.equal(scenario.mutations()[0][1], 'close');
+});
+
+function missingRun() {
+  return Object.assign(new Error('GitHub run not found'), { status: 1, stderr: 'gh: Not Found (HTTP 404)\n' });
+}
+
+test('a missing legacy run can recover if its report predates the recovery run', () => {
+  const scenario = fixture({ runs: { 999: missingRun() } });
+  scenario.run();
+  assert.equal(scenario.mutations()[0][1], 'close');
+});
+
+test('a missing legacy run keeps the alert open when its report could be newer', () => {
+  for (const reportDate of [currentRun.created_at, '2026-12-08T05:00:00Z', undefined]) {
+    const scenario = fixture({
+      comments: [[{ user: bot, body: failure(50), created_at: reportDate }]],
+      runs: { 999: 19, 50: missingRun() },
+    });
+    scenario.run();
+    assert.deepEqual(scenario.mutations(), []);
+  }
+});
+
+test('an API error other than a missing run surfaces without closing the alert', () => {
+  const error = Object.assign(new Error('GitHub unavailable'), { status: 1, stderr: 'gh: Server Error (HTTP 500)\n' });
+  const scenario = fixture({ runs: { 999: error } });
+  assert.throws(() => scenario.run(), error);
+  assert.deepEqual(scenario.mutations(), []);
 });
 
 test('a failure reported in a later comment keeps the alert open', () => {
@@ -104,7 +187,7 @@ test('failed or cancelled schedules can update an alert but cannot close it', ()
     scenario.run({ GENERATION_CONCLUSION: undefined, ...overrides });
     const [mutation] = scenario.mutations();
     assert.deepEqual(mutation.slice(0, 4), ['issue', 'comment', '42', '--body']);
-    assert.ok(mutation[4].includes(`- Run: ${runUrl}`));
+    assert.ok(mutation[4].includes(`- Run: ${runUrl}\n- Run number: 20 (attempt 2)`));
   }
 });
 

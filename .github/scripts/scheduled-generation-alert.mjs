@@ -17,6 +17,51 @@ function failureRunId(body, runBase) {
   return /^\d+$/.test(id ?? '') ? id : null;
 }
 
+function getRun(gh, repoPath, id) {
+  try {
+    return JSON.parse(gh('api', `${repoPath}/actions/runs/${id}`));
+  } catch (error) {
+    if (error.status === 1 && /\(HTTP 404\)\s*$/.test(error.stderr ?? '')) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+function isGenerationSchedule(run) {
+  return run?.event === 'schedule' && run.path === workflowPath;
+}
+
+function reportPrecedesRecovery(report, runBase, currentRun, currentId, getReportedRun) {
+  const id = failureRunId(report.body, runBase);
+  if (!id) {
+    return true;
+  }
+
+  const order = report.body.match(/^- Run number: ([1-9]\d*) \(attempt ([1-9]\d*)\)\r?$/m);
+  if (order) {
+    const number = Number(order[1]);
+    const attempt = Number(order[2]);
+    return id === currentId
+      ? number === currentRun.run_number && attempt < currentRun.run_attempt
+      : number < currentRun.run_number;
+  }
+
+  // The latest attempt is confirmed successful, so a legacy report for this ID is superseded.
+  if (id === currentId) {
+    return true;
+  }
+
+  const run = getReportedRun(id);
+  if (!run) {
+    // A deleted run without ordering metadata is safe to clear only if its report
+    // was published before the successful run was originally created.
+    return Date.parse(report.created_at) < Date.parse(currentRun.created_at);
+  }
+  return isGenerationSchedule(run) && Number.isSafeInteger(run.run_number)
+    && run.run_number < currentRun.run_number;
+}
+
 export function syncScheduledAlert(env, gh) {
   if (env.GENERATION_EVENT !== 'schedule') {
     return;
@@ -35,6 +80,12 @@ export function syncScheduledAlert(env, gh) {
     return;
   }
 
+  const number = Number(env.GENERATION_RUN_NUMBER);
+  const attempt = Number(env.GENERATION_RUN_ATTEMPT);
+  if (!Number.isSafeInteger(number) || number < 1 || !Number.isSafeInteger(attempt) || attempt < 1) {
+    throw new Error('Expected a positive CLI generation run number and attempt.');
+  }
+
   const repoPath = `repos/${env.GH_REPO}`;
   const runBase = `${env.GITHUB_SERVER_URL}/${env.GH_REPO}/actions/runs/`;
   const runUrl = `${runBase}${env.GENERATION_RUN_ID}`;
@@ -48,6 +99,7 @@ export function syncScheduledAlert(env, gh) {
       failureHeading,
       '',
       `- Run: ${runUrl}`,
+      `- Run number: ${number} (attempt ${attempt})`,
       ...Object.entries(results).map(([name, result]) => `- ${name}: ${result}`),
       '',
       'Inspect failed matrix jobs and keep this issue open until a scheduled run succeeds.',
@@ -65,22 +117,25 @@ export function syncScheduledAlert(env, gh) {
 
   const comments = JSON.parse(gh('api', `${repoPath}/issues/${alert.number}/comments`,
     '--paginate', '--slurp')).flat();
-  const reportedRuns = new Set([
-    failureRunId(alert.body, runBase),
-    ...comments.filter(comment => comment.user?.login === bot)
-      .map(comment => failureRunId(comment.body, runBase)).filter(Boolean),
-  ]);
-  const currentRunNumber = Number(env.GENERATION_RUN_NUMBER);
-  for (const id of reportedRuns) {
-    // A successful rerun supersedes earlier attempts of the same scheduled run.
-    if (id === env.GENERATION_RUN_ID) {
-      continue;
+  const currentId = env.GENERATION_RUN_ID;
+  const currentRun = getRun(gh, repoPath, currentId);
+  // Replayed completion events still carry the attempt that originally succeeded.
+  if (!isGenerationSchedule(currentRun) || currentRun.run_number !== number
+    || currentRun.run_attempt !== attempt || currentRun.status !== 'completed'
+    || currentRun.conclusion !== 'success') {
+    return;
+  }
+
+  const reports = [alert, ...comments.filter(comment => comment.user?.login === bot)];
+  const reportedRuns = new Map();
+  function getReportedRun(id) {
+    if (!reportedRuns.has(id)) {
+      reportedRuns.set(id, getRun(gh, repoPath, id));
     }
-    const run = JSON.parse(gh('api', `${repoPath}/actions/runs/${id}`));
-    if (run.event !== 'schedule' || run.path !== workflowPath
-      || !Number.isSafeInteger(run.run_number) || !(run.run_number < currentRunNumber)) {
-      return;
-    }
+    return reportedRuns.get(id);
+  }
+  if (!reports.every(report => reportPrecedesRecovery(report, runBase, currentRun, currentId, getReportedRun))) {
+    return;
   }
 
   gh('issue', 'close', String(alert.number), '--reason', 'completed', '--comment',

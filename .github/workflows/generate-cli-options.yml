@@ -1305,6 +1305,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GENERATION_EVENT: ${{ github.event_name }}
           GENERATION_RUN_ID: ${{ github.run_id }}
+          GENERATION_RUN_NUMBER: ${{ github.run_number }}
+          GENERATION_RUN_ATTEMPT: ${{ github.run_attempt }}
           VALIDATE_RESULT: ${{ needs.validate-generation-safety.result }}
           CATALOG_RESULT: ${{ needs.tool-catalog.result }}
           LINUX_RESULT: ${{ needs.generate.result }}

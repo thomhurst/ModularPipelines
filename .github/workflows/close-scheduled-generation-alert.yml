@@ -33,4 +33,5 @@ jobs:
           GENERATION_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           GENERATION_RUN_ID: ${{ github.event.workflow_run.id }}
           GENERATION_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          GENERATION_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: node .github/scripts/scheduled-generation-alert.mjs
