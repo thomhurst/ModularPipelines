@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using ModularPipelines.Context;
 using ModularPipelines.DotNet.Options;
@@ -25,21 +26,20 @@ public class DotNetTestResultsTests : TestBase
         protected internal override async Task<CommandResult> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
         {
             var testProject = TestProjectPaths.TestsForTestsProject;
+            var configuration = typeof(DotNetTestResultsTests).Assembly
+                .GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
 
             return await context.Tools.DotNet.TestAsync(
                 new DotNetTestOptions
                 {
                     Project = testProject.Path,
+                    Configuration = configuration,
+                    // The integration project's reference already builds the fixture.
+                    NoBuild = true,
                 },
                 new CommandExecutionOptions
                 {
                     WorkingDirectory = testProject.Folder!.Path,
-                    Logging = new CommandLoggingOptions
-                    {
-                        Verbosity = CommandLogVerbosity.InputOnly,
-                        ShowStandardOutput = false,
-                        ShowStandardError = true,
-                    },
                 },
                 cancellationToken);
         }
@@ -48,7 +48,12 @@ public class DotNetTestResultsTests : TestBase
     [Test]
     public async Task Has_Errored()
     {
-        var exception = await Assert.ThrowsAsync<ModuleFailedException>(async () => await RunModule<DotNetTestWithFailureModule>());
+        var exception = await Assert.ThrowsAsync<ModuleFailedException>(() => RunModule<DotNetTestWithFailureModule>(
+            new TestHostSettings
+            {
+                ClearLogProviders = false,
+                CommandLogging = CommandLoggingOptions.Diagnostic,
+            }));
 
         await Assert.That(exception!.InnerException).IsTypeOf<CommandException>();
         var commandException = (CommandException) exception.InnerException!;
