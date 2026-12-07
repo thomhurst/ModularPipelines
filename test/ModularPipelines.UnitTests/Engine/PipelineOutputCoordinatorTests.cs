@@ -316,9 +316,10 @@ public class PipelineOutputCoordinatorTests
     }
 
     [Test]
-    [Arguments(-1L)]
-    [Arguments((long) uint.MaxValue)]
-    public async Task Initialize_InvalidLiveFlushIntervalThrowsImmediately(long milliseconds)
+    [Arguments(-1d)]
+    [Arguments(0.5d)]
+    [Arguments((double) uint.MaxValue)]
+    public async Task Initialize_InvalidLiveFlushIntervalThrowsImmediately(double milliseconds)
     {
         var events = new List<string>();
         var progressExecutor = new Mock<IPrintProgressExecutor>();

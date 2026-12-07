@@ -45,6 +45,7 @@ public sealed record PipelineConsoleOptions
     /// <summary>
     /// Gets how often buffered output from still-running modules is written to the console.
     /// Set to <see cref="TimeSpan.Zero"/> to disable time-based flushing.
+    /// Supported positive intervals range from 1 to 4,294,967,294 milliseconds, inclusive.
     /// </summary>
     /// <remarks>
     /// Periodic flushing preserves diagnostic output when a process is killed before pipeline
@@ -62,6 +63,8 @@ public sealed record PipelineConsoleOptions
     /// without changing the order or final completion status of module output.
     /// </remarks>
     public int ModuleOutputFlushThreshold { get; init; } = 1_000;
+
+    internal static TimeSpan MinimumModuleOutputFlushInterval { get; } = TimeSpan.FromMilliseconds(1);
 
     internal static TimeSpan MaximumModuleOutputFlushInterval { get; } =
         TimeSpan.FromMilliseconds(uint.MaxValue - 1);
