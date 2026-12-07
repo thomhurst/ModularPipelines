@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Distributed.SignalR;
 
@@ -31,10 +32,7 @@ internal sealed class SignalRDistributedOptionsValidator : IValidateOptions<Sign
             failures.Add($"{nameof(SignalRDistributedOptions.AccessToken)} cannot be empty when set.");
         }
 
-        if (options.ConnectionTimeout <= TimeSpan.Zero)
-        {
-            failures.Add($"{nameof(SignalRDistributedOptions.ConnectionTimeout)} must be positive.");
-        }
+        ValidateTimerTimeout(options.ConnectionTimeout, nameof(SignalRDistributedOptions.ConnectionTimeout), failures);
 
         if (options.MaxReconnectAttempts < 0)
         {
@@ -61,9 +59,12 @@ internal sealed class SignalRDistributedOptionsValidator : IValidateOptions<Sign
         {
             failures.Add($"{nameof(SignalRDistributedOptions.Tunnel)} cannot be null.");
         }
-        else if (options.Tunnel.StartupTimeout <= TimeSpan.Zero)
+        else
         {
-            failures.Add($"{nameof(SignalRTunnelOptions)}.{nameof(SignalRTunnelOptions.StartupTimeout)} must be positive.");
+            ValidateTimerTimeout(
+                options.Tunnel.StartupTimeout,
+                $"{nameof(SignalRDistributedOptions.Tunnel)}.{nameof(SignalRTunnelOptions.StartupTimeout)}",
+                failures);
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
@@ -72,4 +73,13 @@ internal sealed class SignalRDistributedOptionsValidator : IValidateOptions<Sign
     internal static bool IsSupportedEndpoint(Uri? endpoint) =>
         endpoint is { IsAbsoluteUri: true }
         && (endpoint.Scheme == "https" || (endpoint.Scheme == "http" && endpoint.IsLoopback));
+
+    private static void ValidateTimerTimeout(TimeSpan timeout, string optionName, List<string> failures)
+    {
+        if (timeout <= TimeSpan.Zero || timeout > TimeoutValidation.MaximumTimeout)
+        {
+            failures.Add(
+                $"{optionName} must be positive and no greater than {TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds.");
+        }
+    }
 }

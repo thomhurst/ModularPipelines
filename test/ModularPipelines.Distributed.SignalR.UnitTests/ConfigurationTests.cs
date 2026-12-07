@@ -89,6 +89,46 @@ public class ConfigurationTests
     }
 
     [Test]
+    public async Task Maximum_Timer_Timeouts_Pass_Validation()
+    {
+        var maximumTimeout = TimeSpan.FromMilliseconds(4_294_967_294L);
+        var builder = Pipeline.CreateBuilder();
+        builder.AddSignalRDistributedCoordinator(options => options with
+        {
+            ConnectionTimeout = maximumTimeout,
+            Tunnel = options.Tunnel with { Enabled = true, StartupTimeout = maximumTimeout },
+        });
+        using var services = builder.Services.BuildServiceProvider();
+
+        var options = services.GetRequiredService<IOptions<SignalRDistributedOptions>>().Value;
+
+        await Assert.That(options.ConnectionTimeout).IsEqualTo(maximumTimeout);
+        await Assert.That(options.Tunnel.StartupTimeout).IsEqualTo(maximumTimeout);
+    }
+
+    [Test]
+    [Arguments(-1L)]
+    [Arguments(0L)]
+    [Arguments(4_294_967_295L)]
+    public async Task Invalid_Timer_Timeouts_Name_Both_Settings(long milliseconds)
+    {
+        var timeout = TimeSpan.FromMilliseconds(milliseconds);
+        var builder = Pipeline.CreateBuilder();
+        builder.AddSignalRDistributedCoordinator(options => options with
+        {
+            ConnectionTimeout = timeout,
+            Tunnel = options.Tunnel with { Enabled = true, StartupTimeout = timeout },
+        });
+        using var services = builder.Services.BuildServiceProvider();
+
+        var exception = await Assert.That(() => services.GetRequiredService<IOptions<SignalRDistributedOptions>>().Value)
+            .Throws<OptionsValidationException>();
+
+        await Assert.That(exception!.Message).Contains(nameof(SignalRDistributedOptions.ConnectionTimeout));
+        await Assert.That(exception.Message).Contains("Tunnel.StartupTimeout");
+    }
+
+    [Test]
     public async Task Registration_Requires_An_Explicit_Run_Id()
     {
         var builder = Pipeline.CreateBuilder();

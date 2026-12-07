@@ -172,9 +172,11 @@ internal sealed class SignalRWorkerCoordinator : IDistributedWorkerCoordinator, 
 
     public Task<DistributedMasterState> GetMasterStateAsync(CancellationToken cancellationToken) =>
         Task.FromResult(
-            Volatile.Read(ref _masterCompleted) ? DistributedMasterState.Completed
-            : Volatile.Read(ref _connectionClosed) ? DistributedMasterState.Lost
-            : DistributedMasterState.Running);
+            Volatile.Read(ref _masterCompleted)
+                ? DistributedMasterState.Completed
+                : Volatile.Read(ref _connectionClosed)
+                    ? DistributedMasterState.Lost
+                    : DistributedMasterState.Running);
 
     public async ValueTask DisposeAsync()
     {
