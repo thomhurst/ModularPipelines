@@ -52,7 +52,7 @@ internal sealed class ResourceUsageMonitor(
             return NoopScope.Instance;
         }
 
-        if (reader is null)
+        if (reader is null || !ValidateThresholds())
         {
             return NoopScope.Instance;
         }
@@ -175,6 +175,27 @@ internal sealed class ResourceUsageMonitor(
         }
 
         return true;
+    }
+
+    private bool ValidateThresholds()
+    {
+        var cpuValid = ValidateThreshold(nameof(ResourceMonitoringOptions.CpuThreshold), _options.CpuThreshold);
+        var memoryValid = ValidateThreshold(nameof(ResourceMonitoringOptions.MemoryThreshold), _options.MemoryThreshold);
+        return cpuValid && memoryValid;
+    }
+
+    private bool ValidateThreshold(string name, double threshold)
+    {
+        if (threshold is >= 0 and <= 1)
+        {
+            return true;
+        }
+
+        logger.LogWarning(
+            "Resource monitoring is off for this run because ResourceMonitoring.{ThresholdName} is {Threshold}. Set it to a finite value from 0 to 1 inclusive",
+            name,
+            threshold);
+        return false;
     }
 
     private static bool HasCpuStalls(
