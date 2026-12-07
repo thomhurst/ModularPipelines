@@ -35,7 +35,7 @@ public class HttpResilienceTests
         var options = new HttpResilienceOptions
         {
             InitialDelay = TimeSpan.MaxValue,
-            MaxDelay = TimeSpan.MaxValue - TimeSpan.FromTicks(1),
+            MaxDelay = TimeSpan.MaxValue,
             UseExponentialBackoff = useExponentialBackoff,
             JitterFactor = 1,
         };
