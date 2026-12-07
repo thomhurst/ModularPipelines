@@ -69,7 +69,7 @@ public record DockerNetworkCreateOptions : DockerOptions
     public string? Driver { get; set; }
 
     /// <summary>
-    /// IPv4 or IPv6 Gateway for the master subnet
+    /// IPv4 or IPv6 Gateway for the master subnet (default [])
     /// </summary>
     [CliOption("--gateway", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? Gateway { get; set; }
@@ -87,7 +87,7 @@ public record DockerNetworkCreateOptions : DockerOptions
     public bool? Internal { get; set; }
 
     /// <summary>
-    /// Allocate container ip from a sub-range
+    /// Allocate container ip from a sub-range (default [])
     /// </summary>
     [CliOption("--ip-range", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? IpRange { get; set; }

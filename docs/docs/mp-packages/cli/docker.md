@@ -59,11 +59,27 @@ Global options are rendered before the selected subcommand.
 | `--tlskey` | `Tlskey` | All editions | Path to TLS key file (default "~/.docker/key.pem") |
 | `--tlsverify` | `Tlsverify` | All editions | Use TLS and verify the remote |
 
+## Intentionally excluded commands
+
+| CLI command | Reason |
+| --- | --- |
+| `docker trust` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust inspect` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust key` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust key generate` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust key load` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust revoke` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust sign` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust signer` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust signer add` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+| `docker trust signer remove` | Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin. |
+
 ## Commands
 
 | CLI command | Options record |
 | --- | --- |
 | `docker attach` | `DockerAttachOptions` |
+| `docker bake` | `DockerBakeOptions` |
 | `docker build` | `DockerBuildOptions` |
 | `docker buildx` | `DockerBuildxOptions` |
 | `docker buildx bake` | `DockerBuildxBakeOptions` |
@@ -254,16 +270,6 @@ Global options are rendered before the selected subcommand.
 | `docker system prune` | `DockerSystemPruneOptions` |
 | `docker tag` | `DockerTagOptions` |
 | `docker top` | `DockerTopOptions` |
-| `docker trust` | `DockerTrustOptions` |
-| `docker trust inspect` | `DockerTrustInspectOptions` |
-| `docker trust key` | `DockerTrustKeyOptions` |
-| `docker trust key generate` | `DockerTrustKeyGenerateOptions` |
-| `docker trust key load` | `DockerTrustKeyLoadOptions` |
-| `docker trust revoke` | `DockerTrustRevokeOptions` |
-| `docker trust sign` | `DockerTrustSignOptions` |
-| `docker trust signer` | `DockerTrustSignerOptions` |
-| `docker trust signer add` | `DockerTrustSignerAddOptions` |
-| `docker trust signer remove` | `DockerTrustSignerRemoveOptions` |
 | `docker unpause` | `DockerUnpauseOptions` |
 | `docker update` | `DockerUpdateOptions` |
 | `docker version` | `DockerVersionOptions` |

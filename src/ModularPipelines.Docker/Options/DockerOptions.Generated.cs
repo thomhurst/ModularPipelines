@@ -45,7 +45,7 @@ public abstract record DockerOptions : CommandLineToolOptions
     /// Daemon socket to connect to
     /// </summary>
     [CliOption("--host", ShortForm = "-H", Format = OptionFormat.EqualsSeparated)]
-    public virtual IEnumerable<string>? Host { get; set; }
+    public virtual string? Host { get; set; }
 
     /// <summary>
     /// Set the logging level ("debug", "info", "warn", "error", "fatal") (default "info")
