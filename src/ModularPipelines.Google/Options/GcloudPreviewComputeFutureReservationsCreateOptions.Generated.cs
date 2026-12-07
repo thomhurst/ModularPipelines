@@ -239,9 +239,37 @@ public record GcloudPreviewComputeFutureReservationsCreateOptions : GcloudOption
         {
             yield return new ValidationResult("At least one of AutoDeleteAutoCreatedReservations must be specified.", [nameof(AutoDeleteAutoCreatedReservations)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)) || (SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) + ((TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) ? 1 : 0) != 1)
+        if ((SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) + ((TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceInstanceTemplate, (MachineType, Accelerator, LocalSsd, or MinCpuPlatform), or (TpuVersion, ChipCount, or WorkloadType) must be specified.", [nameof(SourceInstanceTemplate), nameof(MachineType), nameof(Accelerator), nameof(LocalSsd), nameof(MinCpuPlatform), nameof(TpuVersion), nameof(ChipCount), nameof(WorkloadType)]);
+        }
+        else if (SourceInstanceTemplate is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("SourceInstanceTemplate must not be blank.", [nameof(SourceInstanceTemplate)]);
+        }
+        else if (MachineType is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("MachineType must not be blank.", [nameof(MachineType)]);
+        }
+        else if (Accelerator is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("Accelerator must not be blank.", [nameof(Accelerator)]);
+        }
+        else if (LocalSsd is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("LocalSsd must not be blank.", [nameof(LocalSsd)]);
+        }
+        else if (MinCpuPlatform is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("MinCpuPlatform must not be blank.", [nameof(MinCpuPlatform)]);
+        }
+        else if (TpuVersion is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("TpuVersion must not be blank.", [nameof(TpuVersion)]);
+        }
+        else if (WorkloadType is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform) || !string.IsNullOrWhiteSpace(TpuVersion) || (object?)ChipCount is not null || !string.IsNullOrWhiteSpace(WorkloadType)))
+        {
+            yield return new ValidationResult("WorkloadType must not be blank.", [nameof(WorkloadType)]);
         }
         if ((SourceInstanceTemplate is not null || MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null || TpuVersion is not null || (object?)ChipCount is not null || WorkloadType is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {
@@ -251,13 +279,29 @@ public record GcloudPreviewComputeFutureReservationsCreateOptions : GcloudOption
         {
             yield return new ValidationResult("TpuVersion must be specified when other arguments in this group are specified.", [nameof(TpuVersion)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)) || (Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) != 1)
+        if ((Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Duration or EndTime must be specified.", [nameof(Duration), nameof(EndTime)]);
         }
-        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1 || ((AutoCreatedReservationsDeleteTime is not null || AutoCreatedReservationsDuration is not null) && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration))))
+        else if (Duration is not null && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("Duration must not be blank.", [nameof(Duration)]);
+        }
+        else if (EndTime is not null && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("EndTime must not be blank.", [nameof(EndTime)]);
+        }
+        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AutoCreatedReservationsDeleteTime or AutoCreatedReservationsDuration may be specified.", [nameof(AutoCreatedReservationsDeleteTime), nameof(AutoCreatedReservationsDuration)]);
+        }
+        else if (AutoCreatedReservationsDeleteTime is not null && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration)))
+        {
+            yield return new ValidationResult("AutoCreatedReservationsDeleteTime must not be blank.", [nameof(AutoCreatedReservationsDeleteTime)]);
+        }
+        else if (AutoCreatedReservationsDuration is not null && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration)))
+        {
+            yield return new ValidationResult("AutoCreatedReservationsDuration must not be blank.", [nameof(AutoCreatedReservationsDuration)]);
         }
         yield break;
     }

@@ -42,9 +42,17 @@ public record GcloudKmsAutokeyConfigDescribeOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder or Project must be specified.", [nameof(Folder), nameof(Project)]);
+        }
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
         }
         yield break;
     }

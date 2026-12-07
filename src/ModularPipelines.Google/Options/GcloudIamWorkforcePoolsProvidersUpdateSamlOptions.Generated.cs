@@ -197,13 +197,53 @@ public record GcloudIamWorkforcePoolsProvidersUpdateSamlOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearExtendedAttributesConfig == true ? 1 : 0) + ((ExtendedAttributesClientId is not null || ExtendedAttributesClientSecretValue is not null || ExtendedAttributesFilter is not null || ExtendedAttributesIssuerUri is not null || ExtendedAttributesType is not null) ? 1 : 0) > 1 || ((ClearExtendedAttributesConfig == true || ExtendedAttributesClientId is not null || ExtendedAttributesClientSecretValue is not null || ExtendedAttributesFilter is not null || ExtendedAttributesIssuerUri is not null || ExtendedAttributesType is not null) && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType))))
+        if ((ClearExtendedAttributesConfig == true ? 1 : 0) + ((ExtendedAttributesClientId is not null || ExtendedAttributesClientSecretValue is not null || ExtendedAttributesFilter is not null || ExtendedAttributesIssuerUri is not null || ExtendedAttributesType is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearExtendedAttributesConfig or (ExtendedAttributesClientId, ExtendedAttributesClientSecretValue, ExtendedAttributesFilter, ExtendedAttributesIssuerUri, or ExtendedAttributesType) may be specified.", [nameof(ClearExtendedAttributesConfig), nameof(ExtendedAttributesClientId), nameof(ExtendedAttributesClientSecretValue), nameof(ExtendedAttributesFilter), nameof(ExtendedAttributesIssuerUri), nameof(ExtendedAttributesType)]);
         }
-        if ((ClearExtraAttributesConfig == true ? 1 : 0) + ((ExtraAttributesClientId is not null || ExtraAttributesClientSecretValue is not null || ExtraAttributesFilter is not null || ExtraAttributesIssuerUri is not null || ExtraAttributesType is not null) ? 1 : 0) > 1 || ((ClearExtraAttributesConfig == true || ExtraAttributesClientId is not null || ExtraAttributesClientSecretValue is not null || ExtraAttributesFilter is not null || ExtraAttributesIssuerUri is not null || ExtraAttributesType is not null) && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType))))
+        else if (ExtendedAttributesClientId is not null && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType)))
+        {
+            yield return new ValidationResult("ExtendedAttributesClientId must not be blank.", [nameof(ExtendedAttributesClientId)]);
+        }
+        else if (ExtendedAttributesClientSecretValue is not null && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType)))
+        {
+            yield return new ValidationResult("ExtendedAttributesClientSecretValue must not be blank.", [nameof(ExtendedAttributesClientSecretValue)]);
+        }
+        else if (ExtendedAttributesFilter is not null && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType)))
+        {
+            yield return new ValidationResult("ExtendedAttributesFilter must not be blank.", [nameof(ExtendedAttributesFilter)]);
+        }
+        else if (ExtendedAttributesIssuerUri is not null && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType)))
+        {
+            yield return new ValidationResult("ExtendedAttributesIssuerUri must not be blank.", [nameof(ExtendedAttributesIssuerUri)]);
+        }
+        else if (ExtendedAttributesType is not null && !(ClearExtendedAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtendedAttributesClientId) || !string.IsNullOrWhiteSpace(ExtendedAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtendedAttributesFilter) || !string.IsNullOrWhiteSpace(ExtendedAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtendedAttributesType)))
+        {
+            yield return new ValidationResult("ExtendedAttributesType must not be blank.", [nameof(ExtendedAttributesType)]);
+        }
+        if ((ClearExtraAttributesConfig == true ? 1 : 0) + ((ExtraAttributesClientId is not null || ExtraAttributesClientSecretValue is not null || ExtraAttributesFilter is not null || ExtraAttributesIssuerUri is not null || ExtraAttributesType is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearExtraAttributesConfig or (ExtraAttributesClientId, ExtraAttributesClientSecretValue, ExtraAttributesFilter, ExtraAttributesIssuerUri, or ExtraAttributesType) may be specified.", [nameof(ClearExtraAttributesConfig), nameof(ExtraAttributesClientId), nameof(ExtraAttributesClientSecretValue), nameof(ExtraAttributesFilter), nameof(ExtraAttributesIssuerUri), nameof(ExtraAttributesType)]);
+        }
+        else if (ExtraAttributesClientId is not null && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType)))
+        {
+            yield return new ValidationResult("ExtraAttributesClientId must not be blank.", [nameof(ExtraAttributesClientId)]);
+        }
+        else if (ExtraAttributesClientSecretValue is not null && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType)))
+        {
+            yield return new ValidationResult("ExtraAttributesClientSecretValue must not be blank.", [nameof(ExtraAttributesClientSecretValue)]);
+        }
+        else if (ExtraAttributesFilter is not null && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType)))
+        {
+            yield return new ValidationResult("ExtraAttributesFilter must not be blank.", [nameof(ExtraAttributesFilter)]);
+        }
+        else if (ExtraAttributesIssuerUri is not null && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType)))
+        {
+            yield return new ValidationResult("ExtraAttributesIssuerUri must not be blank.", [nameof(ExtraAttributesIssuerUri)]);
+        }
+        else if (ExtraAttributesType is not null && !(ClearExtraAttributesConfig == true || !string.IsNullOrWhiteSpace(ExtraAttributesClientId) || !string.IsNullOrWhiteSpace(ExtraAttributesClientSecretValue) || !string.IsNullOrWhiteSpace(ExtraAttributesFilter) || !string.IsNullOrWhiteSpace(ExtraAttributesIssuerUri) || !string.IsNullOrWhiteSpace(ExtraAttributesType)))
+        {
+            yield return new ValidationResult("ExtraAttributesType must not be blank.", [nameof(ExtraAttributesType)]);
         }
         if ((ClearScimUsage == true ? 1 : 0) + ((object?)ScimUsage is not null ? 1 : 0) > 1)
         {

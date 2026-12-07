@@ -205,29 +205,85 @@ public record GcloudPreviewComputeForwardingRulesSetTargetOptions : GcloudOption
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)) || (BackendService is not null ? 1 : 0) + (TargetGrpcProxy is not null ? 1 : 0) + (TargetHttpProxy is not null ? 1 : 0) + (TargetHttpsProxy is not null ? 1 : 0) + (TargetInstance is not null ? 1 : 0) + (TargetPool is not null ? 1 : 0) + (TargetSslProxy is not null ? 1 : 0) + (TargetTcpProxy is not null ? 1 : 0) + (TargetVpnGateway is not null ? 1 : 0) != 1)
+        if ((BackendService is not null ? 1 : 0) + (TargetGrpcProxy is not null ? 1 : 0) + (TargetHttpProxy is not null ? 1 : 0) + (TargetHttpsProxy is not null ? 1 : 0) + (TargetInstance is not null ? 1 : 0) + (TargetPool is not null ? 1 : 0) + (TargetSslProxy is not null ? 1 : 0) + (TargetTcpProxy is not null ? 1 : 0) + (TargetVpnGateway is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of BackendService, TargetGrpcProxy, TargetHttpProxy, TargetHttpsProxy, TargetInstance, TargetPool, TargetSslProxy, TargetTcpProxy, or TargetVpnGateway must be specified.", [nameof(BackendService), nameof(TargetGrpcProxy), nameof(TargetHttpProxy), nameof(TargetHttpsProxy), nameof(TargetInstance), nameof(TargetPool), nameof(TargetSslProxy), nameof(TargetTcpProxy), nameof(TargetVpnGateway)]);
         }
-        if ((BackendServiceRegion is not null ? 1 : 0) + (GlobalBackendService == true ? 1 : 0) > 1 || ((BackendServiceRegion is not null || GlobalBackendService == true) && !(!string.IsNullOrWhiteSpace(BackendServiceRegion) || GlobalBackendService == true)))
+        else if (BackendService is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("BackendService must not be blank.", [nameof(BackendService)]);
+        }
+        else if (TargetGrpcProxy is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetGrpcProxy must not be blank.", [nameof(TargetGrpcProxy)]);
+        }
+        else if (TargetHttpProxy is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetHttpProxy must not be blank.", [nameof(TargetHttpProxy)]);
+        }
+        else if (TargetHttpsProxy is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetHttpsProxy must not be blank.", [nameof(TargetHttpsProxy)]);
+        }
+        else if (TargetInstance is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetInstance must not be blank.", [nameof(TargetInstance)]);
+        }
+        else if (TargetPool is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetPool must not be blank.", [nameof(TargetPool)]);
+        }
+        else if (TargetSslProxy is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetSslProxy must not be blank.", [nameof(TargetSslProxy)]);
+        }
+        else if (TargetTcpProxy is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetTcpProxy must not be blank.", [nameof(TargetTcpProxy)]);
+        }
+        else if (TargetVpnGateway is not null && !(!string.IsNullOrWhiteSpace(BackendService) || !string.IsNullOrWhiteSpace(TargetGrpcProxy) || !string.IsNullOrWhiteSpace(TargetHttpProxy) || !string.IsNullOrWhiteSpace(TargetHttpsProxy) || !string.IsNullOrWhiteSpace(TargetInstance) || !string.IsNullOrWhiteSpace(TargetPool) || !string.IsNullOrWhiteSpace(TargetSslProxy) || !string.IsNullOrWhiteSpace(TargetTcpProxy) || !string.IsNullOrWhiteSpace(TargetVpnGateway)))
+        {
+            yield return new ValidationResult("TargetVpnGateway must not be blank.", [nameof(TargetVpnGateway)]);
+        }
+        if ((BackendServiceRegion is not null ? 1 : 0) + (GlobalBackendService == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BackendServiceRegion or GlobalBackendService may be specified.", [nameof(BackendServiceRegion), nameof(GlobalBackendService)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        else if (BackendServiceRegion is not null && !(!string.IsNullOrWhiteSpace(BackendServiceRegion) || GlobalBackendService == true))
+        {
+            yield return new ValidationResult("BackendServiceRegion must not be blank.", [nameof(BackendServiceRegion)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalTargetHttpProxy == true ? 1 : 0) + (TargetHttpProxyRegion is not null ? 1 : 0) > 1 || ((GlobalTargetHttpProxy == true || TargetHttpProxyRegion is not null) && !(GlobalTargetHttpProxy == true || !string.IsNullOrWhiteSpace(TargetHttpProxyRegion))))
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        if ((GlobalTargetHttpProxy == true ? 1 : 0) + (TargetHttpProxyRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalTargetHttpProxy or TargetHttpProxyRegion may be specified.", [nameof(GlobalTargetHttpProxy), nameof(TargetHttpProxyRegion)]);
         }
-        if ((GlobalTargetHttpsProxy == true ? 1 : 0) + (TargetHttpsProxyRegion is not null ? 1 : 0) > 1 || ((GlobalTargetHttpsProxy == true || TargetHttpsProxyRegion is not null) && !(GlobalTargetHttpsProxy == true || !string.IsNullOrWhiteSpace(TargetHttpsProxyRegion))))
+        else if (TargetHttpProxyRegion is not null && !(GlobalTargetHttpProxy == true || !string.IsNullOrWhiteSpace(TargetHttpProxyRegion)))
+        {
+            yield return new ValidationResult("TargetHttpProxyRegion must not be blank.", [nameof(TargetHttpProxyRegion)]);
+        }
+        if ((GlobalTargetHttpsProxy == true ? 1 : 0) + (TargetHttpsProxyRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalTargetHttpsProxy or TargetHttpsProxyRegion may be specified.", [nameof(GlobalTargetHttpsProxy), nameof(TargetHttpsProxyRegion)]);
         }
-        if ((GlobalTargetTcpProxy == true ? 1 : 0) + (TargetTcpProxyRegion is not null ? 1 : 0) > 1 || ((GlobalTargetTcpProxy == true || TargetTcpProxyRegion is not null) && !(GlobalTargetTcpProxy == true || !string.IsNullOrWhiteSpace(TargetTcpProxyRegion))))
+        else if (TargetHttpsProxyRegion is not null && !(GlobalTargetHttpsProxy == true || !string.IsNullOrWhiteSpace(TargetHttpsProxyRegion)))
+        {
+            yield return new ValidationResult("TargetHttpsProxyRegion must not be blank.", [nameof(TargetHttpsProxyRegion)]);
+        }
+        if ((GlobalTargetTcpProxy == true ? 1 : 0) + (TargetTcpProxyRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalTargetTcpProxy or TargetTcpProxyRegion may be specified.", [nameof(GlobalTargetTcpProxy), nameof(TargetTcpProxyRegion)]);
+        }
+        else if (TargetTcpProxyRegion is not null && !(GlobalTargetTcpProxy == true || !string.IsNullOrWhiteSpace(TargetTcpProxyRegion)))
+        {
+            yield return new ValidationResult("TargetTcpProxyRegion must not be blank.", [nameof(TargetTcpProxyRegion)]);
         }
         yield break;
     }

@@ -102,9 +102,25 @@ public record GcloudDatabaseMigrationMigrationJobsGenerateSshScriptOptions : Gcl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)) || (VmZone is not null ? 1 : 0) + ((Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) ? 1 : 0) != 1)
+        if ((VmZone is not null ? 1 : 0) + ((Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of VmZone or (Subnet, VmMachineType, or VmZoneCreate) must be specified.", [nameof(VmZone), nameof(Subnet), nameof(VmMachineType), nameof(VmZoneCreate)]);
+        }
+        else if (VmZone is not null && !(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)))
+        {
+            yield return new ValidationResult("VmZone must not be blank.", [nameof(VmZone)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        else if (VmMachineType is not null && !(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)))
+        {
+            yield return new ValidationResult("VmMachineType must not be blank.", [nameof(VmMachineType)]);
+        }
+        else if (VmZoneCreate is not null && !(!string.IsNullOrWhiteSpace(VmZone) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VmMachineType) || !string.IsNullOrWhiteSpace(VmZoneCreate)))
+        {
+            yield return new ValidationResult("VmZoneCreate must not be blank.", [nameof(VmZoneCreate)]);
         }
         if ((VmZone is not null || Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (Subnet is not null || VmMachineType is not null || VmZoneCreate is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {

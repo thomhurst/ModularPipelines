@@ -130,13 +130,25 @@ public record GcloudContainerHubScopesRbacrolebindingsUpdateOptions : GcloudOpti
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((CustomRole is not null ? 1 : 0) + ((object?)Role is not null ? 1 : 0) > 1 || ((CustomRole is not null || (object?)Role is not null) && !(!string.IsNullOrWhiteSpace(CustomRole) || (object?)Role is not null)))
+        if ((CustomRole is not null ? 1 : 0) + ((object?)Role is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CustomRole or Role may be specified.", [nameof(CustomRole), nameof(Role)]);
         }
-        if ((Group is not null ? 1 : 0) + (User is not null ? 1 : 0) > 1 || ((Group is not null || User is not null) && !(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User))))
+        else if (CustomRole is not null && !(!string.IsNullOrWhiteSpace(CustomRole) || (object?)Role is not null))
+        {
+            yield return new ValidationResult("CustomRole must not be blank.", [nameof(CustomRole)]);
+        }
+        if ((Group is not null ? 1 : 0) + (User is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Group or User may be specified.", [nameof(Group), nameof(User)]);
+        }
+        else if (Group is not null && !(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("Group must not be blank.", [nameof(Group)]);
+        }
+        else if (User is not null && !(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("User must not be blank.", [nameof(User)]);
         }
         yield break;
     }

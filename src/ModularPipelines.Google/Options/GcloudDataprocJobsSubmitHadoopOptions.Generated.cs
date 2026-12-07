@@ -144,13 +144,25 @@ public record GcloudDataprocJobsSubmitHadoopOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)) || (Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
+        if ((Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Class or Jar must be specified.", [nameof(Class), nameof(Jar)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(Cluster) || ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null))))) || (Cluster is not null ? 1 : 0) + (((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null)))) ? 1 : 0) != 1)
+        else if (Class is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Class must not be blank.", [nameof(Class)]);
+        }
+        else if (Jar is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Jar must not be blank.", [nameof(Jar)]);
+        }
+        if ((Cluster is not null ? 1 : 0) + (((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null)))) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Cluster or ClusterLabels must be specified.", [nameof(Cluster), nameof(ClusterLabels)]);
+        }
+        else if (Cluster is not null && !(!string.IsNullOrWhiteSpace(Cluster) || ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null))))))
+        {
+            yield return new ValidationResult("Cluster must not be blank.", [nameof(Cluster)]);
         }
         yield break;
     }

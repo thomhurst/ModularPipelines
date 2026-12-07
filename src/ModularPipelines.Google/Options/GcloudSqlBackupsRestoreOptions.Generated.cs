@@ -479,13 +479,41 @@ public record GcloudSqlBackupsRestoreOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("DiskEncryptionKey must be specified when other arguments in this group are specified.", [nameof(DiskEncryptionKey)]);
         }
-        if ((Region is not null ? 1 : 0) + ((GceZone is not null || SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
+        if ((Region is not null ? 1 : 0) + ((GceZone is not null || SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or (GceZone, SecondaryZone, or Zone) may be specified.", [nameof(Region), nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
         }
-        if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))))
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (GceZone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("GceZone must not be blank.", [nameof(GceZone)]);
+        }
+        else if (SecondaryZone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("SecondaryZone must not be blank.", [nameof(SecondaryZone)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
+        }
+        if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of GceZone or (SecondaryZone or Zone) may be specified.", [nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
+        }
+        else if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && (GceZone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
+        {
+            yield return new ValidationResult("GceZone must not be blank.", [nameof(GceZone)]);
+        }
+        else if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && (SecondaryZone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
+        {
+            yield return new ValidationResult("SecondaryZone must not be blank.", [nameof(SecondaryZone)]);
+        }
+        else if ((Region is not null || GceZone is not null || SecondaryZone is not null || Zone is not null) && (Zone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

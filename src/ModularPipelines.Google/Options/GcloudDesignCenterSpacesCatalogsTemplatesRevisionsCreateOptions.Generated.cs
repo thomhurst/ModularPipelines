@@ -151,9 +151,49 @@ public record GcloudDesignCenterSpacesCatalogsTemplatesRevisionsCreateOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)) || (ApplicationTemplateRevisionSource is not null ? 1 : 0) + (GcsSourceUri is not null ? 1 : 0) + ((DeveloperConnectRepo is not null || DeveloperConnectRepoDir is not null || DeveloperConnectRepoRef is not null) ? 1 : 0) + ((GitSourceRefTag is not null || GitSourceRepo is not null || GitSourceDir is not null) ? 1 : 0) + ((OciRepoUri is not null || OciRepoVersion is not null) ? 1 : 0) != 1)
+        if ((ApplicationTemplateRevisionSource is not null ? 1 : 0) + (GcsSourceUri is not null ? 1 : 0) + ((DeveloperConnectRepo is not null || DeveloperConnectRepoDir is not null || DeveloperConnectRepoRef is not null) ? 1 : 0) + ((GitSourceRefTag is not null || GitSourceRepo is not null || GitSourceDir is not null) ? 1 : 0) + ((OciRepoUri is not null || OciRepoVersion is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ApplicationTemplateRevisionSource, GcsSourceUri, (DeveloperConnectRepo, DeveloperConnectRepoDir, or DeveloperConnectRepoRef), (GitSourceRefTag, GitSourceRepo, or GitSourceDir), or (OciRepoUri or OciRepoVersion) must be specified.", [nameof(ApplicationTemplateRevisionSource), nameof(GcsSourceUri), nameof(DeveloperConnectRepo), nameof(DeveloperConnectRepoDir), nameof(DeveloperConnectRepoRef), nameof(GitSourceRefTag), nameof(GitSourceRepo), nameof(GitSourceDir), nameof(OciRepoUri), nameof(OciRepoVersion)]);
+        }
+        else if (ApplicationTemplateRevisionSource is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("ApplicationTemplateRevisionSource must not be blank.", [nameof(ApplicationTemplateRevisionSource)]);
+        }
+        else if (GcsSourceUri is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("GcsSourceUri must not be blank.", [nameof(GcsSourceUri)]);
+        }
+        else if (DeveloperConnectRepo is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("DeveloperConnectRepo must not be blank.", [nameof(DeveloperConnectRepo)]);
+        }
+        else if (DeveloperConnectRepoDir is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("DeveloperConnectRepoDir must not be blank.", [nameof(DeveloperConnectRepoDir)]);
+        }
+        else if (DeveloperConnectRepoRef is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("DeveloperConnectRepoRef must not be blank.", [nameof(DeveloperConnectRepoRef)]);
+        }
+        else if (GitSourceRefTag is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("GitSourceRefTag must not be blank.", [nameof(GitSourceRefTag)]);
+        }
+        else if (GitSourceRepo is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("GitSourceRepo must not be blank.", [nameof(GitSourceRepo)]);
+        }
+        else if (GitSourceDir is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("GitSourceDir must not be blank.", [nameof(GitSourceDir)]);
+        }
+        else if (OciRepoUri is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("OciRepoUri must not be blank.", [nameof(OciRepoUri)]);
+        }
+        else if (OciRepoVersion is not null && !(!string.IsNullOrWhiteSpace(ApplicationTemplateRevisionSource) || !string.IsNullOrWhiteSpace(GcsSourceUri) || !string.IsNullOrWhiteSpace(DeveloperConnectRepo) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoDir) || !string.IsNullOrWhiteSpace(DeveloperConnectRepoRef) || !string.IsNullOrWhiteSpace(GitSourceRefTag) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(GitSourceDir) || !string.IsNullOrWhiteSpace(OciRepoUri) || !string.IsNullOrWhiteSpace(OciRepoVersion)))
+        {
+            yield return new ValidationResult("OciRepoVersion must not be blank.", [nameof(OciRepoVersion)]);
         }
         if ((ApplicationTemplateRevisionSource is not null || GcsSourceUri is not null || DeveloperConnectRepo is not null || DeveloperConnectRepoDir is not null || DeveloperConnectRepoRef is not null || GitSourceRefTag is not null || GitSourceRepo is not null || GitSourceDir is not null || OciRepoUri is not null || OciRepoVersion is not null) && (DeveloperConnectRepo is not null || DeveloperConnectRepoDir is not null || DeveloperConnectRepoRef is not null) && (DeveloperConnectRepo is not null || DeveloperConnectRepoDir is not null || DeveloperConnectRepoRef is not null) && (!(!string.IsNullOrWhiteSpace(DeveloperConnectRepo))))
         {

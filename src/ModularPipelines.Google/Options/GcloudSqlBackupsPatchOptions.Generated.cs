@@ -71,9 +71,17 @@ public record GcloudSqlBackupsPatchOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At least one of BackupDescription, ExpiryTime, or TtlDays must be specified.", [nameof(BackupDescription), nameof(ExpiryTime), nameof(TtlDays)]);
         }
-        if ((BackupDescription is not null || ExpiryTime is not null || TtlDays is not null) && ((ExpiryTime is not null ? 1 : 0) + (TtlDays is not null ? 1 : 0) > 1 || ((ExpiryTime is not null || TtlDays is not null) && !(!string.IsNullOrWhiteSpace(ExpiryTime) || !string.IsNullOrWhiteSpace(TtlDays)))))
+        if ((BackupDescription is not null || ExpiryTime is not null || TtlDays is not null) && ((ExpiryTime is not null ? 1 : 0) + (TtlDays is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ExpiryTime or TtlDays may be specified.", [nameof(ExpiryTime), nameof(TtlDays)]);
+        }
+        else if ((BackupDescription is not null || ExpiryTime is not null || TtlDays is not null) && (ExpiryTime is not null && !(!string.IsNullOrWhiteSpace(ExpiryTime) || !string.IsNullOrWhiteSpace(TtlDays))))
+        {
+            yield return new ValidationResult("ExpiryTime must not be blank.", [nameof(ExpiryTime)]);
+        }
+        else if ((BackupDescription is not null || ExpiryTime is not null || TtlDays is not null) && (TtlDays is not null && !(!string.IsNullOrWhiteSpace(ExpiryTime) || !string.IsNullOrWhiteSpace(TtlDays))))
+        {
+            yield return new ValidationResult("TtlDays must not be blank.", [nameof(TtlDays)]);
         }
         yield break;
     }

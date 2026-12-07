@@ -44,9 +44,17 @@ public record GcloudVmwareDnsBindPermissionRevokeOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(User)) || (ServiceAccount is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
+        if ((ServiceAccount is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ServiceAccount or User must be specified.", [nameof(ServiceAccount), nameof(User)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
+        }
+        else if (User is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("User must not be blank.", [nameof(User)]);
         }
         yield break;
     }

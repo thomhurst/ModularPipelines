@@ -104,9 +104,17 @@ public record GcloudComputeSoleTenancyNodeTemplatesCreateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NodeRequirements) || !string.IsNullOrWhiteSpace(NodeType)) || (NodeRequirements is not null ? 1 : 0) + (NodeType is not null ? 1 : 0) != 1)
+        if ((NodeRequirements is not null ? 1 : 0) + (NodeType is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NodeRequirements or NodeType must be specified.", [nameof(NodeRequirements), nameof(NodeType)]);
+        }
+        else if (NodeRequirements is not null && !(!string.IsNullOrWhiteSpace(NodeRequirements) || !string.IsNullOrWhiteSpace(NodeType)))
+        {
+            yield return new ValidationResult("NodeRequirements must not be blank.", [nameof(NodeRequirements)]);
+        }
+        else if (NodeType is not null && !(!string.IsNullOrWhiteSpace(NodeRequirements) || !string.IsNullOrWhiteSpace(NodeType)))
+        {
+            yield return new ValidationResult("NodeType must not be blank.", [nameof(NodeType)]);
         }
         yield break;
     }

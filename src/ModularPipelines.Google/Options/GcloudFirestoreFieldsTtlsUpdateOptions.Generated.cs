@@ -85,9 +85,13 @@ public record GcloudFirestoreFieldsTtlsUpdateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(DisableTtl == true || EnableTtl == true || !string.IsNullOrWhiteSpace(ExpirationOffset)) || (DisableTtl == true ? 1 : 0) + ((EnableTtl == true || ExpirationOffset is not null) ? 1 : 0) != 1)
+        if ((DisableTtl == true ? 1 : 0) + ((EnableTtl == true || ExpirationOffset is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DisableTtl or (EnableTtl or ExpirationOffset) must be specified.", [nameof(DisableTtl), nameof(EnableTtl), nameof(ExpirationOffset)]);
+        }
+        else if (ExpirationOffset is not null && !(DisableTtl == true || EnableTtl == true || !string.IsNullOrWhiteSpace(ExpirationOffset)))
+        {
+            yield return new ValidationResult("ExpirationOffset must not be blank.", [nameof(ExpirationOffset)]);
         }
         if ((DisableTtl == true || EnableTtl == true || ExpirationOffset is not null) && (EnableTtl == true || ExpirationOffset is not null) && (!(EnableTtl == true)))
         {

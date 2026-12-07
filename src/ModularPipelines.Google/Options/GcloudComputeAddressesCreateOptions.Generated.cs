@@ -137,13 +137,25 @@ public record GcloudComputeAddressesCreateOptions : GcloudOptions, IValidatableO
         {
             yield return new ValidationResult("At most one of Addresses or IpVersion may be specified.", [nameof(Addresses), nameof(IpVersion)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((InternalRange is not null ? 1 : 0) + (IpCollection is not null ? 1 : 0) > 1 || ((InternalRange is not null || IpCollection is not null) && !(!string.IsNullOrWhiteSpace(InternalRange) || !string.IsNullOrWhiteSpace(IpCollection))))
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        if ((InternalRange is not null ? 1 : 0) + (IpCollection is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InternalRange or IpCollection may be specified.", [nameof(InternalRange), nameof(IpCollection)]);
+        }
+        else if (InternalRange is not null && !(!string.IsNullOrWhiteSpace(InternalRange) || !string.IsNullOrWhiteSpace(IpCollection)))
+        {
+            yield return new ValidationResult("InternalRange must not be blank.", [nameof(InternalRange)]);
+        }
+        else if (IpCollection is not null && !(!string.IsNullOrWhiteSpace(InternalRange) || !string.IsNullOrWhiteSpace(IpCollection)))
+        {
+            yield return new ValidationResult("IpCollection must not be blank.", [nameof(IpCollection)]);
         }
         yield break;
     }

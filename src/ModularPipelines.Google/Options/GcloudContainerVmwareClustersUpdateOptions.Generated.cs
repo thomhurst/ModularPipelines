@@ -197,17 +197,29 @@ public record GcloudContainerVmwareClustersUpdateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((MetalLbConfigAddressPools is not null ? 1 : 0) > 1 || ((MetalLbConfigAddressPools is not null) && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools))))
+        if ((MetalLbConfigAddressPools is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MetalLbConfigAddressPools may be specified.", [nameof(MetalLbConfigAddressPools)]);
         }
-        if ((StaticIpConfigIpBlocks is not null ? 1 : 0) > 1 || ((StaticIpConfigIpBlocks is not null) && !(!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks))))
+        else if (MetalLbConfigAddressPools is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools)))
+        {
+            yield return new ValidationResult("MetalLbConfigAddressPools must not be blank.", [nameof(MetalLbConfigAddressPools)]);
+        }
+        if ((StaticIpConfigIpBlocks is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of StaticIpConfigIpBlocks may be specified.", [nameof(StaticIpConfigIpBlocks)]);
         }
-        if ((AddAnnotations is not null ? 1 : 0) + (((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))) ? 1 : 0) > 1 || ((AddAnnotations is not null || ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(AddAnnotations) || ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))))))
+        else if (StaticIpConfigIpBlocks is not null && !(!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks)))
+        {
+            yield return new ValidationResult("StaticIpConfigIpBlocks must not be blank.", [nameof(StaticIpConfigIpBlocks)]);
+        }
+        if ((AddAnnotations is not null ? 1 : 0) + (((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AddAnnotations or RemoveAnnotations may be specified.", [nameof(AddAnnotations), nameof(RemoveAnnotations)]);
+        }
+        else if (AddAnnotations is not null && !(!string.IsNullOrWhiteSpace(AddAnnotations) || ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAnnotations is not string || !string.IsNullOrWhiteSpace(RemoveAnnotations?.ToString()) : ((object?)RemoveAnnotations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAnnotations, static item => item is not null) : (RemoveAnnotations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAnnotations), static item => item is not null))))))
+        {
+            yield return new ValidationResult("AddAnnotations must not be blank.", [nameof(AddAnnotations)]);
         }
         if ((DisableAutoResize == true ? 1 : 0) + (EnableAutoResize == true ? 1 : 0) > 1)
         {

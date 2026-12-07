@@ -67,9 +67,17 @@ public record GcloudSpannerBackupsUpdateMetadataOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ExpirationDate) || !string.IsNullOrWhiteSpace(RetentionPeriod)) || (ExpirationDate is not null ? 1 : 0) + (RetentionPeriod is not null ? 1 : 0) != 1)
+        if ((ExpirationDate is not null ? 1 : 0) + (RetentionPeriod is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ExpirationDate or RetentionPeriod must be specified.", [nameof(ExpirationDate), nameof(RetentionPeriod)]);
+        }
+        else if (ExpirationDate is not null && !(!string.IsNullOrWhiteSpace(ExpirationDate) || !string.IsNullOrWhiteSpace(RetentionPeriod)))
+        {
+            yield return new ValidationResult("ExpirationDate must not be blank.", [nameof(ExpirationDate)]);
+        }
+        else if (RetentionPeriod is not null && !(!string.IsNullOrWhiteSpace(ExpirationDate) || !string.IsNullOrWhiteSpace(RetentionPeriod)))
+        {
+            yield return new ValidationResult("RetentionPeriod must not be blank.", [nameof(RetentionPeriod)]);
         }
         yield break;
     }

@@ -122,9 +122,21 @@ public record GcloudDeploymentManagerDeploymentsUpdateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((CompositeType is not null ? 1 : 0) + (Config is not null ? 1 : 0) + (Template is not null ? 1 : 0) > 1 || ((CompositeType is not null || Config is not null || Template is not null) && !(!string.IsNullOrWhiteSpace(CompositeType) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Template))))
+        if ((CompositeType is not null ? 1 : 0) + (Config is not null ? 1 : 0) + (Template is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CompositeType, Config, or Template may be specified.", [nameof(CompositeType), nameof(Config), nameof(Template)]);
+        }
+        else if (CompositeType is not null && !(!string.IsNullOrWhiteSpace(CompositeType) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Template)))
+        {
+            yield return new ValidationResult("CompositeType must not be blank.", [nameof(CompositeType)]);
+        }
+        else if (Config is not null && !(!string.IsNullOrWhiteSpace(CompositeType) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Template)))
+        {
+            yield return new ValidationResult("Config must not be blank.", [nameof(Config)]);
+        }
+        else if (Template is not null && !(!string.IsNullOrWhiteSpace(CompositeType) || !string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Template)))
+        {
+            yield return new ValidationResult("Template must not be blank.", [nameof(Template)]);
         }
         yield break;
     }

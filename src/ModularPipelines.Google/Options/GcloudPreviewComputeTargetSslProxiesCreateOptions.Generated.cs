@@ -128,9 +128,13 @@ public record GcloudPreviewComputeTargetSslProxiesCreateOptions : GcloudOptions,
         {
             yield return new ValidationResult("At least one of CertificateMap or SslCertificates must be specified.", [nameof(CertificateMap), nameof(SslCertificates)]);
         }
-        if ((GlobalSslPolicy == true ? 1 : 0) + (SslPolicyRegion is not null ? 1 : 0) > 1 || ((GlobalSslPolicy == true || SslPolicyRegion is not null) && !(GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion))))
+        if ((GlobalSslPolicy == true ? 1 : 0) + (SslPolicyRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalSslPolicy or SslPolicyRegion may be specified.", [nameof(GlobalSslPolicy), nameof(SslPolicyRegion)]);
+        }
+        else if (SslPolicyRegion is not null && !(GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion)))
+        {
+            yield return new ValidationResult("SslPolicyRegion must not be blank.", [nameof(SslPolicyRegion)]);
         }
         yield break;
     }

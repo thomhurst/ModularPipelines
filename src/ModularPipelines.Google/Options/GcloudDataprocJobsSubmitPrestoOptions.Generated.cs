@@ -138,13 +138,25 @@ public record GcloudDataprocJobsSubmitPrestoOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Cluster) || ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null))))) || (Cluster is not null ? 1 : 0) + (((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null)))) ? 1 : 0) != 1)
+        if ((Cluster is not null ? 1 : 0) + (((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null)))) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Cluster or ClusterLabels must be specified.", [nameof(Cluster), nameof(ClusterLabels)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(Execute) || !string.IsNullOrWhiteSpace(File)) || (Execute is not null ? 1 : 0) + (File is not null ? 1 : 0) != 1)
+        else if (Cluster is not null && !(!string.IsNullOrWhiteSpace(Cluster) || ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)ClusterLabels is not string || !string.IsNullOrWhiteSpace(ClusterLabels?.ToString()) : ((object?)ClusterLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ClusterLabels, static item => item is not null) : (ClusterLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ClusterLabels), static item => item is not null))))))
+        {
+            yield return new ValidationResult("Cluster must not be blank.", [nameof(Cluster)]);
+        }
+        if ((Execute is not null ? 1 : 0) + (File is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Execute or File must be specified.", [nameof(Execute), nameof(File)]);
+        }
+        else if (Execute is not null && !(!string.IsNullOrWhiteSpace(Execute) || !string.IsNullOrWhiteSpace(File)))
+        {
+            yield return new ValidationResult("Execute must not be blank.", [nameof(Execute)]);
+        }
+        else if (File is not null && !(!string.IsNullOrWhiteSpace(Execute) || !string.IsNullOrWhiteSpace(File)))
+        {
+            yield return new ValidationResult("File must not be blank.", [nameof(File)]);
         }
         yield break;
     }

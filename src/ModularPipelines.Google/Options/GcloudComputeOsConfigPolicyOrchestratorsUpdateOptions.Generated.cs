@@ -133,17 +133,29 @@ public record GcloudComputeOsConfigPolicyOrchestratorsUpdateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearFolders == true ? 1 : 0) + (IncludeFolders is not null ? 1 : 0) > 1 || ((ClearFolders == true || IncludeFolders is not null) && !(ClearFolders == true || !string.IsNullOrWhiteSpace(IncludeFolders))))
+        if ((ClearFolders == true ? 1 : 0) + (IncludeFolders is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearFolders or IncludeFolders may be specified.", [nameof(ClearFolders), nameof(IncludeFolders)]);
         }
-        if ((ClearLocations == true ? 1 : 0) + (IncludeLocations is not null ? 1 : 0) > 1 || ((ClearLocations == true || IncludeLocations is not null) && !(ClearLocations == true || !string.IsNullOrWhiteSpace(IncludeLocations))))
+        else if (IncludeFolders is not null && !(ClearFolders == true || !string.IsNullOrWhiteSpace(IncludeFolders)))
+        {
+            yield return new ValidationResult("IncludeFolders must not be blank.", [nameof(IncludeFolders)]);
+        }
+        if ((ClearLocations == true ? 1 : 0) + (IncludeLocations is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearLocations or IncludeLocations may be specified.", [nameof(ClearLocations), nameof(IncludeLocations)]);
         }
-        if ((ClearProjects == true ? 1 : 0) + (IncludeProjects is not null ? 1 : 0) > 1 || ((ClearProjects == true || IncludeProjects is not null) && !(ClearProjects == true || !string.IsNullOrWhiteSpace(IncludeProjects))))
+        else if (IncludeLocations is not null && !(ClearLocations == true || !string.IsNullOrWhiteSpace(IncludeLocations)))
+        {
+            yield return new ValidationResult("IncludeLocations must not be blank.", [nameof(IncludeLocations)]);
+        }
+        if ((ClearProjects == true ? 1 : 0) + (IncludeProjects is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearProjects or IncludeProjects may be specified.", [nameof(ClearProjects), nameof(IncludeProjects)]);
+        }
+        else if (IncludeProjects is not null && !(ClearProjects == true || !string.IsNullOrWhiteSpace(IncludeProjects)))
+        {
+            yield return new ValidationResult("IncludeProjects must not be blank.", [nameof(IncludeProjects)]);
         }
         yield break;
     }

@@ -50,9 +50,21 @@ public record GcloudArtifactsSbomListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Dependency is not null ? 1 : 0) + (Resource is not null ? 1 : 0) + (ResourcePrefix is not null ? 1 : 0) > 1 || ((Dependency is not null || Resource is not null || ResourcePrefix is not null) && !(!string.IsNullOrWhiteSpace(Dependency) || !string.IsNullOrWhiteSpace(Resource) || !string.IsNullOrWhiteSpace(ResourcePrefix))))
+        if ((Dependency is not null ? 1 : 0) + (Resource is not null ? 1 : 0) + (ResourcePrefix is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Dependency, Resource, or ResourcePrefix may be specified.", [nameof(Dependency), nameof(Resource), nameof(ResourcePrefix)]);
+        }
+        else if (Dependency is not null && !(!string.IsNullOrWhiteSpace(Dependency) || !string.IsNullOrWhiteSpace(Resource) || !string.IsNullOrWhiteSpace(ResourcePrefix)))
+        {
+            yield return new ValidationResult("Dependency must not be blank.", [nameof(Dependency)]);
+        }
+        else if (Resource is not null && !(!string.IsNullOrWhiteSpace(Dependency) || !string.IsNullOrWhiteSpace(Resource) || !string.IsNullOrWhiteSpace(ResourcePrefix)))
+        {
+            yield return new ValidationResult("Resource must not be blank.", [nameof(Resource)]);
+        }
+        else if (ResourcePrefix is not null && !(!string.IsNullOrWhiteSpace(Dependency) || !string.IsNullOrWhiteSpace(Resource) || !string.IsNullOrWhiteSpace(ResourcePrefix)))
+        {
+            yield return new ValidationResult("ResourcePrefix must not be blank.", [nameof(ResourcePrefix)]);
         }
         yield break;
     }

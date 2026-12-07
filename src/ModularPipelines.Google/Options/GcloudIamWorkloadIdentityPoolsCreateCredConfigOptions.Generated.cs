@@ -182,9 +182,25 @@ public record GcloudIamWorkloadIdentityPoolsCreateCredConfigOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(Aws == true || Azure == true || !string.IsNullOrWhiteSpace(CredentialCertPath) || !string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)) || (Aws == true ? 1 : 0) + (Azure == true ? 1 : 0) + (CredentialCertPath is not null ? 1 : 0) + (CredentialSourceFile is not null ? 1 : 0) + (CredentialSourceUrl is not null ? 1 : 0) + (ExecutableCommand is not null ? 1 : 0) != 1)
+        if ((Aws == true ? 1 : 0) + (Azure == true ? 1 : 0) + (CredentialCertPath is not null ? 1 : 0) + (CredentialSourceFile is not null ? 1 : 0) + (CredentialSourceUrl is not null ? 1 : 0) + (ExecutableCommand is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Aws, Azure, CredentialCertPath, CredentialSourceFile, CredentialSourceUrl, or ExecutableCommand must be specified.", [nameof(Aws), nameof(Azure), nameof(CredentialCertPath), nameof(CredentialSourceFile), nameof(CredentialSourceUrl), nameof(ExecutableCommand)]);
+        }
+        else if (CredentialCertPath is not null && !(Aws == true || Azure == true || !string.IsNullOrWhiteSpace(CredentialCertPath) || !string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("CredentialCertPath must not be blank.", [nameof(CredentialCertPath)]);
+        }
+        else if (CredentialSourceFile is not null && !(Aws == true || Azure == true || !string.IsNullOrWhiteSpace(CredentialCertPath) || !string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("CredentialSourceFile must not be blank.", [nameof(CredentialSourceFile)]);
+        }
+        else if (CredentialSourceUrl is not null && !(Aws == true || Azure == true || !string.IsNullOrWhiteSpace(CredentialCertPath) || !string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("CredentialSourceUrl must not be blank.", [nameof(CredentialSourceUrl)]);
+        }
+        else if (ExecutableCommand is not null && !(Aws == true || Azure == true || !string.IsNullOrWhiteSpace(CredentialCertPath) || !string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("ExecutableCommand must not be blank.", [nameof(ExecutableCommand)]);
         }
         if ((CredentialCertPrivateKeyPath is not null || CredentialCertConfigurationOutputFile is not null || CredentialCertTrustChainPath is not null) && (!(!string.IsNullOrWhiteSpace(CredentialCertPrivateKeyPath))))
         {

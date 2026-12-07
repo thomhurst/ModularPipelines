@@ -207,25 +207,73 @@ public record GcloudEventarcTriggersUpdateOptions : GcloudOptions, IValidatableO
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (MaxRetryAttempts is not null ? 1 : 0) > 1 || ((ClearMaxRetryAttempts == true || MaxRetryAttempts is not null) && !(ClearMaxRetryAttempts == true || !string.IsNullOrWhiteSpace(MaxRetryAttempts))))
+        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (MaxRetryAttempts is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMaxRetryAttempts or MaxRetryAttempts may be specified.", [nameof(ClearMaxRetryAttempts), nameof(MaxRetryAttempts)]);
         }
-        if ((ClearServiceAccount == true ? 1 : 0) + (ServiceAccount is not null ? 1 : 0) > 1 || ((ClearServiceAccount == true || ServiceAccount is not null) && !(ClearServiceAccount == true || !string.IsNullOrWhiteSpace(ServiceAccount))))
+        else if (MaxRetryAttempts is not null && !(ClearMaxRetryAttempts == true || !string.IsNullOrWhiteSpace(MaxRetryAttempts)))
+        {
+            yield return new ValidationResult("MaxRetryAttempts must not be blank.", [nameof(MaxRetryAttempts)]);
+        }
+        if ((ClearServiceAccount == true ? 1 : 0) + (ServiceAccount is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearServiceAccount or ServiceAccount may be specified.", [nameof(ClearServiceAccount), nameof(ServiceAccount)]);
         }
-        if (((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null) ? 1 : 0) + ((DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null) ? 1 : 0) + ((DestinationWorkflow is not null || DestinationWorkflowLocation is not null) ? 1 : 0) > 1 || ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation))))
+        else if (ServiceAccount is not null && !(ClearServiceAccount == true || !string.IsNullOrWhiteSpace(ServiceAccount)))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
+        }
+        if (((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null) ? 1 : 0) + ((DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null) ? 1 : 0) + ((DestinationWorkflow is not null || DestinationWorkflowLocation is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (DestinationGkeNamespace, DestinationGkeService, ClearDestinationGkePath, or DestinationGkePath), (DestinationRunRegion, DestinationRunService, ClearDestinationRunPath, or DestinationRunPath), or (DestinationWorkflow or DestinationWorkflowLocation) may be specified.", [nameof(DestinationGkeNamespace), nameof(DestinationGkeService), nameof(ClearDestinationGkePath), nameof(DestinationGkePath), nameof(DestinationRunRegion), nameof(DestinationRunService), nameof(ClearDestinationRunPath), nameof(DestinationRunPath), nameof(DestinationWorkflow), nameof(DestinationWorkflowLocation)]);
         }
-        if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null) && ((ClearDestinationGkePath == true ? 1 : 0) + (DestinationGkePath is not null ? 1 : 0) > 1 || ((ClearDestinationGkePath == true || DestinationGkePath is not null) && !(ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath)))))
+        else if (DestinationGkeNamespace is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationGkeNamespace must not be blank.", [nameof(DestinationGkeNamespace)]);
+        }
+        else if (DestinationGkeService is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationGkeService must not be blank.", [nameof(DestinationGkeService)]);
+        }
+        else if (DestinationGkePath is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationGkePath must not be blank.", [nameof(DestinationGkePath)]);
+        }
+        else if (DestinationRunRegion is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationRunRegion must not be blank.", [nameof(DestinationRunRegion)]);
+        }
+        else if (DestinationRunService is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationRunService must not be blank.", [nameof(DestinationRunService)]);
+        }
+        else if (DestinationRunPath is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationRunPath must not be blank.", [nameof(DestinationRunPath)]);
+        }
+        else if (DestinationWorkflow is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationWorkflow must not be blank.", [nameof(DestinationWorkflow)]);
+        }
+        else if (DestinationWorkflowLocation is not null && !(!string.IsNullOrWhiteSpace(DestinationGkeNamespace) || !string.IsNullOrWhiteSpace(DestinationGkeService) || ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath) || !string.IsNullOrWhiteSpace(DestinationRunRegion) || !string.IsNullOrWhiteSpace(DestinationRunService) || ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath) || !string.IsNullOrWhiteSpace(DestinationWorkflow) || !string.IsNullOrWhiteSpace(DestinationWorkflowLocation)))
+        {
+            yield return new ValidationResult("DestinationWorkflowLocation must not be blank.", [nameof(DestinationWorkflowLocation)]);
+        }
+        if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null) && ((ClearDestinationGkePath == true ? 1 : 0) + (DestinationGkePath is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ClearDestinationGkePath or DestinationGkePath may be specified.", [nameof(ClearDestinationGkePath), nameof(DestinationGkePath)]);
         }
-        if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null) && ((ClearDestinationRunPath == true ? 1 : 0) + (DestinationRunPath is not null ? 1 : 0) > 1 || ((ClearDestinationRunPath == true || DestinationRunPath is not null) && !(ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath)))))
+        else if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null) && (DestinationGkePath is not null && !(ClearDestinationGkePath == true || !string.IsNullOrWhiteSpace(DestinationGkePath))))
+        {
+            yield return new ValidationResult("DestinationGkePath must not be blank.", [nameof(DestinationGkePath)]);
+        }
+        if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null) && ((ClearDestinationRunPath == true ? 1 : 0) + (DestinationRunPath is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ClearDestinationRunPath or DestinationRunPath may be specified.", [nameof(ClearDestinationRunPath), nameof(DestinationRunPath)]);
+        }
+        else if ((DestinationGkeNamespace is not null || DestinationGkeService is not null || ClearDestinationGkePath == true || DestinationGkePath is not null || DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null || DestinationWorkflow is not null || DestinationWorkflowLocation is not null) && (DestinationRunRegion is not null || DestinationRunService is not null || ClearDestinationRunPath == true || DestinationRunPath is not null) && (DestinationRunPath is not null && !(ClearDestinationRunPath == true || !string.IsNullOrWhiteSpace(DestinationRunPath))))
+        {
+            yield return new ValidationResult("DestinationRunPath must not be blank.", [nameof(DestinationRunPath)]);
         }
         yield break;
     }

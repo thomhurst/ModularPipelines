@@ -67,7 +67,7 @@ public record GcloudStorageHmacUpdateOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(Activate == true || Deactivate == true) || (Activate == true ? 1 : 0) + (Deactivate == true ? 1 : 0) != 1)
+        if ((Activate == true ? 1 : 0) + (Deactivate == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Activate or Deactivate must be specified.", [nameof(Activate), nameof(Deactivate)]);
         }

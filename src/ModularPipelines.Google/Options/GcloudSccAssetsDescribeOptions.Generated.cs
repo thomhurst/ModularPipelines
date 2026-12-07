@@ -44,9 +44,17 @@ public record GcloudSccAssetsDescribeOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Asset) || !string.IsNullOrWhiteSpace(ResourceName)) || (Asset is not null ? 1 : 0) + (ResourceName is not null ? 1 : 0) != 1)
+        if ((Asset is not null ? 1 : 0) + (ResourceName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Asset or ResourceName must be specified.", [nameof(Asset), nameof(ResourceName)]);
+        }
+        else if (Asset is not null && !(!string.IsNullOrWhiteSpace(Asset) || !string.IsNullOrWhiteSpace(ResourceName)))
+        {
+            yield return new ValidationResult("Asset must not be blank.", [nameof(Asset)]);
+        }
+        else if (ResourceName is not null && !(!string.IsNullOrWhiteSpace(Asset) || !string.IsNullOrWhiteSpace(ResourceName)))
+        {
+            yield return new ValidationResult("ResourceName must not be blank.", [nameof(ResourceName)]);
         }
         yield break;
     }

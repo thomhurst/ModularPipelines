@@ -107,9 +107,25 @@ public record GcloudContainerBinauthzAttestationsCreateOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((Note is not null || NoteProject is not null) ? 1 : 0) + ((Validate == true || Attestor is not null || AttestorProject is not null) ? 1 : 0) > 1 || ((Note is not null || NoteProject is not null || Validate == true || Attestor is not null || AttestorProject is not null) && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject))))
+        if (((Note is not null || NoteProject is not null) ? 1 : 0) + ((Validate == true || Attestor is not null || AttestorProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (Note or NoteProject) or (Validate, Attestor, or AttestorProject) may be specified.", [nameof(Note), nameof(NoteProject), nameof(Validate), nameof(Attestor), nameof(AttestorProject)]);
+        }
+        else if (Note is not null && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)))
+        {
+            yield return new ValidationResult("Note must not be blank.", [nameof(Note)]);
+        }
+        else if (NoteProject is not null && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)))
+        {
+            yield return new ValidationResult("NoteProject must not be blank.", [nameof(NoteProject)]);
+        }
+        else if (Attestor is not null && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)))
+        {
+            yield return new ValidationResult("Attestor must not be blank.", [nameof(Attestor)]);
+        }
+        else if (AttestorProject is not null && !(!string.IsNullOrWhiteSpace(Note) || !string.IsNullOrWhiteSpace(NoteProject) || Validate == true || !string.IsNullOrWhiteSpace(Attestor) || !string.IsNullOrWhiteSpace(AttestorProject)))
+        {
+            yield return new ValidationResult("AttestorProject must not be blank.", [nameof(AttestorProject)]);
         }
         if ((Note is not null || NoteProject is not null || Validate == true || Attestor is not null || AttestorProject is not null) && (Note is not null || NoteProject is not null) && (Note is not null || NoteProject is not null) && (!(!string.IsNullOrWhiteSpace(Note))))
         {

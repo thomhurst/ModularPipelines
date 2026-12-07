@@ -115,13 +115,41 @@ public record GcloudAssetExportOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Project)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(OutputPath) || !string.IsNullOrWhiteSpace(OutputPathPrefix) || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || !string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)) || (OutputPath is not null ? 1 : 0) + (OutputPathPrefix is not null ? 1 : 0) + ((OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || BigqueryTable is not null || BigqueryDataSet is not null) ? 1 : 0) != 1)
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
+        }
+        if ((OutputPath is not null ? 1 : 0) + (OutputPathPrefix is not null ? 1 : 0) + ((OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || BigqueryTable is not null || BigqueryDataSet is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of OutputPath, OutputPathPrefix, or (OutputBigqueryForce, PartitionKey, PerAssetType, BigqueryTable, or BigqueryDataSet) must be specified.", [nameof(OutputPath), nameof(OutputPathPrefix), nameof(OutputBigqueryForce), nameof(PartitionKey), nameof(PerAssetType), nameof(BigqueryTable), nameof(BigqueryDataSet)]);
+        }
+        else if (OutputPath is not null && !(!string.IsNullOrWhiteSpace(OutputPath) || !string.IsNullOrWhiteSpace(OutputPathPrefix) || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || !string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)))
+        {
+            yield return new ValidationResult("OutputPath must not be blank.", [nameof(OutputPath)]);
+        }
+        else if (OutputPathPrefix is not null && !(!string.IsNullOrWhiteSpace(OutputPath) || !string.IsNullOrWhiteSpace(OutputPathPrefix) || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || !string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)))
+        {
+            yield return new ValidationResult("OutputPathPrefix must not be blank.", [nameof(OutputPathPrefix)]);
+        }
+        else if (BigqueryTable is not null && !(!string.IsNullOrWhiteSpace(OutputPath) || !string.IsNullOrWhiteSpace(OutputPathPrefix) || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || !string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)))
+        {
+            yield return new ValidationResult("BigqueryTable must not be blank.", [nameof(BigqueryTable)]);
+        }
+        else if (BigqueryDataSet is not null && !(!string.IsNullOrWhiteSpace(OutputPath) || !string.IsNullOrWhiteSpace(OutputPathPrefix) || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || !string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet)))
+        {
+            yield return new ValidationResult("BigqueryDataSet must not be blank.", [nameof(BigqueryDataSet)]);
         }
         if ((OutputPath is not null || OutputPathPrefix is not null || OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || BigqueryTable is not null || BigqueryDataSet is not null) && (OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || BigqueryTable is not null || BigqueryDataSet is not null) && (OutputBigqueryForce == true || (object?)PartitionKey is not null || PerAssetType == true || BigqueryTable is not null || BigqueryDataSet is not null) && (!(!string.IsNullOrWhiteSpace(BigqueryTable) || !string.IsNullOrWhiteSpace(BigqueryDataSet))))
         {

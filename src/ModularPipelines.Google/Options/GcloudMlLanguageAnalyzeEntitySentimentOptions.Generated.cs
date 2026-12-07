@@ -57,9 +57,17 @@ public record GcloudMlLanguageAnalyzeEntitySentimentOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Content) || !string.IsNullOrWhiteSpace(ContentFile)) || (Content is not null ? 1 : 0) + (ContentFile is not null ? 1 : 0) != 1)
+        if ((Content is not null ? 1 : 0) + (ContentFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Content or ContentFile must be specified.", [nameof(Content), nameof(ContentFile)]);
+        }
+        else if (Content is not null && !(!string.IsNullOrWhiteSpace(Content) || !string.IsNullOrWhiteSpace(ContentFile)))
+        {
+            yield return new ValidationResult("Content must not be blank.", [nameof(Content)]);
+        }
+        else if (ContentFile is not null && !(!string.IsNullOrWhiteSpace(Content) || !string.IsNullOrWhiteSpace(ContentFile)))
+        {
+            yield return new ValidationResult("ContentFile must not be blank.", [nameof(ContentFile)]);
         }
         yield break;
     }

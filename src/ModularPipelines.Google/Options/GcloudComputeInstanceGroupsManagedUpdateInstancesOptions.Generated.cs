@@ -107,13 +107,21 @@ public record GcloudComputeInstanceGroupsManagedUpdateInstancesOptions : GcloudO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(AllInstances == true || ((object?)Instances is global::System.Collections.Generic.IEnumerable<char> ? (object?)Instances is not string || !string.IsNullOrWhiteSpace(Instances?.ToString()) : ((object?)Instances is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Instances, static item => item is not null) : (Instances is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Instances), static item => item is not null))))) || (AllInstances == true ? 1 : 0) + (((object?)Instances is global::System.Collections.Generic.IEnumerable<char> ? (object?)Instances is not string || !string.IsNullOrWhiteSpace(Instances?.ToString()) : ((object?)Instances is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Instances, static item => item is not null) : (Instances is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Instances), static item => item is not null)))) ? 1 : 0) != 1)
+        if ((AllInstances == true ? 1 : 0) + (((object?)Instances is global::System.Collections.Generic.IEnumerable<char> ? (object?)Instances is not string || !string.IsNullOrWhiteSpace(Instances?.ToString()) : ((object?)Instances is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Instances, static item => item is not null) : (Instances is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Instances), static item => item is not null)))) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of AllInstances or Instances must be specified.", [nameof(AllInstances), nameof(Instances)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

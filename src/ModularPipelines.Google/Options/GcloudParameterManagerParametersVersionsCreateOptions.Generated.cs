@@ -85,9 +85,17 @@ public record GcloudParameterManagerParametersVersionsCreateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(PayloadData) || !string.IsNullOrWhiteSpace(PayloadDataFromFile)) || (PayloadData is not null ? 1 : 0) + (PayloadDataFromFile is not null ? 1 : 0) != 1)
+        if ((PayloadData is not null ? 1 : 0) + (PayloadDataFromFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PayloadData or PayloadDataFromFile must be specified.", [nameof(PayloadData), nameof(PayloadDataFromFile)]);
+        }
+        else if (PayloadData is not null && !(!string.IsNullOrWhiteSpace(PayloadData) || !string.IsNullOrWhiteSpace(PayloadDataFromFile)))
+        {
+            yield return new ValidationResult("PayloadData must not be blank.", [nameof(PayloadData)]);
+        }
+        else if (PayloadDataFromFile is not null && !(!string.IsNullOrWhiteSpace(PayloadData) || !string.IsNullOrWhiteSpace(PayloadDataFromFile)))
+        {
+            yield return new ValidationResult("PayloadDataFromFile must not be blank.", [nameof(PayloadDataFromFile)]);
         }
         yield break;
     }

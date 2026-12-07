@@ -73,9 +73,17 @@ public record GcloudTranscoderTemplatesCreateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json)) || (File is not null ? 1 : 0) + (Json is not null ? 1 : 0) != 1)
+        if ((File is not null ? 1 : 0) + (Json is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of File or Json must be specified.", [nameof(File), nameof(Json)]);
+        }
+        else if (File is not null && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json)))
+        {
+            yield return new ValidationResult("File must not be blank.", [nameof(File)]);
+        }
+        else if (Json is not null && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json)))
+        {
+            yield return new ValidationResult("Json must not be blank.", [nameof(Json)]);
         }
         yield break;
     }

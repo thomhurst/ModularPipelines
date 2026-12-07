@@ -253,9 +253,17 @@ public record GcloudComputeTpusQueuedResourcesCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null) || (AcceleratorType is not null ? 1 : 0) + ((Topology is not null || (object?)Type is not null) ? 1 : 0) != 1)
+        if ((AcceleratorType is not null ? 1 : 0) + ((Topology is not null || (object?)Type is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of AcceleratorType or (Topology or Type) must be specified.", [nameof(AcceleratorType), nameof(Topology), nameof(Type)]);
+        }
+        else if (AcceleratorType is not null && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("AcceleratorType must not be blank.", [nameof(AcceleratorType)]);
+        }
+        else if (Topology is not null && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("Topology must not be blank.", [nameof(Topology)]);
         }
         if ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && (Topology is not null || (object?)Type is not null) && (!(!string.IsNullOrWhiteSpace(Topology))))
         {
@@ -265,9 +273,17 @@ public record GcloudComputeTpusQueuedResourcesCreateOptions : GcloudOptions, IVa
         {
             yield return new ValidationResult("Type must be specified when other arguments in this group are specified.", [nameof(Type)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(NodeId) || (object?)NodeCount is not null || !string.IsNullOrWhiteSpace(NodePrefix)) || (NodeId is not null ? 1 : 0) + (((object?)NodeCount is not null || NodePrefix is not null) ? 1 : 0) != 1)
+        if ((NodeId is not null ? 1 : 0) + (((object?)NodeCount is not null || NodePrefix is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NodeId or (NodeCount or NodePrefix) must be specified.", [nameof(NodeId), nameof(NodeCount), nameof(NodePrefix)]);
+        }
+        else if (NodeId is not null && !(!string.IsNullOrWhiteSpace(NodeId) || (object?)NodeCount is not null || !string.IsNullOrWhiteSpace(NodePrefix)))
+        {
+            yield return new ValidationResult("NodeId must not be blank.", [nameof(NodeId)]);
+        }
+        else if (NodePrefix is not null && !(!string.IsNullOrWhiteSpace(NodeId) || (object?)NodeCount is not null || !string.IsNullOrWhiteSpace(NodePrefix)))
+        {
+            yield return new ValidationResult("NodePrefix must not be blank.", [nameof(NodePrefix)]);
         }
         if ((NodeId is not null || (object?)NodeCount is not null || NodePrefix is not null) && ((object?)NodeCount is not null || NodePrefix is not null) && (!((object?)NodeCount is not null)))
         {

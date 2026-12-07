@@ -285,9 +285,13 @@ public record GcloudComputeMachineImagesImportOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At most one of Scopes or NoScopes may be specified.", [nameof(Scopes), nameof(NoScopes)]);
         }
-        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1 || ((ServiceAccount is not null || NoServiceAccount == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true)))
+        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceAccount or NoServiceAccount may be specified.", [nameof(ServiceAccount), nameof(NoServiceAccount)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
         }
         yield break;
     }

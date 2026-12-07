@@ -85,9 +85,17 @@ public record GcloudDesignCenterSpacesApplicationsImportIacOptions : GcloudOptio
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(GcsUri) || !string.IsNullOrWhiteSpace(IacModuleFromFile)) || (GcsUri is not null ? 1 : 0) + (IacModuleFromFile is not null ? 1 : 0) != 1)
+        if ((GcsUri is not null ? 1 : 0) + (IacModuleFromFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GcsUri or IacModuleFromFile must be specified.", [nameof(GcsUri), nameof(IacModuleFromFile)]);
+        }
+        else if (GcsUri is not null && !(!string.IsNullOrWhiteSpace(GcsUri) || !string.IsNullOrWhiteSpace(IacModuleFromFile)))
+        {
+            yield return new ValidationResult("GcsUri must not be blank.", [nameof(GcsUri)]);
+        }
+        else if (IacModuleFromFile is not null && !(!string.IsNullOrWhiteSpace(GcsUri) || !string.IsNullOrWhiteSpace(IacModuleFromFile)))
+        {
+            yield return new ValidationResult("IacModuleFromFile must not be blank.", [nameof(IacModuleFromFile)]);
         }
         yield break;
     }

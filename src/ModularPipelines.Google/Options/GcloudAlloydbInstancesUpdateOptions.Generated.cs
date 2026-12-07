@@ -356,9 +356,13 @@ public record GcloudAlloydbInstancesUpdateOptions : GcloudOptions, IValidatableO
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((ClearPscAutoConnections == true ? 1 : 0) + (PscAutoConnections is not null ? 1 : 0) > 1 || ((ClearPscAutoConnections == true || PscAutoConnections is not null) && !(ClearPscAutoConnections == true || !string.IsNullOrWhiteSpace(PscAutoConnections))))
+        if ((ClearPscAutoConnections == true ? 1 : 0) + (PscAutoConnections is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearPscAutoConnections or PscAutoConnections may be specified.", [nameof(ClearPscAutoConnections), nameof(PscAutoConnections)]);
+        }
+        else if (PscAutoConnections is not null && !(ClearPscAutoConnections == true || !string.IsNullOrWhiteSpace(PscAutoConnections)))
+        {
+            yield return new ValidationResult("PscAutoConnections must not be blank.", [nameof(PscAutoConnections)]);
         }
         yield break;
     }

@@ -91,13 +91,29 @@ public record GcloudApihubDependenciesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ConsumerExternalApiResourceName) || !string.IsNullOrWhiteSpace(ConsumerOperationResourceName)) || (ConsumerExternalApiResourceName is not null ? 1 : 0) + (ConsumerOperationResourceName is not null ? 1 : 0) != 1)
+        if ((ConsumerExternalApiResourceName is not null ? 1 : 0) + (ConsumerOperationResourceName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConsumerExternalApiResourceName or ConsumerOperationResourceName must be specified.", [nameof(ConsumerExternalApiResourceName), nameof(ConsumerOperationResourceName)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(SupplierExternalApiResourceName) || !string.IsNullOrWhiteSpace(SupplierOperationResourceName)) || (SupplierExternalApiResourceName is not null ? 1 : 0) + (SupplierOperationResourceName is not null ? 1 : 0) != 1)
+        else if (ConsumerExternalApiResourceName is not null && !(!string.IsNullOrWhiteSpace(ConsumerExternalApiResourceName) || !string.IsNullOrWhiteSpace(ConsumerOperationResourceName)))
+        {
+            yield return new ValidationResult("ConsumerExternalApiResourceName must not be blank.", [nameof(ConsumerExternalApiResourceName)]);
+        }
+        else if (ConsumerOperationResourceName is not null && !(!string.IsNullOrWhiteSpace(ConsumerExternalApiResourceName) || !string.IsNullOrWhiteSpace(ConsumerOperationResourceName)))
+        {
+            yield return new ValidationResult("ConsumerOperationResourceName must not be blank.", [nameof(ConsumerOperationResourceName)]);
+        }
+        if ((SupplierExternalApiResourceName is not null ? 1 : 0) + (SupplierOperationResourceName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SupplierExternalApiResourceName or SupplierOperationResourceName must be specified.", [nameof(SupplierExternalApiResourceName), nameof(SupplierOperationResourceName)]);
+        }
+        else if (SupplierExternalApiResourceName is not null && !(!string.IsNullOrWhiteSpace(SupplierExternalApiResourceName) || !string.IsNullOrWhiteSpace(SupplierOperationResourceName)))
+        {
+            yield return new ValidationResult("SupplierExternalApiResourceName must not be blank.", [nameof(SupplierExternalApiResourceName)]);
+        }
+        else if (SupplierOperationResourceName is not null && !(!string.IsNullOrWhiteSpace(SupplierExternalApiResourceName) || !string.IsNullOrWhiteSpace(SupplierOperationResourceName)))
+        {
+            yield return new ValidationResult("SupplierOperationResourceName must not be blank.", [nameof(SupplierOperationResourceName)]);
         }
         yield break;
     }

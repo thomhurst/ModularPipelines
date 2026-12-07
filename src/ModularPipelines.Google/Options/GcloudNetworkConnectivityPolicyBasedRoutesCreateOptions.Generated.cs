@@ -155,13 +155,21 @@ public record GcloudNetworkConnectivityPolicyBasedRoutesCreateOptions : GcloudOp
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((InterconnectAttachmentRegion is not null ? 1 : 0) + (((object?)Tags is global::System.Collections.Generic.IEnumerable<char> ? (object?)Tags is not string || !string.IsNullOrWhiteSpace(Tags?.ToString()) : ((object?)Tags is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Tags, static item => item is not null) : (Tags is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Tags), static item => item is not null)))) ? 1 : 0) > 1 || ((InterconnectAttachmentRegion is not null || ((object?)Tags is global::System.Collections.Generic.IEnumerable<char> ? (object?)Tags is not string || !string.IsNullOrWhiteSpace(Tags?.ToString()) : ((object?)Tags is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Tags, static item => item is not null) : (Tags is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Tags), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || ((object?)Tags is global::System.Collections.Generic.IEnumerable<char> ? (object?)Tags is not string || !string.IsNullOrWhiteSpace(Tags?.ToString()) : ((object?)Tags is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Tags, static item => item is not null) : (Tags is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Tags), static item => item is not null)))))))
+        if ((InterconnectAttachmentRegion is not null ? 1 : 0) + (((object?)Tags is global::System.Collections.Generic.IEnumerable<char> ? (object?)Tags is not string || !string.IsNullOrWhiteSpace(Tags?.ToString()) : ((object?)Tags is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Tags, static item => item is not null) : (Tags is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Tags), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InterconnectAttachmentRegion or Tags may be specified.", [nameof(InterconnectAttachmentRegion), nameof(Tags)]);
         }
-        if ((NextHopIlbIp is not null ? 1 : 0) + ((object?)NextHopOtherRoutes is not null ? 1 : 0) > 1 || ((NextHopIlbIp is not null || (object?)NextHopOtherRoutes is not null) && !(!string.IsNullOrWhiteSpace(NextHopIlbIp) || (object?)NextHopOtherRoutes is not null)))
+        else if (InterconnectAttachmentRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || ((object?)Tags is global::System.Collections.Generic.IEnumerable<char> ? (object?)Tags is not string || !string.IsNullOrWhiteSpace(Tags?.ToString()) : ((object?)Tags is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Tags, static item => item is not null) : (Tags is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Tags), static item => item is not null))))))
+        {
+            yield return new ValidationResult("InterconnectAttachmentRegion must not be blank.", [nameof(InterconnectAttachmentRegion)]);
+        }
+        if ((NextHopIlbIp is not null ? 1 : 0) + ((object?)NextHopOtherRoutes is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NextHopIlbIp or NextHopOtherRoutes may be specified.", [nameof(NextHopIlbIp), nameof(NextHopOtherRoutes)]);
+        }
+        else if (NextHopIlbIp is not null && !(!string.IsNullOrWhiteSpace(NextHopIlbIp) || (object?)NextHopOtherRoutes is not null))
+        {
+            yield return new ValidationResult("NextHopIlbIp must not be blank.", [nameof(NextHopIlbIp)]);
         }
         yield break;
     }

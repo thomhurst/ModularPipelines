@@ -241,33 +241,65 @@ public record GcloudDataprocClustersUpdateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((AutoscalingPolicy is not null) ? 1 : 0) + ((DisableAutoscaling == true) ? 1 : 0) > 1 || ((AutoscalingPolicy is not null || DisableAutoscaling == true) && !((AutoscalingPolicy == string.Empty || !string.IsNullOrWhiteSpace(AutoscalingPolicy)) || DisableAutoscaling == true)))
+        if (((AutoscalingPolicy is not null) ? 1 : 0) + ((DisableAutoscaling == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (AutoscalingPolicy) or (DisableAutoscaling) may be specified.", [nameof(AutoscalingPolicy), nameof(DisableAutoscaling)]);
+        }
+        else if (AutoscalingPolicy is not null && !((AutoscalingPolicy == string.Empty || !string.IsNullOrWhiteSpace(AutoscalingPolicy)) || DisableAutoscaling == true))
+        {
+            yield return new ValidationResult("AutoscalingPolicy must not be blank.", [nameof(AutoscalingPolicy)]);
         }
         if ((ClearLabels == true ? 1 : 0) + (((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((DeleteExpirationTime is not null ? 1 : 0) + (DeleteMaxAge is not null ? 1 : 0) + (NoDeleteMaxAge == true ? 1 : 0) > 1 || ((DeleteExpirationTime is not null || DeleteMaxAge is not null || NoDeleteMaxAge == true) && !(!string.IsNullOrWhiteSpace(DeleteExpirationTime) || !string.IsNullOrWhiteSpace(DeleteMaxAge) || NoDeleteMaxAge == true)))
+        if ((DeleteExpirationTime is not null ? 1 : 0) + (DeleteMaxAge is not null ? 1 : 0) + (NoDeleteMaxAge == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DeleteExpirationTime, DeleteMaxAge, or NoDeleteMaxAge may be specified.", [nameof(DeleteExpirationTime), nameof(DeleteMaxAge), nameof(NoDeleteMaxAge)]);
         }
-        if ((DeleteMaxIdle is not null ? 1 : 0) + (NoDeleteMaxIdle == true ? 1 : 0) > 1 || ((DeleteMaxIdle is not null || NoDeleteMaxIdle == true) && !(!string.IsNullOrWhiteSpace(DeleteMaxIdle) || NoDeleteMaxIdle == true)))
+        else if (DeleteExpirationTime is not null && !(!string.IsNullOrWhiteSpace(DeleteExpirationTime) || !string.IsNullOrWhiteSpace(DeleteMaxAge) || NoDeleteMaxAge == true))
+        {
+            yield return new ValidationResult("DeleteExpirationTime must not be blank.", [nameof(DeleteExpirationTime)]);
+        }
+        else if (DeleteMaxAge is not null && !(!string.IsNullOrWhiteSpace(DeleteExpirationTime) || !string.IsNullOrWhiteSpace(DeleteMaxAge) || NoDeleteMaxAge == true))
+        {
+            yield return new ValidationResult("DeleteMaxAge must not be blank.", [nameof(DeleteMaxAge)]);
+        }
+        if ((DeleteMaxIdle is not null ? 1 : 0) + (NoDeleteMaxIdle == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DeleteMaxIdle or NoDeleteMaxIdle may be specified.", [nameof(DeleteMaxIdle), nameof(NoDeleteMaxIdle)]);
         }
-        if ((IdentityConfigFile is not null ? 1 : 0) + ((((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddUserMappings is not string || !string.IsNullOrWhiteSpace(AddUserMappings?.ToString()) : ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddUserMappings, static item => item is not null) : (AddUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddUserMappings), static item => item is not null)))) || ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveUserMappings is not string || !string.IsNullOrWhiteSpace(RemoveUserMappings?.ToString()) : ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveUserMappings, static item => item is not null) : (RemoveUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveUserMappings), static item => item is not null))))) ? 1 : 0) > 1 || ((IdentityConfigFile is not null || ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddUserMappings is not string || !string.IsNullOrWhiteSpace(AddUserMappings?.ToString()) : ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddUserMappings, static item => item is not null) : (AddUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddUserMappings), static item => item is not null)))) || ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveUserMappings is not string || !string.IsNullOrWhiteSpace(RemoveUserMappings?.ToString()) : ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveUserMappings, static item => item is not null) : (RemoveUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveUserMappings), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(IdentityConfigFile) || ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddUserMappings is not string || !string.IsNullOrWhiteSpace(AddUserMappings?.ToString()) : ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddUserMappings, static item => item is not null) : (AddUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddUserMappings), static item => item is not null)))) || ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveUserMappings is not string || !string.IsNullOrWhiteSpace(RemoveUserMappings?.ToString()) : ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveUserMappings, static item => item is not null) : (RemoveUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveUserMappings), static item => item is not null)))))))
+        else if (DeleteMaxIdle is not null && !(!string.IsNullOrWhiteSpace(DeleteMaxIdle) || NoDeleteMaxIdle == true))
+        {
+            yield return new ValidationResult("DeleteMaxIdle must not be blank.", [nameof(DeleteMaxIdle)]);
+        }
+        if ((IdentityConfigFile is not null ? 1 : 0) + ((((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddUserMappings is not string || !string.IsNullOrWhiteSpace(AddUserMappings?.ToString()) : ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddUserMappings, static item => item is not null) : (AddUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddUserMappings), static item => item is not null)))) || ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveUserMappings is not string || !string.IsNullOrWhiteSpace(RemoveUserMappings?.ToString()) : ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveUserMappings, static item => item is not null) : (RemoveUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveUserMappings), static item => item is not null))))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of IdentityConfigFile or (AddUserMappings or RemoveUserMappings) may be specified.", [nameof(IdentityConfigFile), nameof(AddUserMappings), nameof(RemoveUserMappings)]);
         }
-        if ((StopExpirationTime is not null ? 1 : 0) + (StopMaxAge is not null ? 1 : 0) + (NoStopMaxAge == true ? 1 : 0) > 1 || ((StopExpirationTime is not null || StopMaxAge is not null || NoStopMaxAge == true) && !(!string.IsNullOrWhiteSpace(StopExpirationTime) || !string.IsNullOrWhiteSpace(StopMaxAge) || NoStopMaxAge == true)))
+        else if (IdentityConfigFile is not null && !(!string.IsNullOrWhiteSpace(IdentityConfigFile) || ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddUserMappings is not string || !string.IsNullOrWhiteSpace(AddUserMappings?.ToString()) : ((object?)AddUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddUserMappings, static item => item is not null) : (AddUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddUserMappings), static item => item is not null)))) || ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveUserMappings is not string || !string.IsNullOrWhiteSpace(RemoveUserMappings?.ToString()) : ((object?)RemoveUserMappings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveUserMappings, static item => item is not null) : (RemoveUserMappings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveUserMappings), static item => item is not null))))))
+        {
+            yield return new ValidationResult("IdentityConfigFile must not be blank.", [nameof(IdentityConfigFile)]);
+        }
+        if ((StopExpirationTime is not null ? 1 : 0) + (StopMaxAge is not null ? 1 : 0) + (NoStopMaxAge == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of StopExpirationTime, StopMaxAge, or NoStopMaxAge may be specified.", [nameof(StopExpirationTime), nameof(StopMaxAge), nameof(NoStopMaxAge)]);
         }
-        if ((StopMaxIdle is not null ? 1 : 0) + (NoStopMaxIdle == true ? 1 : 0) > 1 || ((StopMaxIdle is not null || NoStopMaxIdle == true) && !(!string.IsNullOrWhiteSpace(StopMaxIdle) || NoStopMaxIdle == true)))
+        else if (StopExpirationTime is not null && !(!string.IsNullOrWhiteSpace(StopExpirationTime) || !string.IsNullOrWhiteSpace(StopMaxAge) || NoStopMaxAge == true))
+        {
+            yield return new ValidationResult("StopExpirationTime must not be blank.", [nameof(StopExpirationTime)]);
+        }
+        else if (StopMaxAge is not null && !(!string.IsNullOrWhiteSpace(StopExpirationTime) || !string.IsNullOrWhiteSpace(StopMaxAge) || NoStopMaxAge == true))
+        {
+            yield return new ValidationResult("StopMaxAge must not be blank.", [nameof(StopMaxAge)]);
+        }
+        if ((StopMaxIdle is not null ? 1 : 0) + (NoStopMaxIdle == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of StopMaxIdle or NoStopMaxIdle may be specified.", [nameof(StopMaxIdle), nameof(NoStopMaxIdle)]);
+        }
+        else if (StopMaxIdle is not null && !(!string.IsNullOrWhiteSpace(StopMaxIdle) || NoStopMaxIdle == true))
+        {
+            yield return new ValidationResult("StopMaxIdle must not be blank.", [nameof(StopMaxIdle)]);
         }
         yield break;
     }

@@ -218,9 +218,45 @@ public record GcloudPreviewComputeImagesImportOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At least one of CmdDeprecated must be specified.", [nameof(CmdDeprecated)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)) || (SourceFile is not null ? 1 : 0) + (SourceImage is not null ? 1 : 0) + ((AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) ? 1 : 0) != 1)
+        if ((SourceFile is not null ? 1 : 0) + (SourceImage is not null ? 1 : 0) + ((AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceFile, SourceImage, or (AwsAccessKeyId, AwsRegion, AwsSecretAccessKey, AwsSessionToken, AwsSourceAmiFilePath, AwsAmiExportLocation, or AwsAmiId) must be specified.", [nameof(SourceFile), nameof(SourceImage), nameof(AwsAccessKeyId), nameof(AwsRegion), nameof(AwsSecretAccessKey), nameof(AwsSessionToken), nameof(AwsSourceAmiFilePath), nameof(AwsAmiExportLocation), nameof(AwsAmiId)]);
+        }
+        else if (SourceFile is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("SourceFile must not be blank.", [nameof(SourceFile)]);
+        }
+        else if (SourceImage is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("SourceImage must not be blank.", [nameof(SourceImage)]);
+        }
+        else if (AwsAccessKeyId is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsAccessKeyId must not be blank.", [nameof(AwsAccessKeyId)]);
+        }
+        else if (AwsRegion is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsRegion must not be blank.", [nameof(AwsRegion)]);
+        }
+        else if (AwsSecretAccessKey is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsSecretAccessKey must not be blank.", [nameof(AwsSecretAccessKey)]);
+        }
+        else if (AwsSessionToken is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsSessionToken must not be blank.", [nameof(AwsSessionToken)]);
+        }
+        else if (AwsSourceAmiFilePath is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsSourceAmiFilePath must not be blank.", [nameof(AwsSourceAmiFilePath)]);
+        }
+        else if (AwsAmiExportLocation is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsAmiExportLocation must not be blank.", [nameof(AwsAmiExportLocation)]);
+        }
+        else if (AwsAmiId is not null && !(!string.IsNullOrWhiteSpace(SourceFile) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(AwsAccessKeyId) || !string.IsNullOrWhiteSpace(AwsRegion) || !string.IsNullOrWhiteSpace(AwsSecretAccessKey) || !string.IsNullOrWhiteSpace(AwsSessionToken) || !string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)))
+        {
+            yield return new ValidationResult("AwsAmiId must not be blank.", [nameof(AwsAmiId)]);
         }
         if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (!(!string.IsNullOrWhiteSpace(AwsAccessKeyId))))
         {
@@ -238,9 +274,21 @@ public record GcloudPreviewComputeImagesImportOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("AwsSessionToken must be specified when other arguments in this group are specified.", [nameof(AwsSessionToken)]);
         }
-        if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (!(!string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId)) || (AwsSourceAmiFilePath is not null ? 1 : 0) + ((AwsAmiExportLocation is not null || AwsAmiId is not null) ? 1 : 0) != 1))
+        if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && ((AwsSourceAmiFilePath is not null ? 1 : 0) + ((AwsAmiExportLocation is not null || AwsAmiId is not null) ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of AwsSourceAmiFilePath or (AwsAmiExportLocation or AwsAmiId) must be specified.", [nameof(AwsSourceAmiFilePath), nameof(AwsAmiExportLocation), nameof(AwsAmiId)]);
+        }
+        else if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsSourceAmiFilePath is not null && !(!string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId))))
+        {
+            yield return new ValidationResult("AwsSourceAmiFilePath must not be blank.", [nameof(AwsSourceAmiFilePath)]);
+        }
+        else if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAmiExportLocation is not null && !(!string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId))))
+        {
+            yield return new ValidationResult("AwsAmiExportLocation must not be blank.", [nameof(AwsAmiExportLocation)]);
+        }
+        else if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAmiId is not null && !(!string.IsNullOrWhiteSpace(AwsSourceAmiFilePath) || !string.IsNullOrWhiteSpace(AwsAmiExportLocation) || !string.IsNullOrWhiteSpace(AwsAmiId))))
+        {
+            yield return new ValidationResult("AwsAmiId must not be blank.", [nameof(AwsAmiId)]);
         }
         if ((SourceFile is not null || SourceImage is not null || AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAccessKeyId is not null || AwsRegion is not null || AwsSecretAccessKey is not null || AwsSessionToken is not null || AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsSourceAmiFilePath is not null || AwsAmiExportLocation is not null || AwsAmiId is not null) && (AwsAmiExportLocation is not null || AwsAmiId is not null) && (!(!string.IsNullOrWhiteSpace(AwsAmiExportLocation))))
         {
@@ -250,9 +298,13 @@ public record GcloudPreviewComputeImagesImportOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("AwsAmiId must be specified when other arguments in this group are specified.", [nameof(AwsAmiId)]);
         }
-        if ((DataDisk == true ? 1 : 0) + ((Byol == true || Os is not null) ? 1 : 0) > 1 || ((DataDisk == true || Byol == true || Os is not null) && !(DataDisk == true || Byol == true || !string.IsNullOrWhiteSpace(Os))))
+        if ((DataDisk == true ? 1 : 0) + ((Byol == true || Os is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DataDisk or (Byol or Os) may be specified.", [nameof(DataDisk), nameof(Byol), nameof(Os)]);
+        }
+        else if (Os is not null && !(DataDisk == true || Byol == true || !string.IsNullOrWhiteSpace(Os)))
+        {
+            yield return new ValidationResult("Os must not be blank.", [nameof(Os)]);
         }
         yield break;
     }

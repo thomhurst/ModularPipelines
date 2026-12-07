@@ -44,9 +44,21 @@ public record GcloudSccPosturesListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)) || (Parent is not null ? 1 : 0) + ((Location is not null || Organization is not null) ? 1 : 0) != 1)
+        if ((Parent is not null ? 1 : 0) + ((Location is not null || Organization is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Parent or (Location or Organization) must be specified.", [nameof(Parent), nameof(Location), nameof(Organization)]);
+        }
+        else if (Parent is not null && !(!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Parent must not be blank.", [nameof(Parent)]);
+        }
+        else if (Location is not null && !(!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Location must not be blank.", [nameof(Location)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
         }
         if ((Parent is not null || Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (Location is not null || Organization is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {

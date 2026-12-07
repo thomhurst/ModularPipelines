@@ -288,9 +288,21 @@ public record GcloudContainerAzureClustersCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)) || (Client is not null ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null) ? 1 : 0) != 1)
+        if ((Client is not null ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Client or (AzureApplicationId or AzureTenantId) must be specified.", [nameof(Client), nameof(AzureApplicationId), nameof(AzureTenantId)]);
+        }
+        else if (Client is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)))
+        {
+            yield return new ValidationResult("Client must not be blank.", [nameof(Client)]);
+        }
+        else if (AzureApplicationId is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)))
+        {
+            yield return new ValidationResult("AzureApplicationId must not be blank.", [nameof(AzureApplicationId)]);
+        }
+        else if (AzureTenantId is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId)))
+        {
+            yield return new ValidationResult("AzureTenantId must not be blank.", [nameof(AzureTenantId)]);
         }
         if ((Client is not null || AzureApplicationId is not null || AzureTenantId is not null) && (AzureApplicationId is not null || AzureTenantId is not null) && (!(!string.IsNullOrWhiteSpace(AzureApplicationId))))
         {

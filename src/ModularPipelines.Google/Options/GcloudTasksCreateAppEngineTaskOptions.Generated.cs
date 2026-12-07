@@ -103,9 +103,13 @@ public record GcloudTasksCreateAppEngineTaskOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BodyContent is not null ? 1 : 0) + (BodyFile is not null ? 1 : 0) > 1 || ((BodyContent is not null || BodyFile is not null) && !(BodyContent is not null || !string.IsNullOrWhiteSpace(BodyFile))))
+        if ((BodyContent is not null ? 1 : 0) + (BodyFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BodyContent or BodyFile may be specified.", [nameof(BodyContent), nameof(BodyFile)]);
+        }
+        else if (BodyFile is not null && !(BodyContent is not null || !string.IsNullOrWhiteSpace(BodyFile)))
+        {
+            yield return new ValidationResult("BodyFile must not be blank.", [nameof(BodyFile)]);
         }
         yield break;
     }

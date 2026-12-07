@@ -121,9 +121,21 @@ public record GcloudVmwarePrivateCloudsClustersMountDatastoreOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)) || (DatastoreNetwork is not null ? 1 : 0) + ((Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) ? 1 : 0) != 1)
+        if ((DatastoreNetwork is not null ? 1 : 0) + ((Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DatastoreNetwork or (Subnet, ConnectionCount, or Mtu) must be specified.", [nameof(DatastoreNetwork), nameof(Subnet), nameof(ConnectionCount), nameof(Mtu)]);
+        }
+        else if (DatastoreNetwork is not null && !(!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)))
+        {
+            yield return new ValidationResult("DatastoreNetwork must not be blank.", [nameof(DatastoreNetwork)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        else if (Mtu is not null && !(!string.IsNullOrWhiteSpace(DatastoreNetwork) || !string.IsNullOrWhiteSpace(Subnet) || (object?)ConnectionCount is not null || !string.IsNullOrWhiteSpace(Mtu)))
+        {
+            yield return new ValidationResult("Mtu must not be blank.", [nameof(Mtu)]);
         }
         if ((DatastoreNetwork is not null || Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (Subnet is not null || (object?)ConnectionCount is not null || Mtu is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {

@@ -85,9 +85,21 @@ public record GcloudBuildsWorkerPoolsUpdateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)) || (ConfigFromFile is not null ? 1 : 0) + (((object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null) ? 1 : 0) != 1)
+        if ((ConfigFromFile is not null ? 1 : 0) + (((object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConfigFromFile or (PublicEgress, WorkerDiskSize, WorkerMachineType, or WorkerRelease) must be specified.", [nameof(ConfigFromFile), nameof(PublicEgress), nameof(WorkerDiskSize), nameof(WorkerMachineType), nameof(WorkerRelease)]);
+        }
+        else if (ConfigFromFile is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)))
+        {
+            yield return new ValidationResult("ConfigFromFile must not be blank.", [nameof(ConfigFromFile)]);
+        }
+        else if (WorkerMachineType is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)))
+        {
+            yield return new ValidationResult("WorkerMachineType must not be blank.", [nameof(WorkerMachineType)]);
+        }
+        else if (WorkerRelease is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)PublicEgress is not null || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease)))
+        {
+            yield return new ValidationResult("WorkerRelease must not be blank.", [nameof(WorkerRelease)]);
         }
         yield break;
     }

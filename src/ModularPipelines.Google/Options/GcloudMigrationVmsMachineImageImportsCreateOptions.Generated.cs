@@ -193,9 +193,25 @@ public record GcloudMigrationVmsMachineImageImportsCreateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((SkipOsAdaptation == true ? 1 : 0) + ((AdaptationModifiers is not null || BootConversion is not null || Generalize == true || LicenseType is not null || RootfsUuid is not null) ? 1 : 0) > 1 || ((SkipOsAdaptation == true || AdaptationModifiers is not null || BootConversion is not null || Generalize == true || LicenseType is not null || RootfsUuid is not null) && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid))))
+        if ((SkipOsAdaptation == true ? 1 : 0) + ((AdaptationModifiers is not null || BootConversion is not null || Generalize == true || LicenseType is not null || RootfsUuid is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SkipOsAdaptation or (AdaptationModifiers, BootConversion, Generalize, LicenseType, or RootfsUuid) may be specified.", [nameof(SkipOsAdaptation), nameof(AdaptationModifiers), nameof(BootConversion), nameof(Generalize), nameof(LicenseType), nameof(RootfsUuid)]);
+        }
+        else if (AdaptationModifiers is not null && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid)))
+        {
+            yield return new ValidationResult("AdaptationModifiers must not be blank.", [nameof(AdaptationModifiers)]);
+        }
+        else if (BootConversion is not null && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid)))
+        {
+            yield return new ValidationResult("BootConversion must not be blank.", [nameof(BootConversion)]);
+        }
+        else if (LicenseType is not null && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid)))
+        {
+            yield return new ValidationResult("LicenseType must not be blank.", [nameof(LicenseType)]);
+        }
+        else if (RootfsUuid is not null && !(SkipOsAdaptation == true || !string.IsNullOrWhiteSpace(AdaptationModifiers) || !string.IsNullOrWhiteSpace(BootConversion) || Generalize == true || !string.IsNullOrWhiteSpace(LicenseType) || !string.IsNullOrWhiteSpace(RootfsUuid)))
+        {
+            yield return new ValidationResult("RootfsUuid must not be blank.", [nameof(RootfsUuid)]);
         }
         yield break;
     }

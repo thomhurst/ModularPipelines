@@ -97,9 +97,21 @@ public record GcloudNetappBackupVaultsBackupsCreateOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(OntapSource) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)) || (OntapSource is not null ? 1 : 0) + ((SourceSnapshot is not null || SourceVolume is not null) ? 1 : 0) != 1)
+        if ((OntapSource is not null ? 1 : 0) + ((SourceSnapshot is not null || SourceVolume is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of OntapSource or (SourceSnapshot or SourceVolume) must be specified.", [nameof(OntapSource), nameof(SourceSnapshot), nameof(SourceVolume)]);
+        }
+        else if (OntapSource is not null && !(!string.IsNullOrWhiteSpace(OntapSource) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)))
+        {
+            yield return new ValidationResult("OntapSource must not be blank.", [nameof(OntapSource)]);
+        }
+        else if (SourceSnapshot is not null && !(!string.IsNullOrWhiteSpace(OntapSource) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)))
+        {
+            yield return new ValidationResult("SourceSnapshot must not be blank.", [nameof(SourceSnapshot)]);
+        }
+        else if (SourceVolume is not null && !(!string.IsNullOrWhiteSpace(OntapSource) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceVolume)))
+        {
+            yield return new ValidationResult("SourceVolume must not be blank.", [nameof(SourceVolume)]);
         }
         yield break;
     }

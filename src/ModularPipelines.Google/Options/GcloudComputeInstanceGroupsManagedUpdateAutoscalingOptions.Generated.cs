@@ -163,17 +163,49 @@ public record GcloudComputeInstanceGroupsManagedUpdateAutoscalingOptions : Gclou
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearScaleInControl == true ? 1 : 0) + (ScaleInControl is not null ? 1 : 0) > 1 || ((ClearScaleInControl == true || ScaleInControl is not null) && !(ClearScaleInControl == true || !string.IsNullOrWhiteSpace(ScaleInControl))))
+        if ((ClearScaleInControl == true ? 1 : 0) + (ScaleInControl is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearScaleInControl or ScaleInControl may be specified.", [nameof(ClearScaleInControl), nameof(ScaleInControl)]);
         }
-        if ((DisableSchedule is not null ? 1 : 0) + (EnableSchedule is not null ? 1 : 0) + (RemoveSchedule is not null ? 1 : 0) + (SetSchedule is not null ? 1 : 0) + (UpdateSchedule is not null ? 1 : 0) > 1 || ((DisableSchedule is not null || EnableSchedule is not null || RemoveSchedule is not null || SetSchedule is not null || UpdateSchedule is not null) && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule))))
+        else if (ScaleInControl is not null && !(ClearScaleInControl == true || !string.IsNullOrWhiteSpace(ScaleInControl)))
+        {
+            yield return new ValidationResult("ScaleInControl must not be blank.", [nameof(ScaleInControl)]);
+        }
+        if ((DisableSchedule is not null ? 1 : 0) + (EnableSchedule is not null ? 1 : 0) + (RemoveSchedule is not null ? 1 : 0) + (SetSchedule is not null ? 1 : 0) + (UpdateSchedule is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DisableSchedule, EnableSchedule, RemoveSchedule, SetSchedule, or UpdateSchedule may be specified.", [nameof(DisableSchedule), nameof(EnableSchedule), nameof(RemoveSchedule), nameof(SetSchedule), nameof(UpdateSchedule)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (DisableSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("DisableSchedule must not be blank.", [nameof(DisableSchedule)]);
+        }
+        else if (EnableSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("EnableSchedule must not be blank.", [nameof(EnableSchedule)]);
+        }
+        else if (RemoveSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("RemoveSchedule must not be blank.", [nameof(RemoveSchedule)]);
+        }
+        else if (SetSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("SetSchedule must not be blank.", [nameof(SetSchedule)]);
+        }
+        else if (UpdateSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("UpdateSchedule must not be blank.", [nameof(UpdateSchedule)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

@@ -666,21 +666,41 @@ public record GcloudContainerClustersCreateAutoOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AdditiveVpcScopeDnsDomain is not null ? 1 : 0) + (DisableAdditiveVpcScope == true ? 1 : 0) > 1 || ((AdditiveVpcScopeDnsDomain is not null || DisableAdditiveVpcScope == true) && !(!string.IsNullOrWhiteSpace(AdditiveVpcScopeDnsDomain) || DisableAdditiveVpcScope == true)))
+        if ((AdditiveVpcScopeDnsDomain is not null ? 1 : 0) + (DisableAdditiveVpcScope == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AdditiveVpcScopeDnsDomain or DisableAdditiveVpcScope may be specified.", [nameof(AdditiveVpcScopeDnsDomain), nameof(DisableAdditiveVpcScope)]);
         }
-        if ((DataplaneV2ObservabilityMode is not null ? 1 : 0) + (DisableDataplaneV2FlowObservability == true ? 1 : 0) + (EnableDataplaneV2FlowObservability == true ? 1 : 0) > 1 || ((DataplaneV2ObservabilityMode is not null || DisableDataplaneV2FlowObservability == true || EnableDataplaneV2FlowObservability == true) && !(!string.IsNullOrWhiteSpace(DataplaneV2ObservabilityMode) || DisableDataplaneV2FlowObservability == true || EnableDataplaneV2FlowObservability == true)))
+        else if (AdditiveVpcScopeDnsDomain is not null && !(!string.IsNullOrWhiteSpace(AdditiveVpcScopeDnsDomain) || DisableAdditiveVpcScope == true))
+        {
+            yield return new ValidationResult("AdditiveVpcScopeDnsDomain must not be blank.", [nameof(AdditiveVpcScopeDnsDomain)]);
+        }
+        if ((DataplaneV2ObservabilityMode is not null ? 1 : 0) + (DisableDataplaneV2FlowObservability == true ? 1 : 0) + (EnableDataplaneV2FlowObservability == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DataplaneV2ObservabilityMode, DisableDataplaneV2FlowObservability, or EnableDataplaneV2FlowObservability may be specified.", [nameof(DataplaneV2ObservabilityMode), nameof(DisableDataplaneV2FlowObservability), nameof(EnableDataplaneV2FlowObservability)]);
+        }
+        else if (DataplaneV2ObservabilityMode is not null && !(!string.IsNullOrWhiteSpace(DataplaneV2ObservabilityMode) || DisableDataplaneV2FlowObservability == true || EnableDataplaneV2FlowObservability == true))
+        {
+            yield return new ValidationResult("DataplaneV2ObservabilityMode must not be blank.", [nameof(DataplaneV2ObservabilityMode)]);
         }
         if ((DisablePodSnapshots == true ? 1 : 0) + (EnablePodSnapshots == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DisablePodSnapshots or EnablePodSnapshots may be specified.", [nameof(DisablePodSnapshots), nameof(EnablePodSnapshots)]);
         }
-        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Location is not null || Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Location, Region, or Zone may be specified.", [nameof(Location), nameof(Region), nameof(Zone)]);
+        }
+        else if (Location is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Location must not be blank.", [nameof(Location)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

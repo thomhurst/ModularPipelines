@@ -83,9 +83,13 @@ public record GcloudPreviewComputeHealthChecksTestIamPermissionsOptions : Gcloud
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
         }
         yield break;
     }

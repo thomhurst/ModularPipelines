@@ -179,9 +179,17 @@ public record GcloudContainerHubScopesUpdateOptions : GcloudOptions, IValidatabl
         {
             yield return new ValidationResult("At most one of ClearNamespaceLabels or RemoveNamespaceLabels may be specified.", [nameof(ClearNamespaceLabels), nameof(RemoveNamespaceLabels)]);
         }
-        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) > 1 || ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
+        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of RemoveUpgradeSoakingOverrides, (AddUpgradeSoakingOverride or UpgradeSelector), or (AddUpgradeSoakingOverride or UpgradeSelector) may be specified.", [nameof(RemoveUpgradeSoakingOverrides), nameof(AddUpgradeSoakingOverride), nameof(UpgradeSelector)]);
+        }
+        else if (AddUpgradeSoakingOverride is not null && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)))
+        {
+            yield return new ValidationResult("AddUpgradeSoakingOverride must not be blank.", [nameof(AddUpgradeSoakingOverride)]);
+        }
+        else if (UpgradeSelector is not null && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)))
+        {
+            yield return new ValidationResult("UpgradeSelector must not be blank.", [nameof(UpgradeSelector)]);
         }
         if ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride))))
         {
@@ -191,9 +199,13 @@ public record GcloudContainerHubScopesUpdateOptions : GcloudOptions, IValidatabl
         {
             yield return new ValidationResult("UpgradeSelector must be specified when other arguments in this group are specified.", [nameof(UpgradeSelector)]);
         }
-        if ((ResetUpstreamScope == true ? 1 : 0) + (UpstreamScope is not null ? 1 : 0) > 1 || ((ResetUpstreamScope == true || UpstreamScope is not null) && !(ResetUpstreamScope == true || !string.IsNullOrWhiteSpace(UpstreamScope))))
+        if ((ResetUpstreamScope == true ? 1 : 0) + (UpstreamScope is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ResetUpstreamScope or UpstreamScope may be specified.", [nameof(ResetUpstreamScope), nameof(UpstreamScope)]);
+        }
+        else if (UpstreamScope is not null && !(ResetUpstreamScope == true || !string.IsNullOrWhiteSpace(UpstreamScope)))
+        {
+            yield return new ValidationResult("UpstreamScope must not be blank.", [nameof(UpstreamScope)]);
         }
         yield break;
     }

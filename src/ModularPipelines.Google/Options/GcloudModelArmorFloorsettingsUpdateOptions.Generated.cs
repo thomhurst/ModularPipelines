@@ -341,9 +341,21 @@ public record GcloudModelArmorFloorsettingsUpdateOptions : GcloudOptions, IValid
         {
             yield return new ValidationResult("At most one of AddIntegratedServices, ClearIntegratedServices, or RemoveIntegratedServices may be specified.", [nameof(AddIntegratedServices), nameof(ClearIntegratedServices), nameof(RemoveIntegratedServices)]);
         }
-        if ((AddRaiSettingsFilters is not null ? 1 : 0) + (ClearRaiSettingsFilters == true ? 1 : 0) + (RaiSettingsFilters is not null ? 1 : 0) + (RemoveRaiSettingsFilters is not null ? 1 : 0) > 1 || ((AddRaiSettingsFilters is not null || ClearRaiSettingsFilters == true || RaiSettingsFilters is not null || RemoveRaiSettingsFilters is not null) && !(!string.IsNullOrWhiteSpace(AddRaiSettingsFilters) || ClearRaiSettingsFilters == true || !string.IsNullOrWhiteSpace(RaiSettingsFilters) || !string.IsNullOrWhiteSpace(RemoveRaiSettingsFilters))))
+        if ((AddRaiSettingsFilters is not null ? 1 : 0) + (ClearRaiSettingsFilters == true ? 1 : 0) + (RaiSettingsFilters is not null ? 1 : 0) + (RemoveRaiSettingsFilters is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AddRaiSettingsFilters, ClearRaiSettingsFilters, RaiSettingsFilters, or RemoveRaiSettingsFilters may be specified.", [nameof(AddRaiSettingsFilters), nameof(ClearRaiSettingsFilters), nameof(RaiSettingsFilters), nameof(RemoveRaiSettingsFilters)]);
+        }
+        else if (AddRaiSettingsFilters is not null && !(!string.IsNullOrWhiteSpace(AddRaiSettingsFilters) || ClearRaiSettingsFilters == true || !string.IsNullOrWhiteSpace(RaiSettingsFilters) || !string.IsNullOrWhiteSpace(RemoveRaiSettingsFilters)))
+        {
+            yield return new ValidationResult("AddRaiSettingsFilters must not be blank.", [nameof(AddRaiSettingsFilters)]);
+        }
+        else if (RaiSettingsFilters is not null && !(!string.IsNullOrWhiteSpace(AddRaiSettingsFilters) || ClearRaiSettingsFilters == true || !string.IsNullOrWhiteSpace(RaiSettingsFilters) || !string.IsNullOrWhiteSpace(RemoveRaiSettingsFilters)))
+        {
+            yield return new ValidationResult("RaiSettingsFilters must not be blank.", [nameof(RaiSettingsFilters)]);
+        }
+        else if (RemoveRaiSettingsFilters is not null && !(!string.IsNullOrWhiteSpace(AddRaiSettingsFilters) || ClearRaiSettingsFilters == true || !string.IsNullOrWhiteSpace(RaiSettingsFilters) || !string.IsNullOrWhiteSpace(RemoveRaiSettingsFilters)))
+        {
+            yield return new ValidationResult("RemoveRaiSettingsFilters must not be blank.", [nameof(RemoveRaiSettingsFilters)]);
         }
         yield break;
     }

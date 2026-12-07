@@ -97,13 +97,29 @@ public record GcloudIdentityGroupsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)) || (Customer is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
+        if ((Customer is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Customer or Organization must be specified.", [nameof(Customer), nameof(Organization)]);
         }
-        if ((GroupType is not null ? 1 : 0) + (Labels is not null ? 1 : 0) > 1 || ((GroupType is not null || Labels is not null) && !(!string.IsNullOrWhiteSpace(GroupType) || !string.IsNullOrWhiteSpace(Labels))))
+        else if (Customer is not null && !(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Customer must not be blank.", [nameof(Customer)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        if ((GroupType is not null ? 1 : 0) + (Labels is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GroupType or Labels may be specified.", [nameof(GroupType), nameof(Labels)]);
+        }
+        else if (GroupType is not null && !(!string.IsNullOrWhiteSpace(GroupType) || !string.IsNullOrWhiteSpace(Labels)))
+        {
+            yield return new ValidationResult("GroupType must not be blank.", [nameof(GroupType)]);
+        }
+        else if (Labels is not null && !(!string.IsNullOrWhiteSpace(GroupType) || !string.IsNullOrWhiteSpace(Labels)))
+        {
+            yield return new ValidationResult("Labels must not be blank.", [nameof(Labels)]);
         }
         yield break;
     }

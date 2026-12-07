@@ -173,13 +173,25 @@ public record GcloudDatabaseMigrationConnectionProfilesCreateMysqlOptions : Gclo
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1 || ((Password is not null || PromptForPassword == true) && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true)))
+        if ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Password or PromptForPassword may be specified.", [nameof(Password), nameof(PromptForPassword)]);
         }
-        if (((PrivateConnection is not null) ? 1 : 0) + ((PscServiceAttachment is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) > 1 || ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true) && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true)))
+        else if (Password is not null && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true))
+        {
+            yield return new ValidationResult("Password must not be blank.", [nameof(Password)]);
+        }
+        if (((PrivateConnection is not null) ? 1 : 0) + ((PscServiceAttachment is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (PrivateConnection), (PscServiceAttachment), or (StaticIpConnectivity) may be specified.", [nameof(PrivateConnection), nameof(PscServiceAttachment), nameof(StaticIpConnectivity)]);
+        }
+        else if (PrivateConnection is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true))
+        {
+            yield return new ValidationResult("PrivateConnection must not be blank.", [nameof(PrivateConnection)]);
+        }
+        else if (PscServiceAttachment is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true))
+        {
+            yield return new ValidationResult("PscServiceAttachment must not be blank.", [nameof(PscServiceAttachment)]);
         }
         yield break;
     }

@@ -85,9 +85,25 @@ public record GcloudContainerHubMembershipsUnregisterOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) || (GkeCluster is not null ? 1 : 0) + (GkeUri is not null ? 1 : 0) + ((Context is not null || KubeConfig is not null) ? 1 : 0) != 1)
+        if ((GkeCluster is not null ? 1 : 0) + (GkeUri is not null ? 1 : 0) + ((Context is not null || KubeConfig is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GkeCluster, GkeUri, or (Context or KubeConfig) must be specified.", [nameof(GkeCluster), nameof(GkeUri), nameof(Context), nameof(KubeConfig)]);
+        }
+        else if (GkeCluster is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("GkeCluster must not be blank.", [nameof(GkeCluster)]);
+        }
+        else if (GkeUri is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("GkeUri must not be blank.", [nameof(GkeUri)]);
+        }
+        else if (Context is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("Context must not be blank.", [nameof(Context)]);
+        }
+        else if (KubeConfig is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("KubeConfig must not be blank.", [nameof(KubeConfig)]);
         }
         if ((GkeCluster is not null || GkeUri is not null || Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (!(!string.IsNullOrWhiteSpace(Context))))
         {

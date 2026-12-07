@@ -61,9 +61,17 @@ public record GcloudBmsSshKeysAddOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Key) || !string.IsNullOrWhiteSpace(KeyFile)) || (Key is not null ? 1 : 0) + (KeyFile is not null ? 1 : 0) != 1)
+        if ((Key is not null ? 1 : 0) + (KeyFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Key or KeyFile must be specified.", [nameof(Key), nameof(KeyFile)]);
+        }
+        else if (Key is not null && !(!string.IsNullOrWhiteSpace(Key) || !string.IsNullOrWhiteSpace(KeyFile)))
+        {
+            yield return new ValidationResult("Key must not be blank.", [nameof(Key)]);
+        }
+        else if (KeyFile is not null && !(!string.IsNullOrWhiteSpace(Key) || !string.IsNullOrWhiteSpace(KeyFile)))
+        {
+            yield return new ValidationResult("KeyFile must not be blank.", [nameof(KeyFile)]);
         }
         yield break;
     }

@@ -312,9 +312,21 @@ public record GcloudAssetFeedsUpdateOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Project)]);
+        }
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
         }
         if ((((object?)AddAssetNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddAssetNames is not string || !string.IsNullOrWhiteSpace(AddAssetNames?.ToString()) : ((object?)AddAssetNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddAssetNames, static item => item is not null) : (AddAssetNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddAssetNames), static item => item is not null)))) ? 1 : 0) + (ClearAssetNames == true ? 1 : 0) + (((object?)RemoveAssetNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveAssetNames is not string || !string.IsNullOrWhiteSpace(RemoveAssetNames?.ToString()) : ((object?)RemoveAssetNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveAssetNames, static item => item is not null) : (RemoveAssetNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveAssetNames), static item => item is not null)))) ? 1 : 0) > 1)
         {
@@ -328,17 +340,29 @@ public record GcloudAssetFeedsUpdateOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of AddRelationshipTypes, ClearRelationshipTypes, or RemoveRelationshipTypes may be specified.", [nameof(AddRelationshipTypes), nameof(ClearRelationshipTypes), nameof(RemoveRelationshipTypes)]);
         }
-        if ((ClearConditionDescription == true ? 1 : 0) + (ConditionDescription is not null ? 1 : 0) > 1 || ((ClearConditionDescription == true || ConditionDescription is not null) && !(ClearConditionDescription == true || !string.IsNullOrWhiteSpace(ConditionDescription))))
+        if ((ClearConditionDescription == true ? 1 : 0) + (ConditionDescription is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearConditionDescription or ConditionDescription may be specified.", [nameof(ClearConditionDescription), nameof(ConditionDescription)]);
         }
-        if ((ClearConditionExpression == true ? 1 : 0) + (ConditionExpression is not null ? 1 : 0) > 1 || ((ClearConditionExpression == true || ConditionExpression is not null) && !(ClearConditionExpression == true || !string.IsNullOrWhiteSpace(ConditionExpression))))
+        else if (ConditionDescription is not null && !(ClearConditionDescription == true || !string.IsNullOrWhiteSpace(ConditionDescription)))
+        {
+            yield return new ValidationResult("ConditionDescription must not be blank.", [nameof(ConditionDescription)]);
+        }
+        if ((ClearConditionExpression == true ? 1 : 0) + (ConditionExpression is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearConditionExpression or ConditionExpression may be specified.", [nameof(ClearConditionExpression), nameof(ConditionExpression)]);
         }
-        if ((ClearConditionTitle == true ? 1 : 0) + (ConditionTitle is not null ? 1 : 0) > 1 || ((ClearConditionTitle == true || ConditionTitle is not null) && !(ClearConditionTitle == true || !string.IsNullOrWhiteSpace(ConditionTitle))))
+        else if (ConditionExpression is not null && !(ClearConditionExpression == true || !string.IsNullOrWhiteSpace(ConditionExpression)))
+        {
+            yield return new ValidationResult("ConditionExpression must not be blank.", [nameof(ConditionExpression)]);
+        }
+        if ((ClearConditionTitle == true ? 1 : 0) + (ConditionTitle is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearConditionTitle or ConditionTitle may be specified.", [nameof(ClearConditionTitle), nameof(ConditionTitle)]);
+        }
+        else if (ConditionTitle is not null && !(ClearConditionTitle == true || !string.IsNullOrWhiteSpace(ConditionTitle)))
+        {
+            yield return new ValidationResult("ConditionTitle must not be blank.", [nameof(ConditionTitle)]);
         }
         if ((ClearContentType == true ? 1 : 0) + ((object?)ContentType is not null ? 1 : 0) > 1)
         {

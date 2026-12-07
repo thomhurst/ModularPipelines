@@ -102,9 +102,13 @@ public record GcloudSqlUsersSetPasswordOptions : GcloudOptions, IValidatableObje
         {
             yield return new ValidationResult("At most one of DiscardDualPassword or RetainPassword may be specified.", [nameof(DiscardDualPassword), nameof(RetainPassword)]);
         }
-        if ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1 || ((Password is not null || PromptForPassword == true) && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true)))
+        if ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Password or PromptForPassword may be specified.", [nameof(Password), nameof(PromptForPassword)]);
+        }
+        else if (Password is not null && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true))
+        {
+            yield return new ValidationResult("Password must not be blank.", [nameof(Password)]);
         }
         yield break;
     }

@@ -73,9 +73,21 @@ public record GcloudModelArmorTemplatesSanitizeUserPromptOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((UserPromptDataText is not null ? 1 : 0) + ((ByteItemDataFromFile is not null || ByteItemDataType is not null) ? 1 : 0) > 1 || ((UserPromptDataText is not null || ByteItemDataFromFile is not null || ByteItemDataType is not null) && !(!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType))))
+        if ((UserPromptDataText is not null ? 1 : 0) + ((ByteItemDataFromFile is not null || ByteItemDataType is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of UserPromptDataText or (ByteItemDataFromFile or ByteItemDataType) may be specified.", [nameof(UserPromptDataText), nameof(ByteItemDataFromFile), nameof(ByteItemDataType)]);
+        }
+        else if (UserPromptDataText is not null && !(!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)))
+        {
+            yield return new ValidationResult("UserPromptDataText must not be blank.", [nameof(UserPromptDataText)]);
+        }
+        else if (ByteItemDataFromFile is not null && !(!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)))
+        {
+            yield return new ValidationResult("ByteItemDataFromFile must not be blank.", [nameof(ByteItemDataFromFile)]);
+        }
+        else if (ByteItemDataType is not null && !(!string.IsNullOrWhiteSpace(UserPromptDataText) || !string.IsNullOrWhiteSpace(ByteItemDataFromFile) || !string.IsNullOrWhiteSpace(ByteItemDataType)))
+        {
+            yield return new ValidationResult("ByteItemDataType must not be blank.", [nameof(ByteItemDataType)]);
         }
         if ((UserPromptDataText is not null || ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (ByteItemDataFromFile is not null || ByteItemDataType is not null) && (!(!string.IsNullOrWhiteSpace(ByteItemDataFromFile))))
         {

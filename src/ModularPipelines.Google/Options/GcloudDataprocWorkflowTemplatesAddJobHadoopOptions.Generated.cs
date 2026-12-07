@@ -132,9 +132,17 @@ public record GcloudDataprocWorkflowTemplatesAddJobHadoopOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)) || (Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
+        if ((Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Class or Jar must be specified.", [nameof(Class), nameof(Jar)]);
+        }
+        else if (Class is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Class must not be blank.", [nameof(Class)]);
+        }
+        else if (Jar is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Jar must not be blank.", [nameof(Jar)]);
         }
         yield break;
     }

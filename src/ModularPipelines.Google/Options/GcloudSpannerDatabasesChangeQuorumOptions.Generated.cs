@@ -79,9 +79,13 @@ public record GcloudSpannerDatabasesChangeQuorumOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(DualRegion == true || !string.IsNullOrWhiteSpace(ServingLocation) || SingleRegion == true) || (DualRegion == true ? 1 : 0) + ((ServingLocation is not null || SingleRegion == true) ? 1 : 0) != 1)
+        if ((DualRegion == true ? 1 : 0) + ((ServingLocation is not null || SingleRegion == true) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DualRegion or (ServingLocation or SingleRegion) must be specified.", [nameof(DualRegion), nameof(ServingLocation), nameof(SingleRegion)]);
+        }
+        else if (ServingLocation is not null && !(DualRegion == true || !string.IsNullOrWhiteSpace(ServingLocation) || SingleRegion == true))
+        {
+            yield return new ValidationResult("ServingLocation must not be blank.", [nameof(ServingLocation)]);
         }
         if ((DualRegion == true || ServingLocation is not null || SingleRegion == true) && (ServingLocation is not null || SingleRegion == true) && (!(!string.IsNullOrWhiteSpace(ServingLocation))))
         {

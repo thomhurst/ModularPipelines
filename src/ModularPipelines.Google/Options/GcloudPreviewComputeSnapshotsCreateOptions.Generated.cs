@@ -198,13 +198,29 @@ public record GcloudPreviewComputeSnapshotsCreateOptions : GcloudOptions, IValid
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1 || ((SourceDiskRegion is not null || SourceDiskZone is not null) && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone))))
+        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SourceDiskRegion or SourceDiskZone may be specified.", [nameof(SourceDiskRegion), nameof(SourceDiskZone)]);
         }
-        if ((SourceInstantSnapshotRegion is not null ? 1 : 0) + (SourceInstantSnapshotZone is not null ? 1 : 0) > 1 || ((SourceInstantSnapshotRegion is not null || SourceInstantSnapshotZone is not null) && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotZone))))
+        else if (SourceDiskRegion is not null && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone)))
+        {
+            yield return new ValidationResult("SourceDiskRegion must not be blank.", [nameof(SourceDiskRegion)]);
+        }
+        else if (SourceDiskZone is not null && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone)))
+        {
+            yield return new ValidationResult("SourceDiskZone must not be blank.", [nameof(SourceDiskZone)]);
+        }
+        if ((SourceInstantSnapshotRegion is not null ? 1 : 0) + (SourceInstantSnapshotZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SourceInstantSnapshotRegion or SourceInstantSnapshotZone may be specified.", [nameof(SourceInstantSnapshotRegion), nameof(SourceInstantSnapshotZone)]);
+        }
+        else if (SourceInstantSnapshotRegion is not null && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotZone)))
+        {
+            yield return new ValidationResult("SourceInstantSnapshotRegion must not be blank.", [nameof(SourceInstantSnapshotRegion)]);
+        }
+        else if (SourceInstantSnapshotZone is not null && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotZone)))
+        {
+            yield return new ValidationResult("SourceInstantSnapshotZone must not be blank.", [nameof(SourceInstantSnapshotZone)]);
         }
         yield break;
     }

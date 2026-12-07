@@ -56,9 +56,25 @@ public record GcloudContainerVmwareClustersQueryVersionConfigOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((Cluster is not null) ? 1 : 0) + ((AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) ? 1 : 0) > 1 || ((Cluster is not null || AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject))))
+        if (((Cluster is not null) ? 1 : 0) + ((AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (Cluster) or (AdminClusterMembership, AdminClusterMembershipLocation, or AdminClusterMembershipProject) may be specified.", [nameof(Cluster), nameof(AdminClusterMembership), nameof(AdminClusterMembershipLocation), nameof(AdminClusterMembershipProject)]);
+        }
+        else if (Cluster is not null && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)))
+        {
+            yield return new ValidationResult("Cluster must not be blank.", [nameof(Cluster)]);
+        }
+        else if (AdminClusterMembership is not null && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)))
+        {
+            yield return new ValidationResult("AdminClusterMembership must not be blank.", [nameof(AdminClusterMembership)]);
+        }
+        else if (AdminClusterMembershipLocation is not null && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)))
+        {
+            yield return new ValidationResult("AdminClusterMembershipLocation must not be blank.", [nameof(AdminClusterMembershipLocation)]);
+        }
+        else if (AdminClusterMembershipProject is not null && !(!string.IsNullOrWhiteSpace(Cluster) || !string.IsNullOrWhiteSpace(AdminClusterMembership) || !string.IsNullOrWhiteSpace(AdminClusterMembershipLocation) || !string.IsNullOrWhiteSpace(AdminClusterMembershipProject)))
+        {
+            yield return new ValidationResult("AdminClusterMembershipProject must not be blank.", [nameof(AdminClusterMembershipProject)]);
         }
         if ((Cluster is not null || AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && (AdminClusterMembership is not null || AdminClusterMembershipLocation is not null || AdminClusterMembershipProject is not null) && (!(!string.IsNullOrWhiteSpace(AdminClusterMembership))))
         {

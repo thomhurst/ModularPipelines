@@ -79,9 +79,17 @@ public record GcloudSpannerOperationsDescribeOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Instance) || !string.IsNullOrWhiteSpace(InstanceConfig)) || (Instance is not null ? 1 : 0) + (InstanceConfig is not null ? 1 : 0) != 1)
+        if ((Instance is not null ? 1 : 0) + (InstanceConfig is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Instance or InstanceConfig must be specified.", [nameof(Instance), nameof(InstanceConfig)]);
+        }
+        else if (Instance is not null && !(!string.IsNullOrWhiteSpace(Instance) || !string.IsNullOrWhiteSpace(InstanceConfig)))
+        {
+            yield return new ValidationResult("Instance must not be blank.", [nameof(Instance)]);
+        }
+        else if (InstanceConfig is not null && !(!string.IsNullOrWhiteSpace(Instance) || !string.IsNullOrWhiteSpace(InstanceConfig)))
+        {
+            yield return new ValidationResult("InstanceConfig must not be blank.", [nameof(InstanceConfig)]);
         }
         yield break;
     }

@@ -73,9 +73,13 @@ public record GcloudCertificateManagerMapsEntriesCreateOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Hostname) || SetPrimary == true) || (Hostname is not null ? 1 : 0) + (SetPrimary == true ? 1 : 0) != 1)
+        if ((Hostname is not null ? 1 : 0) + (SetPrimary == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Hostname or SetPrimary must be specified.", [nameof(Hostname), nameof(SetPrimary)]);
+        }
+        else if (Hostname is not null && !(!string.IsNullOrWhiteSpace(Hostname) || SetPrimary == true))
+        {
+            yield return new ValidationResult("Hostname must not be blank.", [nameof(Hostname)]);
         }
         yield break;
     }

@@ -79,9 +79,17 @@ public record GcloudMetastoreServicesRestoreOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupLocation)) || (Backup is not null ? 1 : 0) + (BackupLocation is not null ? 1 : 0) != 1)
+        if ((Backup is not null ? 1 : 0) + (BackupLocation is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Backup or BackupLocation must be specified.", [nameof(Backup), nameof(BackupLocation)]);
+        }
+        else if (Backup is not null && !(!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupLocation)))
+        {
+            yield return new ValidationResult("Backup must not be blank.", [nameof(Backup)]);
+        }
+        else if (BackupLocation is not null && !(!string.IsNullOrWhiteSpace(Backup) || !string.IsNullOrWhiteSpace(BackupLocation)))
+        {
+            yield return new ValidationResult("BackupLocation must not be blank.", [nameof(BackupLocation)]);
         }
         yield break;
     }

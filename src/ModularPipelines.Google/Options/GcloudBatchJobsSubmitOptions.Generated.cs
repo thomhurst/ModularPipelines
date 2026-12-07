@@ -120,13 +120,41 @@ public record GcloudBatchJobsSubmitOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At least one of Config, ContainerCommandsFile, ContainerEntrypoint, ContainerImageUri, ScriptFilePath, or ScriptText must be specified.", [nameof(Config), nameof(ContainerCommandsFile), nameof(ContainerEntrypoint), nameof(ContainerImageUri), nameof(ScriptFilePath), nameof(ScriptText)]);
         }
-        if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (((ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) ? 1 : 0) > 1 || ((ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText)))))
+        if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (((ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of (ContainerCommandsFile, ContainerEntrypoint, ContainerImageUri, ScriptFilePath, or ScriptText) may be specified.", [nameof(ContainerCommandsFile), nameof(ContainerEntrypoint), nameof(ContainerImageUri), nameof(ScriptFilePath), nameof(ScriptText)]);
         }
-        if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && ((ScriptFilePath is not null ? 1 : 0) + (ScriptText is not null ? 1 : 0) > 1 || ((ScriptFilePath is not null || ScriptText is not null) && !(!string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText)))))
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ContainerCommandsFile must not be blank.", [nameof(ContainerCommandsFile)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerEntrypoint is not null && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ContainerEntrypoint must not be blank.", [nameof(ContainerEntrypoint)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerImageUri is not null && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ContainerImageUri must not be blank.", [nameof(ContainerImageUri)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ScriptFilePath is not null && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ScriptFilePath must not be blank.", [nameof(ScriptFilePath)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ScriptText is not null && !(!string.IsNullOrWhiteSpace(ContainerCommandsFile) || !string.IsNullOrWhiteSpace(ContainerEntrypoint) || !string.IsNullOrWhiteSpace(ContainerImageUri) || !string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ScriptText must not be blank.", [nameof(ScriptText)]);
+        }
+        if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && ((ScriptFilePath is not null ? 1 : 0) + (ScriptText is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ScriptFilePath or ScriptText may be specified.", [nameof(ScriptFilePath), nameof(ScriptText)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ScriptFilePath is not null && !(!string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ScriptFilePath must not be blank.", [nameof(ScriptFilePath)]);
+        }
+        else if ((Config is not null || ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ContainerCommandsFile is not null || ContainerEntrypoint is not null || ContainerImageUri is not null || ScriptFilePath is not null || ScriptText is not null) && (ScriptText is not null && !(!string.IsNullOrWhiteSpace(ScriptFilePath) || !string.IsNullOrWhiteSpace(ScriptText))))
+        {
+            yield return new ValidationResult("ScriptText must not be blank.", [nameof(ScriptText)]);
         }
         if ((Job is not null || Location is not null) && (!(!string.IsNullOrWhiteSpace(Location))))
         {

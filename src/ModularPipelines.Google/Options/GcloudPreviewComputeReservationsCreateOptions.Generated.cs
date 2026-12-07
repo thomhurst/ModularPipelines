@@ -137,9 +137,29 @@ public record GcloudPreviewComputeReservationsCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)) || (SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) != 1)
+        if ((SourceInstanceTemplate is not null ? 1 : 0) + ((MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceInstanceTemplate or (MachineType, Accelerator, LocalSsd, or MinCpuPlatform) must be specified.", [nameof(SourceInstanceTemplate), nameof(MachineType), nameof(Accelerator), nameof(LocalSsd), nameof(MinCpuPlatform)]);
+        }
+        else if (SourceInstanceTemplate is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)))
+        {
+            yield return new ValidationResult("SourceInstanceTemplate must not be blank.", [nameof(SourceInstanceTemplate)]);
+        }
+        else if (MachineType is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)))
+        {
+            yield return new ValidationResult("MachineType must not be blank.", [nameof(MachineType)]);
+        }
+        else if (Accelerator is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)))
+        {
+            yield return new ValidationResult("Accelerator must not be blank.", [nameof(Accelerator)]);
+        }
+        else if (LocalSsd is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)))
+        {
+            yield return new ValidationResult("LocalSsd must not be blank.", [nameof(LocalSsd)]);
+        }
+        else if (MinCpuPlatform is not null && !(!string.IsNullOrWhiteSpace(SourceInstanceTemplate) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Accelerator) || !string.IsNullOrWhiteSpace(LocalSsd) || !string.IsNullOrWhiteSpace(MinCpuPlatform)))
+        {
+            yield return new ValidationResult("MinCpuPlatform must not be blank.", [nameof(MinCpuPlatform)]);
         }
         if ((SourceInstanceTemplate is not null || MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (MachineType is not null || Accelerator is not null || LocalSsd is not null || MinCpuPlatform is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {

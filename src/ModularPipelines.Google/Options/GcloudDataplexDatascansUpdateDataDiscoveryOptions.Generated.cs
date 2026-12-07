@@ -179,9 +179,17 @@ public record GcloudDataplexDatascansUpdateDataDiscoveryOptions : GcloudOptions,
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule))))
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of OnDemand or Schedule may be specified.", [nameof(OnDemand), nameof(Schedule)]);
+        }
+        else if (OnDemand is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule)))
+        {
+            yield return new ValidationResult("OnDemand must not be blank.", [nameof(OnDemand)]);
+        }
+        else if (Schedule is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule)))
+        {
+            yield return new ValidationResult("Schedule must not be blank.", [nameof(Schedule)]);
         }
         yield break;
     }

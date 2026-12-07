@@ -144,9 +144,21 @@ public record GcloudEventarcPipelinesCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((InputPayloadFormatAvroSchemaDefinition is not null ? 1 : 0) + (InputPayloadFormatJson is not null ? 1 : 0) + (InputPayloadFormatProtobufSchemaDefinition is not null ? 1 : 0) > 1 || ((InputPayloadFormatAvroSchemaDefinition is not null || InputPayloadFormatJson is not null || InputPayloadFormatProtobufSchemaDefinition is not null) && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition))))
+        if ((InputPayloadFormatAvroSchemaDefinition is not null ? 1 : 0) + (InputPayloadFormatJson is not null ? 1 : 0) + (InputPayloadFormatProtobufSchemaDefinition is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InputPayloadFormatAvroSchemaDefinition, InputPayloadFormatJson, or InputPayloadFormatProtobufSchemaDefinition may be specified.", [nameof(InputPayloadFormatAvroSchemaDefinition), nameof(InputPayloadFormatJson), nameof(InputPayloadFormatProtobufSchemaDefinition)]);
+        }
+        else if (InputPayloadFormatAvroSchemaDefinition is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatAvroSchemaDefinition must not be blank.", [nameof(InputPayloadFormatAvroSchemaDefinition)]);
+        }
+        else if (InputPayloadFormatJson is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatJson must not be blank.", [nameof(InputPayloadFormatJson)]);
+        }
+        else if (InputPayloadFormatProtobufSchemaDefinition is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatProtobufSchemaDefinition must not be blank.", [nameof(InputPayloadFormatProtobufSchemaDefinition)]);
         }
         yield break;
     }

@@ -144,13 +144,45 @@ public record GcloudAssetAnalyzeIamPolicyLongrunningOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Project)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)) || (GcsOutputPath is not null ? 1 : 0) + ((BigqueryDataSet is not null || BigqueryTablePrefix is not null || BigqueryPartitionKey is not null || BigqueryWriteDisposition is not null) ? 1 : 0) != 1)
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
+        }
+        if ((GcsOutputPath is not null ? 1 : 0) + ((BigqueryDataSet is not null || BigqueryTablePrefix is not null || BigqueryPartitionKey is not null || BigqueryWriteDisposition is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GcsOutputPath or (BigqueryDataSet, BigqueryTablePrefix, BigqueryPartitionKey, or BigqueryWriteDisposition) must be specified.", [nameof(GcsOutputPath), nameof(BigqueryDataSet), nameof(BigqueryTablePrefix), nameof(BigqueryPartitionKey), nameof(BigqueryWriteDisposition)]);
+        }
+        else if (GcsOutputPath is not null && !(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)))
+        {
+            yield return new ValidationResult("GcsOutputPath must not be blank.", [nameof(GcsOutputPath)]);
+        }
+        else if (BigqueryDataSet is not null && !(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)))
+        {
+            yield return new ValidationResult("BigqueryDataSet must not be blank.", [nameof(BigqueryDataSet)]);
+        }
+        else if (BigqueryTablePrefix is not null && !(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)))
+        {
+            yield return new ValidationResult("BigqueryTablePrefix must not be blank.", [nameof(BigqueryTablePrefix)]);
+        }
+        else if (BigqueryPartitionKey is not null && !(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)))
+        {
+            yield return new ValidationResult("BigqueryPartitionKey must not be blank.", [nameof(BigqueryPartitionKey)]);
+        }
+        else if (BigqueryWriteDisposition is not null && !(!string.IsNullOrWhiteSpace(GcsOutputPath) || !string.IsNullOrWhiteSpace(BigqueryDataSet) || !string.IsNullOrWhiteSpace(BigqueryTablePrefix) || !string.IsNullOrWhiteSpace(BigqueryPartitionKey) || !string.IsNullOrWhiteSpace(BigqueryWriteDisposition)))
+        {
+            yield return new ValidationResult("BigqueryWriteDisposition must not be blank.", [nameof(BigqueryWriteDisposition)]);
         }
         if ((GcsOutputPath is not null || BigqueryDataSet is not null || BigqueryTablePrefix is not null || BigqueryPartitionKey is not null || BigqueryWriteDisposition is not null) && (BigqueryDataSet is not null || BigqueryTablePrefix is not null || BigqueryPartitionKey is not null || BigqueryWriteDisposition is not null) && (BigqueryDataSet is not null || BigqueryTablePrefix is not null || BigqueryPartitionKey is not null || BigqueryWriteDisposition is not null) && (!(!string.IsNullOrWhiteSpace(BigqueryDataSet))))
         {

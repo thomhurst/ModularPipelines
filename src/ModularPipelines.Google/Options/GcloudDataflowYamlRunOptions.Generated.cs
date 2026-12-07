@@ -181,9 +181,17 @@ public record GcloudDataflowYamlRunOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(YamlPipeline) || !string.IsNullOrWhiteSpace(YamlPipelineFile)) || (YamlPipeline is not null ? 1 : 0) + (YamlPipelineFile is not null ? 1 : 0) != 1)
+        if ((YamlPipeline is not null ? 1 : 0) + (YamlPipelineFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of YamlPipeline or YamlPipelineFile must be specified.", [nameof(YamlPipeline), nameof(YamlPipelineFile)]);
+        }
+        else if (YamlPipeline is not null && !(!string.IsNullOrWhiteSpace(YamlPipeline) || !string.IsNullOrWhiteSpace(YamlPipelineFile)))
+        {
+            yield return new ValidationResult("YamlPipeline must not be blank.", [nameof(YamlPipeline)]);
+        }
+        else if (YamlPipelineFile is not null && !(!string.IsNullOrWhiteSpace(YamlPipeline) || !string.IsNullOrWhiteSpace(YamlPipelineFile)))
+        {
+            yield return new ValidationResult("YamlPipelineFile must not be blank.", [nameof(YamlPipelineFile)]);
         }
         yield break;
     }

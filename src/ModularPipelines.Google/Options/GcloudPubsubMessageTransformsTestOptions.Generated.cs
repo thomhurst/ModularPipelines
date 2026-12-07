@@ -88,9 +88,25 @@ public record GcloudPubsubMessageTransformsTestOptions : GcloudOptions, IValidat
         {
             yield return new ValidationResult("At least one of Attribute or Message must be specified.", [nameof(Attribute), nameof(Message)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(MessageTransformsFile) || !string.IsNullOrWhiteSpace(Subscription) || !string.IsNullOrWhiteSpace(Topic) || !string.IsNullOrWhiteSpace(TopicProject)) || (MessageTransformsFile is not null ? 1 : 0) + (Subscription is not null ? 1 : 0) + ((Topic is not null || TopicProject is not null) ? 1 : 0) != 1)
+        if ((MessageTransformsFile is not null ? 1 : 0) + (Subscription is not null ? 1 : 0) + ((Topic is not null || TopicProject is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of MessageTransformsFile, Subscription, or (Topic or TopicProject) must be specified.", [nameof(MessageTransformsFile), nameof(Subscription), nameof(Topic), nameof(TopicProject)]);
+        }
+        else if (MessageTransformsFile is not null && !(!string.IsNullOrWhiteSpace(MessageTransformsFile) || !string.IsNullOrWhiteSpace(Subscription) || !string.IsNullOrWhiteSpace(Topic) || !string.IsNullOrWhiteSpace(TopicProject)))
+        {
+            yield return new ValidationResult("MessageTransformsFile must not be blank.", [nameof(MessageTransformsFile)]);
+        }
+        else if (Subscription is not null && !(!string.IsNullOrWhiteSpace(MessageTransformsFile) || !string.IsNullOrWhiteSpace(Subscription) || !string.IsNullOrWhiteSpace(Topic) || !string.IsNullOrWhiteSpace(TopicProject)))
+        {
+            yield return new ValidationResult("Subscription must not be blank.", [nameof(Subscription)]);
+        }
+        else if (Topic is not null && !(!string.IsNullOrWhiteSpace(MessageTransformsFile) || !string.IsNullOrWhiteSpace(Subscription) || !string.IsNullOrWhiteSpace(Topic) || !string.IsNullOrWhiteSpace(TopicProject)))
+        {
+            yield return new ValidationResult("Topic must not be blank.", [nameof(Topic)]);
+        }
+        else if (TopicProject is not null && !(!string.IsNullOrWhiteSpace(MessageTransformsFile) || !string.IsNullOrWhiteSpace(Subscription) || !string.IsNullOrWhiteSpace(Topic) || !string.IsNullOrWhiteSpace(TopicProject)))
+        {
+            yield return new ValidationResult("TopicProject must not be blank.", [nameof(TopicProject)]);
         }
         if ((MessageTransformsFile is not null || Subscription is not null || Topic is not null || TopicProject is not null) && (Topic is not null || TopicProject is not null) && (Topic is not null || TopicProject is not null) && (!(!string.IsNullOrWhiteSpace(Topic))))
         {

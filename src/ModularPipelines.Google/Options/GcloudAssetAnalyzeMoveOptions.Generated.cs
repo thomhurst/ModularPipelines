@@ -71,9 +71,17 @@ public record GcloudAssetAnalyzeMoveOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DestinationFolder) || !string.IsNullOrWhiteSpace(DestinationOrganization)) || (DestinationFolder is not null ? 1 : 0) + (DestinationOrganization is not null ? 1 : 0) != 1)
+        if ((DestinationFolder is not null ? 1 : 0) + (DestinationOrganization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DestinationFolder or DestinationOrganization must be specified.", [nameof(DestinationFolder), nameof(DestinationOrganization)]);
+        }
+        else if (DestinationFolder is not null && !(!string.IsNullOrWhiteSpace(DestinationFolder) || !string.IsNullOrWhiteSpace(DestinationOrganization)))
+        {
+            yield return new ValidationResult("DestinationFolder must not be blank.", [nameof(DestinationFolder)]);
+        }
+        else if (DestinationOrganization is not null && !(!string.IsNullOrWhiteSpace(DestinationFolder) || !string.IsNullOrWhiteSpace(DestinationOrganization)))
+        {
+            yield return new ValidationResult("DestinationOrganization must not be blank.", [nameof(DestinationOrganization)]);
         }
         yield break;
     }

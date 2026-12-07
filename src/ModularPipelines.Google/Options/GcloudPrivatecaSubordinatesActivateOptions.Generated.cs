@@ -91,9 +91,25 @@ public record GcloudPrivatecaSubordinatesActivateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(PemChain) || !string.IsNullOrWhiteSpace(IssuerCa) || !string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)) || (PemChain is not null ? 1 : 0) + ((IssuerCa is not null || IssuerPool is not null || IssuerLocation is not null) ? 1 : 0) != 1)
+        if ((PemChain is not null ? 1 : 0) + ((IssuerCa is not null || IssuerPool is not null || IssuerLocation is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PemChain or (IssuerCa, IssuerPool, or IssuerLocation) must be specified.", [nameof(PemChain), nameof(IssuerCa), nameof(IssuerPool), nameof(IssuerLocation)]);
+        }
+        else if (PemChain is not null && !(!string.IsNullOrWhiteSpace(PemChain) || !string.IsNullOrWhiteSpace(IssuerCa) || !string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)))
+        {
+            yield return new ValidationResult("PemChain must not be blank.", [nameof(PemChain)]);
+        }
+        else if (IssuerCa is not null && !(!string.IsNullOrWhiteSpace(PemChain) || !string.IsNullOrWhiteSpace(IssuerCa) || !string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)))
+        {
+            yield return new ValidationResult("IssuerCa must not be blank.", [nameof(IssuerCa)]);
+        }
+        else if (IssuerPool is not null && !(!string.IsNullOrWhiteSpace(PemChain) || !string.IsNullOrWhiteSpace(IssuerCa) || !string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)))
+        {
+            yield return new ValidationResult("IssuerPool must not be blank.", [nameof(IssuerPool)]);
+        }
+        else if (IssuerLocation is not null && !(!string.IsNullOrWhiteSpace(PemChain) || !string.IsNullOrWhiteSpace(IssuerCa) || !string.IsNullOrWhiteSpace(IssuerPool) || !string.IsNullOrWhiteSpace(IssuerLocation)))
+        {
+            yield return new ValidationResult("IssuerLocation must not be blank.", [nameof(IssuerLocation)]);
         }
         if ((PemChain is not null || IssuerCa is not null || IssuerPool is not null || IssuerLocation is not null) && (IssuerCa is not null || IssuerPool is not null || IssuerLocation is not null) && (IssuerPool is not null || IssuerLocation is not null) && (!(!string.IsNullOrWhiteSpace(IssuerPool))))
         {

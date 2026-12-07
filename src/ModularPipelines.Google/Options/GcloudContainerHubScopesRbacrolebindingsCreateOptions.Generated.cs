@@ -92,13 +92,25 @@ public record GcloudContainerHubScopesRbacrolebindingsCreateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(CustomRole) || (object?)Role is not null) || (CustomRole is not null ? 1 : 0) + ((object?)Role is not null ? 1 : 0) != 1)
+        if ((CustomRole is not null ? 1 : 0) + ((object?)Role is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CustomRole or Role must be specified.", [nameof(CustomRole), nameof(Role)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)) || (Group is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
+        else if (CustomRole is not null && !(!string.IsNullOrWhiteSpace(CustomRole) || (object?)Role is not null))
+        {
+            yield return new ValidationResult("CustomRole must not be blank.", [nameof(CustomRole)]);
+        }
+        if ((Group is not null ? 1 : 0) + (User is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Group or User must be specified.", [nameof(Group), nameof(User)]);
+        }
+        else if (Group is not null && !(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("Group must not be blank.", [nameof(Group)]);
+        }
+        else if (User is not null && !(!string.IsNullOrWhiteSpace(Group) || !string.IsNullOrWhiteSpace(User)))
+        {
+            yield return new ValidationResult("User must not be blank.", [nameof(User)]);
         }
         yield break;
     }

@@ -306,9 +306,21 @@ public record GcloudLookerInstancesUpdateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearPeriodicExportConfig == true ? 1 : 0) + ((PeriodicExportGcsUri is not null || PeriodicExportKmsKey is not null || PeriodicExportStartTime is not null) ? 1 : 0) > 1 || ((ClearPeriodicExportConfig == true || PeriodicExportGcsUri is not null || PeriodicExportKmsKey is not null || PeriodicExportStartTime is not null) && !(ClearPeriodicExportConfig == true || !string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime))))
+        if ((ClearPeriodicExportConfig == true ? 1 : 0) + ((PeriodicExportGcsUri is not null || PeriodicExportKmsKey is not null || PeriodicExportStartTime is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearPeriodicExportConfig or (PeriodicExportGcsUri, PeriodicExportKmsKey, or PeriodicExportStartTime) may be specified.", [nameof(ClearPeriodicExportConfig), nameof(PeriodicExportGcsUri), nameof(PeriodicExportKmsKey), nameof(PeriodicExportStartTime)]);
+        }
+        else if (PeriodicExportGcsUri is not null && !(ClearPeriodicExportConfig == true || !string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime)))
+        {
+            yield return new ValidationResult("PeriodicExportGcsUri must not be blank.", [nameof(PeriodicExportGcsUri)]);
+        }
+        else if (PeriodicExportKmsKey is not null && !(ClearPeriodicExportConfig == true || !string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime)))
+        {
+            yield return new ValidationResult("PeriodicExportKmsKey must not be blank.", [nameof(PeriodicExportKmsKey)]);
+        }
+        else if (PeriodicExportStartTime is not null && !(ClearPeriodicExportConfig == true || !string.IsNullOrWhiteSpace(PeriodicExportGcsUri) || !string.IsNullOrWhiteSpace(PeriodicExportKmsKey) || !string.IsNullOrWhiteSpace(PeriodicExportStartTime)))
+        {
+            yield return new ValidationResult("PeriodicExportStartTime must not be blank.", [nameof(PeriodicExportStartTime)]);
         }
         if ((ClearPscAllowedVpcs == true ? 1 : 0) + (((object?)PscAllowedVpcs is global::System.Collections.Generic.IEnumerable<char> ? (object?)PscAllowedVpcs is not string || !string.IsNullOrWhiteSpace(PscAllowedVpcs?.ToString()) : ((object?)PscAllowedVpcs is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PscAllowedVpcs, static item => item is not null) : (PscAllowedVpcs is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PscAllowedVpcs), static item => item is not null)))) ? 1 : 0) > 1)
         {

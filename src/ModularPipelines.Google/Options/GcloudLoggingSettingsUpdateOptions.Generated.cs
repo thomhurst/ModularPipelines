@@ -80,13 +80,37 @@ public record GcloudLoggingSettingsUpdateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder or Organization must be specified.", [nameof(Folder), nameof(Organization)]);
         }
-        if ((ClearKmsKey == true ? 1 : 0) + ((KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) ? 1 : 0) > 1 || ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject))))
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        if ((ClearKmsKey == true ? 1 : 0) + ((KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearKmsKey or (KmsKeyName, KmsKeyring, KmsLocation, or KmsProject) may be specified.", [nameof(ClearKmsKey), nameof(KmsKeyName), nameof(KmsKeyring), nameof(KmsLocation), nameof(KmsProject)]);
+        }
+        else if (KmsKeyName is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsKeyName must not be blank.", [nameof(KmsKeyName)]);
+        }
+        else if (KmsKeyring is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsKeyring must not be blank.", [nameof(KmsKeyring)]);
+        }
+        else if (KmsLocation is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsLocation must not be blank.", [nameof(KmsLocation)]);
+        }
+        else if (KmsProject is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsLocation) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsProject must not be blank.", [nameof(KmsProject)]);
         }
         if ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (KmsKeyName is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKeyName))))
         {

@@ -75,13 +75,45 @@ public record GcloudSourceProjectConfigsUpdateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)) || (DisablePushblock == true ? 1 : 0) + (EnablePushblock == true ? 1 : 0) + (((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) ? 1 : 0) != 1)
+        if ((DisablePushblock == true ? 1 : 0) + (EnablePushblock == true ? 1 : 0) + (((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DisablePushblock, EnablePushblock, or (MessageFormat, ServiceAccount, TopicProject, AddTopic, RemoveTopic, or UpdateTopic) must be specified.", [nameof(DisablePushblock), nameof(EnablePushblock), nameof(MessageFormat), nameof(ServiceAccount), nameof(TopicProject), nameof(AddTopic), nameof(RemoveTopic), nameof(UpdateTopic)]);
         }
-        if ((DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (((AddTopic is not null) ? 1 : 0) + ((RemoveTopic is not null) ? 1 : 0) + ((UpdateTopic is not null) ? 1 : 0) > 1 || ((AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && !(!string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))))
+        else if (ServiceAccount is not null && !(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
+        }
+        else if (TopicProject is not null && !(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))
+        {
+            yield return new ValidationResult("TopicProject must not be blank.", [nameof(TopicProject)]);
+        }
+        else if (AddTopic is not null && !(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))
+        {
+            yield return new ValidationResult("AddTopic must not be blank.", [nameof(AddTopic)]);
+        }
+        else if (RemoveTopic is not null && !(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))
+        {
+            yield return new ValidationResult("RemoveTopic must not be blank.", [nameof(RemoveTopic)]);
+        }
+        else if (UpdateTopic is not null && !(DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || !string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(TopicProject) || !string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic)))
+        {
+            yield return new ValidationResult("UpdateTopic must not be blank.", [nameof(UpdateTopic)]);
+        }
+        if ((DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (((AddTopic is not null) ? 1 : 0) + ((RemoveTopic is not null) ? 1 : 0) + ((UpdateTopic is not null) ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of (AddTopic), (RemoveTopic), or (UpdateTopic) may be specified.", [nameof(AddTopic), nameof(RemoveTopic), nameof(UpdateTopic)]);
+        }
+        else if ((DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (AddTopic is not null && !(!string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic))))
+        {
+            yield return new ValidationResult("AddTopic must not be blank.", [nameof(AddTopic)]);
+        }
+        else if ((DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (RemoveTopic is not null && !(!string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic))))
+        {
+            yield return new ValidationResult("RemoveTopic must not be blank.", [nameof(RemoveTopic)]);
+        }
+        else if ((DisablePushblock == true || EnablePushblock == true || (object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && ((object?)MessageFormat is not null || ServiceAccount is not null || TopicProject is not null || AddTopic is not null || RemoveTopic is not null || UpdateTopic is not null) && (UpdateTopic is not null && !(!string.IsNullOrWhiteSpace(AddTopic) || !string.IsNullOrWhiteSpace(RemoveTopic) || !string.IsNullOrWhiteSpace(UpdateTopic))))
+        {
+            yield return new ValidationResult("UpdateTopic must not be blank.", [nameof(UpdateTopic)]);
         }
         yield break;
     }

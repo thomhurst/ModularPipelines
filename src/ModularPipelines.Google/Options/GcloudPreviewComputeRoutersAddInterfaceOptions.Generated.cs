@@ -126,9 +126,33 @@ public record GcloudPreviewComputeRoutersAddInterfaceOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)) || ((InterconnectAttachment is not null || InterconnectAttachmentRegion is not null) ? 1 : 0) + ((Subnetwork is not null || SubnetworkRegion is not null) ? 1 : 0) + ((VpnTunnel is not null || VpnTunnelRegion is not null) ? 1 : 0) != 1)
+        if (((InterconnectAttachment is not null || InterconnectAttachmentRegion is not null) ? 1 : 0) + ((Subnetwork is not null || SubnetworkRegion is not null) ? 1 : 0) + ((VpnTunnel is not null || VpnTunnelRegion is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (InterconnectAttachment or InterconnectAttachmentRegion), (Subnetwork or SubnetworkRegion), or (VpnTunnel or VpnTunnelRegion) must be specified.", [nameof(InterconnectAttachment), nameof(InterconnectAttachmentRegion), nameof(Subnetwork), nameof(SubnetworkRegion), nameof(VpnTunnel), nameof(VpnTunnelRegion)]);
+        }
+        else if (InterconnectAttachment is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("InterconnectAttachment must not be blank.", [nameof(InterconnectAttachment)]);
+        }
+        else if (InterconnectAttachmentRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("InterconnectAttachmentRegion must not be blank.", [nameof(InterconnectAttachmentRegion)]);
+        }
+        else if (Subnetwork is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("Subnetwork must not be blank.", [nameof(Subnetwork)]);
+        }
+        else if (SubnetworkRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("SubnetworkRegion must not be blank.", [nameof(SubnetworkRegion)]);
+        }
+        else if (VpnTunnel is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("VpnTunnel must not be blank.", [nameof(VpnTunnel)]);
+        }
+        else if (VpnTunnelRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(Subnetwork) || !string.IsNullOrWhiteSpace(SubnetworkRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("VpnTunnelRegion must not be blank.", [nameof(VpnTunnelRegion)]);
         }
         yield break;
     }

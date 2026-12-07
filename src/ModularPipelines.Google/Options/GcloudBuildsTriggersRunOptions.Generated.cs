@@ -79,9 +79,21 @@ public record GcloudBuildsTriggersRunOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Branch is not null ? 1 : 0) + (Sha is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1 || ((Branch is not null || Sha is not null || Tag is not null) && !(!string.IsNullOrWhiteSpace(Branch) || !string.IsNullOrWhiteSpace(Sha) || !string.IsNullOrWhiteSpace(Tag))))
+        if ((Branch is not null ? 1 : 0) + (Sha is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Branch, Sha, or Tag may be specified.", [nameof(Branch), nameof(Sha), nameof(Tag)]);
+        }
+        else if (Branch is not null && !(!string.IsNullOrWhiteSpace(Branch) || !string.IsNullOrWhiteSpace(Sha) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Branch must not be blank.", [nameof(Branch)]);
+        }
+        else if (Sha is not null && !(!string.IsNullOrWhiteSpace(Branch) || !string.IsNullOrWhiteSpace(Sha) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Sha must not be blank.", [nameof(Sha)]);
+        }
+        else if (Tag is not null && !(!string.IsNullOrWhiteSpace(Branch) || !string.IsNullOrWhiteSpace(Sha) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Tag must not be blank.", [nameof(Tag)]);
         }
         yield break;
     }

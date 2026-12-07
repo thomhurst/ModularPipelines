@@ -143,9 +143,33 @@ public record GcloudNotebooksRuntimesCreateOptions : GcloudOptions, IValidatable
         {
             yield return new ValidationResult("At least one of RuntimeAccessType or RuntimeOwner must be specified.", [nameof(RuntimeAccessType), nameof(RuntimeOwner)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)) || (RuntimeType is not null ? 1 : 0) + ((MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) ? 1 : 0) != 1)
+        if ((RuntimeType is not null ? 1 : 0) + ((MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of RuntimeType or (MachineType, Interface, Mode, Source, or Type) must be specified.", [nameof(RuntimeType), nameof(MachineType), nameof(Interface), nameof(Mode), nameof(Source), nameof(Type)]);
+        }
+        else if (RuntimeType is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("RuntimeType must not be blank.", [nameof(RuntimeType)]);
+        }
+        else if (MachineType is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("MachineType must not be blank.", [nameof(MachineType)]);
+        }
+        else if (Interface is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("Interface must not be blank.", [nameof(Interface)]);
+        }
+        else if (Mode is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("Mode must not be blank.", [nameof(Mode)]);
+        }
+        else if (Source is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("Source must not be blank.", [nameof(Source)]);
+        }
+        else if (Type is not null && !(!string.IsNullOrWhiteSpace(RuntimeType) || !string.IsNullOrWhiteSpace(MachineType) || !string.IsNullOrWhiteSpace(Interface) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(Type)))
+        {
+            yield return new ValidationResult("Type must not be blank.", [nameof(Type)]);
         }
         if ((RuntimeType is not null || MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) && (MachineType is not null || Interface is not null || Mode is not null || Source is not null || Type is not null) && (!(!string.IsNullOrWhiteSpace(MachineType))))
         {

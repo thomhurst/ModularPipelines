@@ -220,9 +220,13 @@ public record GcloudAlloydbClustersCreateSecondaryOptions : GcloudOptions, IVali
         {
             yield return new ValidationResult("AutomatedBackupEncryptionKey must be specified when other arguments in this group are specified.", [nameof(AutomatedBackupEncryptionKey)]);
         }
-        if (((object?)AutomatedBackupRetentionCount is not null ? 1 : 0) + (AutomatedBackupRetentionPeriod is not null ? 1 : 0) > 1 || (((object?)AutomatedBackupRetentionCount is not null || AutomatedBackupRetentionPeriod is not null) && !((object?)AutomatedBackupRetentionCount is not null || !string.IsNullOrWhiteSpace(AutomatedBackupRetentionPeriod))))
+        if (((object?)AutomatedBackupRetentionCount is not null ? 1 : 0) + (AutomatedBackupRetentionPeriod is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AutomatedBackupRetentionCount or AutomatedBackupRetentionPeriod may be specified.", [nameof(AutomatedBackupRetentionCount), nameof(AutomatedBackupRetentionPeriod)]);
+        }
+        else if (AutomatedBackupRetentionPeriod is not null && !((object?)AutomatedBackupRetentionCount is not null || !string.IsNullOrWhiteSpace(AutomatedBackupRetentionPeriod)))
+        {
+            yield return new ValidationResult("AutomatedBackupRetentionPeriod must not be blank.", [nameof(AutomatedBackupRetentionPeriod)]);
         }
         if ((ContinuousBackupEncryptionKey is not null || ContinuousBackupEncryptionKeyKeyring is not null || ContinuousBackupEncryptionKeyLocation is not null || ContinuousBackupEncryptionKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(ContinuousBackupEncryptionKey))))
         {

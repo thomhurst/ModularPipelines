@@ -67,9 +67,17 @@ public record GcloudPubsubSubscriptionsSeekOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Snapshot) || !string.IsNullOrWhiteSpace(Time)) || (Snapshot is not null ? 1 : 0) + (Time is not null ? 1 : 0) != 1)
+        if ((Snapshot is not null ? 1 : 0) + (Time is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Snapshot or Time must be specified.", [nameof(Snapshot), nameof(Time)]);
+        }
+        else if (Snapshot is not null && !(!string.IsNullOrWhiteSpace(Snapshot) || !string.IsNullOrWhiteSpace(Time)))
+        {
+            yield return new ValidationResult("Snapshot must not be blank.", [nameof(Snapshot)]);
+        }
+        else if (Time is not null && !(!string.IsNullOrWhiteSpace(Snapshot) || !string.IsNullOrWhiteSpace(Time)))
+        {
+            yield return new ValidationResult("Time must not be blank.", [nameof(Time)]);
         }
         yield break;
     }

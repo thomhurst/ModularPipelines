@@ -121,9 +121,21 @@ public record GcloudVmwarePrivateCloudsClustersUpdateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AutoscalingSettingsFromFile is not null ? 1 : 0) + ((AutoscalingCoolDownPeriod is not null || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || UpdateAutoscalingPolicy is not null) ? 1 : 0) > 1 || ((AutoscalingSettingsFromFile is not null || AutoscalingCoolDownPeriod is not null || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || UpdateAutoscalingPolicy is not null) && !(!string.IsNullOrWhiteSpace(AutoscalingSettingsFromFile) || !string.IsNullOrWhiteSpace(AutoscalingCoolDownPeriod) || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || !string.IsNullOrWhiteSpace(UpdateAutoscalingPolicy))))
+        if ((AutoscalingSettingsFromFile is not null ? 1 : 0) + ((AutoscalingCoolDownPeriod is not null || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || UpdateAutoscalingPolicy is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AutoscalingSettingsFromFile or (AutoscalingCoolDownPeriod, AutoscalingMaxClusterNodeCount, AutoscalingMinClusterNodeCount, or UpdateAutoscalingPolicy) may be specified.", [nameof(AutoscalingSettingsFromFile), nameof(AutoscalingCoolDownPeriod), nameof(AutoscalingMaxClusterNodeCount), nameof(AutoscalingMinClusterNodeCount), nameof(UpdateAutoscalingPolicy)]);
+        }
+        else if (AutoscalingSettingsFromFile is not null && !(!string.IsNullOrWhiteSpace(AutoscalingSettingsFromFile) || !string.IsNullOrWhiteSpace(AutoscalingCoolDownPeriod) || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || !string.IsNullOrWhiteSpace(UpdateAutoscalingPolicy)))
+        {
+            yield return new ValidationResult("AutoscalingSettingsFromFile must not be blank.", [nameof(AutoscalingSettingsFromFile)]);
+        }
+        else if (AutoscalingCoolDownPeriod is not null && !(!string.IsNullOrWhiteSpace(AutoscalingSettingsFromFile) || !string.IsNullOrWhiteSpace(AutoscalingCoolDownPeriod) || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || !string.IsNullOrWhiteSpace(UpdateAutoscalingPolicy)))
+        {
+            yield return new ValidationResult("AutoscalingCoolDownPeriod must not be blank.", [nameof(AutoscalingCoolDownPeriod)]);
+        }
+        else if (UpdateAutoscalingPolicy is not null && !(!string.IsNullOrWhiteSpace(AutoscalingSettingsFromFile) || !string.IsNullOrWhiteSpace(AutoscalingCoolDownPeriod) || (object?)AutoscalingMaxClusterNodeCount is not null || (object?)AutoscalingMinClusterNodeCount is not null || !string.IsNullOrWhiteSpace(UpdateAutoscalingPolicy)))
+        {
+            yield return new ValidationResult("UpdateAutoscalingPolicy must not be blank.", [nameof(UpdateAutoscalingPolicy)]);
         }
         yield break;
     }

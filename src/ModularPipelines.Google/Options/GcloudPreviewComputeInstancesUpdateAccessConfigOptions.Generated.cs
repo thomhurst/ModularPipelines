@@ -97,17 +97,25 @@ public record GcloudPreviewComputeInstancesUpdateAccessConfigOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((NoIpv6PublicPtr == true ? 1 : 0) + (Ipv6PublicPtrDomain is not null ? 1 : 0) > 1 || ((NoIpv6PublicPtr == true || Ipv6PublicPtrDomain is not null) && !(NoIpv6PublicPtr == true || !string.IsNullOrWhiteSpace(Ipv6PublicPtrDomain))))
+        if ((NoIpv6PublicPtr == true ? 1 : 0) + (Ipv6PublicPtrDomain is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NoIpv6PublicPtr or Ipv6PublicPtrDomain may be specified.", [nameof(NoIpv6PublicPtr), nameof(Ipv6PublicPtrDomain)]);
+        }
+        else if (Ipv6PublicPtrDomain is not null && !(NoIpv6PublicPtr == true || !string.IsNullOrWhiteSpace(Ipv6PublicPtrDomain)))
+        {
+            yield return new ValidationResult("Ipv6PublicPtrDomain must not be blank.", [nameof(Ipv6PublicPtrDomain)]);
         }
         if ((PublicPtr == true ? 1 : 0) + (NoPublicPtr == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of PublicPtr or NoPublicPtr may be specified.", [nameof(PublicPtr), nameof(NoPublicPtr)]);
         }
-        if ((PublicPtrDomain is not null ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1 || ((PublicPtrDomain is not null || NoPublicPtrDomain == true) && !(!string.IsNullOrWhiteSpace(PublicPtrDomain) || NoPublicPtrDomain == true)))
+        if ((PublicPtrDomain is not null ? 1 : 0) + (NoPublicPtrDomain == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of PublicPtrDomain or NoPublicPtrDomain may be specified.", [nameof(PublicPtrDomain), nameof(NoPublicPtrDomain)]);
+        }
+        else if (PublicPtrDomain is not null && !(!string.IsNullOrWhiteSpace(PublicPtrDomain) || NoPublicPtrDomain == true))
+        {
+            yield return new ValidationResult("PublicPtrDomain must not be blank.", [nameof(PublicPtrDomain)]);
         }
         yield break;
     }

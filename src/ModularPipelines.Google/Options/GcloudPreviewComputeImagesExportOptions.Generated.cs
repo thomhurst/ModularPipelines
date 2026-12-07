@@ -121,9 +121,17 @@ public record GcloudPreviewComputeImagesExportOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily)) || (Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) != 1)
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Image or ImageFamily must be specified.", [nameof(Image), nameof(ImageFamily)]);
+        }
+        else if (Image is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily)))
+        {
+            yield return new ValidationResult("Image must not be blank.", [nameof(Image)]);
+        }
+        else if (ImageFamily is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily)))
+        {
+            yield return new ValidationResult("ImageFamily must not be blank.", [nameof(ImageFamily)]);
         }
         yield break;
     }

@@ -138,9 +138,29 @@ public record GcloudComputeRoutesCreateOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)) || (NextHopAddress is not null ? 1 : 0) + (NextHopGateway is not null ? 1 : 0) + (NextHopIlb is not null ? 1 : 0) + (NextHopInstance is not null ? 1 : 0) + (NextHopVpnTunnel is not null ? 1 : 0) != 1)
+        if ((NextHopAddress is not null ? 1 : 0) + (NextHopGateway is not null ? 1 : 0) + (NextHopIlb is not null ? 1 : 0) + (NextHopInstance is not null ? 1 : 0) + (NextHopVpnTunnel is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NextHopAddress, NextHopGateway, NextHopIlb, NextHopInstance, or NextHopVpnTunnel must be specified.", [nameof(NextHopAddress), nameof(NextHopGateway), nameof(NextHopIlb), nameof(NextHopInstance), nameof(NextHopVpnTunnel)]);
+        }
+        else if (NextHopAddress is not null && !(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)))
+        {
+            yield return new ValidationResult("NextHopAddress must not be blank.", [nameof(NextHopAddress)]);
+        }
+        else if (NextHopGateway is not null && !(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)))
+        {
+            yield return new ValidationResult("NextHopGateway must not be blank.", [nameof(NextHopGateway)]);
+        }
+        else if (NextHopIlb is not null && !(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)))
+        {
+            yield return new ValidationResult("NextHopIlb must not be blank.", [nameof(NextHopIlb)]);
+        }
+        else if (NextHopInstance is not null && !(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)))
+        {
+            yield return new ValidationResult("NextHopInstance must not be blank.", [nameof(NextHopInstance)]);
+        }
+        else if (NextHopVpnTunnel is not null && !(!string.IsNullOrWhiteSpace(NextHopAddress) || !string.IsNullOrWhiteSpace(NextHopGateway) || !string.IsNullOrWhiteSpace(NextHopIlb) || !string.IsNullOrWhiteSpace(NextHopInstance) || !string.IsNullOrWhiteSpace(NextHopVpnTunnel)))
+        {
+            yield return new ValidationResult("NextHopVpnTunnel must not be blank.", [nameof(NextHopVpnTunnel)]);
         }
         yield break;
     }

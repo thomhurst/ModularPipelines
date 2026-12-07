@@ -109,9 +109,41 @@ public record GcloudContainerBinauthzAttestorsPublicKeysAddOptions : GcloudOptio
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)) || (PgpPublicKeyFile is not null ? 1 : 0) + ((Keyversion is not null || KeyversionKey is not null || KeyversionKeyring is not null || KeyversionLocation is not null || KeyversionProject is not null) ? 1 : 0) + ((PkixPublicKeyAlgorithm is not null || PkixPublicKeyFile is not null) ? 1 : 0) != 1)
+        if ((PgpPublicKeyFile is not null ? 1 : 0) + ((Keyversion is not null || KeyversionKey is not null || KeyversionKeyring is not null || KeyversionLocation is not null || KeyversionProject is not null) ? 1 : 0) + ((PkixPublicKeyAlgorithm is not null || PkixPublicKeyFile is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PgpPublicKeyFile, (Keyversion, KeyversionKey, KeyversionKeyring, KeyversionLocation, or KeyversionProject), or (PkixPublicKeyAlgorithm or PkixPublicKeyFile) must be specified.", [nameof(PgpPublicKeyFile), nameof(Keyversion), nameof(KeyversionKey), nameof(KeyversionKeyring), nameof(KeyversionLocation), nameof(KeyversionProject), nameof(PkixPublicKeyAlgorithm), nameof(PkixPublicKeyFile)]);
+        }
+        else if (PgpPublicKeyFile is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("PgpPublicKeyFile must not be blank.", [nameof(PgpPublicKeyFile)]);
+        }
+        else if (Keyversion is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("Keyversion must not be blank.", [nameof(Keyversion)]);
+        }
+        else if (KeyversionKey is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("KeyversionKey must not be blank.", [nameof(KeyversionKey)]);
+        }
+        else if (KeyversionKeyring is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("KeyversionKeyring must not be blank.", [nameof(KeyversionKeyring)]);
+        }
+        else if (KeyversionLocation is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("KeyversionLocation must not be blank.", [nameof(KeyversionLocation)]);
+        }
+        else if (KeyversionProject is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("KeyversionProject must not be blank.", [nameof(KeyversionProject)]);
+        }
+        else if (PkixPublicKeyAlgorithm is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("PkixPublicKeyAlgorithm must not be blank.", [nameof(PkixPublicKeyAlgorithm)]);
+        }
+        else if (PkixPublicKeyFile is not null && !(!string.IsNullOrWhiteSpace(PgpPublicKeyFile) || !string.IsNullOrWhiteSpace(Keyversion) || !string.IsNullOrWhiteSpace(KeyversionKey) || !string.IsNullOrWhiteSpace(KeyversionKeyring) || !string.IsNullOrWhiteSpace(KeyversionLocation) || !string.IsNullOrWhiteSpace(KeyversionProject) || !string.IsNullOrWhiteSpace(PkixPublicKeyAlgorithm) || !string.IsNullOrWhiteSpace(PkixPublicKeyFile)))
+        {
+            yield return new ValidationResult("PkixPublicKeyFile must not be blank.", [nameof(PkixPublicKeyFile)]);
         }
         if ((PgpPublicKeyFile is not null || Keyversion is not null || KeyversionKey is not null || KeyversionKeyring is not null || KeyversionLocation is not null || KeyversionProject is not null || PkixPublicKeyAlgorithm is not null || PkixPublicKeyFile is not null) && (Keyversion is not null || KeyversionKey is not null || KeyversionKeyring is not null || KeyversionLocation is not null || KeyversionProject is not null) && (!(!string.IsNullOrWhiteSpace(Keyversion))))
         {

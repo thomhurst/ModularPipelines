@@ -48,9 +48,17 @@ public record GcloudIamRolesListOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1 || ((Organization is not null || Project is not null) && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project))))
+        if ((Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Organization or Project may be specified.", [nameof(Organization), nameof(Project)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
         }
         yield break;
     }

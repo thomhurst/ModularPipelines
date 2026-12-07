@@ -177,17 +177,49 @@ public record GcloudNetworkSecuritySecurityProfileGroupsUpdateOptions : GcloudOp
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((ClearThreatPreventionProfile == true ? 1 : 0) + ((ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) ? 1 : 0) > 1 || ((ClearThreatPreventionProfile == true || ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) && !(ClearThreatPreventionProfile == true || !string.IsNullOrWhiteSpace(ThreatPreventionProfile) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileLocation) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileOrganization) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileProject))))
+        if ((ClearThreatPreventionProfile == true ? 1 : 0) + ((ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearThreatPreventionProfile or (ThreatPreventionProfile, ThreatPreventionProfileLocation, ThreatPreventionProfileOrganization, or ThreatPreventionProfileProject) may be specified.", [nameof(ClearThreatPreventionProfile), nameof(ThreatPreventionProfile), nameof(ThreatPreventionProfileLocation), nameof(ThreatPreventionProfileOrganization), nameof(ThreatPreventionProfileProject)]);
+        }
+        else if (ThreatPreventionProfile is not null && !(ClearThreatPreventionProfile == true || !string.IsNullOrWhiteSpace(ThreatPreventionProfile) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileLocation) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileOrganization) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileProject)))
+        {
+            yield return new ValidationResult("ThreatPreventionProfile must not be blank.", [nameof(ThreatPreventionProfile)]);
+        }
+        else if (ThreatPreventionProfileLocation is not null && !(ClearThreatPreventionProfile == true || !string.IsNullOrWhiteSpace(ThreatPreventionProfile) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileLocation) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileOrganization) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileProject)))
+        {
+            yield return new ValidationResult("ThreatPreventionProfileLocation must not be blank.", [nameof(ThreatPreventionProfileLocation)]);
+        }
+        else if (ThreatPreventionProfileOrganization is not null && !(ClearThreatPreventionProfile == true || !string.IsNullOrWhiteSpace(ThreatPreventionProfile) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileLocation) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileOrganization) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileProject)))
+        {
+            yield return new ValidationResult("ThreatPreventionProfileOrganization must not be blank.", [nameof(ThreatPreventionProfileOrganization)]);
+        }
+        else if (ThreatPreventionProfileProject is not null && !(ClearThreatPreventionProfile == true || !string.IsNullOrWhiteSpace(ThreatPreventionProfile) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileLocation) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileOrganization) || !string.IsNullOrWhiteSpace(ThreatPreventionProfileProject)))
+        {
+            yield return new ValidationResult("ThreatPreventionProfileProject must not be blank.", [nameof(ThreatPreventionProfileProject)]);
         }
         if ((ClearThreatPreventionProfile == true || ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) && (ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) && (ThreatPreventionProfile is not null || ThreatPreventionProfileLocation is not null || ThreatPreventionProfileOrganization is not null || ThreatPreventionProfileProject is not null) && (!(!string.IsNullOrWhiteSpace(ThreatPreventionProfile))))
         {
             yield return new ValidationResult("ThreatPreventionProfile must be specified when other arguments in this group are specified.", [nameof(ThreatPreventionProfile)]);
         }
-        if ((ClearUrlFilteringProfile == true ? 1 : 0) + ((UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) ? 1 : 0) > 1 || ((ClearUrlFilteringProfile == true || UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) && !(ClearUrlFilteringProfile == true || !string.IsNullOrWhiteSpace(UrlFilteringProfile) || !string.IsNullOrWhiteSpace(UrlFilteringProfileLocation) || !string.IsNullOrWhiteSpace(UrlFilteringProfileOrganization) || !string.IsNullOrWhiteSpace(UrlFilteringProfileProject))))
+        if ((ClearUrlFilteringProfile == true ? 1 : 0) + ((UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearUrlFilteringProfile or (UrlFilteringProfile, UrlFilteringProfileLocation, UrlFilteringProfileOrganization, or UrlFilteringProfileProject) may be specified.", [nameof(ClearUrlFilteringProfile), nameof(UrlFilteringProfile), nameof(UrlFilteringProfileLocation), nameof(UrlFilteringProfileOrganization), nameof(UrlFilteringProfileProject)]);
+        }
+        else if (UrlFilteringProfile is not null && !(ClearUrlFilteringProfile == true || !string.IsNullOrWhiteSpace(UrlFilteringProfile) || !string.IsNullOrWhiteSpace(UrlFilteringProfileLocation) || !string.IsNullOrWhiteSpace(UrlFilteringProfileOrganization) || !string.IsNullOrWhiteSpace(UrlFilteringProfileProject)))
+        {
+            yield return new ValidationResult("UrlFilteringProfile must not be blank.", [nameof(UrlFilteringProfile)]);
+        }
+        else if (UrlFilteringProfileLocation is not null && !(ClearUrlFilteringProfile == true || !string.IsNullOrWhiteSpace(UrlFilteringProfile) || !string.IsNullOrWhiteSpace(UrlFilteringProfileLocation) || !string.IsNullOrWhiteSpace(UrlFilteringProfileOrganization) || !string.IsNullOrWhiteSpace(UrlFilteringProfileProject)))
+        {
+            yield return new ValidationResult("UrlFilteringProfileLocation must not be blank.", [nameof(UrlFilteringProfileLocation)]);
+        }
+        else if (UrlFilteringProfileOrganization is not null && !(ClearUrlFilteringProfile == true || !string.IsNullOrWhiteSpace(UrlFilteringProfile) || !string.IsNullOrWhiteSpace(UrlFilteringProfileLocation) || !string.IsNullOrWhiteSpace(UrlFilteringProfileOrganization) || !string.IsNullOrWhiteSpace(UrlFilteringProfileProject)))
+        {
+            yield return new ValidationResult("UrlFilteringProfileOrganization must not be blank.", [nameof(UrlFilteringProfileOrganization)]);
+        }
+        else if (UrlFilteringProfileProject is not null && !(ClearUrlFilteringProfile == true || !string.IsNullOrWhiteSpace(UrlFilteringProfile) || !string.IsNullOrWhiteSpace(UrlFilteringProfileLocation) || !string.IsNullOrWhiteSpace(UrlFilteringProfileOrganization) || !string.IsNullOrWhiteSpace(UrlFilteringProfileProject)))
+        {
+            yield return new ValidationResult("UrlFilteringProfileProject must not be blank.", [nameof(UrlFilteringProfileProject)]);
         }
         if ((ClearUrlFilteringProfile == true || UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) && (UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) && (UrlFilteringProfile is not null || UrlFilteringProfileLocation is not null || UrlFilteringProfileOrganization is not null || UrlFilteringProfileProject is not null) && (!(!string.IsNullOrWhiteSpace(UrlFilteringProfile))))
         {

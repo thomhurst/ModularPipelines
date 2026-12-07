@@ -197,9 +197,21 @@ public record GcloudWorkbenchExecutionsCreateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) || (DirectContent is not null ? 1 : 0) + ((GcsNotebookUri is not null || Generation is not null) ? 1 : 0) != 1)
+        if ((DirectContent is not null ? 1 : 0) + ((GcsNotebookUri is not null || Generation is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DirectContent or (GcsNotebookUri or Generation) must be specified.", [nameof(DirectContent), nameof(GcsNotebookUri), nameof(Generation)]);
+        }
+        else if (DirectContent is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("DirectContent must not be blank.", [nameof(DirectContent)]);
+        }
+        else if (GcsNotebookUri is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("GcsNotebookUri must not be blank.", [nameof(GcsNotebookUri)]);
+        }
+        else if (Generation is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("Generation must not be blank.", [nameof(Generation)]);
         }
         if ((DirectContent is not null || GcsNotebookUri is not null || Generation is not null) && (GcsNotebookUri is not null || Generation is not null) && (GcsNotebookUri is not null || Generation is not null) && (!(!string.IsNullOrWhiteSpace(GcsNotebookUri))))
         {

@@ -636,17 +636,33 @@ public record GcloudContainerNodePoolsCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<char> ? (object?)CreatePodIpv4Range is not string || !string.IsNullOrWhiteSpace(CreatePodIpv4Range?.ToString()) : ((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CreatePodIpv4Range, static item => item is not null) : (CreatePodIpv4Range is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CreatePodIpv4Range), static item => item is not null)))) ? 1 : 0) + (PodIpv4Range is not null ? 1 : 0) > 1 || ((((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<char> ? (object?)CreatePodIpv4Range is not string || !string.IsNullOrWhiteSpace(CreatePodIpv4Range?.ToString()) : ((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CreatePodIpv4Range, static item => item is not null) : (CreatePodIpv4Range is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CreatePodIpv4Range), static item => item is not null)))) || PodIpv4Range is not null) && !(((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<char> ? (object?)CreatePodIpv4Range is not string || !string.IsNullOrWhiteSpace(CreatePodIpv4Range?.ToString()) : ((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CreatePodIpv4Range, static item => item is not null) : (CreatePodIpv4Range is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CreatePodIpv4Range), static item => item is not null)))) || !string.IsNullOrWhiteSpace(PodIpv4Range))))
+        if ((((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<char> ? (object?)CreatePodIpv4Range is not string || !string.IsNullOrWhiteSpace(CreatePodIpv4Range?.ToString()) : ((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CreatePodIpv4Range, static item => item is not null) : (CreatePodIpv4Range is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CreatePodIpv4Range), static item => item is not null)))) ? 1 : 0) + (PodIpv4Range is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CreatePodIpv4Range or PodIpv4Range may be specified.", [nameof(CreatePodIpv4Range), nameof(PodIpv4Range)]);
+        }
+        else if (PodIpv4Range is not null && !(((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<char> ? (object?)CreatePodIpv4Range is not string || !string.IsNullOrWhiteSpace(CreatePodIpv4Range?.ToString()) : ((object?)CreatePodIpv4Range is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CreatePodIpv4Range, static item => item is not null) : (CreatePodIpv4Range is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CreatePodIpv4Range), static item => item is not null)))) || !string.IsNullOrWhiteSpace(PodIpv4Range)))
+        {
+            yield return new ValidationResult("PodIpv4Range must not be blank.", [nameof(PodIpv4Range)]);
         }
         if ((((object?)LocalSsdCount is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (LocalSsdCount) may be specified.", [nameof(LocalSsdCount)]);
         }
-        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Location is not null || Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Location, Region, or Zone may be specified.", [nameof(Location), nameof(Region), nameof(Zone)]);
+        }
+        else if (Location is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Location must not be blank.", [nameof(Location)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

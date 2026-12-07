@@ -85,13 +85,45 @@ public record GcloudArtifactsImageStreamingCacheDescribeOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)) || (Artifact is not null ? 1 : 0) + ((Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) ? 1 : 0) != 1)
+        if ((Artifact is not null ? 1 : 0) + ((Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Artifact or (Tag, Version, Package, Location, or Repository) must be specified.", [nameof(Artifact), nameof(Tag), nameof(Version), nameof(Package), nameof(Location), nameof(Repository)]);
         }
-        if ((Artifact is not null || Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && ((Tag is not null ? 1 : 0) + (Version is not null ? 1 : 0) > 1 || ((Tag is not null || Version is not null) && !(!string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version)))))
+        else if (Artifact is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Artifact must not be blank.", [nameof(Artifact)]);
+        }
+        else if (Tag is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Tag must not be blank.", [nameof(Tag)]);
+        }
+        else if (Version is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Version must not be blank.", [nameof(Version)]);
+        }
+        else if (Package is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Package must not be blank.", [nameof(Package)]);
+        }
+        else if (Location is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Location must not be blank.", [nameof(Location)]);
+        }
+        else if (Repository is not null && !(!string.IsNullOrWhiteSpace(Artifact) || !string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version) || !string.IsNullOrWhiteSpace(Package) || !string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Repository)))
+        {
+            yield return new ValidationResult("Repository must not be blank.", [nameof(Repository)]);
+        }
+        if ((Artifact is not null || Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && ((Tag is not null ? 1 : 0) + (Version is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of Tag or Version may be specified.", [nameof(Tag), nameof(Version)]);
+        }
+        else if ((Artifact is not null || Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null && !(!string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version))))
+        {
+            yield return new ValidationResult("Tag must not be blank.", [nameof(Tag)]);
+        }
+        else if ((Artifact is not null || Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Version is not null && !(!string.IsNullOrWhiteSpace(Tag) || !string.IsNullOrWhiteSpace(Version))))
+        {
+            yield return new ValidationResult("Version must not be blank.", [nameof(Version)]);
         }
         if ((Artifact is not null || Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Tag is not null || Version is not null || Package is not null || Location is not null || Repository is not null) && (Package is not null || Location is not null || Repository is not null) && (!(!string.IsNullOrWhiteSpace(Package))))
         {

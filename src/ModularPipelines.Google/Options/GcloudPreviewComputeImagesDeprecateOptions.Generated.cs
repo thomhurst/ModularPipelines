@@ -102,17 +102,41 @@ public record GcloudPreviewComputeImagesDeprecateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((DeleteIn is not null ? 1 : 0) + (DeleteOn is not null ? 1 : 0) > 1 || ((DeleteIn is not null || DeleteOn is not null) && !(!string.IsNullOrWhiteSpace(DeleteIn) || !string.IsNullOrWhiteSpace(DeleteOn))))
+        if ((DeleteIn is not null ? 1 : 0) + (DeleteOn is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DeleteIn or DeleteOn may be specified.", [nameof(DeleteIn), nameof(DeleteOn)]);
         }
-        if ((DeprecateIn is not null ? 1 : 0) + (DeprecateOn is not null ? 1 : 0) > 1 || ((DeprecateIn is not null || DeprecateOn is not null) && !(!string.IsNullOrWhiteSpace(DeprecateIn) || !string.IsNullOrWhiteSpace(DeprecateOn))))
+        else if (DeleteIn is not null && !(!string.IsNullOrWhiteSpace(DeleteIn) || !string.IsNullOrWhiteSpace(DeleteOn)))
+        {
+            yield return new ValidationResult("DeleteIn must not be blank.", [nameof(DeleteIn)]);
+        }
+        else if (DeleteOn is not null && !(!string.IsNullOrWhiteSpace(DeleteIn) || !string.IsNullOrWhiteSpace(DeleteOn)))
+        {
+            yield return new ValidationResult("DeleteOn must not be blank.", [nameof(DeleteOn)]);
+        }
+        if ((DeprecateIn is not null ? 1 : 0) + (DeprecateOn is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DeprecateIn or DeprecateOn may be specified.", [nameof(DeprecateIn), nameof(DeprecateOn)]);
         }
-        if ((ObsoleteIn is not null ? 1 : 0) + (ObsoleteOn is not null ? 1 : 0) > 1 || ((ObsoleteIn is not null || ObsoleteOn is not null) && !(!string.IsNullOrWhiteSpace(ObsoleteIn) || !string.IsNullOrWhiteSpace(ObsoleteOn))))
+        else if (DeprecateIn is not null && !(!string.IsNullOrWhiteSpace(DeprecateIn) || !string.IsNullOrWhiteSpace(DeprecateOn)))
+        {
+            yield return new ValidationResult("DeprecateIn must not be blank.", [nameof(DeprecateIn)]);
+        }
+        else if (DeprecateOn is not null && !(!string.IsNullOrWhiteSpace(DeprecateIn) || !string.IsNullOrWhiteSpace(DeprecateOn)))
+        {
+            yield return new ValidationResult("DeprecateOn must not be blank.", [nameof(DeprecateOn)]);
+        }
+        if ((ObsoleteIn is not null ? 1 : 0) + (ObsoleteOn is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ObsoleteIn or ObsoleteOn may be specified.", [nameof(ObsoleteIn), nameof(ObsoleteOn)]);
+        }
+        else if (ObsoleteIn is not null && !(!string.IsNullOrWhiteSpace(ObsoleteIn) || !string.IsNullOrWhiteSpace(ObsoleteOn)))
+        {
+            yield return new ValidationResult("ObsoleteIn must not be blank.", [nameof(ObsoleteIn)]);
+        }
+        else if (ObsoleteOn is not null && !(!string.IsNullOrWhiteSpace(ObsoleteIn) || !string.IsNullOrWhiteSpace(ObsoleteOn)))
+        {
+            yield return new ValidationResult("ObsoleteOn must not be blank.", [nameof(ObsoleteOn)]);
         }
         yield break;
     }

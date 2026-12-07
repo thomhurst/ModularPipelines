@@ -173,9 +173,17 @@ public record GcloudActiveDirectoryDomainsUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of AddAuthorizedNetworks or RemoveAuthorizedNetworks may be specified.", [nameof(AddAuthorizedNetworks), nameof(RemoveAuthorizedNetworks)]);
         }
-        if ((AddRegion is not null ? 1 : 0) + (RemoveRegion is not null ? 1 : 0) > 1 || ((AddRegion is not null || RemoveRegion is not null) && !(!string.IsNullOrWhiteSpace(AddRegion) || !string.IsNullOrWhiteSpace(RemoveRegion))))
+        if ((AddRegion is not null ? 1 : 0) + (RemoveRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AddRegion or RemoveRegion may be specified.", [nameof(AddRegion), nameof(RemoveRegion)]);
+        }
+        else if (AddRegion is not null && !(!string.IsNullOrWhiteSpace(AddRegion) || !string.IsNullOrWhiteSpace(RemoveRegion)))
+        {
+            yield return new ValidationResult("AddRegion must not be blank.", [nameof(AddRegion)]);
+        }
+        else if (RemoveRegion is not null && !(!string.IsNullOrWhiteSpace(AddRegion) || !string.IsNullOrWhiteSpace(RemoveRegion)))
+        {
+            yield return new ValidationResult("RemoveRegion must not be blank.", [nameof(RemoveRegion)]);
         }
         if ((ClearLabels == true ? 1 : 0) + (((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) ? 1 : 0) > 1)
         {

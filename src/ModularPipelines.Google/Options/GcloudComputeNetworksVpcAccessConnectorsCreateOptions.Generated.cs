@@ -115,13 +115,45 @@ public record GcloudComputeNetworksVpcAccessConnectorsCreateOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((MaxInstances is not null || MinInstances is not null) ? 1 : 0) + ((MaxThroughput is not null || MinThroughput is not null) ? 1 : 0) > 1 || ((MaxInstances is not null || MinInstances is not null || MaxThroughput is not null || MinThroughput is not null) && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput))))
+        if (((MaxInstances is not null || MinInstances is not null) ? 1 : 0) + ((MaxThroughput is not null || MinThroughput is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (MaxInstances or MinInstances) or (MaxThroughput or MinThroughput) may be specified.", [nameof(MaxInstances), nameof(MinInstances), nameof(MaxThroughput), nameof(MinThroughput)]);
         }
-        if (((Network is not null || Range is not null) ? 1 : 0) + ((Subnet is not null || SubnetProject is not null) ? 1 : 0) > 1 || ((Network is not null || Range is not null || Subnet is not null || SubnetProject is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject))))
+        else if (MaxInstances is not null && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput)))
+        {
+            yield return new ValidationResult("MaxInstances must not be blank.", [nameof(MaxInstances)]);
+        }
+        else if (MinInstances is not null && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput)))
+        {
+            yield return new ValidationResult("MinInstances must not be blank.", [nameof(MinInstances)]);
+        }
+        else if (MaxThroughput is not null && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput)))
+        {
+            yield return new ValidationResult("MaxThroughput must not be blank.", [nameof(MaxThroughput)]);
+        }
+        else if (MinThroughput is not null && !(!string.IsNullOrWhiteSpace(MaxInstances) || !string.IsNullOrWhiteSpace(MinInstances) || !string.IsNullOrWhiteSpace(MaxThroughput) || !string.IsNullOrWhiteSpace(MinThroughput)))
+        {
+            yield return new ValidationResult("MinThroughput must not be blank.", [nameof(MinThroughput)]);
+        }
+        if (((Network is not null || Range is not null) ? 1 : 0) + ((Subnet is not null || SubnetProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (Network or Range) or (Subnet or SubnetProject) may be specified.", [nameof(Network), nameof(Range), nameof(Subnet), nameof(SubnetProject)]);
+        }
+        else if (Network is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject)))
+        {
+            yield return new ValidationResult("Network must not be blank.", [nameof(Network)]);
+        }
+        else if (Range is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject)))
+        {
+            yield return new ValidationResult("Range must not be blank.", [nameof(Range)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        else if (SubnetProject is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Range) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(SubnetProject)))
+        {
+            yield return new ValidationResult("SubnetProject must not be blank.", [nameof(SubnetProject)]);
         }
         yield break;
     }

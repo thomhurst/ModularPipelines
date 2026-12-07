@@ -162,13 +162,29 @@ public record GcloudBillingBudgetsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(BudgetAmount) || LastPeriodAmount == true) || (BudgetAmount is not null ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) != 1)
+        if ((BudgetAmount is not null ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of BudgetAmount or LastPeriodAmount must be specified.", [nameof(BudgetAmount), nameof(LastPeriodAmount)]);
         }
-        if (((CalendarPeriod is not null) ? 1 : 0) + ((StartDate is not null || EndDate is not null) ? 1 : 0) > 1 || ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate))))
+        else if (BudgetAmount is not null && !(!string.IsNullOrWhiteSpace(BudgetAmount) || LastPeriodAmount == true))
+        {
+            yield return new ValidationResult("BudgetAmount must not be blank.", [nameof(BudgetAmount)]);
+        }
+        if (((CalendarPeriod is not null) ? 1 : 0) + ((StartDate is not null || EndDate is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (CalendarPeriod) or (StartDate or EndDate) may be specified.", [nameof(CalendarPeriod), nameof(StartDate), nameof(EndDate)]);
+        }
+        else if (CalendarPeriod is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("CalendarPeriod must not be blank.", [nameof(CalendarPeriod)]);
+        }
+        else if (StartDate is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("StartDate must not be blank.", [nameof(StartDate)]);
+        }
+        else if (EndDate is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("EndDate must not be blank.", [nameof(EndDate)]);
         }
         if ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && (StartDate is not null || EndDate is not null) && (!(!string.IsNullOrWhiteSpace(StartDate))))
         {

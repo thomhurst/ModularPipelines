@@ -99,9 +99,25 @@ public record GcloudSccManageCustomModulesEtdUpdateOptions : GcloudOptions, IVal
         {
             yield return new ValidationResult("At least one of CustomConfigFile or EnablementState must be specified.", [nameof(CustomConfigFile), nameof(EnablementState)]);
         }
-        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Parent is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1 || ((Folder is not null || Organization is not null || Parent is not null || Project is not null) && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project))))
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Parent is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Folder, Organization, Parent, or Project may be specified.", [nameof(Folder), nameof(Organization), nameof(Parent), nameof(Project)]);
+        }
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Parent is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Parent must not be blank.", [nameof(Parent)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Parent) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
         }
         yield break;
     }

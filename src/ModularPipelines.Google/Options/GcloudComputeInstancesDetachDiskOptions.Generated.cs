@@ -73,9 +73,17 @@ public record GcloudComputeInstancesDetachDiskOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DeviceName) || !string.IsNullOrWhiteSpace(Disk)) || (DeviceName is not null ? 1 : 0) + (Disk is not null ? 1 : 0) != 1)
+        if ((DeviceName is not null ? 1 : 0) + (Disk is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DeviceName or Disk must be specified.", [nameof(DeviceName), nameof(Disk)]);
+        }
+        else if (DeviceName is not null && !(!string.IsNullOrWhiteSpace(DeviceName) || !string.IsNullOrWhiteSpace(Disk)))
+        {
+            yield return new ValidationResult("DeviceName must not be blank.", [nameof(DeviceName)]);
+        }
+        else if (Disk is not null && !(!string.IsNullOrWhiteSpace(DeviceName) || !string.IsNullOrWhiteSpace(Disk)))
+        {
+            yield return new ValidationResult("Disk must not be blank.", [nameof(Disk)]);
         }
         yield break;
     }

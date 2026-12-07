@@ -102,9 +102,21 @@ public record GcloudDatastreamPrivateConnectionsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)) || (NetworkAttachment is not null ? 1 : 0) + ((Subnet is not null || Vpc is not null) ? 1 : 0) != 1)
+        if ((NetworkAttachment is not null ? 1 : 0) + ((Subnet is not null || Vpc is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NetworkAttachment or (Subnet or Vpc) must be specified.", [nameof(NetworkAttachment), nameof(Subnet), nameof(Vpc)]);
+        }
+        else if (NetworkAttachment is not null && !(!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)))
+        {
+            yield return new ValidationResult("NetworkAttachment must not be blank.", [nameof(NetworkAttachment)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        else if (Vpc is not null && !(!string.IsNullOrWhiteSpace(NetworkAttachment) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(Vpc)))
+        {
+            yield return new ValidationResult("Vpc must not be blank.", [nameof(Vpc)]);
         }
         if ((NetworkAttachment is not null || Subnet is not null || Vpc is not null) && (Subnet is not null || Vpc is not null) && (!(!string.IsNullOrWhiteSpace(Subnet))))
         {

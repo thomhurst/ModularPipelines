@@ -103,29 +103,73 @@ public record GcloudPreviewComputeBackendServicesRemoveBackendOptions : GcloudOp
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)) || ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) ? 1 : 0) + ((NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) ? 1 : 0) != 1)
+        if (((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) ? 1 : 0) + ((NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (InstanceGroup, InstanceGroupRegion, or InstanceGroupZone) or (NetworkEndpointGroup, GlobalNetworkEndpointGroup, NetworkEndpointGroupRegion, or NetworkEndpointGroupZone) must be specified.", [nameof(InstanceGroup), nameof(InstanceGroupRegion), nameof(InstanceGroupZone), nameof(NetworkEndpointGroup), nameof(GlobalNetworkEndpointGroup), nameof(NetworkEndpointGroupRegion), nameof(NetworkEndpointGroupZone)]);
+        }
+        else if (InstanceGroup is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("InstanceGroup must not be blank.", [nameof(InstanceGroup)]);
+        }
+        else if (InstanceGroupRegion is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("InstanceGroupRegion must not be blank.", [nameof(InstanceGroupRegion)]);
+        }
+        else if (InstanceGroupZone is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("InstanceGroupZone must not be blank.", [nameof(InstanceGroupZone)]);
+        }
+        else if (NetworkEndpointGroup is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("NetworkEndpointGroup must not be blank.", [nameof(NetworkEndpointGroup)]);
+        }
+        else if (NetworkEndpointGroupRegion is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupRegion must not be blank.", [nameof(NetworkEndpointGroupRegion)]);
+        }
+        else if (NetworkEndpointGroupZone is not null && !(!string.IsNullOrWhiteSpace(InstanceGroup) || !string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone) || !string.IsNullOrWhiteSpace(NetworkEndpointGroup) || GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupZone must not be blank.", [nameof(NetworkEndpointGroupZone)]);
         }
         if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) && (!(!string.IsNullOrWhiteSpace(InstanceGroup))))
         {
             yield return new ValidationResult("InstanceGroup must be specified when other arguments in this group are specified.", [nameof(InstanceGroup)]);
         }
-        if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) && ((InstanceGroupRegion is not null ? 1 : 0) + (InstanceGroupZone is not null ? 1 : 0) > 1 || ((InstanceGroupRegion is not null || InstanceGroupZone is not null) && !(!string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone)))))
+        if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) && ((InstanceGroupRegion is not null ? 1 : 0) + (InstanceGroupZone is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of InstanceGroupRegion or InstanceGroupZone may be specified.", [nameof(InstanceGroupRegion), nameof(InstanceGroupZone)]);
+        }
+        else if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) && (InstanceGroupRegion is not null && !(!string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone))))
+        {
+            yield return new ValidationResult("InstanceGroupRegion must not be blank.", [nameof(InstanceGroupRegion)]);
+        }
+        else if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null) && (InstanceGroupZone is not null && !(!string.IsNullOrWhiteSpace(InstanceGroupRegion) || !string.IsNullOrWhiteSpace(InstanceGroupZone))))
+        {
+            yield return new ValidationResult("InstanceGroupZone must not be blank.", [nameof(InstanceGroupZone)]);
         }
         if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (!(!string.IsNullOrWhiteSpace(NetworkEndpointGroup))))
         {
             yield return new ValidationResult("NetworkEndpointGroup must be specified when other arguments in this group are specified.", [nameof(NetworkEndpointGroup)]);
         }
-        if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (NetworkEndpointGroupRegion is not null ? 1 : 0) + (NetworkEndpointGroupZone is not null ? 1 : 0) > 1 || ((GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))))
+        if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (NetworkEndpointGroupRegion is not null ? 1 : 0) + (NetworkEndpointGroupZone is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of GlobalNetworkEndpointGroup, NetworkEndpointGroupRegion, or NetworkEndpointGroupZone may be specified.", [nameof(GlobalNetworkEndpointGroup), nameof(NetworkEndpointGroupRegion), nameof(NetworkEndpointGroupZone)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        else if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroupRegion is not null && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone))))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupRegion must not be blank.", [nameof(NetworkEndpointGroupRegion)]);
+        }
+        else if ((InstanceGroup is not null || InstanceGroupRegion is not null || InstanceGroupZone is not null || NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroup is not null || GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && (NetworkEndpointGroupZone is not null && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone))))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupZone must not be blank.", [nameof(NetworkEndpointGroupZone)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
         }
         yield break;
     }

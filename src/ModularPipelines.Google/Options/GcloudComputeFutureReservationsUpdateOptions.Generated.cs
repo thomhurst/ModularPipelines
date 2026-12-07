@@ -246,29 +246,57 @@ public record GcloudComputeFutureReservationsUpdateOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1 || ((AutoCreatedReservationsDeleteTime is not null || AutoCreatedReservationsDuration is not null) && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration))))
+        if ((AutoCreatedReservationsDeleteTime is not null ? 1 : 0) + (AutoCreatedReservationsDuration is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AutoCreatedReservationsDeleteTime or AutoCreatedReservationsDuration may be specified.", [nameof(AutoCreatedReservationsDeleteTime), nameof(AutoCreatedReservationsDuration)]);
         }
-        if ((ClearNamePrefix == true ? 1 : 0) + (NamePrefix is not null ? 1 : 0) > 1 || ((ClearNamePrefix == true || NamePrefix is not null) && !(ClearNamePrefix == true || !string.IsNullOrWhiteSpace(NamePrefix))))
+        else if (AutoCreatedReservationsDeleteTime is not null && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration)))
+        {
+            yield return new ValidationResult("AutoCreatedReservationsDeleteTime must not be blank.", [nameof(AutoCreatedReservationsDeleteTime)]);
+        }
+        else if (AutoCreatedReservationsDuration is not null && !(!string.IsNullOrWhiteSpace(AutoCreatedReservationsDeleteTime) || !string.IsNullOrWhiteSpace(AutoCreatedReservationsDuration)))
+        {
+            yield return new ValidationResult("AutoCreatedReservationsDuration must not be blank.", [nameof(AutoCreatedReservationsDuration)]);
+        }
+        if ((ClearNamePrefix == true ? 1 : 0) + (NamePrefix is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearNamePrefix or NamePrefix may be specified.", [nameof(ClearNamePrefix), nameof(NamePrefix)]);
+        }
+        else if (NamePrefix is not null && !(ClearNamePrefix == true || !string.IsNullOrWhiteSpace(NamePrefix)))
+        {
+            yield return new ValidationResult("NamePrefix must not be blank.", [nameof(NamePrefix)]);
         }
         if ((ClearShareSettings == true ? 1 : 0) + (((object?)ShareSetting is not null || ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<char> ? (object?)ShareWith is not string || !string.IsNullOrWhiteSpace(ShareWith?.ToString()) : ((object?)ShareWith is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ShareWith, static item => item is not null) : (ShareWith is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ShareWith), static item => item is not null))))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearShareSettings or (ShareSetting or ShareWith) may be specified.", [nameof(ClearShareSettings), nameof(ShareSetting), nameof(ShareWith)]);
         }
-        if ((Accelerator is not null ? 1 : 0) + (ClearAccelerator == true ? 1 : 0) > 1 || ((Accelerator is not null || ClearAccelerator == true) && !(!string.IsNullOrWhiteSpace(Accelerator) || ClearAccelerator == true)))
+        if ((Accelerator is not null ? 1 : 0) + (ClearAccelerator == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Accelerator or ClearAccelerator may be specified.", [nameof(Accelerator), nameof(ClearAccelerator)]);
         }
-        if ((ClearLocalSsd == true ? 1 : 0) + (LocalSsd is not null ? 1 : 0) > 1 || ((ClearLocalSsd == true || LocalSsd is not null) && !(ClearLocalSsd == true || !string.IsNullOrWhiteSpace(LocalSsd))))
+        else if (Accelerator is not null && !(!string.IsNullOrWhiteSpace(Accelerator) || ClearAccelerator == true))
+        {
+            yield return new ValidationResult("Accelerator must not be blank.", [nameof(Accelerator)]);
+        }
+        if ((ClearLocalSsd == true ? 1 : 0) + (LocalSsd is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearLocalSsd or LocalSsd may be specified.", [nameof(ClearLocalSsd), nameof(LocalSsd)]);
         }
-        if ((Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) > 1 || ((Duration is not null || EndTime is not null) && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime))))
+        else if (LocalSsd is not null && !(ClearLocalSsd == true || !string.IsNullOrWhiteSpace(LocalSsd)))
+        {
+            yield return new ValidationResult("LocalSsd must not be blank.", [nameof(LocalSsd)]);
+        }
+        if ((Duration is not null ? 1 : 0) + (EndTime is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Duration or EndTime may be specified.", [nameof(Duration), nameof(EndTime)]);
+        }
+        else if (Duration is not null && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("Duration must not be blank.", [nameof(Duration)]);
+        }
+        else if (EndTime is not null && !(!string.IsNullOrWhiteSpace(Duration) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("EndTime must not be blank.", [nameof(EndTime)]);
         }
         yield break;
     }

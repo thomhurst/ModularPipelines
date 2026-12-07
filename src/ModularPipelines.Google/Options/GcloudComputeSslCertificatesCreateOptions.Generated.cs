@@ -107,9 +107,17 @@ public record GcloudComputeSslCertificatesCreateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) || !string.IsNullOrWhiteSpace(Certificate) || !string.IsNullOrWhiteSpace(PrivateKey)) || (((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) ? 1 : 0) + ((Certificate is not null || PrivateKey is not null) ? 1 : 0) != 1)
+        if ((((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) ? 1 : 0) + ((Certificate is not null || PrivateKey is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Domains or (Certificate or PrivateKey) must be specified.", [nameof(Domains), nameof(Certificate), nameof(PrivateKey)]);
+        }
+        else if (Certificate is not null && !(((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) || !string.IsNullOrWhiteSpace(Certificate) || !string.IsNullOrWhiteSpace(PrivateKey)))
+        {
+            yield return new ValidationResult("Certificate must not be blank.", [nameof(Certificate)]);
+        }
+        else if (PrivateKey is not null && !(((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) || !string.IsNullOrWhiteSpace(Certificate) || !string.IsNullOrWhiteSpace(PrivateKey)))
+        {
+            yield return new ValidationResult("PrivateKey must not be blank.", [nameof(PrivateKey)]);
         }
         if ((((object?)Domains is global::System.Collections.Generic.IEnumerable<char> ? (object?)Domains is not string || !string.IsNullOrWhiteSpace(Domains?.ToString()) : ((object?)Domains is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Domains, static item => item is not null) : (Domains is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Domains), static item => item is not null)))) || Certificate is not null || PrivateKey is not null) && (Certificate is not null || PrivateKey is not null) && (Certificate is not null || PrivateKey is not null) && (!(!string.IsNullOrWhiteSpace(Certificate))))
         {
@@ -119,9 +127,13 @@ public record GcloudComputeSslCertificatesCreateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("PrivateKey must be specified when other arguments in this group are specified.", [nameof(PrivateKey)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
         }
         yield break;
     }

@@ -168,17 +168,33 @@ public record GcloudEventarcPipelinesUpdateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearCryptoKey == true ? 1 : 0) + (CryptoKey is not null ? 1 : 0) > 1 || ((ClearCryptoKey == true || CryptoKey is not null) && !(ClearCryptoKey == true || !string.IsNullOrWhiteSpace(CryptoKey))))
+        if ((ClearCryptoKey == true ? 1 : 0) + (CryptoKey is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearCryptoKey or CryptoKey may be specified.", [nameof(ClearCryptoKey), nameof(CryptoKey)]);
+        }
+        else if (CryptoKey is not null && !(ClearCryptoKey == true || !string.IsNullOrWhiteSpace(CryptoKey)))
+        {
+            yield return new ValidationResult("CryptoKey must not be blank.", [nameof(CryptoKey)]);
         }
         if ((ClearLabels == true ? 1 : 0) + (((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((InputPayloadFormatAvroSchemaDefinition is not null ? 1 : 0) + (InputPayloadFormatJson is not null ? 1 : 0) + (InputPayloadFormatProtobufSchemaDefinition is not null ? 1 : 0) > 1 || ((InputPayloadFormatAvroSchemaDefinition is not null || InputPayloadFormatJson is not null || InputPayloadFormatProtobufSchemaDefinition is not null) && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition))))
+        if ((InputPayloadFormatAvroSchemaDefinition is not null ? 1 : 0) + (InputPayloadFormatJson is not null ? 1 : 0) + (InputPayloadFormatProtobufSchemaDefinition is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InputPayloadFormatAvroSchemaDefinition, InputPayloadFormatJson, or InputPayloadFormatProtobufSchemaDefinition may be specified.", [nameof(InputPayloadFormatAvroSchemaDefinition), nameof(InputPayloadFormatJson), nameof(InputPayloadFormatProtobufSchemaDefinition)]);
+        }
+        else if (InputPayloadFormatAvroSchemaDefinition is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatAvroSchemaDefinition must not be blank.", [nameof(InputPayloadFormatAvroSchemaDefinition)]);
+        }
+        else if (InputPayloadFormatJson is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatJson must not be blank.", [nameof(InputPayloadFormatJson)]);
+        }
+        else if (InputPayloadFormatProtobufSchemaDefinition is not null && !(!string.IsNullOrWhiteSpace(InputPayloadFormatAvroSchemaDefinition) || !string.IsNullOrWhiteSpace(InputPayloadFormatJson) || !string.IsNullOrWhiteSpace(InputPayloadFormatProtobufSchemaDefinition)))
+        {
+            yield return new ValidationResult("InputPayloadFormatProtobufSchemaDefinition must not be blank.", [nameof(InputPayloadFormatProtobufSchemaDefinition)]);
         }
         yield break;
     }

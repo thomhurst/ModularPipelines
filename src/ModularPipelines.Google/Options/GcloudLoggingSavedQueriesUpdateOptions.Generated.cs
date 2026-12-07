@@ -149,17 +149,65 @@ public record GcloudLoggingSavedQueriesUpdateOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BillingAccount is not null ? 1 : 0) + (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1 || ((BillingAccount is not null || Folder is not null || Organization is not null || Project is not null) && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project))))
+        if ((BillingAccount is not null ? 1 : 0) + (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BillingAccount, Folder, Organization, or Project may be specified.", [nameof(BillingAccount), nameof(Folder), nameof(Organization), nameof(Project)]);
         }
-        if ((SqlQueryText is not null ? 1 : 0) + ((AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) ? 1 : 0) > 1 || ((SqlQueryText is not null || AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart))))
+        else if (BillingAccount is not null && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("BillingAccount must not be blank.", [nameof(BillingAccount)]);
+        }
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(BillingAccount) || !string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
+        }
+        if ((SqlQueryText is not null ? 1 : 0) + ((AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SqlQueryText or (AddSummaryField, ClearSummaryFields, LogFilter, RemoveSummaryField, SummaryFieldEnd, or SummaryFieldStart) may be specified.", [nameof(SqlQueryText), nameof(AddSummaryField), nameof(ClearSummaryFields), nameof(LogFilter), nameof(RemoveSummaryField), nameof(SummaryFieldEnd), nameof(SummaryFieldStart)]);
         }
-        if ((SqlQueryText is not null || AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && ((SummaryFieldEnd is not null ? 1 : 0) + (SummaryFieldStart is not null ? 1 : 0) > 1 || ((SummaryFieldEnd is not null || SummaryFieldStart is not null) && !(!string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))))
+        else if (SqlQueryText is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("SqlQueryText must not be blank.", [nameof(SqlQueryText)]);
+        }
+        else if (AddSummaryField is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("AddSummaryField must not be blank.", [nameof(AddSummaryField)]);
+        }
+        else if (LogFilter is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("LogFilter must not be blank.", [nameof(LogFilter)]);
+        }
+        else if (RemoveSummaryField is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("RemoveSummaryField must not be blank.", [nameof(RemoveSummaryField)]);
+        }
+        else if (SummaryFieldEnd is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("SummaryFieldEnd must not be blank.", [nameof(SummaryFieldEnd)]);
+        }
+        else if (SummaryFieldStart is not null && !(!string.IsNullOrWhiteSpace(SqlQueryText) || !string.IsNullOrWhiteSpace(AddSummaryField) || ClearSummaryFields == true || !string.IsNullOrWhiteSpace(LogFilter) || !string.IsNullOrWhiteSpace(RemoveSummaryField) || !string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart)))
+        {
+            yield return new ValidationResult("SummaryFieldStart must not be blank.", [nameof(SummaryFieldStart)]);
+        }
+        if ((SqlQueryText is not null || AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && ((SummaryFieldEnd is not null ? 1 : 0) + (SummaryFieldStart is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of SummaryFieldEnd or SummaryFieldStart may be specified.", [nameof(SummaryFieldEnd), nameof(SummaryFieldStart)]);
+        }
+        else if ((SqlQueryText is not null || AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (SummaryFieldEnd is not null && !(!string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart))))
+        {
+            yield return new ValidationResult("SummaryFieldEnd must not be blank.", [nameof(SummaryFieldEnd)]);
+        }
+        else if ((SqlQueryText is not null || AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (AddSummaryField is not null || ClearSummaryFields == true || LogFilter is not null || RemoveSummaryField is not null || SummaryFieldEnd is not null || SummaryFieldStart is not null) && (SummaryFieldStart is not null && !(!string.IsNullOrWhiteSpace(SummaryFieldEnd) || !string.IsNullOrWhiteSpace(SummaryFieldStart))))
+        {
+            yield return new ValidationResult("SummaryFieldStart must not be blank.", [nameof(SummaryFieldStart)]);
         }
         yield break;
     }

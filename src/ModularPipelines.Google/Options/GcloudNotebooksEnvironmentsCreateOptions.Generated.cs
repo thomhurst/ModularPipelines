@@ -109,17 +109,45 @@ public record GcloudNotebooksEnvironmentsCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)) || ((ContainerRepository is not null || ContainerTag is not null) ? 1 : 0) + ((VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) ? 1 : 0) != 1)
+        if (((ContainerRepository is not null || ContainerTag is not null) ? 1 : 0) + ((VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (ContainerRepository or ContainerTag) or (VmImageProject, VmImageFamily, or VmImageName) must be specified.", [nameof(ContainerRepository), nameof(ContainerTag), nameof(VmImageProject), nameof(VmImageFamily), nameof(VmImageName)]);
+        }
+        else if (ContainerRepository is not null && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))
+        {
+            yield return new ValidationResult("ContainerRepository must not be blank.", [nameof(ContainerRepository)]);
+        }
+        else if (ContainerTag is not null && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))
+        {
+            yield return new ValidationResult("ContainerTag must not be blank.", [nameof(ContainerTag)]);
+        }
+        else if (VmImageProject is not null && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))
+        {
+            yield return new ValidationResult("VmImageProject must not be blank.", [nameof(VmImageProject)]);
+        }
+        else if (VmImageFamily is not null && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))
+        {
+            yield return new ValidationResult("VmImageFamily must not be blank.", [nameof(VmImageFamily)]);
+        }
+        else if (VmImageName is not null && !(!string.IsNullOrWhiteSpace(ContainerRepository) || !string.IsNullOrWhiteSpace(ContainerTag) || !string.IsNullOrWhiteSpace(VmImageProject) || !string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)))
+        {
+            yield return new ValidationResult("VmImageName must not be blank.", [nameof(VmImageName)]);
         }
         if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (ContainerRepository is not null || ContainerTag is not null) && (!(!string.IsNullOrWhiteSpace(ContainerRepository))))
         {
             yield return new ValidationResult("ContainerRepository must be specified when other arguments in this group are specified.", [nameof(ContainerRepository)]);
         }
-        if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (!(!string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName)) || (VmImageFamily is not null ? 1 : 0) + (VmImageName is not null ? 1 : 0) != 1))
+        if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && ((VmImageFamily is not null ? 1 : 0) + (VmImageName is not null ? 1 : 0) != 1))
         {
             yield return new ValidationResult("Exactly one of VmImageFamily or VmImageName must be specified.", [nameof(VmImageFamily), nameof(VmImageName)]);
+        }
+        else if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageFamily is not null && !(!string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName))))
+        {
+            yield return new ValidationResult("VmImageFamily must not be blank.", [nameof(VmImageFamily)]);
+        }
+        else if ((ContainerRepository is not null || ContainerTag is not null || VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageProject is not null || VmImageFamily is not null || VmImageName is not null) && (VmImageName is not null && !(!string.IsNullOrWhiteSpace(VmImageFamily) || !string.IsNullOrWhiteSpace(VmImageName))))
+        {
+            yield return new ValidationResult("VmImageName must not be blank.", [nameof(VmImageName)]);
         }
         yield break;
     }

@@ -187,25 +187,77 @@ public record GcloudDataplexDatascansCreateDataProfileOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)) || (DataSourceEntity is not null ? 1 : 0) + (DataSourceResource is not null ? 1 : 0) != 1)
+        if ((DataSourceEntity is not null ? 1 : 0) + (DataSourceResource is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DataSourceEntity or DataSourceResource must be specified.", [nameof(DataSourceEntity), nameof(DataSourceResource)]);
+        }
+        else if (DataSourceEntity is not null && !(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)))
+        {
+            yield return new ValidationResult("DataSourceEntity must not be blank.", [nameof(DataSourceEntity)]);
+        }
+        else if (DataSourceResource is not null && !(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)))
+        {
+            yield return new ValidationResult("DataSourceResource must not be blank.", [nameof(DataSourceResource)]);
         }
         if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((DataProfileSpecFile is not null ? 1 : 0) + ((EnableCatalogPublishing == true || ExcludeFieldNames is not null || ExportResultsTable is not null || IncludeFieldNames is not null || Mode is not null || RowFilter is not null || SamplingPercent is not null) ? 1 : 0) > 1 || ((DataProfileSpecFile is not null || EnableCatalogPublishing == true || ExcludeFieldNames is not null || ExportResultsTable is not null || IncludeFieldNames is not null || Mode is not null || RowFilter is not null || SamplingPercent is not null) && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent))))
+        if ((DataProfileSpecFile is not null ? 1 : 0) + ((EnableCatalogPublishing == true || ExcludeFieldNames is not null || ExportResultsTable is not null || IncludeFieldNames is not null || Mode is not null || RowFilter is not null || SamplingPercent is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DataProfileSpecFile or (EnableCatalogPublishing, ExcludeFieldNames, ExportResultsTable, IncludeFieldNames, Mode, RowFilter, or SamplingPercent) may be specified.", [nameof(DataProfileSpecFile), nameof(EnableCatalogPublishing), nameof(ExcludeFieldNames), nameof(ExportResultsTable), nameof(IncludeFieldNames), nameof(Mode), nameof(RowFilter), nameof(SamplingPercent)]);
         }
-        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null || OneTime == true || TtlAfterScanCompletion is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion))))
+        else if (DataProfileSpecFile is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("DataProfileSpecFile must not be blank.", [nameof(DataProfileSpecFile)]);
+        }
+        else if (ExcludeFieldNames is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("ExcludeFieldNames must not be blank.", [nameof(ExcludeFieldNames)]);
+        }
+        else if (ExportResultsTable is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("ExportResultsTable must not be blank.", [nameof(ExportResultsTable)]);
+        }
+        else if (IncludeFieldNames is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("IncludeFieldNames must not be blank.", [nameof(IncludeFieldNames)]);
+        }
+        else if (Mode is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("Mode must not be blank.", [nameof(Mode)]);
+        }
+        else if (RowFilter is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("RowFilter must not be blank.", [nameof(RowFilter)]);
+        }
+        else if (SamplingPercent is not null && !(!string.IsNullOrWhiteSpace(DataProfileSpecFile) || EnableCatalogPublishing == true || !string.IsNullOrWhiteSpace(ExcludeFieldNames) || !string.IsNullOrWhiteSpace(ExportResultsTable) || !string.IsNullOrWhiteSpace(IncludeFieldNames) || !string.IsNullOrWhiteSpace(Mode) || !string.IsNullOrWhiteSpace(RowFilter) || !string.IsNullOrWhiteSpace(SamplingPercent)))
+        {
+            yield return new ValidationResult("SamplingPercent must not be blank.", [nameof(SamplingPercent)]);
+        }
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of OnDemand, Schedule, or (OneTime or TtlAfterScanCompletion) may be specified.", [nameof(OnDemand), nameof(Schedule), nameof(OneTime), nameof(TtlAfterScanCompletion)]);
         }
-        if ((ServiceAccount is not null ? 1 : 0) + (UseUserCredential == true ? 1 : 0) > 1 || ((ServiceAccount is not null || UseUserCredential == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || UseUserCredential == true)))
+        else if (OnDemand is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("OnDemand must not be blank.", [nameof(OnDemand)]);
+        }
+        else if (Schedule is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("Schedule must not be blank.", [nameof(Schedule)]);
+        }
+        else if (TtlAfterScanCompletion is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("TtlAfterScanCompletion must not be blank.", [nameof(TtlAfterScanCompletion)]);
+        }
+        if ((ServiceAccount is not null ? 1 : 0) + (UseUserCredential == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceAccount or UseUserCredential may be specified.", [nameof(ServiceAccount), nameof(UseUserCredential)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || UseUserCredential == true))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
         }
         yield break;
     }

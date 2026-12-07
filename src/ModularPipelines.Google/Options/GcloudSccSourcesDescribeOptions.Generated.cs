@@ -44,9 +44,17 @@ public record GcloudSccSourcesDescribeOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDisplayName)) || (Source is not null ? 1 : 0) + (SourceDisplayName is not null ? 1 : 0) != 1)
+        if ((Source is not null ? 1 : 0) + (SourceDisplayName is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Source or SourceDisplayName must be specified.", [nameof(Source), nameof(SourceDisplayName)]);
+        }
+        else if (Source is not null && !(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDisplayName)))
+        {
+            yield return new ValidationResult("Source must not be blank.", [nameof(Source)]);
+        }
+        else if (SourceDisplayName is not null && !(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDisplayName)))
+        {
+            yield return new ValidationResult("SourceDisplayName must not be blank.", [nameof(SourceDisplayName)]);
         }
         yield break;
     }
