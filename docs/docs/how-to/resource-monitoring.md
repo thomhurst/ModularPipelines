@@ -70,6 +70,12 @@ when container throttling triggers a period; they are not percentages of a conta
 A period's peak is measured utilization, so pressure-triggered periods can have peaks below the
 configured threshold.
 
+CPU utilization requires a valid interval between CPU counter readings. A run with memory
+readings but no valid CPU counter interval reports zero for both `PeakCpu` and `AverageCpu`,
+including in the results output. These zeros can indicate missing CPU measurements.
+`SampleCount` includes readings without a CPU utilization value, such as the first reading.
+The CPU average uses only intervals that yielded a CPU utilization value.
+
 `ResourceUsage` is `null` when monitoring is disabled or unsupported, or when no sample
 could be taken.
 
