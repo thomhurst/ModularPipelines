@@ -150,13 +150,18 @@ The `ModularPipelines` meter publishes:
 - `modular_pipelines.machine.memory.utilization` — observable gauge of machine memory usage
 
 The machine gauges use unit `1` and report fractions from 0 to 1 (for example,
-`0.75` means 75%). They expose the latest valid resource-monitor sample, without
-additional counter reads during collection. No measurement is emitted before the
-first valid sample, when monitoring is disabled or unsupported, or after monitoring
-stops. Concurrent pipelines share one untagged machine time series using the most
-recent sample from an active monitor. Configure the sampling interval with
-`ConfigureResourceMonitoring`; the public instrument names are available in
-`PipelineTelemetry`.
+`0.75` means 75%). Each gauge independently reports the latest valid value for
+its resource across active monitors, without reading counters during collection.
+Concurrent pipelines share one untagged time series per gauge.
+
+A reading with valid memory utilization but no valid CPU delta can update the
+memory gauge. The CPU gauge continues to report its last valid value from an
+active monitor, if available. The two values can come from different readings or
+different monitors. A gauge emits no measurement when no active monitor has a
+valid value for that resource.
+
+Use `ConfigureResourceMonitoring` to set the sampling interval. The public
+instrument names are available in `PipelineTelemetry`.
 
 Module metrics include the short type name in `modular_pipelines.module.type`.
 The full type name, `modular_pipelines.module.type_full`, appears only on module
