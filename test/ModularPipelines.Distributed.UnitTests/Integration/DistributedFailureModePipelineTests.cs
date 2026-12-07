@@ -16,6 +16,7 @@ public class DistributedFailureModePipelineTests
 {
     private const string MasterCapability = "failure-mode-master";
     private const string WorkerCapability = "failure-mode-worker";
+    private const string CleanupLock = "failure-cleanup";
     private const string FailureMessage = "Failure mode test exception";
 
     [Test]
@@ -102,14 +103,15 @@ public class DistributedFailureModePipelineTests
     }
 
     [Test]
-    [Arguments(FailureMode.FailFast, false)]
-    [Arguments(FailureMode.ContinueOnFailure, false)]
-    [Arguments(FailureMode.FailFast, true)]
+    [Arguments(FailureMode.FailFast, false, false)]
+    [Arguments(FailureMode.ContinueOnFailure, false, false)]
+    [Arguments(FailureMode.FailFast, true, false)]
+    [Arguments(FailureMode.FailFast, false, true)]
     [Timeout(30_000)]
     public async Task Master_Waits_For_Remote_Failure_Cleanup(
-        FailureMode mode, bool alwaysRunThrows, CancellationToken cancellationToken)
+        FailureMode mode, bool alwaysRunThrows, bool cleanupPollTimesOut, CancellationToken cancellationToken)
     {
-        var coordinator = new CompletionTrackingCoordinator();
+        var coordinator = new CompletionTrackingCoordinator(cleanupPollTimesOut);
         var cleanup = new FailureCleanup();
         var alwaysRunFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var alwaysRunFailure = new InvalidOperationException("AlwaysRun finalization failed");
@@ -125,9 +127,9 @@ public class DistributedFailureModePipelineTests
                 RunId = runId,
                 TotalInstances = 2,
                 MinimumWorkerCount = 1,
-                WorkerHeartbeatInterval = TimeSpan.FromMilliseconds(100),
+                WorkerHeartbeatInterval = cleanupPollTimesOut ? TimeSpan.FromSeconds(15) : TimeSpan.FromMilliseconds(100),
                 WorkerRegistrationTimeout = TimeSpan.FromSeconds(10),
-                ModuleResultTimeout = TimeSpan.FromSeconds(10),
+                ModuleResultTimeout = cleanupPollTimesOut ? TimeSpan.FromSeconds(3) : TimeSpan.FromSeconds(10),
                 Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
             });
             builder.Services.AddSingleton(cleanup);
@@ -150,6 +152,11 @@ public class DistributedFailureModePipelineTests
             builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
             builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
             builder.AddModule<RemoteFailingModule>();
+            if (!alwaysRunThrows && !cleanupPollTimesOut)
+            {
+                builder.AddModule<KeyedAlwaysRunModule>();
+            }
+
             return builder;
         }
 
@@ -165,7 +172,6 @@ public class DistributedFailureModePipelineTests
             {
                 await alwaysRunFailed.Task.WaitAsync(cancellationToken);
             }
-
             if (mode == FailureMode.FailFast)
             {
                 var reason = await coordinator.WaitForCancellationAsync(cancellationToken);
@@ -175,6 +181,11 @@ public class DistributedFailureModePipelineTests
             {
                 var result = coordinator.WaitForResultAsync(ModuleId.FromType(typeof(RemoteFailingModule)), cancellationToken);
                 await Assert.That(result.IsCompleted).IsFalse();
+            }
+
+            if (cleanupPollTimesOut)
+            {
+                await coordinator.CleanupPollStarted.Task.WaitAsync(cancellationToken);
             }
 
             try
@@ -203,6 +214,11 @@ public class DistributedFailureModePipelineTests
         }
 
         await Assert.That(prematurelyCompleted).IsFalse();
+        if (!alwaysRunThrows && !cleanupPollTimesOut)
+        {
+            await Assert.That(cleanup.AlwaysRunStartedAt).IsGreaterThanOrEqualTo(cleanup.FinishedAt);
+        }
+
         var failedModuleId = ModuleId.FromType(typeof(RemoteFailingModule));
         var finalResult = await coordinator.WaitForResultAsync(failedModuleId, cancellationToken);
         await Assert.That(finalResult.CommandCount).IsEqualTo(2);
@@ -267,9 +283,24 @@ public class DistributedFailureModePipelineTests
         await Assert.That(results.GetResult(typeof(OptionalFailureDependent))?.Status).IsEqualTo(expectedStatus);
     }
 
-    private sealed class CompletionTrackingCoordinator : InMemoryDistributedCoordinator, IDistributedMasterCoordinator
+    private sealed class CompletionTrackingCoordinator(bool cleanupPollTimesOut)
+        : InMemoryDistributedCoordinator, IDistributedMasterCoordinator
     {
         public TaskCompletionSource Completed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TaskCompletionSource CleanupPollStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        async Task<IReadOnlyList<ModuleLease>> IDistributedMasterCoordinator.GetActiveLeasesAsync(CancellationToken cancellationToken)
+        {
+            var leases = await GetActiveLeasesAsync(cancellationToken);
+            if (cleanupPollTimesOut && leases.Any(lease => lease.FailureCleanupPending))
+            {
+                CleanupPollStarted.TrySetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            }
+
+            return leases;
+        }
 
         async Task IDistributedMasterCoordinator.SignalCompletionAsync(CancellationToken cancellationToken)
         {
@@ -285,6 +316,8 @@ public class DistributedFailureModePipelineTests
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public DateTimeOffset FinishedAt { get; set; }
+
+        public DateTimeOffset AlwaysRunStartedAt { get; set; }
     }
 
     private sealed class BlockingFailureHandler(
@@ -299,6 +332,21 @@ public class DistributedFailureModePipelineTests
         }
     }
 
+    [DependsOn<RemoteFailingModule>]
+    [NotInParallel(CleanupLock)]
+    [RequiresCapability(MasterCapability)]
+    private sealed class KeyedAlwaysRunModule(FailureCleanup cleanup) : Module<bool>
+    {
+        protected override void Configure(ModuleConfigurationBuilder module) => module.WithAlwaysRun();
+
+        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
+        {
+            cleanup.AlwaysRunStartedAt = DateTimeOffset.UtcNow;
+            return Task.FromResult(true);
+        }
+    }
+
+    [NotInParallel(CleanupLock)]
     [RequiresCapability(WorkerCapability)]
     private sealed class RemoteFailingModule(ICommandExecutionCounter commands) : Module<bool>
     {

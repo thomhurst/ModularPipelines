@@ -22,7 +22,8 @@ internal class DistributedResultCollector(
     private readonly DistributedTelemetryTracker? _telemetryTracker = telemetryTracker;
     private readonly ConcurrentDictionary<ModuleId, (Type ModuleType, int CommandCount)> _pendingFailureReports = new();
 
-    public async Task<IModuleResult?> WaitForResultAsync(ModuleId moduleId, CancellationToken cancellationToken)
+    public async Task<(IModuleResult? Result, bool FailureCleanupPending)> WaitForResultAsync(
+        ModuleId moduleId, CancellationToken cancellationToken)
     {
         var serialized = await _coordinator.WaitForResultAsync(moduleId, cancellationToken)
             .ConfigureAwait(false);
@@ -38,7 +39,7 @@ internal class DistributedResultCollector(
             }
         }
 
-        return result;
+        return (result, serialized.FailureCleanupPending);
     }
 
     public async Task RefreshFailureReportsAsync(CancellationToken cancellationToken)

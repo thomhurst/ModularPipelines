@@ -387,9 +387,10 @@ internal class DistributedModuleExecutor(
         Exception? finalizationException = null;
         try
         {
+            var failureCleanup = CompleteFailureCleanupAsync(plan, failureBroadcast, cancellationToken);
             try
             {
-                await CompleteAlwaysRunModulesAsync(plan).ConfigureAwait(false);
+                await CompleteAlwaysRunModulesAsync(plan, failureCleanup).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
@@ -397,10 +398,19 @@ internal class DistributedModuleExecutor(
                 finalizationException = exception;
             }
 
-            if (plan.NotifyFailureBeforeCleanup && plan.PipelineCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            var cleanupException = await failureCleanup.ConfigureAwait(false);
+            if (finalizationException is null)
             {
-                await failureBroadcast.WaitAsync().ConfigureAwait(false);
-                await WaitForFailureCleanupAsync(cancellationToken).ConfigureAwait(false);
+                finalizationException = cleanupException;
+            }
+            else if (cleanupException is not null)
+            {
+                _logger.LogWarning(cleanupException, "Waiting for distributed failure cleanup also failed");
+            }
+
+            if (!plan.PendingFailureReservations.IsEmpty && !cancellationToken.IsCancellationRequested)
+            {
+                await RefreshFailureReportsAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception exception)
@@ -412,7 +422,7 @@ internal class DistributedModuleExecutor(
             }
             else
             {
-                _logger.LogWarning(exception, "Waiting for distributed failure cleanup also failed");
+                _logger.LogWarning(exception, "Refreshing distributed failure reports also failed");
             }
         }
         finally
@@ -435,6 +445,36 @@ internal class DistributedModuleExecutor(
         }
     }
 
+    private async Task<Exception?> CompleteFailureCleanupAsync(
+        DistributedPlan plan,
+        FailureBroadcast failureBroadcast,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (plan.NotifyFailureBeforeCleanup && plan.PipelineCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                await failureBroadcast.WaitAsync().ConfigureAwait(false);
+                await WaitForFailureCleanupAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            return null;
+        }
+        catch (Exception exception)
+        {
+            plan.RequestFailureCancellation();
+            return exception;
+        }
+        finally
+        {
+            foreach (var (moduleType, result) in plan.PendingFailureReservations)
+            {
+                plan.Scheduler.MarkModuleCompleted(moduleType, success: false, statusOverride: GetTerminalStatus(result));
+                RecordReportedExecutionWindow(moduleType, result);
+            }
+        }
+    }
+
     private async Task WaitForFailureCleanupAsync(CancellationToken cancellationToken)
     {
         using var cleanupCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -448,14 +488,29 @@ internal class DistributedModuleExecutor(
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(250), cleanupCts.Token).ConfigureAwait(false);
             }
-
-            await _resultCollector.RefreshFailureReportsAsync(cleanupCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cleanupCts.IsCancellationRequested)
         {
             if (!cancellationToken.IsCancellationRequested)
             {
                 _logger.LogWarning("Timed out waiting for distributed failure cleanup");
+            }
+        }
+    }
+
+    private async Task RefreshFailureReportsAsync(CancellationToken cancellationToken)
+    {
+        using var reportingCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        reportingCts.CancelAfter(_options.Value.ModuleResultTimeout);
+        try
+        {
+            await _resultCollector.RefreshFailureReportsAsync(reportingCts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (reportingCts.IsCancellationRequested)
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogWarning("Timed out refreshing distributed failure reports");
             }
         }
     }
@@ -714,7 +769,7 @@ internal class DistributedModuleExecutor(
             executionContext);
     }
 
-    private async Task CompleteAlwaysRunModulesAsync(DistributedPlan plan)
+    private async Task CompleteAlwaysRunModulesAsync(DistributedPlan plan, Task failureCleanup)
     {
         if (plan.PipelineCts.IsCancellationRequested
             && !_lifetime.ApplicationStopping.IsCancellationRequested
@@ -723,13 +778,16 @@ internal class DistributedModuleExecutor(
             await _alwaysRunHandler.WaitForAlwaysRunModulesAsync(
                     plan.Scheduler,
                     plan.Modules,
-                    moduleState => PublishAndCollectLateAlwaysRunModuleAsync(moduleState, plan))
+                    moduleState => PublishAndCollectLateAlwaysRunModuleAsync(moduleState, plan, failureCleanup))
                 .WaitAsync(plan.TerminalResults.FailureToken)
                 .ConfigureAwait(false);
         }
     }
 
-    private async Task PublishAndCollectLateAlwaysRunModuleAsync(ModuleState moduleState, DistributedPlan plan)
+    private async Task PublishAndCollectLateAlwaysRunModuleAsync(
+        ModuleState moduleState,
+        DistributedPlan plan,
+        Task failureCleanup)
     {
         var module = moduleState.Module;
         var moduleType = moduleState.ModuleType;
@@ -753,7 +811,17 @@ internal class DistributedModuleExecutor(
 
         if (!plan.Scheduler.MarkModuleStarted(moduleType))
         {
-            return;
+            if (plan.PendingFailureReservations.IsEmpty)
+            {
+                return;
+            }
+
+            // Let unrelated AlwaysRun modules proceed. Retry here if cleanup held a reservation.
+            await failureCleanup.ConfigureAwait(false);
+            if (!plan.Scheduler.MarkModuleStarted(moduleType))
+            {
+                return;
+            }
         }
 
         await PublishAndCollectDistributedResultAsync(assignment, module, moduleType, plan).ConfigureAwait(false);
@@ -1135,7 +1203,11 @@ internal class DistributedModuleExecutor(
                 _logger.LogDebug("Distributing module {Module} to workers", moduleType.Name);
             }
             await _publisher.PublishAsync(
-                    assignment with { FailFast = IsFailFast, NotifyFailureBeforeCleanup = plan.NotifyFailureBeforeCleanup },
+                    assignment with
+                    {
+                        FailFast = IsFailFast,
+                        NotifyFailureBeforeCleanup = plan.NotifyFailureBeforeCleanup && !plan.PipelineCts.IsCancellationRequested,
+                    },
                     publishCts.Token)
                 .ConfigureAwait(false);
             publishCts.CancelAfter(Timeout.InfiniteTimeSpan);
@@ -1343,7 +1415,7 @@ internal class DistributedModuleExecutor(
         await using var scopeLifetime = scope.ConfigureAwait(false);
         using var outputScope = new ModuleOutputContextScope(
             moduleType, fileSystemProvider: scope.ServiceProvider.GetRequiredService<IFileSystemProvider>());
-        var result = await _resultCollector.WaitForResultAsync(ModuleId.FromType(moduleType), cancellationToken)
+        var (result, failureCleanupPending) = await _resultCollector.WaitForResultAsync(ModuleId.FromType(moduleType), cancellationToken)
             .ConfigureAwait(false);
         if (result is not null)
         {
@@ -1352,8 +1424,17 @@ internal class DistributedModuleExecutor(
             plan.Context.TryApplyResult(module, result);
         }
 
-        await CompleteCollectedResultAsync(result, moduleType, plan).ConfigureAwait(false);
-        RecordReportedExecutionWindow(moduleType, result);
+        if (failureCleanupPending)
+        {
+            // Keep the scheduler reservation while the worker owns the cleanup lease.
+            plan.PendingFailureReservations.Add((moduleType, result));
+            await RequestFailFastAsync(moduleType, plan).ConfigureAwait(false);
+        }
+        else
+        {
+            await CompleteCollectedResultAsync(result, moduleType, plan).ConfigureAwait(false);
+            RecordReportedExecutionWindow(moduleType, result);
+        }
     }
 
     private async Task CompleteCollectedResultAsync(
@@ -1370,10 +1451,15 @@ internal class DistributedModuleExecutor(
             GetTerminalStatus(result));
         if (!success && IsFailFast)
         {
-            _logger.LogError("Distributed module {Module} failed — cancelling pipeline", moduleType.Name);
-            plan.RequestFailureCancellation();
-            await plan.PipelineCts.CancelAsync().ConfigureAwait(false);
+            await RequestFailFastAsync(moduleType, plan).ConfigureAwait(false);
         }
+    }
+
+    private async Task RequestFailFastAsync(Type moduleType, DistributedPlan plan)
+    {
+        _logger.LogError("Distributed module {Module} failed — cancelling pipeline", moduleType.Name);
+        plan.RequestFailureCancellation();
+        await plan.PipelineCts.CancelAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1576,7 +1662,10 @@ internal class DistributedModuleExecutor(
         IReadOnlySet<Capability> MasterCapabilities,
         IReadOnlyList<IModule> Modules,
         TerminalResultPublisher TerminalResults,
-        bool NotifyFailureBeforeCleanup);
+        bool NotifyFailureBeforeCleanup)
+    {
+        public ConcurrentBag<(Type ModuleType, IModuleResult? Result)> PendingFailureReservations { get; } = [];
+    }
 
     /// <summary>
     /// Broadcasts <see cref="DistributedCancellationReason.PipelineFailed"/> the first time a failure
