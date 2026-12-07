@@ -129,7 +129,7 @@ Optional dependencies are useful when:
 
 ### Category Filters and Skipped Dependencies
 
-When a category filter skips a required dependency, ModularPipelines cascade-skips the dependent module and any modules that require it. Use an optional dependency when the dependent module should still execute:
+When a category filter leaves a required dependency with status `Skipped`, ModularPipelines cascade-skips the dependent module and any modules that require it. A dependency result restored from history avoids this cascade. Use an optional dependency when the dependent module should still execute even if the dependency remains skipped:
 
 ```csharp
 [ModuleCategory("test")]
@@ -154,7 +154,7 @@ public class TestModule : Module<string>
 }
 ```
 
-If the dependency above were required (`[DependsOn<CompileModule>]`), `TestModule` would be skipped whenever the category filter skipped `CompileModule`.
+If the dependency above were required (`[DependsOn<CompileModule>]`), `TestModule` would be skipped if the category filter left `CompileModule` with status `Skipped`. If the pipeline restores the `CompileModule` result from history, `TestModule` can still run.
 
 ## Accessing Dependency Results
 
