@@ -153,7 +153,7 @@ internal class ModuleRunner : IModuleRunner
         moduleState.ExecutionDeferred = false;
         var moduleType = moduleState.ModuleType;
         var moduleName = moduleType.Name;
-        var honorCallerCancellation = executionLimit is not null || DistributedAssignmentExecutionScope.IsActive;
+        var honorCallerCancellation = executionLimit is not null || DistributedAssignmentExecutionScope.Owns(module);
         var limiterCancellationToken = default(CancellationToken);
         IInternalModuleLogger? readyLogger = null;
 
@@ -1196,7 +1196,7 @@ internal class ModuleRunner : IModuleRunner
 
         try
         {
-            await DistributedAssignmentExecutionScope.PublishFailureAsync(publishedResult).ConfigureAwait(false);
+            await DistributedAssignmentExecutionScope.PublishFailureAsync(moduleState.Module, publishedResult).ConfigureAwait(false);
             var observerToken = _engineCancellationToken.NonFailureCancellationToken;
             await InvokeObserverHandlersAsync(
                     () => _lifecycleEventInvoker.InvokeFailedEventAsync(

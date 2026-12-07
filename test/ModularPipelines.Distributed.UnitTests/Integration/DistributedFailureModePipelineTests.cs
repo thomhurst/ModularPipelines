@@ -2,11 +2,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using ModularPipelines.Distributed.Coordination;
 using ModularPipelines.Engine;
+using ModularPipelines.Engine.Execution;
 using ModularPipelines.Events;
 using ModularPipelines.Exceptions;
 using ModularPipelines.Modules;
 using ModularPipelines.Options;
 using ModularPipelines.TestHelpers;
+using Moq;
 
 namespace ModularPipelines.Distributed.UnitTests.Integration;
 
@@ -100,13 +102,17 @@ public class DistributedFailureModePipelineTests
     }
 
     [Test]
-    [Arguments(FailureMode.FailFast)]
-    [Arguments(FailureMode.ContinueOnFailure)]
+    [Arguments(FailureMode.FailFast, false)]
+    [Arguments(FailureMode.ContinueOnFailure, false)]
+    [Arguments(FailureMode.FailFast, true)]
     [Timeout(30_000)]
-    public async Task Master_Waits_For_Remote_Failure_Cleanup(FailureMode mode, CancellationToken cancellationToken)
+    public async Task Master_Waits_For_Remote_Failure_Cleanup(
+        FailureMode mode, bool alwaysRunThrows, CancellationToken cancellationToken)
     {
         var coordinator = new CompletionTrackingCoordinator();
         var cleanup = new BlockingFailureHandler();
+        var alwaysRunFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var alwaysRunFailure = new InvalidOperationException("AlwaysRun finalization failed");
         var runId = Guid.NewGuid().ToString("N");
 
         PipelineBuilder CreateBuilder(int index)
@@ -125,6 +131,21 @@ public class DistributedFailureModePipelineTests
                 Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
             });
             builder.Services.AddSingleton<IModuleEventHandler>(cleanup);
+            if (index == 0 && alwaysRunThrows)
+            {
+                var alwaysRun = new Mock<IAlwaysRunHandler>();
+                alwaysRun.Setup(handler => handler.WaitForAlwaysRunModulesAsync(
+                        It.IsAny<IModuleScheduler>(),
+                        It.IsAny<IReadOnlyList<IModule>>(),
+                        It.IsAny<Func<ModuleState, Task>>()))
+                    .Returns(() =>
+                    {
+                        alwaysRunFailed.TrySetResult();
+                        return Task.FromException(alwaysRunFailure);
+                    });
+                builder.Services.AddSingleton(alwaysRun.Object);
+            }
+
             builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
             builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
             builder.AddModule<RemoteFailingModule>();
@@ -139,6 +160,11 @@ public class DistributedFailureModePipelineTests
         try
         {
             await cleanup.Started.Task.WaitAsync(cancellationToken);
+            if (alwaysRunThrows)
+            {
+                await alwaysRunFailed.Task.WaitAsync(cancellationToken);
+            }
+
             if (mode == FailureMode.FailFast)
             {
                 var reason = await coordinator.WaitForCancellationAsync(cancellationToken);
@@ -168,13 +194,19 @@ public class DistributedFailureModePipelineTests
                 await Task.WhenAll(masterRun, workerRun);
             }
             catch (Exception exception) when (mode == FailureMode.FailFast
-                && exception is ModuleFailedException or PipelineFailedException)
+                && (exception is ModuleFailedException or PipelineFailedException
+                    || ReferenceEquals(exception, alwaysRunFailure)))
             {
                 // The failing result is raised only after the master has finalized the run.
             }
         }
 
         await Assert.That(prematurelyCompleted).IsFalse();
+        if (alwaysRunThrows)
+        {
+            await Assert.That(masterRun.Exception?.InnerException).IsSameReferenceAs(alwaysRunFailure);
+        }
+
         await Assert.That(coordinator.Completed.Task.IsCompletedSuccessfully).IsTrue();
         await Assert.That(master.Services.GetRequiredService<IModuleResultRegistry>()
             .GetResult(typeof(RemoteFailingModule))?.Status).IsEqualTo(ModuleStatus.Failed);

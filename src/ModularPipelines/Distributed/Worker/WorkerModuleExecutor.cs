@@ -161,6 +161,7 @@ internal class WorkerModuleExecutor(
             cancellationToken);
         using var pipelineCts = CancellationTokenSource.CreateLinkedTokenSource(workerCts.Token);
         var workerToken = workerCts.Token;
+        var localFailureCancellation = new LocalFailureCancellation(pipelineCts, workerToken);
         var moduleLookup = BuildModuleLookup(request.Modules);
         var dependencyResultCache = new DependencyResultCache(_coordinator, workerToken);
         var registration = await RegisterAsync(workerToken).ConfigureAwait(false);
@@ -204,7 +205,7 @@ internal class WorkerModuleExecutor(
                     using var executionCts = CancellationTokenSource.CreateLinkedTokenSource(
                         leaseToken, lease.Assignment.AlwaysRun ? workerToken : pipelineCts.Token);
                     var module = await ExecuteLeaseAsync(lease, claimedAt, moduleLookup, dependencyResultCache,
-                            executionCts.Token, inFlightLeases.GetLossToken(lease))
+                            executionCts.Token, inFlightLeases.GetLossToken(lease), localFailureCancellation)
                         .ConfigureAwait(false);
 
                     // A claimed module belongs in this worker's summary whether it succeeds or fails.
@@ -437,7 +438,8 @@ internal class WorkerModuleExecutor(
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
         CancellationToken cancellationToken,
-        CancellationToken leaseLostToken)
+        CancellationToken leaseLostToken,
+        LocalFailureCancellation localFailureCancellation)
     {
         if (_logger.IsEnabled(LogLevel.Debug))
         {
@@ -453,7 +455,8 @@ internal class WorkerModuleExecutor(
             moduleLookup,
             dependencyResultCache,
             cancellationToken,
-            leaseLostToken);
+            leaseLostToken,
+            localFailureCancellation);
     }
 
     /// <summary>

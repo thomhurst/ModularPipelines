@@ -1058,7 +1058,7 @@ internal class ModuleExecutionPipeline(
             wasLogged: true);
 
         // The distributed master decides when to cancel after collecting the published result.
-        if (DistributedAssignmentExecutionScope.IsActive)
+        if (DistributedAssignmentExecutionScope.Owns(executionContext.Module))
         {
             _engineCancellationToken.RecordException(moduleFailedException);
         }

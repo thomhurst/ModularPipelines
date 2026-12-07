@@ -1,28 +1,36 @@
 using ModularPipelines.Models;
+using ModularPipelines.Modules;
 
 namespace ModularPipelines.Distributed;
 
-internal sealed class DistributedAssignmentExecutionScope(Func<IModuleResult, Task>? publishFailure = null)
+internal sealed class DistributedAssignmentExecutionScope(
+    IModule? assignedModule = null,
+    Func<IModuleResult, Task>? publishFailure = null)
 {
     private static readonly AsyncLocal<DistributedAssignmentExecutionScope?> Current = new();
 
-    private readonly Func<IModuleResult, Task>? _publishFailure = publishFailure;
-
     public static bool IsActive => Current.Value is not null;
+
+    private IModule? AssignedModule { get; } = assignedModule;
+
+    private Func<IModuleResult, Task>? PublishFailure { get; } = publishFailure;
 
     public bool FailureObserved { get; private set; }
 
     public static IDisposable Enter() => new DistributedAssignmentExecutionScope().Activate();
 
-    public static async Task PublishFailureAsync(IModuleResult result)
+    public static bool Owns(IModule module) => ReferenceEquals(Current.Value?.AssignedModule, module);
+
+    public static async Task PublishFailureAsync(IModule module, IModuleResult result)
     {
         var scope = Current.Value;
         if (scope is { FailureObserved: false }
+            && ReferenceEquals(scope.AssignedModule, module)
             && result.Status != ModuleStatus.Canceled
             && PipelineSummary.IsFailure(result))
         {
             scope.FailureObserved = true;
-            if (scope._publishFailure is { } publish)
+            if (scope.PublishFailure is { } publish)
             {
                 await publish(result).ConfigureAwait(false);
             }

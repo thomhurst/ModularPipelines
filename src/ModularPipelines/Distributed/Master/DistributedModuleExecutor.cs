@@ -106,8 +106,6 @@ internal class DistributedModuleExecutor(
 
     private bool IsFailFast => (_pipelineOptions?.Value.FailureMode ?? FailureMode.FailFast) == FailureMode.FailFast;
 
-    private bool CanNotifyFailureBeforeCleanup => IsFailFast && _masterCoordinator is IEarlyFailurePublisher;
-
     public Task<IReadOnlyList<IModuleResult>> ExecuteAsync(
         ExecutionBackendRequest request,
         CancellationToken cancellationToken)
@@ -181,6 +179,9 @@ internal class DistributedModuleExecutor(
                     options,
                     executionCts.Token)
                 .ConfigureAwait(false);
+            var notifyFailureBeforeCleanup = IsFailFast
+                && await DistributedFailurePublisher.GetEarlyPublisherAsync(_masterCoordinator, executionCts.Token)
+                    .ConfigureAwait(false) is not null;
 
             scheduler = _schedulerFactory.Create();
             scheduler.InitializeModules(modules, estimatedDurations);
@@ -224,7 +225,8 @@ internal class DistributedModuleExecutor(
                 masterWorkerCts.Token);
             var maintenanceTask = RunLeaseMaintenanceAsync(inFlightLeases, masterWorkerCts.Token);
 
-            var plan = new DistributedPlan(scheduler, cts, context, failureBroadcast.Request, masterCapabilities, modules, terminalResults);
+            var plan = new DistributedPlan(
+                scheduler, cts, context, failureBroadcast.Request, masterCapabilities, modules, terminalResults, notifyFailureBeforeCleanup);
             var resultTasks = await PublishReadyModulesAsync(plan).ConfigureAwait(false);
             await IgnoreCancellationAsync(Task.WhenAll(resultTasks)).ConfigureAwait(false);
             await FinalizeExecutionAsync(
@@ -382,11 +384,20 @@ internal class DistributedModuleExecutor(
         FailureBroadcast failureBroadcast,
         CancellationToken cancellationToken)
     {
-        Exception? alwaysRunException = null;
+        Exception? finalizationException = null;
         try
         {
-            await CompleteAlwaysRunModulesAsync(plan).ConfigureAwait(false);
-            if (CanNotifyFailureBeforeCleanup && plan.PipelineCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            try
+            {
+                await CompleteAlwaysRunModulesAsync(plan).ConfigureAwait(false);
+            }
+            catch (Exception exception)
+            {
+                plan.RequestFailureCancellation();
+                finalizationException = exception;
+            }
+
+            if (plan.NotifyFailureBeforeCleanup && plan.PipelineCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
                 await failureBroadcast.WaitAsync().ConfigureAwait(false);
                 await WaitForFailureCleanupAsync(cancellationToken).ConfigureAwait(false);
@@ -395,7 +406,14 @@ internal class DistributedModuleExecutor(
         catch (Exception exception)
         {
             plan.RequestFailureCancellation();
-            alwaysRunException = exception;
+            if (finalizationException is null)
+            {
+                finalizationException = exception;
+            }
+            else
+            {
+                _logger.LogWarning(exception, "Waiting for distributed failure cleanup also failed");
+            }
         }
         finally
         {
@@ -411,9 +429,9 @@ internal class DistributedModuleExecutor(
         await IgnoreCancellationAsync(maintenanceTask).ConfigureAwait(false);
         await IgnoreCancellationAsync(schedulerTask).ConfigureAwait(false);
 
-        if (alwaysRunException is not null)
+        if (finalizationException is not null)
         {
-            ExceptionDispatchInfo.Capture(alwaysRunException).Throw();
+            ExceptionDispatchInfo.Capture(finalizationException).Throw();
         }
     }
 
@@ -825,6 +843,8 @@ internal class DistributedModuleExecutor(
         }
 
         var dependencyResultCache = new DependencyResultCache(_workerCoordinator, workerCancellationToken);
+        using var localOrdinaryWorkCts = CancellationTokenSource.CreateLinkedTokenSource(pipelineCancellationToken);
+        var localFailureCancellation = new LocalFailureCancellation(localOrdinaryWorkCts, workerCancellationToken);
         if (_logger.IsEnabled(LogLevel.Debug))
         {
             _logger.LogDebug(
@@ -836,7 +856,7 @@ internal class DistributedModuleExecutor(
             DequeueForMasterAsync,
             async (lease, claimedAt, leaseToken) =>
             {
-                using var executionCts = CancellationTokenSource.CreateLinkedTokenSource(pipelineCancellationToken, leaseToken);
+                using var executionCts = CancellationTokenSource.CreateLinkedTokenSource(localOrdinaryWorkCts.Token, leaseToken);
                 ArmResultDeadline(lease);
                 await ExecuteMasterAssignmentAsync(
                     lease,
@@ -845,7 +865,8 @@ internal class DistributedModuleExecutor(
                     dependencyResultCache,
                     executionCts.Token,
                     leaseToken,
-                    inFlightLeases.GetLossToken(lease)).ConfigureAwait(false);
+                    inFlightLeases.GetLossToken(lease),
+                    localFailureCancellation).ConfigureAwait(false);
             },
             maxConcurrency,
             exception => _logger.LogError(exception, "Coordinator worker loop encountered an error"),
@@ -900,7 +921,8 @@ internal class DistributedModuleExecutor(
         DependencyResultCache dependencyResultCache,
         CancellationToken pipelineCancellationToken,
         CancellationToken workerCancellationToken,
-        CancellationToken leaseLostToken)
+        CancellationToken leaseLostToken,
+        LocalFailureCancellation localFailureCancellation)
     {
         var assignment = lease.Assignment;
         var executionCancellationToken = assignment.AlwaysRun
@@ -929,7 +951,8 @@ internal class DistributedModuleExecutor(
                     moduleLookup,
                     dependencyResultCache,
                     executionCancellationToken,
-                    leaseLostToken)
+                    leaseLostToken,
+                    localFailureCancellation)
                 .ConfigureAwait(false);
             return;
         }
@@ -946,7 +969,8 @@ internal class DistributedModuleExecutor(
                     moduleLookup,
                     dependencyResultCache,
                     executionCancellationToken,
-                    leaseLostToken)
+                    leaseLostToken,
+                    localFailureCancellation)
                 .ConfigureAwait(false);
         }
         finally
@@ -1109,7 +1133,7 @@ internal class DistributedModuleExecutor(
                 _logger.LogDebug("Distributing module {Module} to workers", moduleType.Name);
             }
             await _publisher.PublishAsync(
-                    assignment with { NotifyFailureBeforeCleanup = CanNotifyFailureBeforeCleanup },
+                    assignment with { FailFast = IsFailFast, NotifyFailureBeforeCleanup = plan.NotifyFailureBeforeCleanup },
                     publishCts.Token)
                 .ConfigureAwait(false);
             publishCts.CancelAfter(Timeout.InfiniteTimeSpan);
@@ -1549,7 +1573,8 @@ internal class DistributedModuleExecutor(
         Action RequestFailureCancellation,
         IReadOnlySet<Capability> MasterCapabilities,
         IReadOnlyList<IModule> Modules,
-        TerminalResultPublisher TerminalResults);
+        TerminalResultPublisher TerminalResults,
+        bool NotifyFailureBeforeCleanup);
 
     /// <summary>
     /// Broadcasts <see cref="DistributedCancellationReason.PipelineFailed"/> the first time a failure

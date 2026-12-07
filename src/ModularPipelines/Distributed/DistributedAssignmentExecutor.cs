@@ -45,7 +45,8 @@ internal sealed class DistributedAssignmentExecutor(
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
         CancellationToken cancellationToken,
-        CancellationToken leaseLostToken = default)
+        CancellationToken leaseLostToken = default,
+        LocalFailureCancellation? localFailureCancellation = null)
     {
         var assignment = lease.Assignment;
         var executionTimer = new DistributedModuleExecutionTimer(claimedAt);
@@ -82,7 +83,7 @@ internal sealed class DistributedAssignmentExecutor(
             return null;
         }
 
-        var execution = new DistributedAssignmentExecutionScope(PublishBeforeCleanupAsync);
+        var execution = new DistributedAssignmentExecutionScope(module, NotifyFailureBeforeCleanupAsync);
         SerializedModuleResult? serialized = null;
         try
         {
@@ -108,35 +109,65 @@ internal sealed class DistributedAssignmentExecutor(
         {
             LogExecutionFailure(exception, assignment.ModuleId, cancellationToken);
 
+            if (exception is OperationCanceledException && !execution.FailureObserved && localFailureCancellation is not null)
+            {
+                // A canceled sibling must not make the master stop this worker before the
+                // original failure has finished cleanup and published its result.
+                await localFailureCancellation.WaitForPublicationAsync(leaseLostToken).ConfigureAwait(false);
+            }
+
             if (!leaseLostToken.IsCancellationRequested)
             {
                 await PublishFailureAsync(lease, resolved.Value.ResultType, module, exception, executionTimer, serialized)
                     .ConfigureAwait(false);
             }
         }
+        finally
+        {
+            localFailureCancellation?.CompletePublication(lease);
+        }
 
         return module;
 
-        async Task PublishBeforeCleanupAsync(IModuleResult result)
+        async Task NotifyFailureBeforeCleanupAsync(IModuleResult result)
         {
-            if (!assignment.NotifyFailureBeforeCleanup
-                || leaseLostToken.IsCancellationRequested
-                || coordinator is not IEarlyFailurePublisher publisher)
+            if (!(assignment.FailFast || assignment.NotifyFailureBeforeCleanup)
+                || leaseLostToken.IsCancellationRequested)
             {
                 return;
             }
 
-            try
+            if (assignment.NotifyFailureBeforeCleanup)
             {
-                var failure = serializer.Serialize(result, assignment.ModuleId, lease.WorkerId) with
+                try
                 {
-                    ExecutionTelemetry = executionTimer.CreateTelemetry(),
-                };
-                await DistributedFailurePublisher.PublishBeforeCleanupAsync(publisher, failure, lease).ConfigureAwait(false);
+                    var failure = serializer.Serialize(result, assignment.ModuleId, lease.WorkerId) with
+                    {
+                        ExecutionTelemetry = executionTimer.CreateTelemetry(),
+                    };
+                    if (await DistributedFailurePublisher.TryPublishBeforeCleanupAsync(coordinator, failure, lease).ConfigureAwait(false))
+                    {
+                        return;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    logger.LogWarning(exception, "Early failure notification failed for {Module}", assignment.ModuleId);
+                }
             }
-            catch (Exception exception)
+
+            if (!leaseLostToken.IsCancellationRequested && localFailureCancellation is not null)
             {
-                logger.LogWarning(exception, "Early failure notification failed for {Module}", assignment.ModuleId);
+                // Only the master broadcasts failure. Stop this process's ordinary work while
+                // the failed assignment finishes cleanup and prepares its final result.
+                try
+                {
+                    await localFailureCancellation.CancelAsync(lease).ConfigureAwait(false);
+                }
+                catch (AggregateException exception)
+                {
+                    logger.LogWarning(exception, "A local failure cancellation callback threw for {Module}", assignment.ModuleId);
+                }
             }
         }
     }
