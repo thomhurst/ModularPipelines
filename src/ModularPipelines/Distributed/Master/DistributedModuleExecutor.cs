@@ -19,6 +19,7 @@ using ModularPipelines.Logging;
 using ModularPipelines.Models;
 using ModularPipelines.Modules;
 using ModularPipelines.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Distributed.Master;
 
@@ -1012,26 +1013,35 @@ internal class DistributedModuleExecutor(
                 plan.TerminalResults.FailureToken)
             : null;
         var pipelineToken = cleanupCts?.Token ?? plan.PipelineCts.Token;
+        var supportedDeadline = TryGetResultDeadline(module, out var backstop);
         // The master claims requeued work it can run itself, so only worker-only assignments can strand.
         using var deadline = new ResultDeadline(
-            GetResultDeadline(module),
+            backstop,
             assignment.RequiredCapabilities.IsSatisfiedBy(plan.MasterCapabilities)
                 ? null
                 : assignment.RequiredCapabilities);
-        _resultDeadlines[assignment.ModuleId] = deadline;
         using var lifecycleCts = CancellationTokenSource.CreateLinkedTokenSource(pipelineToken, deadline.Token);
-
-        // A coordinator that never accepts the assignment gets the same backstop.
         using var publishCts = CancellationTokenSource.CreateLinkedTokenSource(pipelineToken);
-        if (deadline.Backstop is { } publishBackstop)
-        {
-            publishCts.CancelAfter(publishBackstop);
-        }
-
         var published = false;
 
         try
         {
+            if (!supportedDeadline)
+            {
+                throw new InvalidOperationException(
+                    $"The combined result deadline for distributed module {moduleType.Name} exceeds "
+                    + $"{TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds. Reduce the per-attempt timeout, retry count, "
+                    + "or Distributed.ModuleResultTimeout, or set Distributed.ModuleResultTimeout to "
+                    + "Timeout.InfiniteTimeSpan to disable the result deadline.");
+            }
+
+            _resultDeadlines[assignment.ModuleId] = deadline;
+            // A coordinator that never accepts the assignment gets the same backstop.
+            if (backstop is { } publishBackstop)
+            {
+                publishCts.CancelAfter(publishBackstop);
+            }
+
             // Check the route before publishing, so an unroutable module never sits in the queue.
             await EnsureAssignmentHasExecutionRouteAsync(assignment, plan.MasterCapabilities, pipelineToken)
                 .ConfigureAwait(false);
@@ -1132,25 +1142,36 @@ internal class DistributedModuleExecutor(
     }
 
     /// <summary>
-    /// Gets how long the master waits for a result after a worker claims the module: every
+    /// Calculates a supported timer duration for the result wait after a worker claims the module: every
     /// configured attempt at the module's per-attempt timeout plus <see cref="DistributedOptions.ModuleResultTimeout"/>.
     /// The worker enforces the per-attempt timeout itself; this is only a backstop for a stalled worker.
     /// </summary>
-    private TimeSpan? GetResultDeadline(IModule module)
+    private bool TryGetResultDeadline(IModule module, out TimeSpan? deadline)
     {
+        deadline = null;
         var resultTimeout = _options.Value.ModuleResultTimeout;
         if (resultTimeout == Timeout.InfiniteTimeSpan)
         {
-            return null;
+            return true;
         }
 
         var pipelineOptions = _pipelineOptions?.Value;
         var configuration = module.Configuration;
         var perAttempt = configuration.Timeout ?? pipelineOptions?.DefaultModuleTimeout ?? Timeout.InfiniteTimeSpan;
-        var attempts = 1 + (configuration.RetryConfiguration?.Count ?? pipelineOptions?.DefaultRetryCount ?? 0);
-        return perAttempt > TimeSpan.Zero
-            ? (perAttempt * attempts) + resultTimeout
+        var attempts = 1L + (configuration.RetryConfiguration?.Count ?? pipelineOptions?.DefaultRetryCount ?? 0);
+        var maximum = TimeoutValidation.MaximumTimeout;
+
+        // Check the remaining budget before multiplying so even a very large retry count cannot overflow.
+        if (resultTimeout > maximum
+            || (perAttempt > TimeSpan.Zero && perAttempt.Ticks > (maximum.Ticks - resultTimeout.Ticks) / attempts))
+        {
+            return false;
+        }
+
+        deadline = perAttempt > TimeSpan.Zero
+            ? TimeSpan.FromTicks(perAttempt.Ticks * attempts) + resultTimeout
             : resultTimeout;
+        return true;
     }
 
     private async Task EnsureAssignmentHasExecutionRouteAsync(

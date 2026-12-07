@@ -3548,6 +3548,41 @@ public class DistributedModuleExecutorTests
     }
 
     [Test]
+    [Arguments(1)]
+    [Arguments(int.MaxValue)]
+    [Timeout(5_000)]
+    public async Task Oversized_Combined_Result_Deadline_Fails_Before_Publishing(
+        int retryCount,
+        CancellationToken testCancellation)
+    {
+        var module = new DistributedModule();
+        var moduleType = typeof(DistributedModule);
+        var scheduler = CreateMockScheduler(new ModuleState(module, moduleType));
+        var coordinator = new Mock<IDistributedMasterCoordinator>();
+        var resultRegistry = new ModuleResultRegistry();
+        var executor = CreateExecutor(
+            scheduler,
+            resultRegistry: resultRegistry,
+            coordinator: coordinator.Object,
+            pipelineOptions: new PipelineOptions
+            {
+                DefaultModuleTimeout = TimeSpan.FromDays(30),
+                DefaultRetryCount = retryCount,
+            },
+            applicationStopping: testCancellation);
+
+        await executor.ExecuteAsync([module]).WaitAsync(testCancellation);
+
+        var result = resultRegistry.GetResult(moduleType);
+        await Assert.That(result).IsNotNull();
+        await Assert.That(result!.Status).IsEqualTo(ModuleStatus.Failed);
+        await Assert.That(result.ExceptionOrDefault!.Message).Contains("Distributed.ModuleResultTimeout");
+        coordinator.Verify(
+            c => c.EnqueueModuleAsync(It.IsAny<ModuleAssignment>(), It.IsAny<CancellationToken>()),
+            Times.Never());
+    }
+
+    [Test]
     [Timeout(5_000)]
     public async Task Publish_Timeout_Completes_Module_Result(
         CancellationToken testCancellation)

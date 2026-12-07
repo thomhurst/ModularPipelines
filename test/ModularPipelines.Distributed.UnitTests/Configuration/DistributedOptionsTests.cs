@@ -77,22 +77,40 @@ public class DistributedOptionsTests
         using (Assert.Multiple())
         {
             await Assert.That(failures).Contains("Distributed.RunCleanup must be a defined DistributedRunCleanupPolicy value.");
-            await Assert.That(failures).Contains("Distributed.RunCleanupTimeout must be positive.");
+            await Assert.That(failures).Contains(
+                "Distributed.RunCleanupTimeout must be positive and no greater than 4294967294 milliseconds.");
         }
     }
 
     [Test]
-    [Arguments(0, false)]
-    [Arguments(-1, true)]
-    [Arguments(-2, false)]
-    [Arguments(100, true)]
-    public async Task ModuleResultTimeout_Requires_Positive_Or_Infinite_Duration(int milliseconds, bool valid)
+    [Arguments(0L, false)]
+    [Arguments(-1L, true)]
+    [Arguments(-2L, false)]
+    [Arguments(100L, true)]
+    [Arguments((long) uint.MaxValue - 1, true)]
+    [Arguments((long) uint.MaxValue, false)]
+    public async Task ModuleResultTimeout_Validates_Timer_Bounds_And_Allows_Infinite(long milliseconds, bool valid)
     {
         var options = new DistributedOptions { ModuleResultTimeout = TimeSpan.FromMilliseconds(milliseconds) }.EnableForTest();
 
         var failures = DistributedOptionsValidator.Validate(options);
 
         await Assert.That(failures.Any(failure => failure.Contains(nameof(DistributedOptions.ModuleResultTimeout))))
+            .IsEqualTo(!valid);
+    }
+
+    [Test]
+    [Arguments(-1L, false)]
+    [Arguments(0L, false)]
+    [Arguments((long) uint.MaxValue - 1, true)]
+    [Arguments((long) uint.MaxValue, false)]
+    public async Task RunCleanupTimeout_Requires_A_Positive_Supported_Timer_Duration(long milliseconds, bool valid)
+    {
+        var options = new DistributedOptions { RunCleanupTimeout = TimeSpan.FromMilliseconds(milliseconds) }.EnableForTest();
+
+        var failures = DistributedOptionsValidator.Validate(options);
+
+        await Assert.That(failures.Any(failure => failure.StartsWith("Distributed.RunCleanupTimeout", StringComparison.Ordinal)))
             .IsEqualTo(!valid);
     }
 

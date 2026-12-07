@@ -1,3 +1,5 @@
+using ModularPipelines.Validation;
+
 namespace ModularPipelines.Distributed.Configuration;
 
 /// <summary>
@@ -62,9 +64,11 @@ internal static class DistributedOptionsValidator
             failures.Add("Distributed.RunCleanup must be a defined DistributedRunCleanupPolicy value.");
         }
 
-        if (options.RunCleanupTimeout <= TimeSpan.Zero)
+        if (options.RunCleanupTimeout <= TimeSpan.Zero || options.RunCleanupTimeout > TimeoutValidation.MaximumTimeout)
         {
-            failures.Add("Distributed.RunCleanupTimeout must be positive.");
+            failures.Add(
+                "Distributed.RunCleanupTimeout must be positive and no greater than "
+                + $"{TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds.");
         }
     }
 
@@ -92,9 +96,9 @@ internal static class DistributedOptionsValidator
             failures.Add("Distributed.WorkerRegistrationTimeout cannot be negative.");
         }
 
-        if (options.ModuleResultTimeout != Timeout.InfiniteTimeSpan && options.ModuleResultTimeout <= TimeSpan.Zero)
+        if (!TimeoutValidation.IsValid(options.ModuleResultTimeout))
         {
-            failures.Add("Distributed.ModuleResultTimeout must be positive or Timeout.InfiniteTimeSpan.");
+            failures.Add(TimeoutValidation.GetErrorMessage("Distributed.ModuleResultTimeout"));
         }
     }
 }
