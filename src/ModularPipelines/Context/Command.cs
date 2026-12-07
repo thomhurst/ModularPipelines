@@ -797,12 +797,15 @@ internal sealed partial class Command(
                 result = await executionTask.ConfigureAwait(false);
                 if (OperatingSystem.IsWindows())
                 {
-                    var treeResourceUsage = processTreeTerminator.GetCompletedWindowsJobResourceUsage(out var diagnostic);
+                    var (treeResourceUsage, diagnostic) = await processTreeTerminator
+                        .GetCompletedWindowsJobResourceUsageAsync(executionCancellationToken).ConfigureAwait(false);
                     result = result with { TreeResourceUsage = treeResourceUsage };
                     if (diagnostic is not null)
                     {
                         loggingFailures.Capture(() => _commandLogger.LogWindowsJobAccountingUnavailable(execOpts, diagnostic));
                     }
+
+                    executionCancellationToken.ThrowIfCancellationRequested();
                 }
 
                 await WaitForForcefulCancellationAsync(
@@ -1363,8 +1366,31 @@ internal sealed partial class Command(
         }
 
         [SupportedOSPlatform("windows")]
-        public ProcessTreeResourceUsage GetCompletedWindowsJobResourceUsage(out string? diagnostic)
+        public async Task<(ProcessTreeResourceUsage Usage, string? Diagnostic)> GetCompletedWindowsJobResourceUsageAsync(
+            CancellationToken cancellationToken)
         {
+            var usage = ReadWindowsJobResourceUsage(out var diagnostic, out var jobStillActive);
+            if (!jobStillActive)
+            {
+                return (usage, diagnostic);
+            }
+
+            // Windows can count an exited process until its last reference is released.
+            // Limit the wait because a background descendant may intentionally outlive the command.
+            var startedAt = Stopwatch.GetTimestamp();
+            while (jobStillActive && Stopwatch.GetElapsedTime(startedAt) < TimeSpan.FromMilliseconds(100))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(10), cancellationToken).ConfigureAwait(false);
+                usage = ReadWindowsJobResourceUsage(out diagnostic, out jobStillActive);
+            }
+
+            return (usage, diagnostic);
+        }
+
+        [SupportedOSPlatform("windows")]
+        private ProcessTreeResourceUsage ReadWindowsJobResourceUsage(out string? diagnostic, out bool jobStillActive)
+        {
+            jobStillActive = false;
             lock (_lock)
             {
                 if (_windowsJob is not { IsInvalid: false, IsClosed: false } job)
@@ -1375,7 +1401,7 @@ internal sealed partial class Command(
 
                 try
                 {
-                    return WindowsNativeMethods.GetCompletedResourceUsage(job, out diagnostic);
+                    return WindowsNativeMethods.GetCompletedResourceUsage(job, out diagnostic, out jobStillActive);
                 }
                 catch (ObjectDisposedException)
                 {
@@ -1760,8 +1786,10 @@ internal sealed partial class Command(
                 return !TryGetBasicAccounting(job, out var information) || information.ActiveProcesses > 0;
             }
 
-            public static ProcessTreeResourceUsage GetCompletedResourceUsage(SafeFileHandle job, out string? diagnostic)
+            public static ProcessTreeResourceUsage GetCompletedResourceUsage(
+                SafeFileHandle job, out string? diagnostic, out bool jobStillActive)
             {
+                jobStillActive = false;
                 if (!TryGetBasicAccounting(job, out var accounting))
                 {
                     diagnostic = $"The basic Windows job accounting query failed with Win32 error {Marshal.GetLastPInvokeError()}.";
@@ -1770,7 +1798,8 @@ internal sealed partial class Command(
 
                 // A background descendant can outlive the command's bounded output drain.
                 // Leave tree metrics unavailable if the job is still active.
-                if (accounting.ActiveProcesses != 0)
+                jobStillActive = accounting.ActiveProcesses != 0;
+                if (jobStillActive)
                 {
                     diagnostic = $"The Windows job still reports {accounting.ActiveProcesses} active processes.";
                     return default;

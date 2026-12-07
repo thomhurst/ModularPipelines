@@ -304,7 +304,7 @@ internal sealed class ResourceUsageMonitor(
         tracker.Consecutive = 0;
     }
 
-    private void Stop()
+    private void SampleAndClosePeriods()
     {
         try
         {
@@ -316,17 +316,20 @@ internal sealed class ResourceUsageMonitor(
             logger.LogDebug(exception, "Final resource sample failed");
         }
 
+        ClosePeriods();
+    }
+
+    private void ClosePeriods()
+    {
         var now = timeProvider.GetUtcNow();
         lock (_lock)
         {
-            _monitoring = false;
-            ModuleActivityTracing.RemoveMachineUsage(this);
             Close(_cpu, now);
             Close(_memory, now);
         }
     }
 
-    private async Task SamplePeriodicallyAsync(CancellationToken cancellationToken)
+    private async Task<bool> SamplePeriodicallyAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -336,19 +339,25 @@ internal sealed class ResourceUsageMonitor(
                 if (!Sample())
                 {
                     logger.LogDebug("Machine resource counters are unavailable; resource monitoring is off for this run");
-                    return;
+                    ClosePeriods();
+                    return false;
                 }
             }
             while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
+
+            return true;
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested && exception.CancellationToken == cancellationToken)
         {
             // Normal scope teardown.
+            return true;
         }
         catch (Exception exception)
         {
             // Monitoring is diagnostic only and must never fail the run.
             logger.LogDebug(exception, "Resource monitoring stopped after an error");
+            ClosePeriods();
+            return false;
         }
         finally
         {
@@ -390,7 +399,7 @@ internal sealed class ResourceUsageMonitor(
     {
         private readonly ResourceUsageMonitor _monitor;
         private readonly CancellationTokenSource _cancellation = new();
-        private readonly Task _task;
+        private readonly Task<bool> _task;
         private int _disposed;
 
         public Scope(ResourceUsageMonitor monitor)
@@ -407,9 +416,12 @@ internal sealed class ResourceUsageMonitor(
             }
 
             await _cancellation.CancelAsync().ConfigureAwait(false);
-            await _task.ConfigureAwait(false);
+            var samplingEndedNormally = await _task.ConfigureAwait(false);
             _cancellation.Dispose();
-            _monitor.Stop();
+            if (samplingEndedNormally)
+            {
+                _monitor.SampleAndClosePeriods();
+            }
         }
     }
 }

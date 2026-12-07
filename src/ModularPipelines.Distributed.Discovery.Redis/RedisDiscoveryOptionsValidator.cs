@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Distributed.Discovery.Redis;
 
@@ -22,15 +23,8 @@ internal sealed class RedisDiscoveryOptionsValidator : IValidateOptions<RedisDis
             failures.Add($"{nameof(RedisDiscoveryOptions.TimeToLive)} must be at least one second.");
         }
 
-        if (options.DiscoveryTimeout <= TimeSpan.Zero)
-        {
-            failures.Add($"{nameof(RedisDiscoveryOptions.DiscoveryTimeout)} must be positive.");
-        }
-
-        if (options.PollInterval <= TimeSpan.Zero)
-        {
-            failures.Add($"{nameof(RedisDiscoveryOptions.PollInterval)} must be positive.");
-        }
+        ValidateTimerDuration(options.DiscoveryTimeout, nameof(RedisDiscoveryOptions.DiscoveryTimeout), failures);
+        ValidateTimerDuration(options.PollInterval, nameof(RedisDiscoveryOptions.PollInterval), failures);
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
@@ -40,6 +34,18 @@ internal sealed class RedisDiscoveryOptionsValidator : IValidateOptions<RedisDis
         && string.IsNullOrEmpty(endpoint.Query)
         && string.IsNullOrEmpty(endpoint.Fragment)
         && (endpoint.Scheme == "https" || (endpoint.Scheme == "http" && endpoint.IsLoopback));
+
+    private static void ValidateTimerDuration(TimeSpan duration, string optionName, List<string> failures)
+    {
+        if (duration <= TimeSpan.Zero)
+        {
+            failures.Add($"{optionName} must be positive.");
+        }
+        else if (!TimeoutValidation.IsValid(duration))
+        {
+            failures.Add($"{optionName} must be no greater than 4,294,967,294 milliseconds.");
+        }
+    }
 
     private static void ValidateConnection(RedisDiscoveryOptions options, List<string> failures)
     {

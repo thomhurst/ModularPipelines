@@ -317,6 +317,44 @@ public class RedisDiscoveryOptionsTests
     }
 
     [Test]
+    public async Task ValidationAcceptsMaximumTimerDurations()
+    {
+        var maximumDuration = TimeSpan.FromMilliseconds(4_294_967_294);
+        var options = new RedisDiscoveryOptions
+        {
+            ConnectionString = "localhost:6379",
+            DiscoveryTimeout = maximumDuration,
+            PollInterval = maximumDuration,
+        };
+
+        var result = new RedisDiscoveryOptionsValidator().Validate(null, options);
+
+        await Assert.That(result.Succeeded).IsTrue();
+    }
+
+    [Test]
+    [Arguments(nameof(RedisDiscoveryOptions.DiscoveryTimeout), 4_294_967_295L)]
+    [Arguments(nameof(RedisDiscoveryOptions.PollInterval), 4_294_967_295L)]
+    [Arguments(nameof(RedisDiscoveryOptions.DiscoveryTimeout), 0L)]
+    [Arguments(nameof(RedisDiscoveryOptions.PollInterval), 0L)]
+    [Arguments(nameof(RedisDiscoveryOptions.DiscoveryTimeout), -1L)]
+    [Arguments(nameof(RedisDiscoveryOptions.PollInterval), -1L)]
+    public async Task ValidationRejectsInvalidTimerDuration(string optionName, long milliseconds)
+    {
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        var options = new RedisDiscoveryOptions { ConnectionString = "localhost:6379" };
+        options = optionName == nameof(RedisDiscoveryOptions.DiscoveryTimeout)
+            ? options with { DiscoveryTimeout = duration }
+            : options with { PollInterval = duration };
+
+        var result = new RedisDiscoveryOptionsValidator().Validate(null, options);
+
+        await Assert.That(result.Failed).IsTrue();
+        await Assert.That(result.Failures.Single()).StartsWith(optionName + " must ");
+    }
+
+
+    [Test]
     public async Task HostBuildRejectsInvalidTimings()
     {
         var builder = Pipeline.CreateBuilder();
