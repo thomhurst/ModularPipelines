@@ -101,18 +101,20 @@ using var json = System.Text.Json.JsonDocument.Parse(result.StandardOutput);
 ## HTTP request timeouts
 
 `ConfigureHttp` accepts a default timeout greater than zero and up to 4,294,967,294 ms
-(about 49.7 days). Leave the default at `null` to use the HTTP client timeout.
+(about 49.7 days). With the framework's default client, an unset pipeline default
+falls back to 100 seconds.
 `HttpOptions.Timeout` and `DownloadOptions.Timeout` override that default and accept finite
 durations from zero through the same maximum. Zero is an immediate deadline, and
-`Timeout.InfiniteTimeSpan` disables the per-operation deadline. The HTTP client's own
-timeout can still apply.
+`Timeout.InfiniteTimeSpan` disables the per-operation deadline. If you supply an
+`HttpClient`, its own timeout is the fallback and can impose a shorter limit on
+the wait for response headers even when you configure an operation timeout.
 
 ## Download timeouts
 
-By default, the pipeline or HTTP client timeout applies only until the response headers arrive.
-Reading the response body can continue until it finishes or the caller cancels. Set a finite
-`DownloadOptions.Timeout` to apply one deadline to the request and the body reads. The HTTP
-client's own timeout still applies while waiting for headers.
+For downloads without an explicit timeout, the pipeline timeout or fallback applies
+until the response headers arrive. Reading the response body can continue until it
+finishes or the caller cancels. Set a finite `DownloadOptions.Timeout` to apply one
+deadline to the request and the body reads.
 
 ```csharp
 var file = await context.Network.Downloader.DownloadFileAsync(

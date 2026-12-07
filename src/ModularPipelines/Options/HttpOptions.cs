@@ -38,8 +38,9 @@ public record HttpOptions(HttpRequestMessage HttpRequestMessage)
     /// <see cref="System.Threading.Tasks.TaskCanceledException"/> will be thrown.</para>
     /// <para>Finite values range from zero to 4,294,967,294 milliseconds. Use
     /// <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> to disable this deadline.</para>
-    /// <para>A null value uses the pipeline HTTP timeout when configured, then the HTTP client's timeout.
-    /// The HTTP client's own timeout can still apply when an override is set.</para>
+    /// <para>A null value uses the pipeline HTTP timeout when configured. The framework's default
+    /// client falls back to 100 seconds. A caller-supplied client's own timeout is its fallback
+    /// and can impose a shorter limit on the wait for response headers.</para>
     /// </remarks>
     public TimeSpan? Timeout { get; init; }
 
