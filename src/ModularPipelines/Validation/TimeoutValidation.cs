@@ -12,6 +12,15 @@ internal static class TimeoutValidation
         $"{optionName} must be {(allowZero ? "non-negative" : "positive")} and no greater than "
         + $"{uint.MaxValue - 1} milliseconds, or Timeout.InfiniteTimeSpan.";
 
+    public static void ThrowIfExceedsMaximum(TimeSpan? timeout, string optionName)
+    {
+        if (timeout > MaximumTimeout)
+        {
+            throw new ArgumentOutOfRangeException(optionName, timeout,
+                $"{optionName} cannot exceed {MaximumTimeout.TotalMilliseconds} milliseconds.");
+        }
+    }
+
     public static void ThrowIfInvalid(TimeSpan timeout, string optionName, bool allowZero = false)
     {
         if (!IsValid(timeout, allowZero))

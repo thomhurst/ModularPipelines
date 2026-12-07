@@ -21,7 +21,8 @@ internal static class HttpClientServiceCollectionExtensions
         services.AddTransient<StatusCodeLoggingHttpHandler>();
         services.AddTransient<ResilienceHttpHandler>();
 
-        services.AddHttpClient(HttpClientNames.Default)
+        // The HTTP context applies the selected operation deadline, including the fallback.
+        services.AddHttpClient(HttpClientNames.Default, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .AddHttpMessageHandler<ResilienceHttpHandler>();
 
         return services;

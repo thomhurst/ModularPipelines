@@ -88,12 +88,12 @@ internal class OptionsValidator : IOptionsValidator
         ValidateRunReportOptions(options.RunReport, result);
         ValidateConcurrencyOptions(options.Concurrency, result);
 
-        // Validate HTTP timeout if set
-        if (options.Http.Timeout is { } httpTimeout && httpTimeout <= TimeSpan.Zero)
+        if (options.Http.Timeout is { } httpTimeout
+            && (httpTimeout <= TimeSpan.Zero || httpTimeout > TimeoutValidation.MaximumTimeout))
         {
             result.AddError(new ValidationError(
                 ValidationErrorCategory.Options,
-                $"Http.Timeout must be positive. Current value: {httpTimeout}"));
+                $"Http.Timeout must be positive and no greater than {TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds. Current value: {httpTimeout}"));
         }
 
         ValidateHttpResilienceOptions(options.Http.Resilience, result);

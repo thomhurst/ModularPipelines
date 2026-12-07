@@ -23,6 +23,86 @@ namespace ModularPipelines.UnitTests.Context;
 public partial class HttpTests : TestBase
 {
     [Test]
+    [Arguments(null, null, 100)]
+    [Arguments(null, 140, 140)]
+    [Arguments(120, 140, 120)]
+    public async Task SendAsync_DefaultClientUsesSelectedHeaderDeadline(
+        int? requestSeconds, int? pipelineSeconds, int expectedSeconds)
+    {
+        var timeProvider = new FakeTimeProvider();
+        using var caller = new CancellationTokenSource();
+        var handler = new PendingHeadersHandler();
+        var pipelineOptions = Microsoft.Extensions.Options.Options.Create(new PipelineOptions
+        {
+            Http = new PipelineHttpOptions
+            {
+                Timeout = pipelineSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null,
+                Resilience = new HttpResilienceOptions { MaxRetryAttempts = 0 },
+            },
+        });
+        var loggerAccessor = Mock.Of<IModuleLoggerAccessor>();
+        var services = new ServiceCollection();
+        services.AddSingleton(pipelineOptions);
+        services.AddSingleton(loggerAccessor);
+        services.AddLoggingHttpClients();
+        services.AddHttpClient(HttpClientNames.Default).ConfigurePrimaryHttpMessageHandler(() => handler);
+
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IHttpClientFactory>();
+        using var client = factory.CreateClient(HttpClientNames.Default);
+        await Assert.That(client.Timeout).IsEqualTo(Timeout.InfiniteTimeSpan);
+
+        var http = new ModularPipelines.Http.Http(
+            factory, loggerAccessor, Mock.Of<IHttpLogger>(), pipelineOptions, timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/headers");
+        var send = http.SendAsync(new HttpOptions(request)
+        {
+            Timeout = requestSeconds is { } timeout ? TimeSpan.FromSeconds(timeout) : null,
+        }, caller.Token);
+
+        try
+        {
+            var transportToken = await handler.Started.Task.WaitAsync(TestHostSettings.DefaultTestTimeout);
+            timeProvider.Advance(TimeSpan.FromSeconds(expectedSeconds) - TimeSpan.FromMilliseconds(1));
+            await Assert.That(transportToken.IsCancellationRequested).IsFalse();
+
+            timeProvider.Advance(TimeSpan.FromMilliseconds(1));
+            await Assert.That(transportToken.IsCancellationRequested).IsTrue();
+            await Assert.ThrowsAsync<OperationCanceledException>(
+                () => send.WaitAsync(TestHostSettings.DefaultTestTimeout));
+        }
+        finally
+        {
+            await caller.CancelAsync();
+        }
+    }
+
+    [Test]
+    [Arguments(4_294_967_294L, true)]
+    [Arguments(4_294_967_295L, false)]
+    public async Task SendAsync_ValidatesRequestTimeoutUpperBound(long milliseconds, bool valid)
+    {
+        using var handler = new SequenceResponseHandler(new HttpResponseMessage(HttpStatusCode.OK));
+        using var client = new HttpClient(handler);
+        var http = new ModularPipelines.Http.Http(Mock.Of<IHttpClientFactory>(), Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(), Microsoft.Extensions.Options.Options.Create(new PipelineOptions()));
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/timeout");
+        var options = new HttpOptions(request) { HttpClient = client, Timeout = TimeSpan.FromMilliseconds(milliseconds) };
+
+        if (valid)
+        {
+            using var response = await http.SendAsync(options);
+            await Assert.That(handler.CallCount).IsEqualTo(1);
+        }
+        else
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => http.SendAsync(options));
+            await Assert.That(exception!.ParamName).IsEqualTo("HttpOptions.Timeout");
+            await Assert.That(handler.CallCount).IsEqualTo(0);
+        }
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task SendAsync_PreCanceledTokenDoesNotLogOrSendRequest(bool customClient)
@@ -1126,6 +1206,20 @@ public partial class HttpTests : TestBase
         }
 
         return string.Join(Environment.NewLine, messages);
+    }
+
+    private sealed class PendingHeadersHandler : HttpMessageHandler
+    {
+        public TaskCompletionSource<CancellationToken> Started { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Started.SetResult(cancellationToken);
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
     }
 
     private sealed class RecordingRequestHandler : HttpMessageHandler

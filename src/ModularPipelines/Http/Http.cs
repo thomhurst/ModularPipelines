@@ -5,11 +5,14 @@ using Microsoft.Extensions.Options;
 using ModularPipelines.Context;
 using ModularPipelines.Logging;
 using ModularPipelines.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Http;
 
 internal class Http : IHttpContext
 {
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(100);
+
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IModuleLoggerAccessor _moduleLoggerAccessor;
     private readonly IHttpLogger _httpLogger;
@@ -43,13 +46,15 @@ internal class Http : IHttpContext
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        TimeoutValidation.ThrowIfExceedsMaximum(httpOptions.Timeout, $"{nameof(HttpOptions)}.{nameof(HttpOptions.Timeout)}");
+
         var httpClient = httpOptions.HttpClient
                          ?? _httpClientFactory.CreateClient(HttpClientNames.Default);
 
-        // Priority: options property > pipeline default > HttpClient timeout
         var effectiveTimeout = httpOptions.Timeout
                                ?? _pipelineOptions.Value.Http.Timeout
-                               ?? GetFiniteTimeout(httpClient);
+                               ?? GetFiniteTimeout(httpClient)
+                               ?? (httpOptions.HttpClient is null ? DefaultTimeout : null);
 
         // Create timeout token if timeout is specified
         var timeoutCts = effectiveTimeout.HasValue
