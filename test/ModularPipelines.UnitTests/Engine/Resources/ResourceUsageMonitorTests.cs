@@ -190,8 +190,7 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Sample_RecordsPeriodOnlyAfterSustainedSamples_AndNamesRunningModules()
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
 
         // Two samples over the threshold are not yet sustained.
         harness.Sample(cpu: 0.95);
@@ -257,8 +256,7 @@ public class ResourceUsageMonitorTests
     [Arguments(2)]
     public async Task Sample_SustainedStallsWarnEvenWithLowUsage_WithoutInflatingUsage(int signal)
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
         harness.Reader.Pressure = new ResourcePressureCounters("container", 0, 0, 0);
         harness.Sample(cpu: 0.1);
         for (var index = 1; index <= 3; index++)
@@ -623,6 +621,7 @@ public class ResourceUsageMonitorTests
             return;
         }
 
+        using var readerLifetime = reader as IDisposable;
         await Assert.That(reader.TryRead(out var first)).IsTrue();
         await Task.Delay(200);
         await Assert.That(reader.TryRead(out var second)).IsTrue();
