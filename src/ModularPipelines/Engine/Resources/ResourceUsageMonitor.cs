@@ -115,14 +115,9 @@ internal sealed class ResourceUsageMonitor(
 
         var previous = _previous;
         var timestamp = timeProvider.GetTimestamp();
-        var elapsed = timeProvider.GetElapsedTime(_previousTimestamp, timestamp);
+        var elapsed = previous.HasValue ? timeProvider.GetElapsedTime(_previousTimestamp, timestamp) : TimeSpan.Zero;
         _previousTimestamp = timestamp;
         _previous = reading;
-        if (previous is not { } last)
-        {
-            // CPU usage is the change between two readings.
-            return true;
-        }
 
         if (reading.MemoryTotalBytes <= 0)
         {
@@ -134,29 +129,33 @@ internal sealed class ResourceUsageMonitor(
 
         lock (_lock)
         {
-            var totalDelta = reading.CpuTotal - last.CpuTotal;
-            var idleDelta = reading.CpuIdle - last.CpuIdle;
-            if (totalDelta > 0 && idleDelta >= 0)
+            // CPU usage needs a baseline. Memory utilization comes from the current reading.
+            if (previous is { } last)
             {
-                var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
-                if (_monitoring)
+                var totalDelta = reading.CpuTotal - last.CpuTotal;
+                var idleDelta = reading.CpuIdle - last.CpuIdle;
+                if (totalDelta > 0 && idleDelta >= 0)
                 {
-                    ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
-                }
+                    var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
+                    if (_monitoring)
+                    {
+                        ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
+                    }
 
-                _cpuSampleCount++;
-                _cpuSum += cpu;
-                _peakCpu = Math.Max(_peakCpu, cpu);
-                var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
-                    ? "Linux task stalls or CPU throttling"
-                    : null;
-                Track(_cpu, cpu, _options.CpuThreshold, now, cpuSignal);
+                    _cpuSampleCount++;
+                    _cpuSum += cpu;
+                    _peakCpu = Math.Max(_peakCpu, cpu);
+                    var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
+                        ? "Linux task stalls or CPU throttling"
+                        : null;
+                    Track(_cpu, cpu, _options.CpuThreshold, now, cpuSignal);
+                }
             }
 
             _sampleCount++;
             _peakMemory = Math.Max(_peakMemory, memory);
             var pressure = reading.Pressure;
-            var baseline = last.Pressure;
+            var baseline = previous?.Pressure;
             var memoryStalled = pressure is not null && baseline is not null
                 && (pressure.MemoryPressureSource ?? pressure.Source) == (baseline.MemoryPressureSource ?? baseline.Source)
                 && SignificantStall(pressure.MemoryStallMicroseconds, baseline.MemoryStallMicroseconds, elapsed);
@@ -291,11 +290,14 @@ internal sealed class ResourceUsageMonitor(
                 Peak = tracker.Peak,
                 Modules = [.. tracker.Modules],
             });
-            logger.LogInformation(
-                "Machine {Resource} saturation ended after {Seconds:F0}s (peak usage {Peak}%)",
-                tracker.DisplayName,
-                (now - tracker.Start).TotalSeconds,
-                ToPercent(tracker.Peak));
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation(
+                    "Machine {Resource} saturation ended after {Seconds:F0}s (peak usage {Peak}%)",
+                    tracker.DisplayName,
+                    (now - tracker.Start).TotalSeconds,
+                    ToPercent(tracker.Peak));
+            }
         }
 
         tracker.IsOpen = false;
@@ -364,7 +366,7 @@ internal sealed class ResourceUsageMonitor(
 
         public string DisplayName { get; } = displayName;
 
-        public SortedSet<string> Modules { get; } = new(StringComparer.Ordinal);
+        public SortedSet<string> Modules { get; } = [with(StringComparer.Ordinal)];
 
         public int Consecutive { get; set; }
 

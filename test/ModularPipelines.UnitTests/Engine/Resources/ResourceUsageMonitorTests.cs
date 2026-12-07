@@ -134,7 +134,7 @@ public class ResourceUsageMonitorTests
         listener.RecordObservableInstruments();
         await Assert.That(measurements).IsEmpty();
 
-        var disabled = new Harness(options => options with { Enabled = false });
+        var disabled = new Harness(options => options with { Enabled = false }, sampleBaseline: false);
         await using var disabledScope = disabled.Monitor.Start();
         listener.RecordObservableInstruments();
         await Assert.That(measurements).IsEmpty();
@@ -190,8 +190,7 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Sample_RecordsPeriodOnlyAfterSustainedSamples_AndNamesRunningModules()
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
 
         // Two samples over the threshold are not yet sustained.
         harness.Sample(cpu: 0.95);
@@ -210,7 +209,7 @@ public class ResourceUsageMonitorTests
         var period = usage.Periods.Single();
         using (Assert.Multiple())
         {
-            await Assert.That(usage.SampleCount).IsEqualTo(4);
+            await Assert.That(usage.SampleCount).IsEqualTo(5);
             await Assert.That(usage.PeakCpu).IsEqualTo(0.99).Within(0.001);
             await Assert.That(usage.AverageCpu).IsEqualTo((0.95 + 0.99 + 0.97 + 0.20) / 4).Within(0.001);
             await Assert.That(usage.PeakMemory).IsEqualTo(0.5).Within(0.001);
@@ -240,12 +239,13 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Sample_TracksMemoryIndependently()
     {
-        var harness = new Harness();
+        var harness = new Harness(sampleBaseline: false);
 
-        for (var index = 0; index < 3; index++)
-        {
-            harness.Sample(cpu: 0.10, memory: 0.96);
-        }
+        harness.Sample(cpu: 0.10, memory: 0.96);
+        harness.Sample(cpu: 0.10, memory: 0.96);
+        await Assert.That(harness.Log.ToString()).IsEmpty();
+
+        harness.Sample(cpu: 0.10, memory: 0.96);
 
         await Assert.That(harness.Log.ToString()).Contains("Machine memory usage has been at or above 90%");
         await Assert.That(harness.Monitor.GetResult()!.PeakMemory).IsEqualTo(0.96).Within(0.001);
@@ -257,8 +257,7 @@ public class ResourceUsageMonitorTests
     [Arguments(2)]
     public async Task Sample_SustainedStallsWarnEvenWithLowUsage_WithoutInflatingUsage(int signal)
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
         harness.Reader.Pressure = new ResourcePressureCounters("container", 0, 0, 0);
         harness.Sample(cpu: 0.1);
         for (var index = 1; index <= 3; index++)
@@ -331,7 +330,7 @@ public class ResourceUsageMonitorTests
         harness.Sample(cpu: 0.6);
 
         var result = harness.Monitor.GetResult()!;
-        await Assert.That(result.SampleCount).IsEqualTo(6);
+        await Assert.That(result.SampleCount).IsEqualTo(7);
         await Assert.That(result.PeakCpu).IsEqualTo(0.6).Within(0.001);
         await Assert.That(result.AverageCpu).IsEqualTo(0.4).Within(0.001);
         await Assert.That(result.PeakMemory).IsEqualTo(0.819).Within(0.001);
@@ -533,14 +532,13 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Start_WhenDisabledOrUnsupported_DoesNothing()
     {
-        var disabled = new Harness(options => options with { Enabled = false });
+        var disabled = new Harness(options => options with { Enabled = false }, sampleBaseline: false);
         var unsupported = new Harness(hasReader: false);
 
         await disabled.Monitor.Start().DisposeAsync();
         await unsupported.Monitor.Start().DisposeAsync();
 
-        // Only the harness baseline read happened.
-        await Assert.That(disabled.Reader.ReadCount).IsEqualTo(1);
+        await Assert.That(disabled.Reader.ReadCount).IsEqualTo(0);
         await Assert.That(disabled.Monitor.GetResult()).IsNull();
         await Assert.That(unsupported.Monitor.GetResult()).IsNull();
         await Assert.That(unsupported.Log.ToString()).IsEmpty();
@@ -549,12 +547,50 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Start_WhenReaderThrows_DoesNotThrow()
     {
-        var harness = new Harness();
+        var harness = new Harness(sampleBaseline: false);
         harness.Reader.Throw = true;
 
         await harness.Monitor.Start().DisposeAsync();
 
         await Assert.That(harness.Monitor.GetResult()).IsNull();
+    }
+
+    [Test]
+    public async Task Sample_IncludesFirstMemoryReadingInPeak()
+    {
+        var harness = new Harness(sampleBaseline: false);
+
+        harness.Sample(cpu: 0.9, memory: 0.9);
+        harness.Sample(cpu: 0.2, memory: 0.4);
+
+        var usage = harness.Monitor.GetResult()!;
+        await Assert.That(usage.SampleCount).IsEqualTo(2);
+        await Assert.That(usage.PeakMemory).IsEqualTo(0.9).Within(0.001);
+        await Assert.That(usage.PeakCpu).IsEqualTo(0.2).Within(0.001);
+        await Assert.That(usage.AverageCpu).IsEqualTo(0.2).Within(0.001);
+    }
+
+    [Test]
+    public async Task Scope_ReportsMemoryWithOnlyOneSuccessfulReading()
+    {
+        var harness = new Harness(options => options with { SustainedSamples = 1 }, sampleBaseline: false);
+        harness.Reader.Cpu = 0.99;
+        harness.Reader.Memory = 0.6;
+        harness.Reader.Pressure = new ResourcePressureCounters("container", 1_000_000, 1_000_000, 1_000_000);
+
+        await using (harness.Monitor.Start())
+        {
+            harness.Reader.Available = false;
+        }
+
+        var result = harness.Monitor.GetResult();
+        await Assert.That(result).IsNotNull();
+        await Assert.That(result!.SampleCount).IsEqualTo(1);
+        await Assert.That(result.PeakMemory).IsEqualTo(0.6).Within(0.001);
+        await Assert.That(result.PeakCpu).IsEqualTo(0);
+        await Assert.That(result.AverageCpu).IsEqualTo(0);
+        await Assert.That(result.Periods).IsEmpty();
+        await Assert.That(harness.Log.ToString()).IsEmpty();
     }
 
     [Test]
@@ -693,7 +729,7 @@ public class ResourceUsageMonitorTests
 
     private sealed class Harness
     {
-        public Harness(Func<ResourceMonitoringOptions, ResourceMonitoringOptions>? configure = null, bool hasReader = true)
+        public Harness(Func<ResourceMonitoringOptions, ResourceMonitoringOptions>? configure = null, bool hasReader = true, bool sampleBaseline = true)
         {
             var metrics = new Mock<IMetricsCollector>();
             metrics.Setup(x => x.GetRunningModules()).Returns(() => RunningModules);
@@ -708,7 +744,10 @@ public class ResourceUsageMonitorTests
                 hasReader ? Reader : null);
 
             // CPU usage needs a baseline reading.
-            Monitor.Sample();
+            if (sampleBaseline)
+            {
+                Monitor.Sample();
+            }
         }
 
         public FakeTimeProvider Time { get; } = new(Start);
