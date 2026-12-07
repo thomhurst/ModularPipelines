@@ -238,9 +238,9 @@ jobs:
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         working-directory: .github/actions/run-pipeline
         run: npm test
-      - name: Test publication artifact boundary
+      - name: Test generation publication and scheduled alerts
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        run: node --test .github/scripts/generation-artifact.test.mjs
+        run: node --test .github/scripts/generation-artifact.test.mjs .github/scripts/scheduled-generation-alert.test.mjs
       - name: Test release inputs
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         run: node --test .github/scripts/release-inputs.test.mjs .github/scripts/release-gate.test.mjs .github/scripts/release-draft.test.mjs

@@ -1,0 +1,36 @@
+name: Close scheduled CLI generation alert
+
+on:
+  workflow_run:
+    workflows: [Generate CLI Options]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  close-alert:
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Share the failure reporter's lock so a newer report cannot land during recovery.
+    concurrency:
+      group: generate-cli-options-scheduled-alert
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Close recovered generation alert
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GENERATION_EVENT: ${{ github.event.workflow_run.event }}
+          GENERATION_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          GENERATION_RUN_ID: ${{ github.event.workflow_run.id }}
+          GENERATION_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+        run: node .github/scripts/scheduled-generation-alert.mjs
