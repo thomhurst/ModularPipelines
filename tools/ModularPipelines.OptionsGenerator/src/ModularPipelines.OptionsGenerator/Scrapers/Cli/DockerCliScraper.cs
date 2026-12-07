@@ -40,6 +40,20 @@ public class DockerCliScraper(ICliCommandExecutor executor, IHelpTextCache helpC
     protected override int MaxParallelism => 4;
 
     /// <inheritdoc />
+    protected override bool HelpMatchesCommandPath(string[] commandPath, string helpText)
+    {
+        if (commandPath is ["docker", "swarm", "init"]
+            && helpText.Contains("docker-init is a Docker CLI plugin", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "docker swarm init --help returned help for the docker-init CLI plugin. "
+                + "Use a Docker CLI installation that returns the built-in swarm init help.");
+        }
+
+        return base.HelpMatchesCommandPath(commandPath, helpText);
+    }
+
+    /// <inheritdoc />
     protected override bool IsRepeatableOption(
         string[] commandParts,
         string switchName,

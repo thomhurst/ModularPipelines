@@ -358,3 +358,4 @@ ModularPipelines.OptionsGenerator.Models.CliCommandDefinition.SuppressOutputLogg
 *REMOVED*ModularPipelines.OptionsGenerator.Models.CliOptionDefinition.RequiresModelsNamespace.get -> bool
 ModularPipelines.OptionsGenerator.Models.CliOptionDefinition.RequiresRootNamespace.get -> bool
 override ModularPipelines.OptionsGenerator.Scrapers.Cli.HelmCliScraper.ParseUsageSynopsis(string![]! commandPath, string! helpText) -> ModularPipelines.OptionsGenerator.Scrapers.Cli.UsageSynopsisParseResult!
+override ModularPipelines.OptionsGenerator.Scrapers.Cli.DockerCliScraper.HelpMatchesCommandPath(string![]! commandPath, string! helpText) -> bool
