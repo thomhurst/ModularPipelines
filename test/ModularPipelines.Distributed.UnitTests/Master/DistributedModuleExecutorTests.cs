@@ -3996,6 +3996,54 @@ public class DistributedModuleExecutorTests
     }
 
     [Test]
+    [Arguments(0L)]
+    [Arguments(TimeSpan.TicksPerMinute)]
+    [Arguments(long.MaxValue)]
+    [Timeout(5_000)]
+    public async Task Initial_Routing_Fails_Immediately_When_All_Expected_Workers_Lack_The_Capability(
+        long registrationTimeoutTicks,
+        CancellationToken cancellationToken)
+    {
+        var module = new GpuOnlyModule();
+        var resultRegistry = new ModuleResultRegistry();
+        var coordinator = new Mock<IDistributedMasterCoordinator>();
+        coordinator.Setup(c => c.GetRegisteredWorkersAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new WorkerRegistration
+            {
+                WorkerId = WorkerId.FromInstanceIndex(1),
+                Capabilities = [],
+                RegisteredAt = DateTimeOffset.UtcNow,
+                PipelineSchemaVersion = CreateSchema(typeof(GpuOnlyModule)),
+            }]);
+        coordinator.Setup(c => c.GetWorkerStatusesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        coordinator.Setup(c => c.SignalCompletionAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var executor = CreateExecutor(
+            CreateMockScheduler(new ModuleState(module, typeof(GpuOnlyModule))),
+            resultRegistry: resultRegistry,
+            coordinator: coordinator.Object,
+            distributedOptions: new DistributedOptions
+            {
+                TotalInstances = 2,
+                WorkerRegistrationTimeout = TimeSpan.FromTicks(registrationTimeoutTicks),
+            },
+            applicationStopping: cancellationToken);
+
+        await executor.ExecuteAsync([module]);
+
+        var result = resultRegistry.GetResult(typeof(GpuOnlyModule));
+        await Assert.That(result?.Status).IsEqualTo(ModuleStatus.Failed);
+        await Assert.That(result?.ExceptionOrDefault).IsTypeOf<DistributedRoutingException>();
+        await Assert.That(result?.ExceptionOrDefault?.Message).Contains("Registered external workers: 1.");
+        coordinator.Verify(c => c.GetRegisteredWorkersAsync(It.IsAny<CancellationToken>()), Times.Once());
+        coordinator.Verify(
+            c => c.EnqueueModuleAsync(It.IsAny<ModuleAssignment>(), It.IsAny<CancellationToken>()),
+            Times.Never());
+    }
+
+    [Test]
     [Timeout(30_000)]
     public async Task Executor_Fails_Impossible_Capability_After_Registration_Grace(
         CancellationToken cancellationToken)

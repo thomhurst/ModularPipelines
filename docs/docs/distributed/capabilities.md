@@ -166,7 +166,9 @@ The matching logic is straightforward:
 2. A module's requirement is a `CapabilityRequirement`: a list of clauses. Every clause must be satisfied, and a worker satisfies a clause when it advertises **at least one** of the clause's capabilities. For example, `docker & (linux | macos)`.
 3. Capability matching is **case-insensitive**.
 4. A worker runs one operating system, so a module whose requirements need two different operating systems is skipped as impossible. This applies whether the conflict comes from run conditions (`[RunIf<OnLinux>]` with `[RunIf<OnWindows>]`) or declared capabilities (`[RequiresCapability(Capability.Names.Linux, Capability.Names.Windows)]`).
-5. If no registered worker has the required capabilities, only that module waits, and it is not queued until a capable worker registers. After `WorkerRegistrationTimeout`, it fails with a routing error that lists the missing route instead of waiting for the module-result timeout.
+5. If the master cannot run the module and no registered live worker matches, the module fails with a routing error as soon as all expected external workers (`TotalInstances - 1`) are registered and live. Workers that have finished do not count. While fewer workers are present, only that module waits for a capable worker to register, up to `WorkerRegistrationTimeout` from the initial routing check. The master queues the module only after it finds a route.
+
+This per-module wait is separate from the `MinimumWorkerCount` startup barrier and from the module-result timeout, which starts after a worker claims the assignment.
 
 ## Example: Mixed Pipeline
 
