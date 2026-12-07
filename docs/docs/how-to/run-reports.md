@@ -283,9 +283,11 @@ measurements. Resource collection never fails a command.
 
 On Windows, `ProcessTreeTotalProcessorTime` and `PeakProcessTreeCommittedMemoryBytes`
 include processes in the command's job. Committed memory measures the job's commit
-charge, while working set measures resident memory. Tree metrics are `null` when whole-tree
-accounting is unavailable, including on Linux and macOS or when a descendant remains
-active at command completion.
+charge, while working set measures resident memory. If the job still reports active processes
+after the command exits, ModularPipelines retries the accounting query for about 100 ms.
+If the job reports no active processes during that wait, tree metrics can be recorded.
+Both metrics remain `null` if the job still reports active processes when the wait ends
+or if whole-tree accounting is otherwise unavailable, including on Linux and macOS.
 
 The JSON run report's `commandResourceUsage` array contains one entry per locally completed
 external command, including commands with nonzero exit codes. Each entry contains
