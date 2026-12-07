@@ -103,15 +103,20 @@ public class DistributedFailureModePipelineTests
     }
 
     [Test]
-    [Arguments(FailureMode.FailFast, false, false)]
-    [Arguments(FailureMode.ContinueOnFailure, false, false)]
-    [Arguments(FailureMode.FailFast, true, false)]
-    [Arguments(FailureMode.FailFast, false, true)]
+    [Arguments(FailureMode.FailFast, false, false, false)]
+    [Arguments(FailureMode.ContinueOnFailure, false, false, false)]
+    [Arguments(FailureMode.FailFast, true, false, false)]
+    [Arguments(FailureMode.FailFast, false, true, false)]
+    [Arguments(FailureMode.FailFast, false, false, true)]
     [Timeout(30_000)]
     public async Task Master_Waits_For_Remote_Failure_Cleanup(
-        FailureMode mode, bool alwaysRunThrows, bool cleanupPollTimesOut, CancellationToken cancellationToken)
+        FailureMode mode,
+        bool alwaysRunThrows,
+        bool cleanupPollTimesOut,
+        bool resultWaitCanceled,
+        CancellationToken cancellationToken)
     {
-        var coordinator = new CompletionTrackingCoordinator(cleanupPollTimesOut);
+        var coordinator = new CompletionTrackingCoordinator(cleanupPollTimesOut, resultWaitCanceled);
         var cleanup = new FailureCleanup();
         var alwaysRunFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var alwaysRunFailure = new InvalidOperationException("AlwaysRun finalization failed");
@@ -152,6 +157,11 @@ public class DistributedFailureModePipelineTests
             builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
             builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
             builder.AddModule<RemoteFailingModule>();
+            if (resultWaitCanceled)
+            {
+                builder.AddModule<FailFastTriggerModule>();
+            }
+
             if (!alwaysRunThrows && !cleanupPollTimesOut)
             {
                 builder.AddModule<KeyedAlwaysRunModule>();
@@ -283,12 +293,27 @@ public class DistributedFailureModePipelineTests
         await Assert.That(results.GetResult(typeof(OptionalFailureDependent))?.Status).IsEqualTo(expectedStatus);
     }
 
-    private sealed class CompletionTrackingCoordinator(bool cleanupPollTimesOut)
+    private sealed class CompletionTrackingCoordinator(bool cleanupPollTimesOut, bool resultWaitCanceled)
         : InMemoryDistributedCoordinator, IDistributedMasterCoordinator
     {
+        private int _interceptedResultWait;
+
         public TaskCompletionSource Completed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TaskCompletionSource CleanupPollStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        async Task<SerializedModuleResult> IDistributedWorkerCoordinator.WaitForResultAsync(
+            ModuleId moduleId, CancellationToken cancellationToken)
+        {
+            if (resultWaitCanceled && moduleId == ModuleId.FromType(typeof(RemoteFailingModule))
+                && Interlocked.Exchange(ref _interceptedResultWait, 1) == 0)
+            {
+                // Model a remote waiter that observes cancellation before reading a stored early result.
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            }
+
+            return await WaitForResultAsync(moduleId, cancellationToken);
+        }
 
         async Task<IReadOnlyList<ModuleLease>> IDistributedMasterCoordinator.GetActiveLeasesAsync(CancellationToken cancellationToken)
         {
@@ -325,6 +350,11 @@ public class DistributedFailureModePipelineTests
     {
         public async Task OnModuleFailureAsync(IModuleHookContext context, Exception exception, CancellationToken cancellationToken)
         {
+            if (context.ModuleType != typeof(RemoteFailingModule))
+            {
+                return;
+            }
+
             cleanup.Started.TrySetResult();
             await cleanup.Release.Task.WaitAsync(cancellationToken);
             commands.Record(typeof(RemoteFailingModule));
@@ -361,6 +391,16 @@ public class DistributedFailureModePipelineTests
     private sealed class OptionalFailureDependent : SimpleTestModule<bool>
     {
         protected override bool Result => true;
+    }
+
+    [RequiresCapability(MasterCapability)]
+    private sealed class FailFastTriggerModule(FailureCleanup cleanup) : Module<bool>
+    {
+        protected internal override async Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
+        {
+            await cleanup.Started.Task.WaitAsync(cancellationToken);
+            throw new InvalidOperationException("Cancel the remote result wait");
+        }
     }
 
     private sealed class WorkerExecution

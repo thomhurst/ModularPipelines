@@ -226,7 +226,8 @@ internal class DistributedModuleExecutor(
             var maintenanceTask = RunLeaseMaintenanceAsync(inFlightLeases, masterWorkerCts.Token);
 
             var plan = new DistributedPlan(
-                scheduler, cts, context, failureBroadcast.Request, masterCapabilities, modules, terminalResults, notifyFailureBeforeCleanup);
+                scheduler, cts, context, failureBroadcast.Request, masterCapabilities, modules, terminalResults,
+                notifyFailureBeforeCleanup, executionCts.Token);
             var resultTasks = await PublishReadyModulesAsync(plan).ConfigureAwait(false);
             await IgnoreCancellationAsync(Task.WhenAll(resultTasks)).ConfigureAwait(false);
             await FinalizeExecutionAsync(
@@ -1257,12 +1258,20 @@ internal class DistributedModuleExecutor(
             if (published)
             {
                 // Withdraw queued work the pipeline no longer needs; a claimed copy is canceled by
-                // the failure broadcast and its late result is ignored.
+                // the failure broadcast.
                 await WithdrawAsync(assignment.ModuleId).ConfigureAwait(false);
             }
 
-            var result = await GetLocalExecutionResultAsync(module).ConfigureAwait(false)
-                ?? RegisterFailureResult(module, moduleType, exception, ModuleStatus.Canceled, plan.Context);
+            var result = await GetLocalExecutionResultAsync(module).ConfigureAwait(false);
+            if (result is null && published && !module.Configuration.AlwaysRun
+                && plan.NotifyFailureBeforeCleanup && plan.PipelineCts.IsCancellationRequested
+                && !plan.StopToken.IsCancellationRequested)
+            {
+                await ReconcileCanceledResultAsync(module, moduleType, plan, exception).ConfigureAwait(false);
+                return;
+            }
+
+            result ??= RegisterFailureResult(module, moduleType, exception, ModuleStatus.Canceled, plan.Context);
             await plan.TerminalResults.TryPublishAsync(result, moduleType).ConfigureAwait(false);
             plan.Scheduler.MarkModuleCompleted(
                 moduleType,
@@ -1287,6 +1296,36 @@ internal class DistributedModuleExecutor(
             _resultDeadlines.TryRemove(new KeyValuePair<ModuleId, ResultDeadline>(assignment.ModuleId, deadline));
             _cacheResultRepository?.DiscardFingerprint(module);
         }
+    }
+
+    private async Task ReconcileCanceledResultAsync(
+        IModule module,
+        Type moduleType,
+        DistributedPlan plan,
+        OperationCanceledException exception)
+    {
+        var canceledResult = CreateCollectorFailureResult(module, moduleType, exception, ModuleStatus.Canceled);
+        // A terminal publish fills an empty result slot without replacing an early worker failure.
+        // Re-read the winning result with a fresh deadline, since the original collector was canceled.
+        await plan.TerminalResults.TryPublishAsync(canceledResult, moduleType).ConfigureAwait(false);
+        if (!plan.StopToken.IsCancellationRequested)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(plan.StopToken);
+            timeout.CancelAfter(_options.Value.WorkerTimeout);
+            try
+            {
+                await CollectResultAsync(module, moduleType, plan, timeout.Token).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception readException)
+            {
+                _logger.LogWarning(readException, "Failed to reconcile the canceled result for distributed module {Module}", moduleType.Name);
+            }
+        }
+
+        // If the coordinator could not confirm the result, keep the reservation for the cleanup wait.
+        var result = ApplyResult(module, canceledResult, plan.Context);
+        plan.PendingFailureReservations.Add((moduleType, result));
     }
 
     private async Task WithdrawAsync(ModuleId moduleId)
@@ -1662,7 +1701,8 @@ internal class DistributedModuleExecutor(
         IReadOnlySet<Capability> MasterCapabilities,
         IReadOnlyList<IModule> Modules,
         TerminalResultPublisher TerminalResults,
-        bool NotifyFailureBeforeCleanup)
+        bool NotifyFailureBeforeCleanup,
+        CancellationToken StopToken)
     {
         public ConcurrentBag<(Type ModuleType, IModuleResult? Result)> PendingFailureReservations { get; } = [];
     }
