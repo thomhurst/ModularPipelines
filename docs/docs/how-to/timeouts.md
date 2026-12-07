@@ -76,6 +76,44 @@ a positive duration up to the same timer limit, or `Timeout.InfiniteTimeSpan` to
 indefinitely for graceful shutdown. Windows always schedules immediate forceful termination.
 Both options are validated before launching a process, including on Windows.
 
+### Output drain deadline
+
+`CommandExecutionOptions.OutputDrainTimeout` starts when the process launched by the command
+exits. By default, the framework waits up to two seconds for stdout and stderr to reach end of
+file (EOF). A descendant can keep either pipe open after the command exits. If the deadline
+expires, the framework stops reading and sets `CommandResult.OutputMayBeIncomplete`. The drain
+deadline itself leaves descendants running. Set `OutputDrainTimeout` to `Timeout.InfiniteTimeSpan` to
+wait for EOF without a drain deadline.
+
+Check the flag before parsing, even when the command exits successfully. If you need complete
+stdout, also check for output omitted by the capture limit. This example checks both before
+parsing JSON from stdout.
+
+```csharp
+if (result.OutputMayBeIncomplete || result.StandardOutputTruncatedCharacters > 0)
+{
+    throw new InvalidOperationException("Command output may be incomplete.");
+}
+
+using var json = System.Text.Json.JsonDocument.Parse(result.StandardOutput);
+```
+
+## Download timeouts
+
+By default, the pipeline or HTTP client timeout applies only until the response headers arrive.
+Reading the response body can continue until it finishes or the caller cancels. Set a finite
+`DownloadOptions.Timeout` to apply one deadline to the request and the body reads. The HTTP
+client's own timeout still applies while waiting for headers.
+
+```csharp
+var file = await context.Network.Downloader.DownloadFileAsync(
+    new DownloadFileOptions(new Uri("https://example.com/archive.zip"))
+    {
+        Timeout = TimeSpan.FromMinutes(5),
+    },
+    cancellationToken);
+```
+
 ## Combining with Other Behaviors
 
 Timeouts can be combined with other module behaviors:
