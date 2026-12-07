@@ -243,10 +243,7 @@ internal sealed class ResourceUsageMonitor(
         tracker.HadBelowThresholdSample |= belowThreshold;
         tracker.Consecutive++;
         tracker.Peak = Math.Max(tracker.Peak, value);
-        foreach (var module in metricsCollector.GetRunningModules())
-        {
-            tracker.Modules.Add(module.Name);
-        }
+        tracker.Modules.UnionWith(metricsCollector.GetRunningModules());
 
         if (tracker.IsOpen
             || tracker.Consecutive < Math.Max(1, _options.SustainedSamples))
@@ -255,7 +252,7 @@ internal sealed class ResourceUsageMonitor(
         }
 
         tracker.IsOpen = true;
-        var modules = tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.Modules);
+        var modules = tracker.Modules.Count == 0 ? "none" : string.Join(", ", tracker.GetModuleNames());
         if (signal is not null)
         {
             logger.LogWarning(
@@ -298,7 +295,7 @@ internal sealed class ResourceUsageMonitor(
                 Start = tracker.Start.Utc,
                 End = now.Utc,
                 Peak = tracker.Peak,
-                Modules = [.. tracker.Modules],
+                Modules = tracker.GetModuleNames(),
             };
             _periods.Add(new CompletedPeriod(observation, tracker.Start.Timestamp, now.Timestamp));
             if (logger.IsEnabled(LogLevel.Information))
@@ -390,7 +387,7 @@ internal sealed class ResourceUsageMonitor(
 
         public string DisplayName { get; } = displayName;
 
-        public SortedSet<string> Modules { get; } = [with(StringComparer.Ordinal)];
+        public HashSet<Type> Modules { get; } = [];
 
         public int Consecutive { get; set; }
 
@@ -401,6 +398,18 @@ internal sealed class ResourceUsageMonitor(
         public SampleTime Start { get; set; }
 
         public double Peak { get; set; }
+
+        public string[] GetModuleNames() =>
+            [
+                .. Modules
+                .GroupBy(ModuleTypeIdentifier.Get, StringComparer.Ordinal)
+                .SelectMany(static group => group.Count() == 1
+                    ? [group.Key]
+                    : group.Select(static type => ModuleTypeIdentifier.GetRuntime(type)
+                        .Replace('\0', ' ')
+                        .Replace('\u001F', ' ')))
+                .Order(StringComparer.Ordinal)
+            ];
     }
 
     private sealed class NoopScope : IAsyncDisposable

@@ -1,4 +1,6 @@
 using System.Diagnostics.Metrics;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -241,7 +243,7 @@ public class ResourceUsageMonitorTests
         harness.Sample(cpu: 0.97);
         await Assert.That(harness.Log.ToString())
             .Contains("Machine CPU usage has been at or above 90%")
-            .And.Contains("Running modules: BusyModule, OtherModule");
+            .And.Contains($"Running modules: {ModuleTypeIdentifier.Get(typeof(BusyModule))}, {ModuleTypeIdentifier.Get(typeof(OtherModule))}");
 
         harness.Sample(cpu: 0.20);
 
@@ -257,9 +259,63 @@ public class ResourceUsageMonitorTests
             await Assert.That(period.Start).IsEqualTo(Start.AddSeconds(1));
             await Assert.That(period.End).IsEqualTo(Start.AddSeconds(4));
             await Assert.That(period.Peak).IsEqualTo(0.99).Within(0.001);
-            await Assert.That(period.Modules).IsEquivalentTo(["BusyModule", "OtherModule"]);
+            await Assert.That(period.Modules).IsEquivalentTo([ModuleTypeIdentifier.Get(typeof(BusyModule)), ModuleTypeIdentifier.Get(typeof(OtherModule))]);
             await Assert.That(usage.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(3));
         }
+    }
+
+    [Test]
+    public async Task Sample_DistinguishesModulesWithTheSameShortName()
+    {
+        var backendModule = typeof(Backend.BuildModule);
+        var frontendModule = typeof(Frontend.BuildModule);
+        var expectedModules = new[]
+        {
+            $"{backendModule.FullName}, {backendModule.Assembly.GetName().Name}",
+            $"{frontendModule.FullName}, {frontendModule.Assembly.GetName().Name}",
+        };
+        var harness = new Harness(options => options with { SustainedSamples = 1 })
+        {
+            RunningModules = [frontendModule, backendModule],
+        };
+
+        harness.Sample(cpu: 0.99);
+        await Assert.That(harness.Log.ToString()).Contains($"Running modules: {string.Join(", ", expectedModules)}");
+
+        harness.Sample(cpu: 0.98);
+        harness.Sample(cpu: 0.10);
+        await Assert.That(harness.Monitor.GetResult()!.Periods.Single().Modules).IsEquivalentTo(expectedModules);
+    }
+
+    [Test]
+    public async Task Sample_DistinguishesModulesWithTheSameQualifiedName()
+    {
+        var first = CreateBuildModuleType();
+        var second = CreateBuildModuleType();
+        var harness = new Harness(options => options with { SustainedSamples = 1 })
+        {
+            RunningModules = [first, second],
+        };
+
+        harness.Sample(cpu: 0.99);
+        harness.Sample(cpu: 0.98);
+        harness.Sample(cpu: 0.10);
+
+        var names = harness.Monitor.GetResult()!.Periods.Single().Modules;
+        await Assert.That(names.Count).IsEqualTo(2);
+        await Assert.That(names[0]).IsNotEqualTo(names[1]);
+        await Assert.That(harness.Log.ToString()).Contains($"Running modules: {string.Join(", ", names)}");
+    }
+
+    private static Type CreateBuildModuleType()
+    {
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName("SaturationModules"),
+            AssemblyBuilderAccess.RunAndCollect);
+        return assembly
+            .DefineDynamicModule("SaturationModules")
+            .DefineType("Duplicate.BuildModule", TypeAttributes.Public, typeof(OtherModule))
+            .CreateType()!;
     }
 
     [Test]
@@ -344,7 +400,7 @@ public class ResourceUsageMonitorTests
         harness.Sample(cpu: 0.1);
         var result = harness.Monitor.GetResult()!;
         await Assert.That(harness.Log.ToString()).Contains(signal == 2 ? "Linux task stalls detected" : "Linux task stalls or CPU throttling detected")
-            .And.Contains("Running modules: BusyModule");
+            .And.Contains($"Running modules: {ModuleTypeIdentifier.Get(typeof(BusyModule))}");
         await Assert.That(result.PeakCpu).IsEqualTo(0.1).Within(0.001);
         await Assert.That(result.AverageCpu).IsEqualTo(0.1).Within(0.001);
         await Assert.That(result.PeakMemory).IsEqualTo(0.5);
@@ -583,7 +639,7 @@ public class ResourceUsageMonitorTests
         await Assert.That(harness.RunningModuleSnapshotCount - snapshotsBeforeFinalPeriod).IsEqualTo(2);
         await Assert.That(usage.Periods.Count).IsEqualTo(ResourceUsageMonitor.MaxPeriods);
         await Assert.That(usage.Periods[^1].Kind).IsEqualTo(ResourceKind.Cpu);
-        await Assert.That(usage.Periods[^1].Modules).IsEquivalentTo(["BusyModule", "OtherModule"]);
+        await Assert.That(usage.Periods[^1].Modules).IsEquivalentTo([ModuleTypeIdentifier.Get(typeof(BusyModule)), ModuleTypeIdentifier.Get(typeof(OtherModule))]);
         await Assert.That(usage.PeakCpu).IsEqualTo(1);
         await Assert.That(usage.PeakMemory).IsEqualTo(1);
         await Assert.That(harness.Log.ToString()).IsEqualTo(logAtCap);
@@ -843,6 +899,16 @@ public class ResourceUsageMonitorTests
     {
         protected internal override Task<string> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
             Task.FromResult("Done");
+    }
+
+    private static class Backend
+    {
+        public sealed class BuildModule : OtherModule;
+    }
+
+    private static class Frontend
+    {
+        public sealed class BuildModule : OtherModule;
     }
 
     private sealed class Harness
