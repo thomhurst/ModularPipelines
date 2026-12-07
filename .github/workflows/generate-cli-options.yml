@@ -766,6 +766,20 @@ jobs:
           --project test/ModularPipelines.Python.UnitTests/ModularPipelines.Python.UnitTests.csproj
           --framework net11.0 --configuration Release --no-build
 
+      - name: Test generated Buildah contracts
+        if: steps.should-run.outputs.run == 'true' && steps.changes.outputs.has_changes == 'true' && matrix.tool == 'buildah'
+        run: >-
+          dotnet run
+          --project test/ModularPipelines.Buildah.UnitTests/ModularPipelines.Buildah.UnitTests.csproj
+          --framework net11.0 --configuration Release --no-build
+
+      - name: Test generated Skopeo contracts
+        if: steps.should-run.outputs.run == 'true' && steps.changes.outputs.has_changes == 'true' && matrix.tool == 'skopeo'
+        run: >-
+          dotnet run
+          --project test/ModularPipelines.Skopeo.UnitTests/ModularPipelines.Skopeo.UnitTests.csproj
+          --framework net11.0 --configuration Release --no-build
+
       # Only successful generation and validation may hand data to the trusted publisher.
       - name: Revalidate generated changes before handoff
         if: steps.changes.outputs.has_changes == 'true'

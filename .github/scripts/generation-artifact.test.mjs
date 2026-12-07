@@ -319,6 +319,33 @@ test('workflow keeps credentials and execution on opposite sides of handoff', ()
   assert.match(workflow, /os: \[ubuntu-latest, windows-latest\]/);
 });
 
+test('Buildah and Skopeo verification tests gate publication handoff', () => {
+  const workflow = readFileSync(path.join(repositoryRoot, '.github/workflows/generate-cli-options.yml'), 'utf8').replaceAll('\r\n', '\n');
+  const linuxGeneration = workflow.split('\n  generate:\n')[1].split('\n  generate-windows:')[0];
+  const steps = linuxGeneration.split('\n      - name: ');
+  const build = steps.findIndex(step => step.startsWith('Build solution to verify changes\n'));
+  const exportData = steps.findIndex(step => step.startsWith('Export publication data\n'));
+  const uploadData = steps.findIndex(step => step.startsWith('Upload publication data\n'));
+  assert.ok(build >= 0 && build < exportData && exportData < uploadData);
+
+  for (const tool of ['Buildah', 'Skopeo']) {
+    const testStep = steps.findIndex(step => step.startsWith(`Test generated ${tool} contracts\n`));
+    assert.ok(build < testStep && testStep < exportData, `${tool} must run after the build and before publication export`);
+    const testProject = `ModularPipelines.${tool}.UnitTests`;
+    assert.ok(steps[testStep].split('\n').includes(
+      `        if: steps.should-run.outputs.run == 'true' && steps.changes.outputs.has_changes == 'true' && matrix.tool == '${tool.toLowerCase()}'`,
+    ));
+    assert.ok(steps[testStep].includes(`--project test/${testProject}/${testProject}.csproj`));
+    assert.ok(steps[testStep].includes('--framework net11.0 --configuration Release --no-build'));
+    assert.doesNotMatch(steps[testStep], /continue-on-error:/);
+  }
+
+  // These conditions use GitHub Actions' implicit success() check.
+  for (const step of [steps[exportData], steps[uploadData]]) {
+    assert.match(step, /^        if: steps\.should-run\.outputs\.run == 'true'$/m);
+  }
+});
+
 test('only the publisher enables auto-merge for its exact default-branch PR head', () => {
   const workflow = readFileSync(path.join(repositoryRoot, '.github/workflows/generate-cli-options.yml'), 'utf8');
   const disableStart = workflow.indexOf('      - name: Disable inherited auto-merge');
