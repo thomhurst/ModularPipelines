@@ -4,7 +4,8 @@ import { pathToFileURL } from 'node:url';
 const bot = 'github-actions[bot]';
 const title = 'Generate CLI Options scheduled run failed';
 const failureHeading = 'Scheduled CLI option generation failed.';
-const workflowPath = '.github/workflows/generate-cli-options.yml';
+const workflowFile = 'generate-cli-options.yml';
+const workflowPath = `.github/workflows/${workflowFile}`;
 
 function failureRunId(body, runBase) {
   const lines = body?.split(/\r?\n/) ?? [];
@@ -30,6 +31,16 @@ function getRun(gh, repoPath, id) {
 
 function isGenerationSchedule(run) {
   return run?.event === 'schedule' && run.path === workflowPath;
+}
+
+function hasNewerSuccessfulSchedule(gh, repoPath, id, number, attempt) {
+  const pages = JSON.parse(gh('api', `${repoPath}/actions/workflows/${workflowFile}/runs`,
+    '--method', 'GET', '--paginate', '--slurp', '-f', 'event=schedule',
+    '-f', 'status=success', '-F', 'per_page=100'));
+  return pages.some(page => page.workflow_runs.some(run =>
+    isGenerationSchedule(run) && run.status === 'completed' && run.conclusion === 'success'
+    && (run.run_number > number
+      || (run.run_number === number && String(run.id) === id && run.run_attempt > attempt))));
 }
 
 function reportPrecedesRecovery(report, runBase, currentRun, currentId, getReportedRun) {
@@ -88,7 +99,13 @@ export function syncScheduledAlert(env, gh) {
 
   const repoPath = `repos/${env.GH_REPO}`;
   const runBase = `${env.GITHUB_SERVER_URL}/${env.GH_REPO}/actions/runs/`;
-  const runUrl = `${runBase}${env.GENERATION_RUN_ID}`;
+  const currentId = env.GENERATION_RUN_ID;
+  const runUrl = `${runBase}${currentId}`;
+  // Read run history under the alert job's concurrency lock, including when recovery had no alert to close.
+  if (failed && hasNewerSuccessfulSchedule(gh, repoPath, currentId, number, attempt)) {
+    return;
+  }
+
   const issues = JSON.parse(gh('api', `${repoPath}/issues`, '--method', 'GET', '--paginate', '--slurp',
     '-f', 'state=open', '-f', `creator=${bot}`, '-F', 'per_page=100')).flat();
   const alert = issues.find(issue => issue.title === title && issue.user?.login === bot
@@ -117,7 +134,6 @@ export function syncScheduledAlert(env, gh) {
 
   const comments = JSON.parse(gh('api', `${repoPath}/issues/${alert.number}/comments`,
     '--paginate', '--slurp')).flat();
-  const currentId = env.GENERATION_RUN_ID;
   const currentRun = getRun(gh, repoPath, currentId);
   // Replayed completion events still carry the attempt that originally succeeded.
   if (!isGenerationSchedule(currentRun) || currentRun.run_number !== number
