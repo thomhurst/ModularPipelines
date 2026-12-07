@@ -208,17 +208,11 @@ internal class ResilienceHttpHandler : DelegatingHandler
         }
         else if (outcome.Result != null)
         {
-            try
-            {
-                logger.LogWarning("HTTP request returned {StatusCode}. Retry attempt {RetryAttempt} after {Delay}ms",
-                    (int) outcome.Result.StatusCode,
-                    retryEvent.AttemptNumber,
-                    retryEvent.Delay.TotalMilliseconds);
-            }
-            finally
-            {
-                outcome.Result.Dispose();
-            }
+            // Kevlar disposes the response when it discards the retry outcome.
+            logger.LogWarning("HTTP request returned {StatusCode}. Retry attempt {RetryAttempt} after {Delay}ms",
+                (int) outcome.Result.StatusCode,
+                retryEvent.AttemptNumber,
+                retryEvent.Delay.TotalMilliseconds);
         }
 
         return ValueTask.CompletedTask;
