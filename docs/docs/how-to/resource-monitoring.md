@@ -66,6 +66,13 @@ configured threshold.
 `ResourceUsage` is `null` when monitoring is disabled or unsupported, or when no sample
 could be taken.
 
+In a distributed run, the top-level `PipelineRunReport.ResourceUsage` in the master's report
+describes the machine on which the master process runs. The report stores machine measurements
+separately for each worker in `PipelineRunReport.Distributed.Workers[].ResourceUsage`, with no
+fleet-wide aggregate. A worker's value is `null` if its final status provides no measurements,
+for example when monitoring is disabled or unsupported, no samples are collected, or an older
+worker omits the field.
+
 ## Acting on it
 
 If the same modules appear in saturation warnings, restrict how many of them run at once with
@@ -124,4 +131,4 @@ If the kernel pressure reading is unavailable, the monitor uses memory utilizati
 ## Limits
 
 - cgroup v1 limits are not read. CPU percentages always describe the host. Ancestor limits or throttling outside the visible cgroup mount cannot be observed. Ambiguous namespace-root bind mounts are used only when `cgroup.procs` confirms process membership; otherwise monitoring tries another mount or host data.
-- In distributed runs, each process samples its own machine. Worker warnings and saturation periods name the modules executing on that worker. Worker figures are not combined into the master's report.
+- In distributed runs, each process samples its own machine. Worker warnings and saturation periods name the modules executing on that worker.
