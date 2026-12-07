@@ -2592,6 +2592,7 @@ public abstract partial class CliScraperBase : ICliScraper
         + @"repeatable"
         + @"|repeat\s+to\s+add\s+more"
         + @"|repeat\s+or\s+comma-separate\s+for\s+multiple"
+        + @"|repeat\s+or\s+separate\s+with\s+commas\s+for\s+more\s+than\s+one"
         + @"|(?:can|may|must|should)\s+be\s+repeated"
         + @"|(?:is|are)\s+repeated"
         + @"|(?:multiples?|multiple\s+[\w-]+)\s+(?:are\s+)?supported\s+by\s+passing\s+"
