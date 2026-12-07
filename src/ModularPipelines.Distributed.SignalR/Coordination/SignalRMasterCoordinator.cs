@@ -11,7 +11,7 @@ namespace ModularPipelines.Distributed.SignalR.Coordination;
 /// </summary>
 internal sealed class SignalRMasterCoordinator(
     InMemoryDistributedCoordinator coordinator,
-    MasterServerHost? serverHost = null) : IDistributedMasterCoordinator, IAsyncDisposable
+    MasterServerHost? serverHost = null) : IDistributedMasterCoordinator, IEarlyFailurePublisher, IAsyncDisposable
 {
     public Task EnqueueModuleAsync(ModuleAssignment assignment, CancellationToken cancellationToken) =>
         coordinator.EnqueueModuleAsync(assignment, cancellationToken);
@@ -54,6 +54,9 @@ internal sealed class SignalRMasterCoordinator(
 
     public Task PublishResultAsync(SerializedModuleResult result, ModuleLease? lease, CancellationToken cancellationToken) =>
         coordinator.PublishResultAsync(result, lease, cancellationToken);
+
+    public Task PublishFailureBeforeCleanupAsync(SerializedModuleResult result, ModuleLease lease, CancellationToken cancellationToken) =>
+        coordinator.PublishFailureBeforeCleanupAsync(result, lease, cancellationToken);
 
     public Task<SerializedModuleResult> WaitForResultAsync(ModuleId moduleId, CancellationToken cancellationToken) =>
         coordinator.WaitForResultAsync(moduleId, cancellationToken);

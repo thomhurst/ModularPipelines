@@ -402,18 +402,29 @@ internal static class RedisCoordinationScripts
         return 'ok'
         """;
 
-    // ARGV: time to live, module identifier, result JSON, lease identifier (empty for master), worker identifier.
+    // ARGV: time to live, module identifier, result JSON, lease identifier (empty for master), worker identifier, retain lease flag.
     public const string PublishResult = ServerTimeLua + RefreshLua + """
+        local raw = redis.call('HGET', KEYS[4], ARGV[2])
+        local lease = raw and cjson.decode(raw)
         if ARGV[4] ~= '' then
-            local raw = redis.call('HGET', KEYS[4], ARGV[2])
-            local lease = raw and cjson.decode(raw)
             if not lease or lease['LeaseId'] ~= ARGV[4] or lease['WorkerId'] ~= ARGV[5]
                 or tonumber(lease['ExpiresAt']) < now then
                 return 0
             end
         end
+        local retain_lease = ARGV[6] == '1'
+        if retain_lease and (not lease or redis.call('EXISTS', KEYS[9], KEYS[10]) > 0) then
+            return 0
+        end
         local stored = redis.call('HSETNX', KEYS[5], ARGV[2], ARGV[3])
-        redis.call('HDEL', KEYS[4], ARGV[2])
+        if retain_lease then
+            if stored == 1 then
+                lease['FailureCleanupPending'] = true
+                redis.call('HSET', KEYS[4], ARGV[2], cjson.encode(lease))
+            end
+        elseif ARGV[4] ~= '' or not lease or not lease['FailureCleanupPending'] then
+            redis.call('HDEL', KEYS[4], ARGV[2])
+        end
         redis.call('HDEL', KEYS[12], ARGV[2])
         refresh(ARGV[1])
         return stored

@@ -9,7 +9,7 @@ namespace ModularPipelines.Distributed.Coordination;
 /// </summary>
 internal class InMemoryDistributedCoordinator(
     IOptions<DistributedOptions>? options = null,
-    TimeProvider? timeProvider = null) : IDistributedMasterCoordinator
+    TimeProvider? timeProvider = null) : IDistributedMasterCoordinator, IEarlyFailurePublisher
 {
     private readonly Lock _lock = new();
     private readonly PriorityQueue<ModuleAssignment, AssignmentQueuePriority> _workQueue = new();
@@ -98,6 +98,19 @@ internal class InMemoryDistributedCoordinator(
     public Task PublishResultAsync(
         SerializedModuleResult result,
         ModuleLease? lease,
+        CancellationToken cancellationToken) =>
+        PublishResultAsync(result, lease, retainLease: false, cancellationToken);
+
+    public Task PublishFailureBeforeCleanupAsync(
+        SerializedModuleResult result,
+        ModuleLease lease,
+        CancellationToken cancellationToken) =>
+        PublishResultAsync(result, lease, retainLease: true, cancellationToken);
+
+    private Task PublishResultAsync(
+        SerializedModuleResult result,
+        ModuleLease? lease,
+        bool retainLease,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -115,9 +128,26 @@ internal class InMemoryDistributedCoordinator(
                 return Task.CompletedTask;
             }
 
+            // Once cancellation is visible, no new cleanup holds can delay shutdown.
+            if (retainLease)
+            {
+                if (_completed || _cancellation.Task.IsCompleted || HasResult(result.ModuleId))
+                {
+                    return Task.CompletedTask;
+                }
+
+                var entry = _leases[result.ModuleId];
+                _leases[result.ModuleId] = entry with { Lease = entry.Lease with { FailureCleanupPending = true } };
+            }
+            else if (lease is not null
+                || !_leases.TryGetValue(result.ModuleId, out var active)
+                || !active.Lease.FailureCleanupPending)
+            {
+                RemoveLeaseLocked(result.ModuleId);
+            }
+
             // Ownership validation and result acceptance must be atomic with reassignment.
             GetResultSource(result.ModuleId).TrySetResult(result);
-            RemoveLeaseLocked(result.ModuleId);
             RemoveQueuedLocked(result.ModuleId);
             _expiredLeaseWorkers.Remove(result.ModuleId);
             SignalStateChangedLocked();

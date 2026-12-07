@@ -94,7 +94,13 @@ internal sealed class DistributedPipelineHub(
             Context.ConnectionAborted);
     }
 
-    public Task PublishResult(SerializedModuleResult result, ModuleLease? lease)
+    public Task PublishResult(SerializedModuleResult result, ModuleLease? lease) =>
+        PublishResultAsync(result, lease, retainLease: false);
+
+    public Task PublishFailureBeforeCleanup(SerializedModuleResult result, ModuleLease lease) =>
+        PublishResultAsync(result, lease, retainLease: true);
+
+    private Task PublishResultAsync(SerializedModuleResult result, ModuleLease? lease, bool retainLease)
     {
         ArgumentNullException.ThrowIfNull(result);
         var registration = GetRegistration();
@@ -111,7 +117,9 @@ internal sealed class DistributedPipelineHub(
             logger.LogDebug("Received result for {Module} from worker {WorkerId}", result.ModuleId, result.WorkerId);
         }
 
-        return masterState.Coordinator.PublishResultAsync(result, lease, Context.ConnectionAborted);
+        return retainLease
+            ? masterState.Coordinator.PublishFailureBeforeCleanupAsync(result, lease, Context.ConnectionAborted)
+            : masterState.Coordinator.PublishResultAsync(result, lease, Context.ConnectionAborted);
     }
 
     public Task<SerializedModuleResult> WaitForResult(ModuleId moduleId)

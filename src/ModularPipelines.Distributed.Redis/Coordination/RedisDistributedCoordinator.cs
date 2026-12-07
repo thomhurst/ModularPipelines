@@ -33,7 +33,7 @@ namespace ModularPipelines.Distributed.Redis.Coordination;
 /// until it is disposed or cleans up the run, so workers detect a master that stopped without signalling
 /// completion.
 /// </remarks>
-internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinator, IDistributedRunCleanup, IAsyncDisposable
+internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinator, IEarlyFailurePublisher, IDistributedRunCleanup, IAsyncDisposable
 {
     internal static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
@@ -211,9 +211,22 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
         }
     }
 
-    public async Task PublishResultAsync(
+    public Task PublishResultAsync(
         SerializedModuleResult result,
         ModuleLease? lease,
+        CancellationToken cancellationToken) =>
+        PublishResultAsync(result, lease, retainLease: false, cancellationToken);
+
+    public Task PublishFailureBeforeCleanupAsync(
+        SerializedModuleResult result,
+        ModuleLease lease,
+        CancellationToken cancellationToken) =>
+        PublishResultAsync(result, lease, retainLease: true, cancellationToken);
+
+    private async Task PublishResultAsync(
+        SerializedModuleResult result,
+        ModuleLease? lease,
+        bool retainLease,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -224,7 +237,7 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
         }
 
         var json = JsonSerializer.Serialize(result);
-        RespireValue[] arguments = [_keyExpirationMilliseconds, result.ModuleId.Value, json, lease?.LeaseId ?? string.Empty, lease?.WorkerId.Value ?? string.Empty];
+        RespireValue[] arguments = [_keyExpirationMilliseconds, result.ModuleId.Value, json, lease?.LeaseId ?? string.Empty, lease?.WorkerId.Value ?? string.Empty, retainLease ? 1 : 0];
 
         // Validate the lease atomically with accepting the result and releasing ownership.
         // Replaying the same result and lease cannot overwrite a result already accepted by Redis.
@@ -834,6 +847,7 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
         LeaseId = record.LeaseId,
         WorkerId = new WorkerId(record.WorkerId),
         Assignment = RedisQueueMember.ParseAssignment(record.Member),
+        FailureCleanupPending = record.FailureCleanupPending,
     };
 
     // Every channel carries the run's hash tag, so sharded pub/sub keeps a run's messages on one
@@ -855,7 +869,7 @@ internal sealed class RedisDistributedCoordinator : IDistributedMasterCoordinato
         return new Subscription(subscription, signal);
     }
 
-    private sealed record LeaseRecord(string LeaseId, string WorkerId, string Member, string ExpiresAt);
+    private sealed record LeaseRecord(string LeaseId, string WorkerId, string Member, string ExpiresAt, bool FailureCleanupPending);
 
     /// <summary>
     /// Pumps one subscription into a wake-up signal until disposed. Disposing the subscription

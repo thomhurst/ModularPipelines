@@ -94,14 +94,21 @@ internal sealed class DistributedAssignmentExecutor(
             {
                 // Publication alone does not confirm acceptance: an expired lease is ignored.
                 // Dependencies and summaries read the coordinator's final result and artifacts.
-                await coordinator.PublishResultAsync(serialized, lease, cancellationToken).ConfigureAwait(false);
+                if (execution.FailureObserved)
+                {
+                    await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
+                }
+                else
+                {
+                    await coordinator.PublishResultAsync(serialized, lease, cancellationToken).ConfigureAwait(false);
+                }
             }
         }
         catch (Exception exception)
         {
-            LogExecutionFailure(exception, cancellationToken, assignment.ModuleId);
+            LogExecutionFailure(exception, assignment.ModuleId, cancellationToken);
 
-            if (!execution.FailurePublished && !leaseLostToken.IsCancellationRequested)
+            if (!leaseLostToken.IsCancellationRequested)
             {
                 await PublishFailureAsync(lease, resolved.Value.ResultType, module, exception, executionTimer, serialized)
                     .ConfigureAwait(false);
@@ -110,28 +117,31 @@ internal sealed class DistributedAssignmentExecutor(
 
         return module;
 
-        async Task<bool> PublishBeforeCleanupAsync(IModuleResult result)
+        async Task PublishBeforeCleanupAsync(IModuleResult result)
         {
-            if (leaseLostToken.IsCancellationRequested)
+            if (!assignment.NotifyFailureBeforeCleanup
+                || leaseLostToken.IsCancellationRequested
+                || coordinator is not IEarlyFailurePublisher publisher)
             {
-                return false;
+                return;
             }
 
             try
             {
-                // Let the master apply its failure mode before observers or scope disposal can block.
-                await PublishFailureResultAsync(lease, module, result, executionTimer).ConfigureAwait(false);
-                return true;
+                var failure = serializer.Serialize(result, assignment.ModuleId, lease.WorkerId) with
+                {
+                    ExecutionTelemetry = executionTimer.CreateTelemetry(),
+                };
+                await DistributedFailurePublisher.PublishBeforeCleanupAsync(publisher, failure, lease).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
-                logger.LogWarning(exception, "Early publication failed for {Module}; retrying after cleanup", assignment.ModuleId);
-                return false;
+                logger.LogWarning(exception, "Early failure notification failed for {Module}", assignment.ModuleId);
             }
         }
     }
 
-    private void LogExecutionFailure(Exception exception, CancellationToken cancellationToken, ModuleId moduleId)
+    private void LogExecutionFailure(Exception exception, ModuleId moduleId, CancellationToken cancellationToken)
     {
         if (WorkerCancellationClassifier.IsExpected(exception, cancellationToken))
         {
@@ -220,11 +230,6 @@ internal sealed class DistributedAssignmentExecutor(
                         .ConfigureAwait(false);
                 }
 
-                if (execution.FailurePublished)
-                {
-                    return null;
-                }
-
                 result = await module.AsInternal().ResultTask.ConfigureAwait(false);
             }
             finally
@@ -242,7 +247,11 @@ internal sealed class DistributedAssignmentExecutor(
                     status);
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
+            if (!execution.FailureObserved)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             IReadOnlyList<ArtifactReference> artifacts;
             var uploadStartedAt = Stopwatch.GetTimestamp();
             try

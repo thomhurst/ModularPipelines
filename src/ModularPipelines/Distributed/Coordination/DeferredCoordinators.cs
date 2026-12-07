@@ -29,7 +29,7 @@ internal abstract class DeferredCoordinator<TCoordinator>(Func<CancellationToken
 /// Defers <see cref="IDistributedCoordinatorFactory.CreateMasterAsync"/> to first use.
 /// </summary>
 internal sealed class DeferredMasterCoordinator(IDistributedCoordinatorFactory factory)
-    : DeferredCoordinator<IDistributedMasterCoordinator>(factory.CreateMasterAsync), IDistributedMasterCoordinator
+    : DeferredCoordinator<IDistributedMasterCoordinator>(factory.CreateMasterAsync), IDistributedMasterCoordinator, IEarlyFailurePublisher
 {
     public async Task EnqueueModuleAsync(ModuleAssignment assignment, CancellationToken cancellationToken) =>
         await (await GetAsync(cancellationToken).ConfigureAwait(false))
@@ -83,6 +83,17 @@ internal sealed class DeferredMasterCoordinator(IDistributedCoordinatorFactory f
         await (await GetAsync(cancellationToken).ConfigureAwait(false))
             .PublishResultAsync(result, lease, cancellationToken).ConfigureAwait(false);
 
+    public async Task PublishFailureBeforeCleanupAsync(
+        SerializedModuleResult result,
+        ModuleLease lease,
+        CancellationToken cancellationToken)
+    {
+        if (await GetAsync(cancellationToken).ConfigureAwait(false) is IEarlyFailurePublisher publisher)
+        {
+            await publisher.PublishFailureBeforeCleanupAsync(result, lease, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     public async Task<SerializedModuleResult> WaitForResultAsync(ModuleId moduleId, CancellationToken cancellationToken) =>
         await (await GetAsync(cancellationToken).ConfigureAwait(false))
             .WaitForResultAsync(moduleId, cancellationToken).ConfigureAwait(false);
@@ -112,7 +123,7 @@ internal sealed class DeferredMasterCoordinator(IDistributedCoordinatorFactory f
 /// not block while the service provider is built, for example while waiting for master discovery.
 /// </summary>
 internal sealed class DeferredWorkerCoordinator(IDistributedCoordinatorFactory factory)
-    : DeferredCoordinator<IDistributedWorkerCoordinator>(factory.CreateWorkerAsync), IDistributedWorkerCoordinator
+    : DeferredCoordinator<IDistributedWorkerCoordinator>(factory.CreateWorkerAsync), IDistributedWorkerCoordinator, IEarlyFailurePublisher
 {
     public async Task RegisterWorkerAsync(WorkerRegistration registration, CancellationToken cancellationToken) =>
         await (await GetAsync(cancellationToken).ConfigureAwait(false))
@@ -131,6 +142,17 @@ internal sealed class DeferredWorkerCoordinator(IDistributedCoordinatorFactory f
         CancellationToken cancellationToken) =>
         await (await GetAsync(cancellationToken).ConfigureAwait(false))
             .PublishResultAsync(result, lease, cancellationToken).ConfigureAwait(false);
+
+    public async Task PublishFailureBeforeCleanupAsync(
+        SerializedModuleResult result,
+        ModuleLease lease,
+        CancellationToken cancellationToken)
+    {
+        if (await GetAsync(cancellationToken).ConfigureAwait(false) is IEarlyFailurePublisher publisher)
+        {
+            await publisher.PublishFailureBeforeCleanupAsync(result, lease, cancellationToken).ConfigureAwait(false);
+        }
+    }
 
     public async Task<SerializedModuleResult> WaitForResultAsync(ModuleId moduleId, CancellationToken cancellationToken) =>
         await (await GetAsync(cancellationToken).ConfigureAwait(false))

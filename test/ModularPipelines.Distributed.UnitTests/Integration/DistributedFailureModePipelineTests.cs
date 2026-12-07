@@ -100,6 +100,87 @@ public class DistributedFailureModePipelineTests
     }
 
     [Test]
+    [Arguments(FailureMode.FailFast)]
+    [Arguments(FailureMode.ContinueOnFailure)]
+    [Timeout(30_000)]
+    public async Task Master_Waits_For_Remote_Failure_Cleanup(FailureMode mode, CancellationToken cancellationToken)
+    {
+        var coordinator = new CompletionTrackingCoordinator();
+        var cleanup = new BlockingFailureHandler();
+        var runId = Guid.NewGuid().ToString("N");
+
+        PipelineBuilder CreateBuilder(int index)
+        {
+            var builder = TestPipelineBuilder.Create();
+            builder.ConfigureOptions(options => options with { FailureMode = mode });
+            builder.AddDistributedMode(options => options with
+            {
+                InstanceIndex = index,
+                RunId = runId,
+                TotalInstances = 2,
+                MinimumWorkerCount = 1,
+                WorkerHeartbeatInterval = TimeSpan.FromMilliseconds(100),
+                WorkerRegistrationTimeout = TimeSpan.FromSeconds(10),
+                ModuleResultTimeout = TimeSpan.FromSeconds(10),
+                Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
+            });
+            builder.Services.AddSingleton<IModuleEventHandler>(cleanup);
+            builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
+            builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
+            builder.AddModule<RemoteFailingModule>();
+            return builder;
+        }
+
+        await using var master = await CreateBuilder(0).BuildAsync();
+        await using var worker = await CreateBuilder(1).BuildAsync();
+        var masterRun = master.RunAsync(cancellationToken);
+        var workerRun = worker.RunAsync(cancellationToken);
+        var prematurelyCompleted = false;
+        try
+        {
+            await cleanup.Started.Task.WaitAsync(cancellationToken);
+            if (mode == FailureMode.FailFast)
+            {
+                var reason = await coordinator.WaitForCancellationAsync(cancellationToken);
+                await Assert.That(reason).IsEqualTo(DistributedCancellationReason.PipelineFailed);
+            }
+            else
+            {
+                var result = coordinator.WaitForResultAsync(ModuleId.FromType(typeof(RemoteFailingModule)), cancellationToken);
+                await Assert.That(result.IsCompleted).IsFalse();
+            }
+
+            try
+            {
+                await coordinator.Completed.Task.WaitAsync(TimeSpan.FromSeconds(1), cancellationToken);
+                prematurelyCompleted = true;
+            }
+            catch (TimeoutException)
+            {
+                // The handler is still blocked, so the master cannot signal completion yet.
+            }
+        }
+        finally
+        {
+            cleanup.Release.TrySetResult();
+            try
+            {
+                await Task.WhenAll(masterRun, workerRun);
+            }
+            catch (Exception exception) when (mode == FailureMode.FailFast
+                && exception is ModuleFailedException or PipelineFailedException)
+            {
+                // The failing result is raised only after the master has finalized the run.
+            }
+        }
+
+        await Assert.That(prematurelyCompleted).IsFalse();
+        await Assert.That(coordinator.Completed.Task.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(master.Services.GetRequiredService<IModuleResultRegistry>()
+            .GetResult(typeof(RemoteFailingModule))?.Status).IsEqualTo(ModuleStatus.Failed);
+    }
+
+    [Test]
     [Timeout(30_000)]
     public async Task Ignored_Failure_Does_Not_Stop_Required_Dependent(CancellationToken cancellationToken)
     {
@@ -115,6 +196,37 @@ public class DistributedFailureModePipelineTests
         await Assert.That(summary.Succeeded).IsTrue();
         await Assert.That(results.GetResult(typeof(IgnoredFailureModule))?.Status).IsEqualTo(ModuleStatus.FailureIgnored);
         await Assert.That(results.GetResult(typeof(IgnoredFailureDependent))?.Status).IsEqualTo(ModuleStatus.Succeeded);
+    }
+
+    private sealed class CompletionTrackingCoordinator : InMemoryDistributedCoordinator, IDistributedMasterCoordinator
+    {
+        public TaskCompletionSource Completed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        async Task IDistributedMasterCoordinator.SignalCompletionAsync(CancellationToken cancellationToken)
+        {
+            await SignalCompletionAsync(cancellationToken);
+            Completed.TrySetResult();
+        }
+    }
+
+    private sealed class BlockingFailureHandler : IModuleEventHandler
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task OnModuleFailureAsync(IModuleHookContext context, Exception exception, CancellationToken cancellationToken)
+        {
+            Started.TrySetResult();
+            await Release.Task.WaitAsync(cancellationToken);
+        }
+    }
+
+    [RequiresCapability(WorkerCapability)]
+    private sealed class RemoteFailingModule : Module<bool>
+    {
+        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
+            throw new InvalidDataException(FailureMessage);
     }
 
     private sealed class WorkerExecution
