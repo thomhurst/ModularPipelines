@@ -109,8 +109,21 @@ public class ResourceUsageMonitorTests
         await Assert.That(instruments.Count).IsEqualTo(2);
         await Assert.That(instruments.All(instrument => instrument is ObservableGauge<double> && instrument.Unit == "1")).IsTrue();
 
-        var first = new Harness(options => options with { SampleInterval = TimeSpan.FromHours(1) });
+        var first = new Harness(options => options with { SampleInterval = TimeSpan.FromHours(1) }, sampleBaseline: false);
+        first.Reader.Memory = 0.75;
         await using var firstScope = first.Monitor.Start();
+        listener.RecordObservableInstruments();
+        await Assert.That(measurements.Count).IsEqualTo(1);
+        await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.75);
+
+        first.Reader.AdvanceCpuCounters = false;
+        first.Sample(0.25, 0.6);
+        measurements.Clear();
+        listener.RecordObservableInstruments();
+        await Assert.That(measurements.Count).IsEqualTo(1);
+        await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.6);
+
+        first.Reader.AdvanceCpuCounters = true;
         first.Sample(0.25, 0.75);
         var readCount = first.Reader.ReadCount;
         listener.RecordObservableInstruments();
@@ -118,16 +131,31 @@ public class ResourceUsageMonitorTests
         await Assert.That(measurements[PipelineTelemetry.MachineCpuUtilizationMetric]).IsEqualTo(0.25);
         await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.75);
 
-        var second = new Harness(options => options with { SampleInterval = TimeSpan.FromHours(1) });
+        var second = new Harness(options => options with { SampleInterval = TimeSpan.FromHours(1) }, sampleBaseline: false);
+        second.Reader.Memory = 0.6;
         await using var secondScope = second.Monitor.Start();
+        measurements.Clear();
+        listener.RecordObservableInstruments();
+        await Assert.That(measurements[PipelineTelemetry.MachineCpuUtilizationMetric]).IsEqualTo(0.25);
+        await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.6);
+
         second.Sample(0.5, 0.6);
         listener.RecordObservableInstruments();
         await Assert.That(measurements[PipelineTelemetry.MachineCpuUtilizationMetric]).IsEqualTo(0.5);
         await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.6);
 
+        first.Reader.AdvanceCpuCounters = false;
+        first.Sample(0.25, 0.8);
+        measurements.Clear();
+        listener.RecordObservableInstruments();
+        await Assert.That(measurements[PipelineTelemetry.MachineCpuUtilizationMetric]).IsEqualTo(0.5);
+        await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.8);
+
         await secondScope.DisposeAsync();
+        measurements.Clear();
         listener.RecordObservableInstruments();
         await Assert.That(measurements[PipelineTelemetry.MachineCpuUtilizationMetric]).IsEqualTo(0.25);
+        await Assert.That(measurements[PipelineTelemetry.MachineMemoryUtilizationMetric]).IsEqualTo(0.8);
 
         await firstScope.DisposeAsync();
         measurements.Clear();
@@ -196,7 +224,7 @@ public class ResourceUsageMonitorTests
             .IsEquivalentTo([ResourceKind.Cpu, ResourceKind.Memory]);
         await Assert.That(usageAfterFailure.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(1));
         await Assert.That(usageAfterDisposal.Periods.Count).IsEqualTo(2);
-        await Assert.That(usageAfterDisposal.SampleCount).IsEqualTo(1);
+        await Assert.That(usageAfterDisposal.SampleCount).IsEqualTo(2);
     }
 
     [Test]
@@ -246,6 +274,34 @@ public class ResourceUsageMonitorTests
 
         await Assert.That(harness.Monitor.GetResult()!.Periods).IsEmpty();
         await Assert.That(harness.Log.ToString()).IsEmpty();
+    }
+
+    [Test]
+    public async Task Sample_InvalidCpuDeltaBreaksCpuStreakWhileMemoryContinues()
+    {
+        var harness = new Harness();
+
+        harness.Sample(cpu: 0.99, memory: 0.95);
+        harness.Sample(cpu: 0.99, memory: 0.95);
+        harness.Reader.AdvanceCpuCounters = false;
+        harness.Sample(cpu: 0.99, memory: 0.98);
+        await Assert.That(harness.Log.ToString()).Contains("Machine memory usage has been at or above 90%");
+
+        harness.Reader.AdvanceCpuCounters = true;
+        harness.Sample(cpu: 0.99);
+        harness.Sample(cpu: 0.99);
+        await Assert.That(harness.Log.ToString()).DoesNotContain("Machine CPU usage");
+
+        harness.Sample(cpu: 0.99);
+        await Assert.That(harness.Log.ToString()).Contains("Machine CPU usage has been at or above 90%");
+
+        harness.Reader.AdvanceCpuCounters = false;
+        harness.Sample(cpu: 0.99);
+        var usage = harness.Monitor.GetResult()!;
+        var cpuPeriod = usage.Periods.Single(period => period.Kind == ResourceKind.Cpu);
+        await Assert.That(cpuPeriod.Start).IsEqualTo(Start.AddSeconds(4));
+        await Assert.That(cpuPeriod.End).IsEqualTo(Start.AddSeconds(7));
+        await Assert.That(usage.PeakMemory).IsEqualTo(0.98).Within(0.001);
     }
 
     [Test]
@@ -537,7 +593,7 @@ public class ResourceUsageMonitorTests
         await scope.DisposeAsync();
 
         var usage = harness.Monitor.GetResult()!;
-        await Assert.That(usage.SampleCount).IsEqualTo(5);
+        await Assert.That(usage.SampleCount).IsEqualTo(6);
         await Assert.That(usage.Periods.Single().End).IsEqualTo(Start.AddSeconds(3));
     }
 

@@ -129,27 +129,32 @@ internal sealed class ResourceUsageMonitor(
 
         lock (_lock)
         {
-            // CPU usage needs a baseline. Memory utilization comes from the current reading.
+            double? cpu = null;
             if (previous is { } last)
             {
                 var totalDelta = reading.CpuTotal - last.CpuTotal;
                 var idleDelta = reading.CpuIdle - last.CpuIdle;
                 if (totalDelta > 0 && idleDelta >= 0)
                 {
-                    var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
-                    if (_monitoring)
-                    {
-                        ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
-                    }
-
+                    var cpuUsage = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
+                    cpu = cpuUsage;
                     _cpuSampleCount++;
-                    _cpuSum += cpu;
-                    _peakCpu = Math.Max(_peakCpu, cpu);
+                    _cpuSum += cpuUsage;
+                    _peakCpu = Math.Max(_peakCpu, cpuUsage);
                     var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
                         ? "Linux task stalls or CPU throttling"
                         : null;
-                    Track(_cpu, cpu, _options.CpuThreshold, now, cpuSignal);
+                    Track(_cpu, cpuUsage, _options.CpuThreshold, now, cpuSignal);
                 }
+                else
+                {
+                    Close(_cpu, now);
+                }
+            }
+
+            if (_monitoring)
+            {
+                ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
             }
 
             _sampleCount++;
