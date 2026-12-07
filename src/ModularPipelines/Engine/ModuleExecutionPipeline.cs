@@ -498,7 +498,7 @@ internal class ModuleExecutionPipeline(
         {
             logger.LogWarning(
                 exception,
-                "Could not read a stored result for module {ModuleName}; executing normally",
+                "Could not read a stored result for module {ModuleName}. The module remains skipped.",
                 module.GetType().Name);
             return null;
         }

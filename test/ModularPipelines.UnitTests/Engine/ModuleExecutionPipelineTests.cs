@@ -424,7 +424,9 @@ public class ModuleExecutionPipelineTests
     }
 
     [Test]
-    public async Task ExecuteAsync_LogsExpectedSkipStatusAsInformation()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ExecuteAsync_LogsExpectedSkipStatusAsInformation(bool historyReadFails)
     {
         var module = new SuccessfulModule();
         var executionContext = new ModuleExecutionContext<int>(module, module.GetType());
@@ -436,7 +438,14 @@ public class ModuleExecutionPipelineTests
         moduleContext.SetupGet(x => x.Services).Returns(services.Object);
 
         var resultRepository = new Mock<IModuleResultRepository>();
-        resultRepository.SetupGet(x => x.IsEnabled).Returns(false);
+        resultRepository.SetupGet(x => x.IsEnabled).Returns(historyReadFails);
+        var readError = new IOException("Could not read module history");
+        if (historyReadFails)
+        {
+            resultRepository.Setup(x => x.GetResultAsync(module, moduleContext.Object, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(readError);
+        }
+
         var skipDecision = SkipDecision.Skip("Configured skip");
         var directHookInvoker = new Mock<IDirectHookInvoker>();
         directHookInvoker
@@ -459,11 +468,23 @@ public class ModuleExecutionPipelineTests
             moduleConditionHandler.Object,
             OptionsFactory.Create(new PipelineOptions()));
 
-        await pipeline.ExecuteAsync(
+        var result = await pipeline.ExecuteAsync(
             module,
             executionContext,
             moduleContext.Object,
             CancellationToken.None);
+
+        await Assert.That(result.Status).IsEqualTo(ModuleStatus.Skipped);
+        if (historyReadFails)
+        {
+            logger.Verify(x => x.Log(
+                LogLevel.Warning,
+                It.IsAny<EventId>(),
+                It.Is<It.IsAnyType>((state, _) => state!.ToString() ==
+                    $"Could not read a stored result for module {nameof(SuccessfulModule)}. The module remains skipped."),
+                readError,
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+        }
 
         var expectedMessage = StatusDisplayProvider.FormatStatusMessage(
             nameof(SuccessfulModule),
