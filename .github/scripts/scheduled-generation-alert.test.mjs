@@ -28,7 +28,10 @@ const environment = {
   GH_REPO: repo,
 };
 
-function fixture({ issues = [[alert]], comments = [[]], runs = { 999: 19 }, recovery = currentRun } = {}) {
+function fixture({
+  issues = [[alert]], comments = [[]], runs = { 999: 19 }, recovery = currentRun,
+  successfulRuns = [{ workflow_runs: [] }],
+} = {}) {
   const workflowRuns = { 200: recovery, ...runs };
   const calls = [];
   function gh(...args) {
@@ -37,6 +40,16 @@ function fixture({ issues = [[alert]], comments = [[]], runs = { 999: 19 }, reco
       return '';
     }
     const endpoint = args[1];
+    if (endpoint === `repos/${repo}/actions/workflows/generate-cli-options.yml/runs`) {
+      assert.deepEqual(args.slice(2), [
+        '--method', 'GET', '--paginate', '--slurp', '-f', 'event=schedule',
+        '-f', 'status=success', '-F', 'per_page=100',
+      ]);
+      if (successfulRuns instanceof Error) {
+        throw successfulRuns;
+      }
+      return JSON.stringify(successfulRuns);
+    }
     if (endpoint === `repos/${repo}/issues`) {
       return JSON.stringify(issues);
     }
@@ -217,4 +230,69 @@ test('a failed schedule creates a new issue when an alert is absent', () => {
   const scenario = fixture({ issues: [[]] });
   scenario.run({ GENERATION_CONCLUSION: undefined, LINUX_RESULT: 'failure' });
   assert.deepEqual(scenario.mutations()[0].slice(0, 4), ['issue', 'create', '--title', title]);
+});
+
+const failedSchedule = { GENERATION_CONCLUSION: undefined, LINUX_RESULT: 'failure' };
+
+test('a newer scheduled success suppresses a delayed report whether an alert is open or closed', () => {
+  for (const issues of [[[]], [[alert]]]) {
+    const scenario = fixture({
+      issues,
+      successfulRuns: [
+        { workflow_runs: [{ ...currentRun, id: 100, run_number: 19 }] },
+        { workflow_runs: [{ ...currentRun, id: 300, run_number: 21 }] },
+      ],
+    });
+    scenario.run(failedSchedule);
+    assert.deepEqual(scenario.mutations(), []);
+  }
+});
+
+test('a failure newer than the last scheduled success still opens or updates an alert', () => {
+  const cases = [
+    { issues: [[]], action: 'create' },
+    { issues: [[alert]], action: 'comment' },
+  ];
+  for (const { issues, action } of cases) {
+    const scenario = fixture({
+      issues,
+      successfulRuns: [{ workflow_runs: [
+        { ...currentRun, id: 100, run_number: 19, run_attempt: 3 },
+        { ...currentRun, id: 200, run_attempt: 1 },
+      ] }],
+    });
+    scenario.run(failedSchedule);
+    assert.deepEqual(scenario.mutations().map(args => args[1]), [action]);
+  }
+});
+
+test('a successful retry suppresses a delayed report from an earlier attempt of the same schedule', () => {
+  const scenario = fixture({
+    issues: [[]],
+    successfulRuns: [{ workflow_runs: [{ ...currentRun, id: 200 }] }],
+  });
+  scenario.run({ ...failedSchedule, GENERATION_RUN_ATTEMPT: '1' });
+  assert.deepEqual(scenario.mutations(), []);
+});
+
+test('manual, unsuccessful, incomplete and unrelated runs do not suppress a failure report', () => {
+  const newerRun = { ...currentRun, id: 300, run_number: 21 };
+  const scenario = fixture({
+    issues: [[]],
+    successfulRuns: [{ workflow_runs: [
+      { ...newerRun, event: 'workflow_dispatch' },
+      { ...newerRun, conclusion: 'failure' },
+      { ...newerRun, status: 'in_progress' },
+      { ...newerRun, path: '.github/workflows/other.yml' },
+    ] }],
+  });
+  scenario.run(failedSchedule);
+  assert.deepEqual(scenario.mutations().map(args => args[1]), ['create']);
+});
+
+test('an unavailable run history surfaces before the reporter mutates any issue', () => {
+  const error = new Error('GitHub unavailable');
+  const scenario = fixture({ successfulRuns: error });
+  assert.throws(() => scenario.run(failedSchedule), error);
+  assert.deepEqual(scenario.mutations(), []);
 });

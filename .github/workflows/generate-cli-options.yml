@@ -1290,6 +1290,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     permissions:
+      actions: read
       contents: read
       issues: write
     steps:
