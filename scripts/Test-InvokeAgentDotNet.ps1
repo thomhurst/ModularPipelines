@@ -648,6 +648,53 @@ param(
         -ExpectedArguments @('build', 'Project.slnx', '/m:2', '-v:q') `
         -Scenario 'Explicit node-count build'
 
+    $testDirectory = Join-Path $probeDirectory 'tests'
+    New-Item -ItemType Directory -Path $testDirectory | Out-Null
+    Set-Content -LiteralPath (Join-Path $probeDirectory 'global.json') -Value @(
+        '// Runner selection is inherited from the nearest global.json.'
+        '{"test":{"runner":"Microsoft.Testing.Platform"}}'
+    )
+    $shadowedDirectory = Join-Path $testDirectory 'shadowed'
+    New-Item -ItemType Directory -Path $shadowedDirectory | Out-Null
+    Set-Content -LiteralPath (Join-Path $shadowedDirectory 'global.json') -Value '{}'
+    $savedTestRunner = $env:DOTNET_TEST_RUNNER
+    try {
+        $testArguments = @('test', '--help')
+        $scenarios = @(
+            @{ Name = 'Inherited MTP runner'; Runner = $null; UsesMtp = $true },
+            @{ Name = 'VSTest override'; Runner = ' VSTest '; UsesMtp = $false },
+            @{ Name = 'Nearest global.json'; Runner = $null; UsesMtp = $false; Location = $shadowedDirectory },
+            @{ Name = 'MTP override'; Runner = 'microsoft.testing.platform'; UsesMtp = $true; Location = $shadowedDirectory }
+        )
+        foreach ($scenario in $scenarios) {
+            $env:DOTNET_TEST_RUNNER = $scenario.Runner
+            $location = if ($scenario.Location) { $scenario.Location } else { $testDirectory }
+
+            $guardExitCode = Invoke-Guard `
+                -TimeoutSeconds 30 `
+                -MemoryLimitMb 512 `
+                -PollIntervalMilliseconds 100 `
+                -DotNetPath $shimPath `
+                -Location $location `
+                -SingleNode `
+                -Arguments $testArguments
+
+            if ($guardExitCode -ne 0) {
+                throw "$($scenario.Name) command failed with exit code $guardExitCode."
+            }
+
+            $expectedArguments = if ($scenario.UsesMtp) { $testArguments } else { $testArguments + '-m:1' }
+            Assert-ShimCapture `
+                -CapturePath $shimCapturePath `
+                -ExpectedWorkingDirectory $location `
+                -ExpectedArguments $expectedArguments `
+                -Scenario $scenario.Name
+        }
+    }
+    finally {
+        $env:DOTNET_TEST_RUNNER = $savedTestRunner
+    }
+
     (@'
 param(
     [string]$ChildPidPath,
@@ -843,7 +890,7 @@ while ($true) { Start-Sleep -Seconds 60 }
         throw "Memory limit returned $guardExitCode instead of 137."
     }
 
-    Write-Output 'OK output capture, exit codes, forwarding, worktree working directory, single-node arguments, normal-exit cleanup, bounded timeout, timeout cleanup, and memory limit passed.'
+    Write-Output 'OK output capture, exit codes, forwarding, worktree working directory, single-node arguments and test runner selection, normal-exit cleanup, bounded timeout, timeout cleanup, and memory limit passed.'
 }
 finally {
     foreach ($pidPath in @($childPidPath, $normalExitChildPidPath, $orphanPidPath, $boundedChildPidPath)) {

@@ -7,7 +7,8 @@ Runs a local dotnet command with workstation-safe limits for autonomous agents.
 Disables reusable MSBuild/Roslyn servers, optionally limits MSBuild to one node,
 uses below-normal priority, and kills the full process tree when time or memory
 limits are exceeded. Exit 124 means timeout; exit 126 means child launch failure;
-exit 137 means memory limit.
+exit 137 means memory limit. Native Microsoft.Testing.Platform test commands
+run without the MSBuild node-count switch.
 Use -LogPath to capture child stdout/stderr in a combined UTF-8 log instead of
 the terminal. Parent directories are created and an existing log is overwritten.
 Ordinary PowerShell stream redirection around this script does not capture the
@@ -685,17 +686,51 @@ function Stop-ProcessTree(
     }
 }
 
-function Add-SingleNodeArgument([string[]]$Arguments) {
+function Test-UsesNativeTestingPlatform([string]$WorkingDirectory) {
+    $runnerOverride = ([string]$env:DOTNET_TEST_RUNNER).Trim()
+    if ($runnerOverride -in @('Microsoft.Testing.Platform', 'VSTest')) {
+        return $runnerOverride -eq 'Microsoft.Testing.Platform'
+    }
+
+    # The SDK searches from its own working directory and stops at the first global.json.
+    for ($directory = [IO.DirectoryInfo]::new($WorkingDirectory); $directory; $directory = $directory.Parent) {
+        $globalJson = Join-Path $directory.FullName 'global.json'
+        if (-not (Test-Path -LiteralPath $globalJson -PathType Leaf)) {
+            continue
+        }
+
+        try {
+            $configuration = Get-Content -LiteralPath $globalJson -Raw | ConvertFrom-Json -AsHashtable
+            return $configuration.test.runner -eq 'Microsoft.Testing.Platform'
+        }
+        catch {
+            # Let dotnet report configuration errors itself.
+            return $false
+        }
+    }
+
+    return $false
+}
+
+function Add-SingleNodeArgument([string[]]$Arguments, [string]$WorkingDirectory) {
     if (-not $SingleNode -or $Arguments.Count -eq 0) {
         return $Arguments
     }
 
     $verb = $Arguments[0]
-    $supportsMaxCpuCount = $verb -in @('build', 'test', 'pack', 'publish', 'msbuild')
+    if ($verb -notin @('build', 'test', 'pack', 'publish', 'msbuild')) {
+        return $Arguments
+    }
+
+    # Native MTP forwards unrecognized CLI switches to the test application.
+    if ($verb -eq 'test' -and (Test-UsesNativeTestingPlatform $WorkingDirectory)) {
+        return $Arguments
+    }
+
     $alreadyConfigured = $Arguments |
         Where-Object { $_ -match '^[-/]{1,2}(?:m|maxcpucount)(?::|$)' } |
         Select-Object -First 1
-    if (-not $supportsMaxCpuCount -or $alreadyConfigured) {
+    if ($alreadyConfigured) {
         return $Arguments
     }
 
@@ -709,12 +744,11 @@ function Add-SingleNodeArgument([string[]]$Arguments) {
         @($Arguments[$separatorIndex..($Arguments.Count - 1)])
 }
 
-$effectiveArguments = Add-SingleNodeArgument $DotNetArguments
-
 # Set-Location only moves the PowerShell provider location; a child process inherits
 # the process working directory instead. Pin the wrapper to the caller's location so a
 # guard run inside an isolated worktree builds that worktree; dotnet inherits it.
 $workingDirectory = (Get-Location).ProviderPath
+$effectiveArguments = Add-SingleNodeArgument $DotNetArguments $workingDirectory
 
 function ConvertTo-PowerShellLiteral([string]$Value) {
     return "'" + $Value.Replace("'", "''") + "'"
