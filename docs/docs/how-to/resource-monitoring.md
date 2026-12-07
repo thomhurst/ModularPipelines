@@ -82,6 +82,9 @@ The results show `saturated for` when the recorded saturation duration is greate
 The duration counts time covered by any recorded period, counting overlapping CPU and memory
 periods once. It excludes later episodes that the cap prevented from being recorded.
 
+The saturation total and the duration in each saturation end message use elapsed time.
+System clock adjustments do not affect either duration.
+
 ## Run report
 
 `PipelineSummary.ResourceUsage` and `PipelineRunReport.ResourceUsage` contain the same figures as
@@ -90,6 +93,10 @@ See [Run reports and history](./run-reports.md). CPU percentages remain host uti
 when container throttling triggers a period; they are not percentages of a container CPU quota.
 A period's peak is measured utilization, so pressure-triggered periods can have peaks below the
 configured threshold.
+
+The start and end of each period record the system clock in UTC when the monitor observes those
+boundaries. If the clock changes during a period, subtracting its start from its end can give a
+different duration. A backward adjustment can even make the end appear earlier than the start.
 
 CPU utilization requires a valid interval between CPU counter readings. A run with memory
 readings but no valid CPU counter interval reports zero for both `PeakCpu` and `AverageCpu`,
