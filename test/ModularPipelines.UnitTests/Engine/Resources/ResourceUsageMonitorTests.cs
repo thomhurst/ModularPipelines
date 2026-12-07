@@ -662,17 +662,51 @@ public class ResourceUsageMonitorTests
     }
 
     [Test]
-    public async Task GetSaturatedDuration_CountsOverlappingPeriodsOnce()
+    [Arguments(-60)]
+    [Arguments(60)]
+    public async Task SaturationDuration_UsesElapsedTimeAcrossUtcJumps(int jumpSeconds)
     {
-        var duration = ResourceUsageMonitor.GetSaturatedDuration(
-        [
-            new ResourceSaturationPeriod { Start = Start.AddSeconds(20), End = Start.AddSeconds(25) },
-            new ResourceSaturationPeriod { Start = Start, End = Start.AddSeconds(10) },
-            new ResourceSaturationPeriod { Start = Start.AddSeconds(5), End = Start.AddSeconds(12) },
-            new ResourceSaturationPeriod { Start = Start.AddSeconds(6), End = Start.AddSeconds(8) },
-        ]);
+        var harness = new Harness(options => options with { SustainedSamples = 1 });
 
-        await Assert.That(duration).IsEqualTo(TimeSpan.FromSeconds(17));
+        harness.Sample(cpu: 0.99);
+        harness.Time.UtcOffset = TimeSpan.FromSeconds(jumpSeconds);
+        harness.Sample(cpu: 0.99, memory: 0.99);
+        harness.Sample(cpu: 0.10, memory: 0.99);
+        harness.Sample(cpu: 0.10);
+
+        var usage = harness.Monitor.GetResult()!;
+        var cpu = usage.Periods[0];
+        var memory = usage.Periods[1];
+        using (Assert.Multiple())
+        {
+            await Assert.That(usage.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(3));
+            await Assert.That(cpu.Kind).IsEqualTo(ResourceKind.Cpu);
+            await Assert.That(memory.Kind).IsEqualTo(ResourceKind.Memory);
+            await Assert.That(cpu.Start).IsEqualTo(Start.AddSeconds(1));
+            await Assert.That(cpu.End).IsEqualTo(Start.AddSeconds(3 + jumpSeconds));
+            await Assert.That(memory.Start).IsEqualTo(Start.AddSeconds(2 + jumpSeconds));
+            await Assert.That(memory.End).IsEqualTo(Start.AddSeconds(4 + jumpSeconds));
+            await Assert.That(harness.Log.ToString()).Contains("Machine CPU saturation ended after 2s");
+            await Assert.That(harness.Log.ToString()).Contains("Machine memory saturation ended after 2s");
+        }
+    }
+
+    [Test]
+    public async Task SaturationDuration_CountsContainedPeriodsOnceAndExcludesGaps()
+    {
+        var harness = new Harness(options => options with { SustainedSamples = 1 });
+
+        harness.Sample(cpu: 0.99);
+        harness.Sample(cpu: 0.99, memory: 0.99);
+        harness.Sample(cpu: 0.99);
+        harness.Sample(cpu: 0.10);
+        harness.Sample(cpu: 0.10);
+        harness.Sample(cpu: 0.99);
+        harness.Sample(cpu: 0.10);
+
+        var usage = harness.Monitor.GetResult()!;
+        await Assert.That(usage.Periods.Count).IsEqualTo(3);
+        await Assert.That(usage.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(4));
     }
 
     [Test]
@@ -819,7 +853,7 @@ public class ResourceUsageMonitorTests
             }
         }
 
-        public FakeTimeProvider Time { get; } = new(Start);
+        public TestTimeProvider Time { get; } = new();
 
         public FakeReader Reader { get; } = new();
 
@@ -836,6 +870,24 @@ public class ResourceUsageMonitorTests
             Time.Advance(TimeSpan.FromSeconds(1));
             Monitor.Sample();
         }
+    }
+
+    private sealed class TestTimeProvider : TimeProvider
+    {
+        private readonly FakeTimeProvider _clock = new(Start);
+
+        public TimeSpan UtcOffset { get; set; }
+
+        public override long TimestampFrequency => _clock.TimestampFrequency;
+
+        public override DateTimeOffset GetUtcNow() => _clock.GetUtcNow() + UtcOffset;
+
+        public override long GetTimestamp() => _clock.GetTimestamp();
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            _clock.CreateTimer(callback, state, dueTime, period);
+
+        public void Advance(TimeSpan elapsed) => _clock.Advance(elapsed);
     }
 
     private sealed class FakeReader : IMachineResourceReader
