@@ -38,6 +38,16 @@ internal sealed class ResourceUsageMonitor(
             return NoopScope.Instance;
         }
 
+        // PeriodicTimer accepts periods from 1 ms up to (but excluding) uint.MaxValue ms.
+        if (_options.SampleInterval.TotalMilliseconds is < 1 or >= uint.MaxValue)
+        {
+            logger.LogWarning(
+                "Resource monitoring is off for this run because ResourceMonitoring.SampleInterval is {SampleInterval}. Set it to at least 1 millisecond and less than {ExclusiveMaximumMilliseconds} milliseconds",
+                _options.SampleInterval,
+                uint.MaxValue);
+            return NoopScope.Instance;
+        }
+
         lock (_lock)
         {
             _monitoring = true;

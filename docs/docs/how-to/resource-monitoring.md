@@ -81,7 +81,7 @@ builder.ConfigureResourceMonitoring(monitoring => monitoring with
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Enabled` | `true` | Whether the machine is sampled. |
-| `SampleInterval` | 1 second | Time between samples. |
+| `SampleInterval` | 1 second | Time between samples. Positive intervals must be at least 1 ms and below 4,294,967,295 ms. An out-of-range positive interval logs a warning and skips monitoring for the run. A zero or negative interval disables monitoring. |
 | `CpuThreshold` | `0.9` | At or above this fraction of CPU in use, the CPU sample counts as saturated. |
 | `MemoryThreshold` | `0.9` | At or above this fraction of memory in use, the memory sample counts as saturated. |
 | `SustainedSamples` | `3` | Consecutive saturated samples of the same resource before a warning is logged. A sample can qualify through its utilization threshold, [Linux task stalls or CPU throttling](#linux-containers-and-pressure), or [macOS kernel memory pressure](#macos-memory-pressure). |
