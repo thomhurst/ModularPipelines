@@ -25,6 +25,16 @@ internal class CommandLogger(IModuleLoggerAccessor moduleLoggerAccessor,
 
     private ILogger Logger => _moduleLoggerAccessor.Logger;
 
+    public void LogWindowsJobAccountingUnavailable(CommandExecutionOptions execOpts, string diagnostic)
+    {
+        if (GetEffectiveLoggingOptions(execOpts).Verbosity == CommandLogVerbosity.Silent)
+        {
+            return;
+        }
+
+        Logger.LogDebug("Windows command process-tree accounting is unavailable. {Diagnostic}", diagnostic);
+    }
+
     public void LogOutputDrainTimeout(CommandLineToolOptions? options, CommandExecutionOptions execOpts)
     {
         if (GetEffectiveLoggingOptions(execOpts).Verbosity < CommandLogVerbosity.Normal)

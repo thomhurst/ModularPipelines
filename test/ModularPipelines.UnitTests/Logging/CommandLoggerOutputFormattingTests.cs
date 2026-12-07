@@ -9,6 +9,27 @@ namespace ModularPipelines.UnitTests.Logging;
 public class CommandLoggerOutputFormattingTests
 {
     [Test]
+    [Arguments(CommandLogVerbosity.Normal, CommandLogVerbosity.Silent, false)]
+    [Arguments(CommandLogVerbosity.Silent, null, false)]
+    [Arguments(CommandLogVerbosity.Silent, CommandLogVerbosity.Normal, true)]
+    public async Task WindowsJobAccountingDiagnosticHonorsEffectiveVerbosity(
+        CommandLogVerbosity pipelineVerbosity, CommandLogVerbosity? commandVerbosity, bool expectDiagnostic)
+    {
+        const string diagnostic = "The job still has active processes.";
+        var (commandLogger, logger) = CreateCommandLogger(new CommandLoggingOptions { Verbosity = pipelineVerbosity });
+        var executionOptions = new CommandExecutionOptions
+        {
+            Logging = commandVerbosity is { } verbosity ? new CommandLoggingOptions { Verbosity = verbosity } : null,
+        };
+
+        commandLogger.LogWindowsJobAccountingUnavailable(executionOptions, diagnostic);
+
+        await Assert.That(logger.Messages.Any(message =>
+            message.Level == LogLevel.Debug && message.Text.Contains(diagnostic, StringComparison.Ordinal)))
+            .IsEqualTo(expectDiagnostic);
+    }
+
+    [Test]
     [Arguments(CommandLogVerbosity.Normal, true)]
     [Arguments(CommandLogVerbosity.InputOnly, false)]
     [Arguments(CommandLogVerbosity.Silent, false)]
