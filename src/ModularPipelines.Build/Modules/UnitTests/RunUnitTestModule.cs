@@ -44,6 +44,8 @@ public abstract partial class RunUnitTestModule(IOptions<PipelineSettings> pipel
 
     internal string BuildOutputProjectFileName => TestProjectFileName;
 
+    internal virtual IReadOnlyList<string> BuildOutputProjectFileNames => [BuildOutputProjectFileName];
+
     protected override void Configure(ModuleConfigurationBuilder module) => module
         .WithShield(Shield.Retry(0));
 

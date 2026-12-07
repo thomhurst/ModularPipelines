@@ -51,7 +51,12 @@ public sealed class RunChocolateyUnitTestsModule(IOptions<PipelineSettings> pipe
     : RunGeneratedOptionsUnitTestsModule(pipelineSettings);
 
 public sealed class RunDotNetUnitTestsModule(IOptions<PipelineSettings> pipelineSettings)
-    : RunGeneratedOptionsUnitTestsModule(pipelineSettings);
+    : RunGeneratedOptionsUnitTestsModule(pipelineSettings)
+{
+    // The .NET tests launch this fixture separately with --no-build.
+    internal override IReadOnlyList<string> BuildOutputProjectFileNames =>
+        [BuildOutputProjectFileName, "ModularPipelines.TestsForTests.csproj"];
+}
 
 public sealed class RunFluxUnitTestsModule(IOptions<PipelineSettings> pipelineSettings)
     : RunGeneratedOptionsUnitTestsModule(pipelineSettings);
