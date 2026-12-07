@@ -204,6 +204,60 @@ public class ZeroOutputScraperTests
     }
 
     [Test]
+    [Arguments("create", "{<issue-number> | <issue-url>} [<file>[#<name>] | <url>]...")]
+    [Arguments("edit", "{<issue> <artifact-number> | <artifact-url>}")]
+    public async Task Gh_Artifact_Attachments_Repeat_Without_Joining_File_Paths(string commandName, string operands)
+    {
+        // gh 2.106.0 displays a scalar file hint for its repeatable string-array flag.
+        var helpText = $"""
+            USAGE
+              gh issue artifact {commandName} {operands} [flags]
+
+            FLAGS
+                  --attach file      Attach an image or video file, in '<file>#<image alt text>' format
+              -F, --body-file file   Read content from file
+            """;
+        var command = await new TestGhCliScraper().Parse(["gh", "issue", "artifact", commandName], helpText);
+        var attach = command!.Options.Single(option => option.SwitchName == "--attach");
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(attach.AcceptsMultipleValues).IsTrue();
+            await Assert.That(attach.CSharpType).IsEqualTo("IEnumerable<string>?");
+            await Assert.That(attach.ValueSeparator).IsEqualTo("=");
+            await Assert.That(attach.CollectionSeparator).IsNull();
+            await Assert.That(command.Options.Single(option => option.SwitchName == "--body-file").AcceptsMultipleValues).IsFalse();
+        }
+    }
+
+    [Test]
+    [Arguments("listen", "listen to")]
+    [Arguments("subscription create", "subscribe to")]
+    public async Task Gh_Event_Filters_Repeat(string commandName, string action)
+    {
+        var helpText = $"""
+            USAGE
+              gh event {commandName} [flags]
+
+            FLAGS
+              --event type       Event type to {action}; repeat or separate with commas for more than one
+              --resource string  URL of the resource
+            """;
+        string[] commandPath = ["gh", "event", .. commandName.Split(' ')];
+        var command = await new TestGhCliScraper().Parse(commandPath, helpText);
+        var eventFilter = command!.Options.Single(option => option.SwitchName == "--event");
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(eventFilter.AcceptsMultipleValues).IsTrue();
+            await Assert.That(eventFilter.CSharpType).IsEqualTo("IEnumerable<string>?");
+            await Assert.That(eventFilter.ValueSeparator).IsEqualTo("=");
+            await Assert.That(eventFilter.CollectionSeparator).IsNull();
+            await Assert.That(command.Options.Single(option => option.SwitchName == "--resource").AcceptsMultipleValues).IsFalse();
+        }
+    }
+
+    [Test]
     [Arguments("repo", "create")]
     [Arguments("issue", "view")]
     public async Task Gh_Attachment_Override_Does_Not_Apply_To_Unrelated_Commands(string group, string commandName)
