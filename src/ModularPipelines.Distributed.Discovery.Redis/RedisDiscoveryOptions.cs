@@ -66,12 +66,14 @@ public sealed record RedisDiscoveryOptions
     public TimeSpan TimeToLive { get; init; } = TimeSpan.FromHours(1);
 
     /// <summary>
-    /// Gets how long workers wait to discover the master endpoint. Default: 2 minutes.
+    /// Gets how long workers wait to discover the master endpoint.
+    /// Must be positive and at most 4,294,967,294 milliseconds. Default: 2 minutes.
     /// </summary>
     public TimeSpan DiscoveryTimeout { get; init; } = TimeSpan.FromMinutes(2);
 
     /// <summary>
-    /// Gets how often workers check for the master endpoint. Default: 500 milliseconds.
+    /// Gets how often workers check for the master endpoint.
+    /// Must be positive and at most 4,294,967,294 milliseconds. Default: 500 milliseconds.
     /// </summary>
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromMilliseconds(500);
 
