@@ -212,6 +212,14 @@ Keys are case-sensitive: `"docker"` and `"Docker"` select different limits. Keys
 
 `ConcurrencyOptions.Limits` copies the supplied dictionary. Configure capacities before building the pipeline; changing capacities while a pipeline is running is not supported. Planning uses the same configured capacities as execution. The selected key is available through `IModule.Configuration.ParallelLimitKey`.
 
+## Scope in distributed mode
+
+Modules in the same pipeline process share slots when they select the same named key or the same typed limiter. Each distributed worker enforces those limits with its own in-process semaphores.
+
+The master scheduler also enforces the configured limits across all workers in the same pipeline run. Queued and executing assignments reserve slots until they complete. With a limit of one, two modules that share a limit run one at a time, even if different workers execute them.
+
+See [Distributed Architecture](../distributed/architecture.md#module-execution-worker-side) for how workers execute assignments.
+
 ## Choosing between named and typed limits
 
 A module selects either a named limit or a typed limiter. Fluent configuration overrides a directly applied or inherited `[ParallelLimiter<TParallelLimit>]` attribute. The last call to `WithParallelLimit(string)` or `WithParallelLimiter<TParallelLimit>()` wins, including repeated calls to either method:
