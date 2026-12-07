@@ -204,7 +204,7 @@ internal class ResilienceHttpHandler : DelegatingHandler
                 outcome.Exception.GetType().Name,
                 outcome.Exception.Message,
                 retryEvent.AttemptNumber,
-                (int) retryEvent.Delay.TotalMilliseconds);
+                retryEvent.Delay.TotalMilliseconds);
         }
         else if (outcome.Result != null)
         {
@@ -213,7 +213,7 @@ internal class ResilienceHttpHandler : DelegatingHandler
                 logger.LogWarning("HTTP request returned {StatusCode}. Retry attempt {RetryAttempt} after {Delay}ms",
                     (int) outcome.Result.StatusCode,
                     retryEvent.AttemptNumber,
-                    (int) retryEvent.Delay.TotalMilliseconds);
+                    retryEvent.Delay.TotalMilliseconds);
             }
             finally
             {

@@ -97,6 +97,36 @@ public class HttpResilienceTests
     }
 
     [Test]
+    [Arguments(null)]
+    [Arguments("network")]
+    public async Task RetryWarningPreservesLargeDelay(string? failure)
+    {
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var logger = new Mock<ILogger>();
+        logger.Setup(x => x.Log(LogLevel.Warning, It.IsAny<EventId>(), It.IsAny<It.IsAnyType>(),
+                It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+            .Callback(() => cancellation.Cancel());
+
+        var delay = TimeSpan.FromDays(30);
+        var inner = new RetryHandler(failure);
+        using var invoker = CreateInvoker(inner, new HttpResilienceOptions
+        {
+            InitialDelay = delay,
+            MaxDelay = delay,
+            UseExponentialBackoff = false,
+            JitterFactor = 0,
+        }, logger.Object);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/retry");
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => invoker.SendAsync(request, cancellation.Token));
+
+        await Assert.That(inner.CallCount).IsEqualTo(1);
+        var warning = logger.Invocations.Single(invocation => Equals(invocation.Arguments[0], LogLevel.Warning));
+        var state = (IReadOnlyList<KeyValuePair<string, object?>>) warning.Arguments[2]!;
+        await Assert.That(state.Single(field => field.Key == "Delay").Value).IsEqualTo((object) delay.TotalMilliseconds);
+    }
+
+    [Test]
     [Arguments("stream", false)]
     [Arguments("stream", true)]
     [Arguments("unknown", false)]
@@ -438,21 +468,21 @@ public class HttpResilienceTests
     }
 
     private static HttpMessageInvoker CreateInvoker(HttpMessageHandler inner, int maxRetries = 1)
+        => CreateInvoker(inner, new HttpResilienceOptions
+        {
+            MaxRetryAttempts = maxRetries,
+            InitialDelay = TimeSpan.Zero,
+            JitterFactor = 0,
+        }, Mock.Of<ILogger>());
+
+    private static HttpMessageInvoker CreateInvoker(HttpMessageHandler inner, HttpResilienceOptions options, ILogger logger)
     {
-        var logger = new Mock<IModuleLoggerAccessor>();
-        logger.Setup(x => x.Logger).Returns(Mock.Of<ILogger>());
-        return new HttpMessageInvoker(new ResilienceHttpHandler(logger.Object,
+        var accessor = new Mock<IModuleLoggerAccessor>();
+        accessor.Setup(x => x.Logger).Returns(logger);
+        return new HttpMessageInvoker(new ResilienceHttpHandler(accessor.Object,
             Microsoft.Extensions.Options.Options.Create(new PipelineOptions
             {
-                Http = new PipelineHttpOptions
-                {
-                    Resilience = new HttpResilienceOptions
-                    {
-                        MaxRetryAttempts = maxRetries,
-                        InitialDelay = TimeSpan.Zero,
-                        JitterFactor = 0,
-                    },
-                },
+                Http = new PipelineHttpOptions { Resilience = options },
             }))
         {
             InnerHandler = inner,
