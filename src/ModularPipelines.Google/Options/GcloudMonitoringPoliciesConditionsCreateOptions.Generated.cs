@@ -103,13 +103,25 @@ public record GcloudMonitoringPoliciesConditionsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1 || (((object?)TriggerCount is not null || TriggerPercent is not null) && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent))))
+        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of TriggerCount or TriggerPercent may be specified.", [nameof(TriggerCount), nameof(TriggerPercent)]);
         }
-        if ((Condition is not null ? 1 : 0) + (ConditionFromFile is not null ? 1 : 0) > 1 || ((Condition is not null || ConditionFromFile is not null) && !(!string.IsNullOrWhiteSpace(Condition) || !string.IsNullOrWhiteSpace(ConditionFromFile))))
+        else if (TriggerPercent is not null && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent)))
+        {
+            yield return new ValidationResult("TriggerPercent must not be blank.", [nameof(TriggerPercent)]);
+        }
+        if ((Condition is not null ? 1 : 0) + (ConditionFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Condition or ConditionFromFile may be specified.", [nameof(Condition), nameof(ConditionFromFile)]);
+        }
+        else if (Condition is not null && !(!string.IsNullOrWhiteSpace(Condition) || !string.IsNullOrWhiteSpace(ConditionFromFile)))
+        {
+            yield return new ValidationResult("Condition must not be blank.", [nameof(Condition)]);
+        }
+        else if (ConditionFromFile is not null && !(!string.IsNullOrWhiteSpace(Condition) || !string.IsNullOrWhiteSpace(ConditionFromFile)))
+        {
+            yield return new ValidationResult("ConditionFromFile must not be blank.", [nameof(ConditionFromFile)]);
         }
         yield break;
     }

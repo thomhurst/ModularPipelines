@@ -62,9 +62,13 @@ public record GcloudFirestoreDatabasesConnectionStringOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)Auth is not null ? 1 : 0) + (Validate is not null ? 1 : 0) > 1 || (((object?)Auth is not null || Validate is not null) && !((object?)Auth is not null || !string.IsNullOrWhiteSpace(Validate))))
+        if (((object?)Auth is not null ? 1 : 0) + (Validate is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Auth or Validate may be specified.", [nameof(Auth), nameof(Validate)]);
+        }
+        else if (Validate is not null && !((object?)Auth is not null || !string.IsNullOrWhiteSpace(Validate)))
+        {
+            yield return new ValidationResult("Validate must not be blank.", [nameof(Validate)]);
         }
         yield break;
     }

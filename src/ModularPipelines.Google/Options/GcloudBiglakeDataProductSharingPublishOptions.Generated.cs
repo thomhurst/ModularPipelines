@@ -101,9 +101,17 @@ public record GcloudBiglakeDataProductSharingPublishOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DataProduct) || !string.IsNullOrWhiteSpace(IcebergCatalog)) || (DataProduct is not null ? 1 : 0) + (IcebergCatalog is not null ? 1 : 0) != 1)
+        if ((DataProduct is not null ? 1 : 0) + (IcebergCatalog is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DataProduct or IcebergCatalog must be specified.", [nameof(DataProduct), nameof(IcebergCatalog)]);
+        }
+        else if (DataProduct is not null && !(!string.IsNullOrWhiteSpace(DataProduct) || !string.IsNullOrWhiteSpace(IcebergCatalog)))
+        {
+            yield return new ValidationResult("DataProduct must not be blank.", [nameof(DataProduct)]);
+        }
+        else if (IcebergCatalog is not null && !(!string.IsNullOrWhiteSpace(DataProduct) || !string.IsNullOrWhiteSpace(IcebergCatalog)))
+        {
+            yield return new ValidationResult("IcebergCatalog must not be blank.", [nameof(IcebergCatalog)]);
         }
         yield break;
     }

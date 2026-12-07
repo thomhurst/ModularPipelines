@@ -67,9 +67,17 @@ public record GcloudApigeeApisImportOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(FromBundle) || !string.IsNullOrWhiteSpace(FromTemplate)) || (FromBundle is not null ? 1 : 0) + (FromTemplate is not null ? 1 : 0) != 1)
+        if ((FromBundle is not null ? 1 : 0) + (FromTemplate is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of FromBundle or FromTemplate must be specified.", [nameof(FromBundle), nameof(FromTemplate)]);
+        }
+        else if (FromBundle is not null && !(!string.IsNullOrWhiteSpace(FromBundle) || !string.IsNullOrWhiteSpace(FromTemplate)))
+        {
+            yield return new ValidationResult("FromBundle must not be blank.", [nameof(FromBundle)]);
+        }
+        else if (FromTemplate is not null && !(!string.IsNullOrWhiteSpace(FromBundle) || !string.IsNullOrWhiteSpace(FromTemplate)))
+        {
+            yield return new ValidationResult("FromTemplate must not be blank.", [nameof(FromTemplate)]);
         }
         yield break;
     }

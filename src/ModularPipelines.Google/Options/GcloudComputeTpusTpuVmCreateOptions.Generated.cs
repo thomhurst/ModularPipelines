@@ -199,9 +199,17 @@ public record GcloudComputeTpusTpuVmCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((AcceleratorType is not null) ? 1 : 0) + ((Topology is not null || (object?)Type is not null) ? 1 : 0) > 1 || ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null)))
+        if (((AcceleratorType is not null) ? 1 : 0) + ((Topology is not null || (object?)Type is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (AcceleratorType) or (Topology or Type) may be specified.", [nameof(AcceleratorType), nameof(Topology), nameof(Type)]);
+        }
+        else if (AcceleratorType is not null && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("AcceleratorType must not be blank.", [nameof(AcceleratorType)]);
+        }
+        else if (Topology is not null && !(!string.IsNullOrWhiteSpace(AcceleratorType) || !string.IsNullOrWhiteSpace(Topology) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("Topology must not be blank.", [nameof(Topology)]);
         }
         if ((AcceleratorType is not null || Topology is not null || (object?)Type is not null) && (Topology is not null || (object?)Type is not null) && (!(!string.IsNullOrWhiteSpace(Topology))))
         {

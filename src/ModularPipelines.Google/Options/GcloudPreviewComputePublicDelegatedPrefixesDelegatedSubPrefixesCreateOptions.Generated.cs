@@ -108,9 +108,13 @@ public record GcloudPreviewComputePublicDelegatedPrefixesDelegatedSubPrefixesCre
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GlobalPublicDelegatedPrefix == true ? 1 : 0) + (PublicDelegatedPrefixRegion is not null ? 1 : 0) > 1 || ((GlobalPublicDelegatedPrefix == true || PublicDelegatedPrefixRegion is not null) && !(GlobalPublicDelegatedPrefix == true || !string.IsNullOrWhiteSpace(PublicDelegatedPrefixRegion))))
+        if ((GlobalPublicDelegatedPrefix == true ? 1 : 0) + (PublicDelegatedPrefixRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalPublicDelegatedPrefix or PublicDelegatedPrefixRegion may be specified.", [nameof(GlobalPublicDelegatedPrefix), nameof(PublicDelegatedPrefixRegion)]);
+        }
+        else if (PublicDelegatedPrefixRegion is not null && !(GlobalPublicDelegatedPrefix == true || !string.IsNullOrWhiteSpace(PublicDelegatedPrefixRegion)))
+        {
+            yield return new ValidationResult("PublicDelegatedPrefixRegion must not be blank.", [nameof(PublicDelegatedPrefixRegion)]);
         }
         yield break;
     }

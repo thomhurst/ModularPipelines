@@ -128,17 +128,37 @@ public record GcloudMonitoringPoliciesCreateOptions : GcloudOptions, IValidatabl
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1 || (((object?)TriggerCount is not null || TriggerPercent is not null) && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent))))
+        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of TriggerCount or TriggerPercent may be specified.", [nameof(TriggerCount), nameof(TriggerPercent)]);
         }
-        if ((Documentation is not null ? 1 : 0) + (DocumentationFromFile is not null ? 1 : 0) > 1 || ((Documentation is not null || DocumentationFromFile is not null) && !(!string.IsNullOrWhiteSpace(Documentation) || !string.IsNullOrWhiteSpace(DocumentationFromFile))))
+        else if (TriggerPercent is not null && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent)))
+        {
+            yield return new ValidationResult("TriggerPercent must not be blank.", [nameof(TriggerPercent)]);
+        }
+        if ((Documentation is not null ? 1 : 0) + (DocumentationFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Documentation or DocumentationFromFile may be specified.", [nameof(Documentation), nameof(DocumentationFromFile)]);
         }
-        if ((Policy is not null ? 1 : 0) + (PolicyFromFile is not null ? 1 : 0) > 1 || ((Policy is not null || PolicyFromFile is not null) && !(!string.IsNullOrWhiteSpace(Policy) || !string.IsNullOrWhiteSpace(PolicyFromFile))))
+        else if (Documentation is not null && !(!string.IsNullOrWhiteSpace(Documentation) || !string.IsNullOrWhiteSpace(DocumentationFromFile)))
+        {
+            yield return new ValidationResult("Documentation must not be blank.", [nameof(Documentation)]);
+        }
+        else if (DocumentationFromFile is not null && !(!string.IsNullOrWhiteSpace(Documentation) || !string.IsNullOrWhiteSpace(DocumentationFromFile)))
+        {
+            yield return new ValidationResult("DocumentationFromFile must not be blank.", [nameof(DocumentationFromFile)]);
+        }
+        if ((Policy is not null ? 1 : 0) + (PolicyFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Policy or PolicyFromFile may be specified.", [nameof(Policy), nameof(PolicyFromFile)]);
+        }
+        else if (Policy is not null && !(!string.IsNullOrWhiteSpace(Policy) || !string.IsNullOrWhiteSpace(PolicyFromFile)))
+        {
+            yield return new ValidationResult("Policy must not be blank.", [nameof(Policy)]);
+        }
+        else if (PolicyFromFile is not null && !(!string.IsNullOrWhiteSpace(Policy) || !string.IsNullOrWhiteSpace(PolicyFromFile)))
+        {
+            yield return new ValidationResult("PolicyFromFile must not be blank.", [nameof(PolicyFromFile)]);
         }
         yield break;
     }

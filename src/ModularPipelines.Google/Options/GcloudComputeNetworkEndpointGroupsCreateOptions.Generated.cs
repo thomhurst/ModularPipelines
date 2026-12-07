@@ -158,13 +158,53 @@ public record GcloudComputeNetworkEndpointGroupsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((CloudFunctionName is not null || CloudFunctionUrlMask is not null) ? 1 : 0) + ((CloudRunService is not null || CloudRunTag is not null || CloudRunUrlMask is not null) ? 1 : 0) + (((object?)AppEngineApp is not null || AppEngineService is not null || AppEngineUrlMask is not null || AppEngineVersion is not null) ? 1 : 0) > 1 || ((CloudFunctionName is not null || CloudFunctionUrlMask is not null || CloudRunService is not null || CloudRunTag is not null || CloudRunUrlMask is not null || (object?)AppEngineApp is not null || AppEngineService is not null || AppEngineUrlMask is not null || AppEngineVersion is not null) && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion))))
+        if (((CloudFunctionName is not null || CloudFunctionUrlMask is not null) ? 1 : 0) + ((CloudRunService is not null || CloudRunTag is not null || CloudRunUrlMask is not null) ? 1 : 0) + (((object?)AppEngineApp is not null || AppEngineService is not null || AppEngineUrlMask is not null || AppEngineVersion is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (CloudFunctionName or CloudFunctionUrlMask), (CloudRunService, CloudRunTag, or CloudRunUrlMask), or (AppEngineApp, AppEngineService, AppEngineUrlMask, or AppEngineVersion) may be specified.", [nameof(CloudFunctionName), nameof(CloudFunctionUrlMask), nameof(CloudRunService), nameof(CloudRunTag), nameof(CloudRunUrlMask), nameof(AppEngineApp), nameof(AppEngineService), nameof(AppEngineUrlMask), nameof(AppEngineVersion)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Global == true || Region is not null || Zone is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (CloudFunctionName is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("CloudFunctionName must not be blank.", [nameof(CloudFunctionName)]);
+        }
+        else if (CloudFunctionUrlMask is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("CloudFunctionUrlMask must not be blank.", [nameof(CloudFunctionUrlMask)]);
+        }
+        else if (CloudRunService is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("CloudRunService must not be blank.", [nameof(CloudRunService)]);
+        }
+        else if (CloudRunTag is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("CloudRunTag must not be blank.", [nameof(CloudRunTag)]);
+        }
+        else if (CloudRunUrlMask is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("CloudRunUrlMask must not be blank.", [nameof(CloudRunUrlMask)]);
+        }
+        else if (AppEngineService is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("AppEngineService must not be blank.", [nameof(AppEngineService)]);
+        }
+        else if (AppEngineUrlMask is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("AppEngineUrlMask must not be blank.", [nameof(AppEngineUrlMask)]);
+        }
+        else if (AppEngineVersion is not null && !(!string.IsNullOrWhiteSpace(CloudFunctionName) || !string.IsNullOrWhiteSpace(CloudFunctionUrlMask) || !string.IsNullOrWhiteSpace(CloudRunService) || !string.IsNullOrWhiteSpace(CloudRunTag) || !string.IsNullOrWhiteSpace(CloudRunUrlMask) || (object?)AppEngineApp is not null || !string.IsNullOrWhiteSpace(AppEngineService) || !string.IsNullOrWhiteSpace(AppEngineUrlMask) || !string.IsNullOrWhiteSpace(AppEngineVersion)))
+        {
+            yield return new ValidationResult("AppEngineVersion must not be blank.", [nameof(AppEngineVersion)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global, Region, or Zone may be specified.", [nameof(Global), nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

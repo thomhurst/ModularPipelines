@@ -92,9 +92,17 @@ public record GcloudIdentityGroupsSearchOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)) || (Customer is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
+        if ((Customer is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Customer or Organization must be specified.", [nameof(Customer), nameof(Organization)]);
+        }
+        else if (Customer is not null && !(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Customer must not be blank.", [nameof(Customer)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Customer) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
         }
         yield break;
     }

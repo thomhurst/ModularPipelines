@@ -190,13 +190,29 @@ public record GcloudContainerAzureClustersUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of Annotations or ClearAnnotations may be specified.", [nameof(Annotations), nameof(ClearAnnotations)]);
         }
-        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
         }
-        if (((Client is not null) ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null || ClearClient == true) ? 1 : 0) > 1 || ((Client is not null || AzureApplicationId is not null || AzureTenantId is not null || ClearClient == true) && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true)))
+        else if (Description is not null && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description)))
+        {
+            yield return new ValidationResult("Description must not be blank.", [nameof(Description)]);
+        }
+        if (((Client is not null) ? 1 : 0) + ((AzureApplicationId is not null || AzureTenantId is not null || ClearClient == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (Client) or (AzureApplicationId, AzureTenantId, or ClearClient) may be specified.", [nameof(Client), nameof(AzureApplicationId), nameof(AzureTenantId), nameof(ClearClient)]);
+        }
+        else if (Client is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true))
+        {
+            yield return new ValidationResult("Client must not be blank.", [nameof(Client)]);
+        }
+        else if (AzureApplicationId is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true))
+        {
+            yield return new ValidationResult("AzureApplicationId must not be blank.", [nameof(AzureApplicationId)]);
+        }
+        else if (AzureTenantId is not null && !(!string.IsNullOrWhiteSpace(Client) || !string.IsNullOrWhiteSpace(AzureApplicationId) || !string.IsNullOrWhiteSpace(AzureTenantId) || ClearClient == true))
+        {
+            yield return new ValidationResult("AzureTenantId must not be blank.", [nameof(AzureTenantId)]);
         }
         if ((DisableManagedPrometheus == true ? 1 : 0) + (EnableManagedPrometheus == true ? 1 : 0) > 1)
         {

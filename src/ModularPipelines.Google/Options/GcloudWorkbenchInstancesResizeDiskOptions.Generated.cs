@@ -73,7 +73,7 @@ public record GcloudWorkbenchInstancesResizeDiskOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!((object?)BootDiskSize is not null || (object?)DataDiskSize is not null) || ((object?)BootDiskSize is not null ? 1 : 0) + ((object?)DataDiskSize is not null ? 1 : 0) != 1)
+        if (((object?)BootDiskSize is not null ? 1 : 0) + ((object?)DataDiskSize is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of BootDiskSize or DataDiskSize must be specified.", [nameof(BootDiskSize), nameof(DataDiskSize)]);
         }

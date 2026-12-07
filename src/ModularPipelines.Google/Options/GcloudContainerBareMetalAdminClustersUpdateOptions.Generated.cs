@@ -151,9 +151,13 @@ public record GcloudContainerBareMetalAdminClustersUpdateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ControlPlaneNodeConfigs is not null ? 1 : 0) > 1 || ((ControlPlaneNodeConfigs is not null) && !(!string.IsNullOrWhiteSpace(ControlPlaneNodeConfigs))))
+        if ((ControlPlaneNodeConfigs is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ControlPlaneNodeConfigs may be specified.", [nameof(ControlPlaneNodeConfigs)]);
+        }
+        else if (ControlPlaneNodeConfigs is not null && !(!string.IsNullOrWhiteSpace(ControlPlaneNodeConfigs)))
+        {
+            yield return new ValidationResult("ControlPlaneNodeConfigs must not be blank.", [nameof(ControlPlaneNodeConfigs)]);
         }
         yield break;
     }

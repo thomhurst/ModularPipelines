@@ -139,9 +139,17 @@ public record GcloudBeyondcorpSecurityGatewaysCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((ResourceOverridePath is not null) ? 1 : 0) + ((ServiceDiscovery is not null) ? 1 : 0) > 1 || ((ResourceOverridePath is not null || ServiceDiscovery is not null) && !(!string.IsNullOrWhiteSpace(ResourceOverridePath) || !string.IsNullOrWhiteSpace(ServiceDiscovery))))
+        if (((ResourceOverridePath is not null) ? 1 : 0) + ((ServiceDiscovery is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (ResourceOverridePath) or (ServiceDiscovery) may be specified.", [nameof(ResourceOverridePath), nameof(ServiceDiscovery)]);
+        }
+        else if (ResourceOverridePath is not null && !(!string.IsNullOrWhiteSpace(ResourceOverridePath) || !string.IsNullOrWhiteSpace(ServiceDiscovery)))
+        {
+            yield return new ValidationResult("ResourceOverridePath must not be blank.", [nameof(ResourceOverridePath)]);
+        }
+        else if (ServiceDiscovery is not null && !(!string.IsNullOrWhiteSpace(ResourceOverridePath) || !string.IsNullOrWhiteSpace(ServiceDiscovery)))
+        {
+            yield return new ValidationResult("ServiceDiscovery must not be blank.", [nameof(ServiceDiscovery)]);
         }
         yield break;
     }

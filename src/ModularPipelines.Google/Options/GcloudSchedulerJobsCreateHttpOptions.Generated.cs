@@ -174,13 +174,37 @@ public record GcloudSchedulerJobsCreateHttpOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1 || ((MessageBody is not null || MessageBodyFromFile is not null) && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile))))
+        if ((MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MessageBody or MessageBodyFromFile may be specified.", [nameof(MessageBody), nameof(MessageBodyFromFile)]);
         }
-        if (((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1 || ((OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience))))
+        else if (MessageBody is not null && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBody must not be blank.", [nameof(MessageBody)]);
+        }
+        else if (MessageBodyFromFile is not null && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBodyFromFile must not be blank.", [nameof(MessageBodyFromFile)]);
+        }
+        if (((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (OauthServiceAccountEmail or OauthTokenScope) or (OidcServiceAccountEmail or OidcTokenAudience) may be specified.", [nameof(OauthServiceAccountEmail), nameof(OauthTokenScope), nameof(OidcServiceAccountEmail), nameof(OidcTokenAudience)]);
+        }
+        else if (OauthServiceAccountEmail is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthServiceAccountEmail must not be blank.", [nameof(OauthServiceAccountEmail)]);
+        }
+        else if (OauthTokenScope is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthTokenScope must not be blank.", [nameof(OauthTokenScope)]);
+        }
+        else if (OidcServiceAccountEmail is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcServiceAccountEmail must not be blank.", [nameof(OidcServiceAccountEmail)]);
+        }
+        else if (OidcTokenAudience is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcTokenAudience must not be blank.", [nameof(OidcTokenAudience)]);
         }
         if ((OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && (OauthServiceAccountEmail is not null || OauthTokenScope is not null) && (!(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail))))
         {

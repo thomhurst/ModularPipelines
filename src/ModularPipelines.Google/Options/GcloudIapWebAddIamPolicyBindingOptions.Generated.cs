@@ -119,13 +119,29 @@ public record GcloudIapWebAddIamPolicyBindingOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((((object?)Condition is global::System.Collections.Generic.IEnumerable<char> ? (object?)Condition is not string || !string.IsNullOrWhiteSpace(Condition?.ToString()) : ((object?)Condition is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Condition, static item => item is not null) : (Condition is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Condition), static item => item is not null)))) ? 1 : 0) + (ConditionFromFile is not null ? 1 : 0) > 1 || ((((object?)Condition is global::System.Collections.Generic.IEnumerable<char> ? (object?)Condition is not string || !string.IsNullOrWhiteSpace(Condition?.ToString()) : ((object?)Condition is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Condition, static item => item is not null) : (Condition is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Condition), static item => item is not null)))) || ConditionFromFile is not null) && !(((object?)Condition is global::System.Collections.Generic.IEnumerable<char> ? (object?)Condition is not string || !string.IsNullOrWhiteSpace(Condition?.ToString()) : ((object?)Condition is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Condition, static item => item is not null) : (Condition is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Condition), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ConditionFromFile))))
+        if ((((object?)Condition is global::System.Collections.Generic.IEnumerable<char> ? (object?)Condition is not string || !string.IsNullOrWhiteSpace(Condition?.ToString()) : ((object?)Condition is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Condition, static item => item is not null) : (Condition is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Condition), static item => item is not null)))) ? 1 : 0) + (ConditionFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Condition or ConditionFromFile may be specified.", [nameof(Condition), nameof(ConditionFromFile)]);
         }
-        if ((Agent is not null ? 1 : 0) + (Endpoint is not null ? 1 : 0) + (McpServer is not null ? 1 : 0) > 1 || ((Agent is not null || Endpoint is not null || McpServer is not null) && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer))))
+        else if (ConditionFromFile is not null && !(((object?)Condition is global::System.Collections.Generic.IEnumerable<char> ? (object?)Condition is not string || !string.IsNullOrWhiteSpace(Condition?.ToString()) : ((object?)Condition is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Condition, static item => item is not null) : (Condition is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Condition), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ConditionFromFile)))
+        {
+            yield return new ValidationResult("ConditionFromFile must not be blank.", [nameof(ConditionFromFile)]);
+        }
+        if ((Agent is not null ? 1 : 0) + (Endpoint is not null ? 1 : 0) + (McpServer is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Agent, Endpoint, or McpServer may be specified.", [nameof(Agent), nameof(Endpoint), nameof(McpServer)]);
+        }
+        else if (Agent is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("Agent must not be blank.", [nameof(Agent)]);
+        }
+        else if (Endpoint is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("Endpoint must not be blank.", [nameof(Endpoint)]);
+        }
+        else if (McpServer is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("McpServer must not be blank.", [nameof(McpServer)]);
         }
         yield break;
     }

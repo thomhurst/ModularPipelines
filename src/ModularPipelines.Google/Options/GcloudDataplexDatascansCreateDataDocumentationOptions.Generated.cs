@@ -127,17 +127,37 @@ public record GcloudDataplexDatascansCreateDataDocumentationOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)) || (DataSourceEntity is not null ? 1 : 0) + (DataSourceResource is not null ? 1 : 0) != 1)
+        if ((DataSourceEntity is not null ? 1 : 0) + (DataSourceResource is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DataSourceEntity or DataSourceResource must be specified.", [nameof(DataSourceEntity), nameof(DataSourceResource)]);
+        }
+        else if (DataSourceEntity is not null && !(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)))
+        {
+            yield return new ValidationResult("DataSourceEntity must not be blank.", [nameof(DataSourceEntity)]);
+        }
+        else if (DataSourceResource is not null && !(!string.IsNullOrWhiteSpace(DataSourceEntity) || !string.IsNullOrWhiteSpace(DataSourceResource)))
+        {
+            yield return new ValidationResult("DataSourceResource must not be blank.", [nameof(DataSourceResource)]);
         }
         if ((Async == true ? 1 : 0) + (ValidateOnly == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null || OneTime == true || TtlAfterScanCompletion is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion))))
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of OnDemand, Schedule, or (OneTime or TtlAfterScanCompletion) may be specified.", [nameof(OnDemand), nameof(Schedule), nameof(OneTime), nameof(TtlAfterScanCompletion)]);
+        }
+        else if (OnDemand is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("OnDemand must not be blank.", [nameof(OnDemand)]);
+        }
+        else if (Schedule is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("Schedule must not be blank.", [nameof(Schedule)]);
+        }
+        else if (TtlAfterScanCompletion is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("TtlAfterScanCompletion must not be blank.", [nameof(TtlAfterScanCompletion)]);
         }
         yield break;
     }

@@ -110,9 +110,17 @@ public record GcloudStorageInsightsInventoryReportsCreateOptions : GcloudOptions
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Parquet == true ? 1 : 0) + ((CsvDelimiter is not null || (object?)CsvHeader is not null || CsvSeparator is not null) ? 1 : 0) > 1 || ((Parquet == true || CsvDelimiter is not null || (object?)CsvHeader is not null || CsvSeparator is not null) && !(Parquet == true || !string.IsNullOrWhiteSpace(CsvDelimiter) || (object?)CsvHeader is not null || !string.IsNullOrWhiteSpace(CsvSeparator))))
+        if ((Parquet == true ? 1 : 0) + ((CsvDelimiter is not null || (object?)CsvHeader is not null || CsvSeparator is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Parquet or (CsvDelimiter, CsvHeader, or CsvSeparator) may be specified.", [nameof(Parquet), nameof(CsvDelimiter), nameof(CsvHeader), nameof(CsvSeparator)]);
+        }
+        else if (CsvDelimiter is not null && !(Parquet == true || !string.IsNullOrWhiteSpace(CsvDelimiter) || (object?)CsvHeader is not null || !string.IsNullOrWhiteSpace(CsvSeparator)))
+        {
+            yield return new ValidationResult("CsvDelimiter must not be blank.", [nameof(CsvDelimiter)]);
+        }
+        else if (CsvSeparator is not null && !(Parquet == true || !string.IsNullOrWhiteSpace(CsvDelimiter) || (object?)CsvHeader is not null || !string.IsNullOrWhiteSpace(CsvSeparator)))
+        {
+            yield return new ValidationResult("CsvSeparator must not be blank.", [nameof(CsvSeparator)]);
         }
         yield break;
     }

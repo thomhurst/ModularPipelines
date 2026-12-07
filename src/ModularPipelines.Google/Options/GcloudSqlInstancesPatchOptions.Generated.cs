@@ -950,13 +950,21 @@ public record GcloudSqlInstancesPatchOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("At most one of ClearDatabaseFlags or DatabaseFlags may be specified.", [nameof(ClearDatabaseFlags), nameof(DatabaseFlags)]);
         }
-        if ((ClearPscAutoConnections == true ? 1 : 0) + (PscAutoConnections is not null ? 1 : 0) > 1 || ((ClearPscAutoConnections == true || PscAutoConnections is not null) && !(ClearPscAutoConnections == true || !string.IsNullOrWhiteSpace(PscAutoConnections))))
+        if ((ClearPscAutoConnections == true ? 1 : 0) + (PscAutoConnections is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearPscAutoConnections or PscAutoConnections may be specified.", [nameof(ClearPscAutoConnections), nameof(PscAutoConnections)]);
         }
-        if ((ClearPscNetworkAttachmentUri == true ? 1 : 0) + (PscNetworkAttachmentUri is not null ? 1 : 0) > 1 || ((ClearPscNetworkAttachmentUri == true || PscNetworkAttachmentUri is not null) && !(ClearPscNetworkAttachmentUri == true || !string.IsNullOrWhiteSpace(PscNetworkAttachmentUri))))
+        else if (PscAutoConnections is not null && !(ClearPscAutoConnections == true || !string.IsNullOrWhiteSpace(PscAutoConnections)))
+        {
+            yield return new ValidationResult("PscAutoConnections must not be blank.", [nameof(PscAutoConnections)]);
+        }
+        if ((ClearPscNetworkAttachmentUri == true ? 1 : 0) + (PscNetworkAttachmentUri is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearPscNetworkAttachmentUri or PscNetworkAttachmentUri may be specified.", [nameof(ClearPscNetworkAttachmentUri), nameof(PscNetworkAttachmentUri)]);
+        }
+        else if (PscNetworkAttachmentUri is not null && !(ClearPscNetworkAttachmentUri == true || !string.IsNullOrWhiteSpace(PscNetworkAttachmentUri)))
+        {
+            yield return new ValidationResult("PscNetworkAttachmentUri must not be blank.", [nameof(PscNetworkAttachmentUri)]);
         }
         if ((EntraIdApplicationId is not null || EntraIdTenantId is not null) && (!(!string.IsNullOrWhiteSpace(EntraIdApplicationId))))
         {
@@ -966,13 +974,37 @@ public record GcloudSqlInstancesPatchOptions : GcloudOptions, IValidatableObject
         {
             yield return new ValidationResult("EntraIdTenantId must be specified when other arguments in this group are specified.", [nameof(EntraIdTenantId)]);
         }
-        if ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1 || ((GceZone is not null || SecondaryZone is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone))))
+        if ((GceZone is not null ? 1 : 0) + ((SecondaryZone is not null || Zone is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GceZone or (SecondaryZone or Zone) may be specified.", [nameof(GceZone), nameof(SecondaryZone), nameof(Zone)]);
         }
-        if ((NoBackup == true ? 1 : 0) + ((BackupLocation is not null || BackupStartTime is not null || (object?)RetainedBackupsCount is not null || RetainedTransactionLogDays is not null) ? 1 : 0) > 1 || ((NoBackup == true || BackupLocation is not null || BackupStartTime is not null || (object?)RetainedBackupsCount is not null || RetainedTransactionLogDays is not null) && !(NoBackup == true || (BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays))))
+        else if (GceZone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("GceZone must not be blank.", [nameof(GceZone)]);
+        }
+        else if (SecondaryZone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("SecondaryZone must not be blank.", [nameof(SecondaryZone)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(GceZone) || !string.IsNullOrWhiteSpace(SecondaryZone) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
+        }
+        if ((NoBackup == true ? 1 : 0) + ((BackupLocation is not null || BackupStartTime is not null || (object?)RetainedBackupsCount is not null || RetainedTransactionLogDays is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NoBackup or (BackupLocation, BackupStartTime, RetainedBackupsCount, or RetainedTransactionLogDays) may be specified.", [nameof(NoBackup), nameof(BackupLocation), nameof(BackupStartTime), nameof(RetainedBackupsCount), nameof(RetainedTransactionLogDays)]);
+        }
+        else if (BackupLocation is not null && !(NoBackup == true || (BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays)))
+        {
+            yield return new ValidationResult("BackupLocation must not be blank.", [nameof(BackupLocation)]);
+        }
+        else if (BackupStartTime is not null && !(NoBackup == true || (BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays)))
+        {
+            yield return new ValidationResult("BackupStartTime must not be blank.", [nameof(BackupStartTime)]);
+        }
+        else if (RetainedTransactionLogDays is not null && !(NoBackup == true || (BackupLocation == string.Empty || !string.IsNullOrWhiteSpace(BackupLocation)) || !string.IsNullOrWhiteSpace(BackupStartTime) || (object?)RetainedBackupsCount is not null || !string.IsNullOrWhiteSpace(RetainedTransactionLogDays)))
+        {
+            yield return new ValidationResult("RetainedTransactionLogDays must not be blank.", [nameof(RetainedTransactionLogDays)]);
         }
         yield break;
     }

@@ -215,21 +215,41 @@ public record GcloudBillingBudgetsUpdateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BudgetAmount is not null ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) > 1 || ((BudgetAmount is not null || LastPeriodAmount == true) && !(!string.IsNullOrWhiteSpace(BudgetAmount) || LastPeriodAmount == true)))
+        if ((BudgetAmount is not null ? 1 : 0) + (LastPeriodAmount == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BudgetAmount or LastPeriodAmount may be specified.", [nameof(BudgetAmount), nameof(LastPeriodAmount)]);
         }
-        if (((CalendarPeriod is not null) ? 1 : 0) + ((StartDate is not null || EndDate is not null) ? 1 : 0) > 1 || ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate))))
+        else if (BudgetAmount is not null && !(!string.IsNullOrWhiteSpace(BudgetAmount) || LastPeriodAmount == true))
+        {
+            yield return new ValidationResult("BudgetAmount must not be blank.", [nameof(BudgetAmount)]);
+        }
+        if (((CalendarPeriod is not null) ? 1 : 0) + ((StartDate is not null || EndDate is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (CalendarPeriod) or (StartDate or EndDate) may be specified.", [nameof(CalendarPeriod), nameof(StartDate), nameof(EndDate)]);
+        }
+        else if (CalendarPeriod is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("CalendarPeriod must not be blank.", [nameof(CalendarPeriod)]);
+        }
+        else if (StartDate is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("StartDate must not be blank.", [nameof(StartDate)]);
+        }
+        else if (EndDate is not null && !(!string.IsNullOrWhiteSpace(CalendarPeriod) || !string.IsNullOrWhiteSpace(StartDate) || !string.IsNullOrWhiteSpace(EndDate)))
+        {
+            yield return new ValidationResult("EndDate must not be blank.", [nameof(EndDate)]);
         }
         if ((CalendarPeriod is not null || StartDate is not null || EndDate is not null) && (StartDate is not null || EndDate is not null) && (!(!string.IsNullOrWhiteSpace(StartDate))))
         {
             yield return new ValidationResult("StartDate must be specified when other arguments in this group are specified.", [nameof(StartDate)]);
         }
-        if ((ThresholdRulesFromFile is not null ? 1 : 0) + ((((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AddThresholdRule, static item => item is not null) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddThresholdRule is not string || !string.IsNullOrWhiteSpace(AddThresholdRule?.ToString()) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddThresholdRule, static item => item is not null) : (AddThresholdRule is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddThresholdRule), static item => item is not null))))) || ClearThresholdRules == true) ? 1 : 0) > 1 || ((ThresholdRulesFromFile is not null || ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AddThresholdRule, static item => item is not null) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddThresholdRule is not string || !string.IsNullOrWhiteSpace(AddThresholdRule?.ToString()) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddThresholdRule, static item => item is not null) : (AddThresholdRule is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddThresholdRule), static item => item is not null))))) || ClearThresholdRules == true) && !(!string.IsNullOrWhiteSpace(ThresholdRulesFromFile) || ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AddThresholdRule, static item => item is not null) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddThresholdRule is not string || !string.IsNullOrWhiteSpace(AddThresholdRule?.ToString()) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddThresholdRule, static item => item is not null) : (AddThresholdRule is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddThresholdRule), static item => item is not null))))) || ClearThresholdRules == true)))
+        if ((ThresholdRulesFromFile is not null ? 1 : 0) + ((((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AddThresholdRule, static item => item is not null) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddThresholdRule is not string || !string.IsNullOrWhiteSpace(AddThresholdRule?.ToString()) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddThresholdRule, static item => item is not null) : (AddThresholdRule is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddThresholdRule), static item => item is not null))))) || ClearThresholdRules == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ThresholdRulesFromFile or (AddThresholdRule or ClearThresholdRules) may be specified.", [nameof(ThresholdRulesFromFile), nameof(AddThresholdRule), nameof(ClearThresholdRules)]);
+        }
+        else if (ThresholdRulesFromFile is not null && !(!string.IsNullOrWhiteSpace(ThresholdRulesFromFile) || ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)AddThresholdRule, static item => item is not null) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddThresholdRule is not string || !string.IsNullOrWhiteSpace(AddThresholdRule?.ToString()) : ((object?)AddThresholdRule is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddThresholdRule, static item => item is not null) : (AddThresholdRule is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddThresholdRule), static item => item is not null))))) || ClearThresholdRules == true))
+        {
+            yield return new ValidationResult("ThresholdRulesFromFile must not be blank.", [nameof(ThresholdRulesFromFile)]);
         }
         if (!string.IsNullOrWhiteSpace(EndDate) && (!(!string.IsNullOrWhiteSpace(StartDate))))
         {

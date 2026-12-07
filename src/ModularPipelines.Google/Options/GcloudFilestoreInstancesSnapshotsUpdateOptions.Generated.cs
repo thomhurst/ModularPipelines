@@ -124,9 +124,17 @@ public record GcloudFilestoreInstancesSnapshotsUpdateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(InstanceLocation) || !string.IsNullOrWhiteSpace(InstanceRegion)) || (InstanceLocation is not null ? 1 : 0) + (InstanceRegion is not null ? 1 : 0) != 1)
+        if ((InstanceLocation is not null ? 1 : 0) + (InstanceRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of InstanceLocation or InstanceRegion must be specified.", [nameof(InstanceLocation), nameof(InstanceRegion)]);
+        }
+        else if (InstanceLocation is not null && !(!string.IsNullOrWhiteSpace(InstanceLocation) || !string.IsNullOrWhiteSpace(InstanceRegion)))
+        {
+            yield return new ValidationResult("InstanceLocation must not be blank.", [nameof(InstanceLocation)]);
+        }
+        else if (InstanceRegion is not null && !(!string.IsNullOrWhiteSpace(InstanceLocation) || !string.IsNullOrWhiteSpace(InstanceRegion)))
+        {
+            yield return new ValidationResult("InstanceRegion must not be blank.", [nameof(InstanceRegion)]);
         }
         if ((ClearLabels == true ? 1 : 0) + (((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveLabels is not string || !string.IsNullOrWhiteSpace(RemoveLabels?.ToString()) : ((object?)RemoveLabels is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveLabels, static item => item is not null) : (RemoveLabels is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveLabels), static item => item is not null)))) ? 1 : 0) > 1)
         {

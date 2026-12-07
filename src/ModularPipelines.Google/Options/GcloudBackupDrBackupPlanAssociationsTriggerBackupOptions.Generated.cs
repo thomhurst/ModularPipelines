@@ -85,9 +85,17 @@ public record GcloudBackupDrBackupPlanAssociationsTriggerBackupOptions : GcloudO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BackupRuleId is not null ? 1 : 0) + (CustomRetentionDays is not null ? 1 : 0) > 1 || ((BackupRuleId is not null || CustomRetentionDays is not null) && !(!string.IsNullOrWhiteSpace(BackupRuleId) || !string.IsNullOrWhiteSpace(CustomRetentionDays))))
+        if ((BackupRuleId is not null ? 1 : 0) + (CustomRetentionDays is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BackupRuleId or CustomRetentionDays may be specified.", [nameof(BackupRuleId), nameof(CustomRetentionDays)]);
+        }
+        else if (BackupRuleId is not null && !(!string.IsNullOrWhiteSpace(BackupRuleId) || !string.IsNullOrWhiteSpace(CustomRetentionDays)))
+        {
+            yield return new ValidationResult("BackupRuleId must not be blank.", [nameof(BackupRuleId)]);
+        }
+        else if (CustomRetentionDays is not null && !(!string.IsNullOrWhiteSpace(BackupRuleId) || !string.IsNullOrWhiteSpace(CustomRetentionDays)))
+        {
+            yield return new ValidationResult("CustomRetentionDays must not be blank.", [nameof(CustomRetentionDays)]);
         }
         yield break;
     }

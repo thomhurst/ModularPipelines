@@ -98,9 +98,13 @@ public record GcloudIamWorkloadIdentityPoolsCreateOptions : GcloudOptions, IVali
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((InlineCertificateIssuanceConfigFile is not null ? 1 : 0) + ((object?)UseDefaultSharedCa is not null ? 1 : 0) > 1 || ((InlineCertificateIssuanceConfigFile is not null || (object?)UseDefaultSharedCa is not null) && !(!string.IsNullOrWhiteSpace(InlineCertificateIssuanceConfigFile) || (object?)UseDefaultSharedCa is not null)))
+        if ((InlineCertificateIssuanceConfigFile is not null ? 1 : 0) + ((object?)UseDefaultSharedCa is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InlineCertificateIssuanceConfigFile or UseDefaultSharedCa may be specified.", [nameof(InlineCertificateIssuanceConfigFile), nameof(UseDefaultSharedCa)]);
+        }
+        else if (InlineCertificateIssuanceConfigFile is not null && !(!string.IsNullOrWhiteSpace(InlineCertificateIssuanceConfigFile) || (object?)UseDefaultSharedCa is not null))
+        {
+            yield return new ValidationResult("InlineCertificateIssuanceConfigFile must not be blank.", [nameof(InlineCertificateIssuanceConfigFile)]);
         }
         yield break;
     }

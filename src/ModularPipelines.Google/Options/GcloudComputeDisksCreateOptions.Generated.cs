@@ -277,25 +277,73 @@ public record GcloudComputeDisksCreateOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) + (PrimaryDisk is not null ? 1 : 0) + (SourceDisk is not null ? 1 : 0) + (SourceInstantSnapshot is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) > 1 || ((Image is not null || ImageFamily is not null || PrimaryDisk is not null || SourceDisk is not null || SourceInstantSnapshot is not null || SourceSnapshot is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot))))
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) + (PrimaryDisk is not null ? 1 : 0) + (SourceDisk is not null ? 1 : 0) + (SourceInstantSnapshot is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Image, ImageFamily, PrimaryDisk, SourceDisk, SourceInstantSnapshot, or SourceSnapshot may be specified.", [nameof(Image), nameof(ImageFamily), nameof(PrimaryDisk), nameof(SourceDisk), nameof(SourceInstantSnapshot), nameof(SourceSnapshot)]);
+        }
+        else if (Image is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("Image must not be blank.", [nameof(Image)]);
+        }
+        else if (ImageFamily is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("ImageFamily must not be blank.", [nameof(ImageFamily)]);
+        }
+        else if (PrimaryDisk is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("PrimaryDisk must not be blank.", [nameof(PrimaryDisk)]);
+        }
+        else if (SourceDisk is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("SourceDisk must not be blank.", [nameof(SourceDisk)]);
+        }
+        else if (SourceInstantSnapshot is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("SourceInstantSnapshot must not be blank.", [nameof(SourceInstantSnapshot)]);
+        }
+        else if (SourceSnapshot is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(PrimaryDisk) || !string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceInstantSnapshot) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("SourceSnapshot must not be blank.", [nameof(SourceSnapshot)]);
         }
         if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((PrimaryDiskRegion is not null ? 1 : 0) + (PrimaryDiskZone is not null ? 1 : 0) > 1 || ((PrimaryDiskRegion is not null || PrimaryDiskZone is not null) && !(!string.IsNullOrWhiteSpace(PrimaryDiskRegion) || !string.IsNullOrWhiteSpace(PrimaryDiskZone))))
+        if ((PrimaryDiskRegion is not null ? 1 : 0) + (PrimaryDiskZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of PrimaryDiskRegion or PrimaryDiskZone may be specified.", [nameof(PrimaryDiskRegion), nameof(PrimaryDiskZone)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (PrimaryDiskRegion is not null && !(!string.IsNullOrWhiteSpace(PrimaryDiskRegion) || !string.IsNullOrWhiteSpace(PrimaryDiskZone)))
+        {
+            yield return new ValidationResult("PrimaryDiskRegion must not be blank.", [nameof(PrimaryDiskRegion)]);
+        }
+        else if (PrimaryDiskZone is not null && !(!string.IsNullOrWhiteSpace(PrimaryDiskRegion) || !string.IsNullOrWhiteSpace(PrimaryDiskZone)))
+        {
+            yield return new ValidationResult("PrimaryDiskZone must not be blank.", [nameof(PrimaryDiskZone)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1 || ((SourceDiskRegion is not null || SourceDiskZone is not null) && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone))))
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
+        }
+        if ((SourceDiskRegion is not null ? 1 : 0) + (SourceDiskZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SourceDiskRegion or SourceDiskZone may be specified.", [nameof(SourceDiskRegion), nameof(SourceDiskZone)]);
+        }
+        else if (SourceDiskRegion is not null && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone)))
+        {
+            yield return new ValidationResult("SourceDiskRegion must not be blank.", [nameof(SourceDiskRegion)]);
+        }
+        else if (SourceDiskZone is not null && !(!string.IsNullOrWhiteSpace(SourceDiskRegion) || !string.IsNullOrWhiteSpace(SourceDiskZone)))
+        {
+            yield return new ValidationResult("SourceDiskZone must not be blank.", [nameof(SourceDiskZone)]);
         }
         yield break;
     }

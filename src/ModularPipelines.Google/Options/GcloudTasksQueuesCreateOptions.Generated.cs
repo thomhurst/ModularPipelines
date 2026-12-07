@@ -151,9 +151,25 @@ public record GcloudTasksQueuesCreateOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((HttpOauthServiceAccountEmailOverride is not null || HttpOauthTokenScopeOverride is not null) ? 1 : 0) + ((HttpOidcServiceAccountEmailOverride is not null || HttpOidcTokenAudienceOverride is not null) ? 1 : 0) > 1 || ((HttpOauthServiceAccountEmailOverride is not null || HttpOauthTokenScopeOverride is not null || HttpOidcServiceAccountEmailOverride is not null || HttpOidcTokenAudienceOverride is not null) && !(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride))))
+        if (((HttpOauthServiceAccountEmailOverride is not null || HttpOauthTokenScopeOverride is not null) ? 1 : 0) + ((HttpOidcServiceAccountEmailOverride is not null || HttpOidcTokenAudienceOverride is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (HttpOauthServiceAccountEmailOverride or HttpOauthTokenScopeOverride) or (HttpOidcServiceAccountEmailOverride or HttpOidcTokenAudienceOverride) may be specified.", [nameof(HttpOauthServiceAccountEmailOverride), nameof(HttpOauthTokenScopeOverride), nameof(HttpOidcServiceAccountEmailOverride), nameof(HttpOidcTokenAudienceOverride)]);
+        }
+        else if (HttpOauthServiceAccountEmailOverride is not null && !(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride)))
+        {
+            yield return new ValidationResult("HttpOauthServiceAccountEmailOverride must not be blank.", [nameof(HttpOauthServiceAccountEmailOverride)]);
+        }
+        else if (HttpOauthTokenScopeOverride is not null && !(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride)))
+        {
+            yield return new ValidationResult("HttpOauthTokenScopeOverride must not be blank.", [nameof(HttpOauthTokenScopeOverride)]);
+        }
+        else if (HttpOidcServiceAccountEmailOverride is not null && !(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride)))
+        {
+            yield return new ValidationResult("HttpOidcServiceAccountEmailOverride must not be blank.", [nameof(HttpOidcServiceAccountEmailOverride)]);
+        }
+        else if (HttpOidcTokenAudienceOverride is not null && !(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOauthTokenScopeOverride) || !string.IsNullOrWhiteSpace(HttpOidcServiceAccountEmailOverride) || !string.IsNullOrWhiteSpace(HttpOidcTokenAudienceOverride)))
+        {
+            yield return new ValidationResult("HttpOidcTokenAudienceOverride must not be blank.", [nameof(HttpOidcTokenAudienceOverride)]);
         }
         if ((HttpOauthServiceAccountEmailOverride is not null || HttpOauthTokenScopeOverride is not null || HttpOidcServiceAccountEmailOverride is not null || HttpOidcTokenAudienceOverride is not null) && (HttpOauthServiceAccountEmailOverride is not null || HttpOauthTokenScopeOverride is not null) && (!(!string.IsNullOrWhiteSpace(HttpOauthServiceAccountEmailOverride))))
         {

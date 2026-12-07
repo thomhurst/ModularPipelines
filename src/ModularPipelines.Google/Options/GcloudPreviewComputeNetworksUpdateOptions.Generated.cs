@@ -109,9 +109,13 @@ public record GcloudPreviewComputeNetworksUpdateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BgpRoutingMode is not null ? 1 : 0) + (SwitchToCustomSubnetMode == true ? 1 : 0) > 1 || ((BgpRoutingMode is not null || SwitchToCustomSubnetMode == true) && !(!string.IsNullOrWhiteSpace(BgpRoutingMode) || SwitchToCustomSubnetMode == true)))
+        if ((BgpRoutingMode is not null ? 1 : 0) + (SwitchToCustomSubnetMode == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BgpRoutingMode or SwitchToCustomSubnetMode may be specified.", [nameof(BgpRoutingMode), nameof(SwitchToCustomSubnetMode)]);
+        }
+        else if (BgpRoutingMode is not null && !(!string.IsNullOrWhiteSpace(BgpRoutingMode) || SwitchToCustomSubnetMode == true))
+        {
+            yield return new ValidationResult("BgpRoutingMode must not be blank.", [nameof(BgpRoutingMode)]);
         }
         yield break;
     }

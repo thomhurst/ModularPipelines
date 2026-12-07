@@ -72,9 +72,13 @@ public record GcloudPreviewComputePreviewFeaturesUpdateOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(CustomRolloutPlan) || (object?)RolloutPlan is not null) || (CustomRolloutPlan is not null ? 1 : 0) + ((object?)RolloutPlan is not null ? 1 : 0) != 1)
+        if ((CustomRolloutPlan is not null ? 1 : 0) + ((object?)RolloutPlan is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CustomRolloutPlan or RolloutPlan must be specified.", [nameof(CustomRolloutPlan), nameof(RolloutPlan)]);
+        }
+        else if (CustomRolloutPlan is not null && !(!string.IsNullOrWhiteSpace(CustomRolloutPlan) || (object?)RolloutPlan is not null))
+        {
+            yield return new ValidationResult("CustomRolloutPlan must not be blank.", [nameof(CustomRolloutPlan)]);
         }
         yield break;
     }

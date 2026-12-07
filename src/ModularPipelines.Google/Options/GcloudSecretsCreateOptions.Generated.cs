@@ -174,13 +174,33 @@ public record GcloudSecretsCreateOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ExpireTime is not null ? 1 : 0) + (Ttl is not null ? 1 : 0) > 1 || ((ExpireTime is not null || Ttl is not null) && !(!string.IsNullOrWhiteSpace(ExpireTime) || !string.IsNullOrWhiteSpace(Ttl))))
+        if ((ExpireTime is not null ? 1 : 0) + (Ttl is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ExpireTime or Ttl may be specified.", [nameof(ExpireTime), nameof(Ttl)]);
         }
-        if ((ReplicationPolicyFile is not null ? 1 : 0) + ((KmsKeyName is not null || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || ReplicationPolicy is not null) ? 1 : 0) > 1 || ((ReplicationPolicyFile is not null || KmsKeyName is not null || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || ReplicationPolicy is not null) && !(!string.IsNullOrWhiteSpace(ReplicationPolicyFile) || !string.IsNullOrWhiteSpace(KmsKeyName) || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ReplicationPolicy))))
+        else if (ExpireTime is not null && !(!string.IsNullOrWhiteSpace(ExpireTime) || !string.IsNullOrWhiteSpace(Ttl)))
+        {
+            yield return new ValidationResult("ExpireTime must not be blank.", [nameof(ExpireTime)]);
+        }
+        else if (Ttl is not null && !(!string.IsNullOrWhiteSpace(ExpireTime) || !string.IsNullOrWhiteSpace(Ttl)))
+        {
+            yield return new ValidationResult("Ttl must not be blank.", [nameof(Ttl)]);
+        }
+        if ((ReplicationPolicyFile is not null ? 1 : 0) + ((KmsKeyName is not null || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || ReplicationPolicy is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ReplicationPolicyFile or (KmsKeyName, Locations, or ReplicationPolicy) may be specified.", [nameof(ReplicationPolicyFile), nameof(KmsKeyName), nameof(Locations), nameof(ReplicationPolicy)]);
+        }
+        else if (ReplicationPolicyFile is not null && !(!string.IsNullOrWhiteSpace(ReplicationPolicyFile) || !string.IsNullOrWhiteSpace(KmsKeyName) || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ReplicationPolicy)))
+        {
+            yield return new ValidationResult("ReplicationPolicyFile must not be blank.", [nameof(ReplicationPolicyFile)]);
+        }
+        else if (KmsKeyName is not null && !(!string.IsNullOrWhiteSpace(ReplicationPolicyFile) || !string.IsNullOrWhiteSpace(KmsKeyName) || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ReplicationPolicy)))
+        {
+            yield return new ValidationResult("KmsKeyName must not be blank.", [nameof(KmsKeyName)]);
+        }
+        else if (ReplicationPolicy is not null && !(!string.IsNullOrWhiteSpace(ReplicationPolicyFile) || !string.IsNullOrWhiteSpace(KmsKeyName) || ((object?)Locations is global::System.Collections.Generic.IEnumerable<char> ? (object?)Locations is not string || !string.IsNullOrWhiteSpace(Locations?.ToString()) : ((object?)Locations is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Locations, static item => item is not null) : (Locations is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Locations), static item => item is not null)))) || !string.IsNullOrWhiteSpace(ReplicationPolicy)))
+        {
+            yield return new ValidationResult("ReplicationPolicy must not be blank.", [nameof(ReplicationPolicy)]);
         }
         yield break;
     }

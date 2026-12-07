@@ -151,9 +151,25 @@ public record GcloudNetworkManagementVpcFlowLogsConfigsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((InterconnectAttachment is not null ? 1 : 0) + (Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) > 1 || ((InterconnectAttachment is not null || Network is not null || Subnet is not null || VpnTunnel is not null) && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel))))
+        if ((InterconnectAttachment is not null ? 1 : 0) + (Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InterconnectAttachment, Network, Subnet, or VpnTunnel may be specified.", [nameof(InterconnectAttachment), nameof(Network), nameof(Subnet), nameof(VpnTunnel)]);
+        }
+        else if (InterconnectAttachment is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel)))
+        {
+            yield return new ValidationResult("InterconnectAttachment must not be blank.", [nameof(InterconnectAttachment)]);
+        }
+        else if (Network is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel)))
+        {
+            yield return new ValidationResult("Network must not be blank.", [nameof(Network)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        else if (VpnTunnel is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet) || !string.IsNullOrWhiteSpace(VpnTunnel)))
+        {
+            yield return new ValidationResult("VpnTunnel must not be blank.", [nameof(VpnTunnel)]);
         }
         yield break;
     }

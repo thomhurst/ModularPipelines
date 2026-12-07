@@ -121,9 +121,13 @@ public record GcloudContainerBareMetalNodePoolsCreateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NodeConfigs)) || (NodeConfigs is not null ? 1 : 0) != 1)
+        if ((NodeConfigs is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NodeConfigs must be specified.", [nameof(NodeConfigs)]);
+        }
+        else if (NodeConfigs is not null && !(!string.IsNullOrWhiteSpace(NodeConfigs)))
+        {
+            yield return new ValidationResult("NodeConfigs must not be blank.", [nameof(NodeConfigs)]);
         }
         yield break;
     }

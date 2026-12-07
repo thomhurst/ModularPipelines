@@ -61,9 +61,17 @@ public record GcloudMonitoringDashboardsUpdateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(ConfigFromFile)) || (Config is not null ? 1 : 0) + (ConfigFromFile is not null ? 1 : 0) != 1)
+        if ((Config is not null ? 1 : 0) + (ConfigFromFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Config or ConfigFromFile must be specified.", [nameof(Config), nameof(ConfigFromFile)]);
+        }
+        else if (Config is not null && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(ConfigFromFile)))
+        {
+            yield return new ValidationResult("Config must not be blank.", [nameof(Config)]);
+        }
+        else if (ConfigFromFile is not null && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(ConfigFromFile)))
+        {
+            yield return new ValidationResult("ConfigFromFile must not be blank.", [nameof(ConfigFromFile)]);
         }
         yield break;
     }

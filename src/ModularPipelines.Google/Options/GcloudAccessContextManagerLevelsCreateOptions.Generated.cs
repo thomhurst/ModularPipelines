@@ -97,9 +97,17 @@ public record GcloudAccessContextManagerLevelsCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(CustomLevelSpec) || !string.IsNullOrWhiteSpace(BasicLevelSpec) || (object?)CombineFunction is not null) || (CustomLevelSpec is not null ? 1 : 0) + ((BasicLevelSpec is not null || (object?)CombineFunction is not null) ? 1 : 0) != 1)
+        if ((CustomLevelSpec is not null ? 1 : 0) + ((BasicLevelSpec is not null || (object?)CombineFunction is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CustomLevelSpec or (BasicLevelSpec or CombineFunction) must be specified.", [nameof(CustomLevelSpec), nameof(BasicLevelSpec), nameof(CombineFunction)]);
+        }
+        else if (CustomLevelSpec is not null && !(!string.IsNullOrWhiteSpace(CustomLevelSpec) || !string.IsNullOrWhiteSpace(BasicLevelSpec) || (object?)CombineFunction is not null))
+        {
+            yield return new ValidationResult("CustomLevelSpec must not be blank.", [nameof(CustomLevelSpec)]);
+        }
+        else if (BasicLevelSpec is not null && !(!string.IsNullOrWhiteSpace(CustomLevelSpec) || !string.IsNullOrWhiteSpace(BasicLevelSpec) || (object?)CombineFunction is not null))
+        {
+            yield return new ValidationResult("BasicLevelSpec must not be blank.", [nameof(BasicLevelSpec)]);
         }
         if ((CustomLevelSpec is not null || BasicLevelSpec is not null || (object?)CombineFunction is not null) && (BasicLevelSpec is not null || (object?)CombineFunction is not null) && (!(!string.IsNullOrWhiteSpace(BasicLevelSpec))))
         {

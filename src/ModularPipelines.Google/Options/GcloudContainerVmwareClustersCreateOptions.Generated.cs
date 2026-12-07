@@ -367,13 +367,49 @@ public record GcloudContainerVmwareClustersCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)) || ((MetalLbConfigAddressPools is not null) ? 1 : 0) + ((ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null) ? 1 : 0) + ((F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) ? 1 : 0) != 1)
+        if (((MetalLbConfigAddressPools is not null) ? 1 : 0) + ((ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null) ? 1 : 0) + ((F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (MetalLbConfigAddressPools), (ControlPlaneNodePort, IngressHttpNodePort, IngressHttpsNodePort, or KonnectivityServerNodePort), or (F5ConfigAddress, F5ConfigPartition, or F5ConfigSnatPool) must be specified.", [nameof(MetalLbConfigAddressPools), nameof(ControlPlaneNodePort), nameof(IngressHttpNodePort), nameof(IngressHttpsNodePort), nameof(KonnectivityServerNodePort), nameof(F5ConfigAddress), nameof(F5ConfigPartition), nameof(F5ConfigSnatPool)]);
         }
-        if ((MetalLbConfigAddressPools is not null || ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null || F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) && ((MetalLbConfigAddressPools is not null ? 1 : 0) > 1 || ((MetalLbConfigAddressPools is not null) && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools)))))
+        else if (MetalLbConfigAddressPools is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("MetalLbConfigAddressPools must not be blank.", [nameof(MetalLbConfigAddressPools)]);
+        }
+        else if (ControlPlaneNodePort is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("ControlPlaneNodePort must not be blank.", [nameof(ControlPlaneNodePort)]);
+        }
+        else if (IngressHttpNodePort is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("IngressHttpNodePort must not be blank.", [nameof(IngressHttpNodePort)]);
+        }
+        else if (IngressHttpsNodePort is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("IngressHttpsNodePort must not be blank.", [nameof(IngressHttpsNodePort)]);
+        }
+        else if (KonnectivityServerNodePort is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("KonnectivityServerNodePort must not be blank.", [nameof(KonnectivityServerNodePort)]);
+        }
+        else if (F5ConfigAddress is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("F5ConfigAddress must not be blank.", [nameof(F5ConfigAddress)]);
+        }
+        else if (F5ConfigPartition is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("F5ConfigPartition must not be blank.", [nameof(F5ConfigPartition)]);
+        }
+        else if (F5ConfigSnatPool is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools) || !string.IsNullOrWhiteSpace(ControlPlaneNodePort) || !string.IsNullOrWhiteSpace(IngressHttpNodePort) || !string.IsNullOrWhiteSpace(IngressHttpsNodePort) || !string.IsNullOrWhiteSpace(KonnectivityServerNodePort) || !string.IsNullOrWhiteSpace(F5ConfigAddress) || !string.IsNullOrWhiteSpace(F5ConfigPartition) || !string.IsNullOrWhiteSpace(F5ConfigSnatPool)))
+        {
+            yield return new ValidationResult("F5ConfigSnatPool must not be blank.", [nameof(F5ConfigSnatPool)]);
+        }
+        if ((MetalLbConfigAddressPools is not null || ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null || F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) && ((MetalLbConfigAddressPools is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of MetalLbConfigAddressPools may be specified.", [nameof(MetalLbConfigAddressPools)]);
+        }
+        else if ((MetalLbConfigAddressPools is not null || ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null || F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) && (MetalLbConfigAddressPools is not null && !(!string.IsNullOrWhiteSpace(MetalLbConfigAddressPools))))
+        {
+            yield return new ValidationResult("MetalLbConfigAddressPools must not be blank.", [nameof(MetalLbConfigAddressPools)]);
         }
         if ((MetalLbConfigAddressPools is not null || ControlPlaneNodePort is not null || IngressHttpNodePort is not null || IngressHttpsNodePort is not null || KonnectivityServerNodePort is not null || F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) && (F5ConfigAddress is not null || F5ConfigPartition is not null || F5ConfigSnatPool is not null) && (!(!string.IsNullOrWhiteSpace(F5ConfigAddress))))
         {
@@ -383,13 +419,21 @@ public record GcloudContainerVmwareClustersCreateOptions : GcloudOptions, IValid
         {
             yield return new ValidationResult("F5ConfigPartition must be specified when other arguments in this group are specified.", [nameof(F5ConfigPartition)]);
         }
-        if (((EnableDhcp == true || StaticIpConfigIpBlocks is not null) ? 1 : 0) > 1 || ((EnableDhcp == true || StaticIpConfigIpBlocks is not null) && !(EnableDhcp == true || !string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks))))
+        if (((EnableDhcp == true || StaticIpConfigIpBlocks is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (EnableDhcp or StaticIpConfigIpBlocks) may be specified.", [nameof(EnableDhcp), nameof(StaticIpConfigIpBlocks)]);
         }
-        if ((EnableDhcp == true || StaticIpConfigIpBlocks is not null) && (EnableDhcp == true || StaticIpConfigIpBlocks is not null) && ((StaticIpConfigIpBlocks is not null ? 1 : 0) > 1 || ((StaticIpConfigIpBlocks is not null) && !(!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks)))))
+        else if (StaticIpConfigIpBlocks is not null && !(EnableDhcp == true || !string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks)))
+        {
+            yield return new ValidationResult("StaticIpConfigIpBlocks must not be blank.", [nameof(StaticIpConfigIpBlocks)]);
+        }
+        if ((EnableDhcp == true || StaticIpConfigIpBlocks is not null) && (EnableDhcp == true || StaticIpConfigIpBlocks is not null) && ((StaticIpConfigIpBlocks is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of StaticIpConfigIpBlocks may be specified.", [nameof(StaticIpConfigIpBlocks)]);
+        }
+        else if ((EnableDhcp == true || StaticIpConfigIpBlocks is not null) && (EnableDhcp == true || StaticIpConfigIpBlocks is not null) && (StaticIpConfigIpBlocks is not null && !(!string.IsNullOrWhiteSpace(StaticIpConfigIpBlocks))))
+        {
+            yield return new ValidationResult("StaticIpConfigIpBlocks must not be blank.", [nameof(StaticIpConfigIpBlocks)]);
         }
         if ((DisableControlPlaneV2 == true ? 1 : 0) + (EnableControlPlaneV2 == true ? 1 : 0) > 1)
         {

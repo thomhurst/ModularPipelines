@@ -68,9 +68,13 @@ public record GcloudAppDomainMappingsUpdateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((CertificateId is not null ? 1 : 0) + (NoCertificateId == true ? 1 : 0) > 1 || ((CertificateId is not null || NoCertificateId == true) && !(!string.IsNullOrWhiteSpace(CertificateId) || NoCertificateId == true)))
+        if ((CertificateId is not null ? 1 : 0) + (NoCertificateId == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CertificateId or NoCertificateId may be specified.", [nameof(CertificateId), nameof(NoCertificateId)]);
+        }
+        else if (CertificateId is not null && !(!string.IsNullOrWhiteSpace(CertificateId) || NoCertificateId == true))
+        {
+            yield return new ValidationResult("CertificateId must not be blank.", [nameof(CertificateId)]);
         }
         yield break;
     }

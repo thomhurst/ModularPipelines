@@ -202,9 +202,21 @@ public record GcloudComputeInstancesUpdateOptions : GcloudOptions, IValidatableO
         {
             yield return new ValidationResult("At most one of ClearLabels or RemoveLabels may be specified.", [nameof(ClearLabels), nameof(RemoveLabels)]);
         }
-        if ((ClearNodeAffinities == true ? 1 : 0) + (Node is not null ? 1 : 0) + (NodeAffinityFile is not null ? 1 : 0) + (NodeGroup is not null ? 1 : 0) > 1 || ((ClearNodeAffinities == true || Node is not null || NodeAffinityFile is not null || NodeGroup is not null) && !(ClearNodeAffinities == true || !string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup))))
+        if ((ClearNodeAffinities == true ? 1 : 0) + (Node is not null ? 1 : 0) + (NodeAffinityFile is not null ? 1 : 0) + (NodeGroup is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearNodeAffinities, Node, NodeAffinityFile, or NodeGroup may be specified.", [nameof(ClearNodeAffinities), nameof(Node), nameof(NodeAffinityFile), nameof(NodeGroup)]);
+        }
+        else if (Node is not null && !(ClearNodeAffinities == true || !string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup)))
+        {
+            yield return new ValidationResult("Node must not be blank.", [nameof(Node)]);
+        }
+        else if (NodeAffinityFile is not null && !(ClearNodeAffinities == true || !string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup)))
+        {
+            yield return new ValidationResult("NodeAffinityFile must not be blank.", [nameof(NodeAffinityFile)]);
+        }
+        else if (NodeGroup is not null && !(ClearNodeAffinities == true || !string.IsNullOrWhiteSpace(Node) || !string.IsNullOrWhiteSpace(NodeAffinityFile) || !string.IsNullOrWhiteSpace(NodeGroup)))
+        {
+            yield return new ValidationResult("NodeGroup must not be blank.", [nameof(NodeGroup)]);
         }
         yield break;
     }

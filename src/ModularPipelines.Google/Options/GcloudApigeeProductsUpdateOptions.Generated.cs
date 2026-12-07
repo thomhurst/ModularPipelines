@@ -494,17 +494,29 @@ public record GcloudApigeeProductsUpdateOptions : GcloudOptions, IValidatableObj
         {
             yield return new ValidationResult("At most one of ClearAttributes or (AddAttribute or RemoveAttribute) may be specified.", [nameof(ClearAttributes), nameof(AddAttribute), nameof(RemoveAttribute)]);
         }
-        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1 || ((ClearDescription == true || Description is not null) && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description))))
+        if ((ClearDescription == true ? 1 : 0) + (Description is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearDescription or Description may be specified.", [nameof(ClearDescription), nameof(Description)]);
+        }
+        else if (Description is not null && !(ClearDescription == true || !string.IsNullOrWhiteSpace(Description)))
+        {
+            yield return new ValidationResult("Description must not be blank.", [nameof(Description)]);
         }
         if ((ClearOauthScopes == true ? 1 : 0) + ((((object?)AddOauthScope is global::System.Collections.Generic.IEnumerable<char> ? (object?)AddOauthScope is not string || !string.IsNullOrWhiteSpace(AddOauthScope?.ToString()) : ((object?)AddOauthScope is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AddOauthScope, static item => item is not null) : (AddOauthScope is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AddOauthScope), static item => item is not null)))) || ((object?)RemoveOauthScope is global::System.Collections.Generic.IEnumerable<char> ? (object?)RemoveOauthScope is not string || !string.IsNullOrWhiteSpace(RemoveOauthScope?.ToString()) : ((object?)RemoveOauthScope is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)RemoveOauthScope, static item => item is not null) : (RemoveOauthScope is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)RemoveOauthScope), static item => item is not null))))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearOauthScopes or (AddOauthScope or RemoveOauthScope) may be specified.", [nameof(ClearOauthScopes), nameof(AddOauthScope), nameof(RemoveOauthScope)]);
         }
-        if ((ClearQuota == true ? 1 : 0) + ((Quota is not null || QuotaInterval is not null || (object?)QuotaUnit is not null) ? 1 : 0) > 1 || ((ClearQuota == true || Quota is not null || QuotaInterval is not null || (object?)QuotaUnit is not null) && !(ClearQuota == true || !string.IsNullOrWhiteSpace(Quota) || !string.IsNullOrWhiteSpace(QuotaInterval) || (object?)QuotaUnit is not null)))
+        if ((ClearQuota == true ? 1 : 0) + ((Quota is not null || QuotaInterval is not null || (object?)QuotaUnit is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearQuota or (Quota, QuotaInterval, or QuotaUnit) may be specified.", [nameof(ClearQuota), nameof(Quota), nameof(QuotaInterval), nameof(QuotaUnit)]);
+        }
+        else if (Quota is not null && !(ClearQuota == true || !string.IsNullOrWhiteSpace(Quota) || !string.IsNullOrWhiteSpace(QuotaInterval) || (object?)QuotaUnit is not null))
+        {
+            yield return new ValidationResult("Quota must not be blank.", [nameof(Quota)]);
+        }
+        else if (QuotaInterval is not null && !(ClearQuota == true || !string.IsNullOrWhiteSpace(Quota) || !string.IsNullOrWhiteSpace(QuotaInterval) || (object?)QuotaUnit is not null))
+        {
+            yield return new ValidationResult("QuotaInterval must not be blank.", [nameof(QuotaInterval)]);
         }
         if ((InternalAccess == true ? 1 : 0) + (PrivateAccess == true ? 1 : 0) + (PublicAccess == true ? 1 : 0) > 1)
         {

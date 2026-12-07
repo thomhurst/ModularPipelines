@@ -366,25 +366,57 @@ public record GcloudWorkstationsConfigsCreateOptions : GcloudOptions, IValidatab
         {
             yield return new ValidationResult("AcceleratorCount must be specified when other arguments in this group are specified.", [nameof(AcceleratorCount)]);
         }
-        if ((ContainerCustomImage is not null ? 1 : 0) + (ContainerPredefinedImage is not null ? 1 : 0) > 1 || ((ContainerCustomImage is not null || ContainerPredefinedImage is not null) && !(!string.IsNullOrWhiteSpace(ContainerCustomImage) || !string.IsNullOrWhiteSpace(ContainerPredefinedImage))))
+        if ((ContainerCustomImage is not null ? 1 : 0) + (ContainerPredefinedImage is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ContainerCustomImage or ContainerPredefinedImage may be specified.", [nameof(ContainerCustomImage), nameof(ContainerPredefinedImage)]);
+        }
+        else if (ContainerCustomImage is not null && !(!string.IsNullOrWhiteSpace(ContainerCustomImage) || !string.IsNullOrWhiteSpace(ContainerPredefinedImage)))
+        {
+            yield return new ValidationResult("ContainerCustomImage must not be blank.", [nameof(ContainerCustomImage)]);
+        }
+        else if (ContainerPredefinedImage is not null && !(!string.IsNullOrWhiteSpace(ContainerCustomImage) || !string.IsNullOrWhiteSpace(ContainerPredefinedImage)))
+        {
+            yield return new ValidationResult("ContainerPredefinedImage must not be blank.", [nameof(ContainerPredefinedImage)]);
         }
         if ((KmsKey is not null || KmsKeyServiceAccount is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((NoPersistentStorage == true ? 1 : 0) + (((object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null) ? 1 : 0) + (((object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) ? 1 : 0) > 1 || ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && !(NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || !string.IsNullOrWhiteSpace(DiskReclaimPolicy) || (object?)DiskType is not null || (object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot) || (object?)PdDiskType is not null || !string.IsNullOrWhiteSpace(PdReclaimPolicy) || (object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot))))
+        if ((NoPersistentStorage == true ? 1 : 0) + (((object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null) ? 1 : 0) + (((object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NoPersistentStorage, (DiskArchiveTimeout, DiskReclaimPolicy, DiskType, DiskSize, or DiskSourceSnapshot), or (PdDiskType, PdReclaimPolicy, PdDiskSize, or PdSourceSnapshot) may be specified.", [nameof(NoPersistentStorage), nameof(DiskArchiveTimeout), nameof(DiskReclaimPolicy), nameof(DiskType), nameof(DiskSize), nameof(DiskSourceSnapshot), nameof(PdDiskType), nameof(PdReclaimPolicy), nameof(PdDiskSize), nameof(PdSourceSnapshot)]);
         }
-        if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null) && (((object?)DiskSize is not null ? 1 : 0) + (DiskSourceSnapshot is not null ? 1 : 0) > 1 || (((object?)DiskSize is not null || DiskSourceSnapshot is not null) && !((object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot)))))
+        else if (DiskReclaimPolicy is not null && !(NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || !string.IsNullOrWhiteSpace(DiskReclaimPolicy) || (object?)DiskType is not null || (object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot) || (object?)PdDiskType is not null || !string.IsNullOrWhiteSpace(PdReclaimPolicy) || (object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot)))
+        {
+            yield return new ValidationResult("DiskReclaimPolicy must not be blank.", [nameof(DiskReclaimPolicy)]);
+        }
+        else if (DiskSourceSnapshot is not null && !(NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || !string.IsNullOrWhiteSpace(DiskReclaimPolicy) || (object?)DiskType is not null || (object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot) || (object?)PdDiskType is not null || !string.IsNullOrWhiteSpace(PdReclaimPolicy) || (object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot)))
+        {
+            yield return new ValidationResult("DiskSourceSnapshot must not be blank.", [nameof(DiskSourceSnapshot)]);
+        }
+        else if (PdReclaimPolicy is not null && !(NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || !string.IsNullOrWhiteSpace(DiskReclaimPolicy) || (object?)DiskType is not null || (object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot) || (object?)PdDiskType is not null || !string.IsNullOrWhiteSpace(PdReclaimPolicy) || (object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot)))
+        {
+            yield return new ValidationResult("PdReclaimPolicy must not be blank.", [nameof(PdReclaimPolicy)]);
+        }
+        else if (PdSourceSnapshot is not null && !(NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || !string.IsNullOrWhiteSpace(DiskReclaimPolicy) || (object?)DiskType is not null || (object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot) || (object?)PdDiskType is not null || !string.IsNullOrWhiteSpace(PdReclaimPolicy) || (object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot)))
+        {
+            yield return new ValidationResult("PdSourceSnapshot must not be blank.", [nameof(PdSourceSnapshot)]);
+        }
+        if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null) && (((object?)DiskSize is not null ? 1 : 0) + (DiskSourceSnapshot is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of DiskSize or DiskSourceSnapshot may be specified.", [nameof(DiskSize), nameof(DiskSourceSnapshot)]);
         }
-        if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && (((object?)PdDiskSize is not null ? 1 : 0) + (PdSourceSnapshot is not null ? 1 : 0) > 1 || (((object?)PdDiskSize is not null || PdSourceSnapshot is not null) && !((object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot)))))
+        else if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null) && (DiskSourceSnapshot is not null && !((object?)DiskSize is not null || !string.IsNullOrWhiteSpace(DiskSourceSnapshot))))
+        {
+            yield return new ValidationResult("DiskSourceSnapshot must not be blank.", [nameof(DiskSourceSnapshot)]);
+        }
+        if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && (((object?)PdDiskSize is not null ? 1 : 0) + (PdSourceSnapshot is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of PdDiskSize or PdSourceSnapshot may be specified.", [nameof(PdDiskSize), nameof(PdSourceSnapshot)]);
+        }
+        else if ((NoPersistentStorage == true || (object?)DiskArchiveTimeout is not null || DiskReclaimPolicy is not null || (object?)DiskType is not null || (object?)DiskSize is not null || DiskSourceSnapshot is not null || (object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && ((object?)PdDiskType is not null || PdReclaimPolicy is not null || (object?)PdDiskSize is not null || PdSourceSnapshot is not null) && (PdSourceSnapshot is not null && !((object?)PdDiskSize is not null || !string.IsNullOrWhiteSpace(PdSourceSnapshot))))
+        {
+            yield return new ValidationResult("PdSourceSnapshot must not be blank.", [nameof(PdSourceSnapshot)]);
         }
         yield break;
     }

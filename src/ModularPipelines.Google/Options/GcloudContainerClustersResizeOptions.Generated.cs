@@ -91,13 +91,33 @@ public record GcloudContainerClustersResizeOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(Size)) || (NumNodes is not null ? 1 : 0) + (Size is not null ? 1 : 0) != 1)
+        if ((NumNodes is not null ? 1 : 0) + (Size is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NumNodes or Size must be specified.", [nameof(NumNodes), nameof(Size)]);
         }
-        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Location is not null || Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (NumNodes is not null && !(!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(Size)))
+        {
+            yield return new ValidationResult("NumNodes must not be blank.", [nameof(NumNodes)]);
+        }
+        else if (Size is not null && !(!string.IsNullOrWhiteSpace(NumNodes) || !string.IsNullOrWhiteSpace(Size)))
+        {
+            yield return new ValidationResult("Size must not be blank.", [nameof(Size)]);
+        }
+        if ((Location is not null ? 1 : 0) + (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Location, Region, or Zone may be specified.", [nameof(Location), nameof(Region), nameof(Zone)]);
+        }
+        else if (Location is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Location must not be blank.", [nameof(Location)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Location) || !string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

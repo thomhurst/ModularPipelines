@@ -182,13 +182,29 @@ public record GcloudDataprocBatchesSubmitSparkOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)) || (Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
+        if ((Class is not null ? 1 : 0) + (Jar is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Class or Jar must be specified.", [nameof(Class), nameof(Jar)]);
         }
-        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1 || ((Network is not null || Subnet is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet))))
+        else if (Class is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Class must not be blank.", [nameof(Class)]);
+        }
+        else if (Jar is not null && !(!string.IsNullOrWhiteSpace(Class) || !string.IsNullOrWhiteSpace(Jar)))
+        {
+            yield return new ValidationResult("Jar must not be blank.", [nameof(Jar)]);
+        }
+        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Network or Subnet may be specified.", [nameof(Network), nameof(Subnet)]);
+        }
+        else if (Network is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet)))
+        {
+            yield return new ValidationResult("Network must not be blank.", [nameof(Network)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
         }
         yield break;
     }

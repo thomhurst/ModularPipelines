@@ -600,9 +600,17 @@ public record GcloudComposerEnvironmentsCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((AirflowVersion is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1 || ((AirflowVersion is not null || ImageVersion is not null) && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion))))
+        if ((AirflowVersion is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of AirflowVersion or ImageVersion may be specified.", [nameof(AirflowVersion), nameof(ImageVersion)]);
+        }
+        else if (AirflowVersion is not null && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion)))
+        {
+            yield return new ValidationResult("AirflowVersion must not be blank.", [nameof(AirflowVersion)]);
+        }
+        else if (ImageVersion is not null && !(!string.IsNullOrWhiteSpace(AirflowVersion) || !string.IsNullOrWhiteSpace(ImageVersion)))
+        {
+            yield return new ValidationResult("ImageVersion must not be blank.", [nameof(ImageVersion)]);
         }
         if ((DisableCloudDataLineageIntegration == true ? 1 : 0) + (EnableCloudDataLineageIntegration == true ? 1 : 0) > 1)
         {

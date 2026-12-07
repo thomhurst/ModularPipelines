@@ -72,9 +72,13 @@ public record GcloudKmsKeyHandlesCreateOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(GenerateKeyHandleId == true || !string.IsNullOrWhiteSpace(KeyHandleId)) || (GenerateKeyHandleId == true ? 1 : 0) + (KeyHandleId is not null ? 1 : 0) != 1)
+        if ((GenerateKeyHandleId == true ? 1 : 0) + (KeyHandleId is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GenerateKeyHandleId or KeyHandleId must be specified.", [nameof(GenerateKeyHandleId), nameof(KeyHandleId)]);
+        }
+        else if (KeyHandleId is not null && !(GenerateKeyHandleId == true || !string.IsNullOrWhiteSpace(KeyHandleId)))
+        {
+            yield return new ValidationResult("KeyHandleId must not be blank.", [nameof(KeyHandleId)]);
         }
         yield break;
     }

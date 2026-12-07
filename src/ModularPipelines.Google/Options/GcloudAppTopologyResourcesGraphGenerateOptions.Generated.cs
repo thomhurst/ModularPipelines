@@ -78,9 +78,17 @@ public record GcloudAppTopologyResourcesGraphGenerateOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Pattern is not null ? 1 : 0) + (PatternFile is not null ? 1 : 0) > 1 || ((Pattern is not null || PatternFile is not null) && !(!string.IsNullOrWhiteSpace(Pattern) || !string.IsNullOrWhiteSpace(PatternFile))))
+        if ((Pattern is not null ? 1 : 0) + (PatternFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Pattern or PatternFile may be specified.", [nameof(Pattern), nameof(PatternFile)]);
+        }
+        else if (Pattern is not null && !(!string.IsNullOrWhiteSpace(Pattern) || !string.IsNullOrWhiteSpace(PatternFile)))
+        {
+            yield return new ValidationResult("Pattern must not be blank.", [nameof(Pattern)]);
+        }
+        else if (PatternFile is not null && !(!string.IsNullOrWhiteSpace(Pattern) || !string.IsNullOrWhiteSpace(PatternFile)))
+        {
+            yield return new ValidationResult("PatternFile must not be blank.", [nameof(PatternFile)]);
         }
         yield break;
     }

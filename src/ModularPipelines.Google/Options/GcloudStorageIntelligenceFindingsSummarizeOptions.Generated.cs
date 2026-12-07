@@ -55,9 +55,21 @@ public record GcloudStorageIntelligenceFindingsSummarizeOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) + (SubFolder is not null ? 1 : 0) > 1 || ((Organization is not null || Project is not null || SubFolder is not null) && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder))))
+        if ((Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) + (SubFolder is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Organization, Project, or SubFolder may be specified.", [nameof(Organization), nameof(Project), nameof(SubFolder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
+        }
+        else if (SubFolder is not null && !(!string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project) || !string.IsNullOrWhiteSpace(SubFolder)))
+        {
+            yield return new ValidationResult("SubFolder must not be blank.", [nameof(SubFolder)]);
         }
         yield break;
     }

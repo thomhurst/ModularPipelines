@@ -97,9 +97,29 @@ public record GcloudBuildsWorkerPoolsCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ConfigFromFile is not null ? 1 : 0) + (((object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null || PeeredNetwork is not null || PeeredNetworkIpRange is not null || NoPublicEgress == true) ? 1 : 0) > 1 || ((ConfigFromFile is not null || (object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null || PeeredNetwork is not null || PeeredNetworkIpRange is not null || NoPublicEgress == true) && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true)))
+        if ((ConfigFromFile is not null ? 1 : 0) + (((object?)WorkerDiskSize is not null || WorkerMachineType is not null || WorkerRelease is not null || PeeredNetwork is not null || PeeredNetworkIpRange is not null || NoPublicEgress == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ConfigFromFile or (WorkerDiskSize, WorkerMachineType, WorkerRelease, PeeredNetwork, PeeredNetworkIpRange, or NoPublicEgress) may be specified.", [nameof(ConfigFromFile), nameof(WorkerDiskSize), nameof(WorkerMachineType), nameof(WorkerRelease), nameof(PeeredNetwork), nameof(PeeredNetworkIpRange), nameof(NoPublicEgress)]);
+        }
+        else if (ConfigFromFile is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true))
+        {
+            yield return new ValidationResult("ConfigFromFile must not be blank.", [nameof(ConfigFromFile)]);
+        }
+        else if (WorkerMachineType is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true))
+        {
+            yield return new ValidationResult("WorkerMachineType must not be blank.", [nameof(WorkerMachineType)]);
+        }
+        else if (WorkerRelease is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true))
+        {
+            yield return new ValidationResult("WorkerRelease must not be blank.", [nameof(WorkerRelease)]);
+        }
+        else if (PeeredNetwork is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true))
+        {
+            yield return new ValidationResult("PeeredNetwork must not be blank.", [nameof(PeeredNetwork)]);
+        }
+        else if (PeeredNetworkIpRange is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || (object?)WorkerDiskSize is not null || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerRelease) || !string.IsNullOrWhiteSpace(PeeredNetwork) || !string.IsNullOrWhiteSpace(PeeredNetworkIpRange) || NoPublicEgress == true))
+        {
+            yield return new ValidationResult("PeeredNetworkIpRange must not be blank.", [nameof(PeeredNetworkIpRange)]);
         }
         yield break;
     }

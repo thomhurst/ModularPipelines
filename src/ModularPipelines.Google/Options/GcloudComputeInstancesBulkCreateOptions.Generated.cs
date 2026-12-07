@@ -679,21 +679,37 @@ public record GcloudComputeInstancesBulkCreateOptions : GcloudOptions, IValidata
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(NamePattern) || ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)PredefinedNames is not string || !string.IsNullOrWhiteSpace(PredefinedNames?.ToString()) : ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PredefinedNames, static item => item is not null) : (PredefinedNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PredefinedNames), static item => item is not null))))) || (NamePattern is not null ? 1 : 0) + (((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)PredefinedNames is not string || !string.IsNullOrWhiteSpace(PredefinedNames?.ToString()) : ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PredefinedNames, static item => item is not null) : (PredefinedNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PredefinedNames), static item => item is not null)))) ? 1 : 0) != 1)
+        if ((NamePattern is not null ? 1 : 0) + (((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)PredefinedNames is not string || !string.IsNullOrWhiteSpace(PredefinedNames?.ToString()) : ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PredefinedNames, static item => item is not null) : (PredefinedNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PredefinedNames), static item => item is not null)))) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of NamePattern or PredefinedNames must be specified.", [nameof(NamePattern), nameof(PredefinedNames)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)) || (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
+        else if (NamePattern is not null && !(!string.IsNullOrWhiteSpace(NamePattern) || ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<char> ? (object?)PredefinedNames is not string || !string.IsNullOrWhiteSpace(PredefinedNames?.ToString()) : ((object?)PredefinedNames is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)PredefinedNames, static item => item is not null) : (PredefinedNames is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)PredefinedNames), static item => item is not null))))))
+        {
+            yield return new ValidationResult("NamePattern must not be blank.", [nameof(NamePattern)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Region or Zone must be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         if ((BootDiskKmsKey is not null || BootDiskKmsKeyring is not null || BootDiskKmsLocation is not null || BootDiskKmsProject is not null) && (!(!string.IsNullOrWhiteSpace(BootDiskKmsKey))))
         {
             yield return new ValidationResult("BootDiskKmsKey must be specified when other arguments in this group are specified.", [nameof(BootDiskKmsKey)]);
         }
-        if ((ConfidentialCompute == true ? 1 : 0) + (ConfidentialComputeType is not null ? 1 : 0) > 1 || ((ConfidentialCompute == true || ConfidentialComputeType is not null) && !(ConfidentialCompute == true || !string.IsNullOrWhiteSpace(ConfidentialComputeType))))
+        if ((ConfidentialCompute == true ? 1 : 0) + (ConfidentialComputeType is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ConfidentialCompute or ConfidentialComputeType may be specified.", [nameof(ConfidentialCompute), nameof(ConfidentialComputeType)]);
+        }
+        else if (ConfidentialComputeType is not null && !(ConfidentialCompute == true || !string.IsNullOrWhiteSpace(ConfidentialComputeType)))
+        {
+            yield return new ValidationResult("ConfidentialComputeType must not be blank.", [nameof(ConfidentialComputeType)]);
         }
         if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
         {
@@ -703,17 +719,41 @@ public record GcloudComputeInstancesBulkCreateOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("CustomMemory must be specified when other arguments in this group are specified.", [nameof(CustomMemory)]);
         }
-        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) > 1 || ((Image is not null || ImageFamily is not null || SourceSnapshot is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot))))
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Image, ImageFamily, or SourceSnapshot may be specified.", [nameof(Image), nameof(ImageFamily), nameof(SourceSnapshot)]);
         }
-        if ((((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceFlexibilityPolicy is not string || !string.IsNullOrWhiteSpace(InstanceFlexibilityPolicy?.ToString()) : ((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceFlexibilityPolicy, static item => item is not null) : (InstanceFlexibilityPolicy is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceFlexibilityPolicy), static item => item is not null)))) ? 1 : 0) + ((InstanceSelection is not null || ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceSelectionMachineTypes is not string || !string.IsNullOrWhiteSpace(InstanceSelectionMachineTypes?.ToString()) : ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceSelectionMachineTypes, static item => item is not null) : (InstanceSelectionMachineTypes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceSelectionMachineTypes), static item => item is not null))))) ? 1 : 0) > 1 || ((((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceFlexibilityPolicy is not string || !string.IsNullOrWhiteSpace(InstanceFlexibilityPolicy?.ToString()) : ((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceFlexibilityPolicy, static item => item is not null) : (InstanceFlexibilityPolicy is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceFlexibilityPolicy), static item => item is not null)))) || InstanceSelection is not null || ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceSelectionMachineTypes is not string || !string.IsNullOrWhiteSpace(InstanceSelectionMachineTypes?.ToString()) : ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceSelectionMachineTypes, static item => item is not null) : (InstanceSelectionMachineTypes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceSelectionMachineTypes), static item => item is not null))))) && !(((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceFlexibilityPolicy is not string || !string.IsNullOrWhiteSpace(InstanceFlexibilityPolicy?.ToString()) : ((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceFlexibilityPolicy, static item => item is not null) : (InstanceFlexibilityPolicy is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceFlexibilityPolicy), static item => item is not null)))) || !string.IsNullOrWhiteSpace(InstanceSelection) || ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceSelectionMachineTypes is not string || !string.IsNullOrWhiteSpace(InstanceSelectionMachineTypes?.ToString()) : ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceSelectionMachineTypes, static item => item is not null) : (InstanceSelectionMachineTypes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceSelectionMachineTypes), static item => item is not null)))))))
+        else if (Image is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("Image must not be blank.", [nameof(Image)]);
+        }
+        else if (ImageFamily is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("ImageFamily must not be blank.", [nameof(ImageFamily)]);
+        }
+        else if (SourceSnapshot is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot)))
+        {
+            yield return new ValidationResult("SourceSnapshot must not be blank.", [nameof(SourceSnapshot)]);
+        }
+        if ((((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceFlexibilityPolicy is not string || !string.IsNullOrWhiteSpace(InstanceFlexibilityPolicy?.ToString()) : ((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceFlexibilityPolicy, static item => item is not null) : (InstanceFlexibilityPolicy is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceFlexibilityPolicy), static item => item is not null)))) ? 1 : 0) + ((InstanceSelection is not null || ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceSelectionMachineTypes is not string || !string.IsNullOrWhiteSpace(InstanceSelectionMachineTypes?.ToString()) : ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceSelectionMachineTypes, static item => item is not null) : (InstanceSelectionMachineTypes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceSelectionMachineTypes), static item => item is not null))))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InstanceFlexibilityPolicy or (InstanceSelection or InstanceSelectionMachineTypes) may be specified.", [nameof(InstanceFlexibilityPolicy), nameof(InstanceSelection), nameof(InstanceSelectionMachineTypes)]);
         }
-        if ((MaintenancePolicy is not null ? 1 : 0) + (OnHostMaintenance is not null ? 1 : 0) > 1 || ((MaintenancePolicy is not null || OnHostMaintenance is not null) && !(!string.IsNullOrWhiteSpace(MaintenancePolicy) || !string.IsNullOrWhiteSpace(OnHostMaintenance))))
+        else if (InstanceSelection is not null && !(((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceFlexibilityPolicy is not string || !string.IsNullOrWhiteSpace(InstanceFlexibilityPolicy?.ToString()) : ((object?)InstanceFlexibilityPolicy is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceFlexibilityPolicy, static item => item is not null) : (InstanceFlexibilityPolicy is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceFlexibilityPolicy), static item => item is not null)))) || !string.IsNullOrWhiteSpace(InstanceSelection) || ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<char> ? (object?)InstanceSelectionMachineTypes is not string || !string.IsNullOrWhiteSpace(InstanceSelectionMachineTypes?.ToString()) : ((object?)InstanceSelectionMachineTypes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InstanceSelectionMachineTypes, static item => item is not null) : (InstanceSelectionMachineTypes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InstanceSelectionMachineTypes), static item => item is not null))))))
+        {
+            yield return new ValidationResult("InstanceSelection must not be blank.", [nameof(InstanceSelection)]);
+        }
+        if ((MaintenancePolicy is not null ? 1 : 0) + (OnHostMaintenance is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MaintenancePolicy or OnHostMaintenance may be specified.", [nameof(MaintenancePolicy), nameof(OnHostMaintenance)]);
+        }
+        else if (MaintenancePolicy is not null && !(!string.IsNullOrWhiteSpace(MaintenancePolicy) || !string.IsNullOrWhiteSpace(OnHostMaintenance)))
+        {
+            yield return new ValidationResult("MaintenancePolicy must not be blank.", [nameof(MaintenancePolicy)]);
+        }
+        else if (OnHostMaintenance is not null && !(!string.IsNullOrWhiteSpace(MaintenancePolicy) || !string.IsNullOrWhiteSpace(OnHostMaintenance)))
+        {
+            yield return new ValidationResult("OnHostMaintenance must not be blank.", [nameof(OnHostMaintenance)]);
         }
         if ((PublicDns == true ? 1 : 0) + (NoPublicDns == true ? 1 : 0) > 1)
         {
@@ -723,9 +763,13 @@ public record GcloudComputeInstancesBulkCreateOptions : GcloudOptions, IValidata
         {
             yield return new ValidationResult("At most one of Scopes or NoScopes may be specified.", [nameof(Scopes), nameof(NoScopes)]);
         }
-        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1 || ((ServiceAccount is not null || NoServiceAccount == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true)))
+        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceAccount or NoServiceAccount may be specified.", [nameof(ServiceAccount), nameof(NoServiceAccount)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
         }
         yield break;
     }

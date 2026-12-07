@@ -79,9 +79,13 @@ public record GcloudMonitoringPoliciesConditionsUpdateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1 || (((object?)TriggerCount is not null || TriggerPercent is not null) && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent))))
+        if (((object?)TriggerCount is not null ? 1 : 0) + (TriggerPercent is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of TriggerCount or TriggerPercent may be specified.", [nameof(TriggerCount), nameof(TriggerPercent)]);
+        }
+        else if (TriggerPercent is not null && !((object?)TriggerCount is not null || !string.IsNullOrWhiteSpace(TriggerPercent)))
+        {
+            yield return new ValidationResult("TriggerPercent must not be blank.", [nameof(TriggerPercent)]);
         }
         yield break;
     }

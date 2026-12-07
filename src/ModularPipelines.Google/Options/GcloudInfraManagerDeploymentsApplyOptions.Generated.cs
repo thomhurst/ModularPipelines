@@ -161,13 +161,41 @@ public record GcloudInfraManagerDeploymentsApplyOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((GcsSource is not null ? 1 : 0) + ((GitSourceDirectory is not null || GitSourceRef is not null || GitSourceRepo is not null) ? 1 : 0) + ((IgnoreFile is not null || LocalSource is not null) ? 1 : 0) > 1 || ((GcsSource is not null || GitSourceDirectory is not null || GitSourceRef is not null || GitSourceRepo is not null || IgnoreFile is not null || LocalSource is not null) && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource))))
+        if ((GcsSource is not null ? 1 : 0) + ((GitSourceDirectory is not null || GitSourceRef is not null || GitSourceRepo is not null) ? 1 : 0) + ((IgnoreFile is not null || LocalSource is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GcsSource, (GitSourceDirectory, GitSourceRef, or GitSourceRepo), or (IgnoreFile or LocalSource) may be specified.", [nameof(GcsSource), nameof(GitSourceDirectory), nameof(GitSourceRef), nameof(GitSourceRepo), nameof(IgnoreFile), nameof(LocalSource)]);
         }
-        if ((((object?)InputValues is global::System.Collections.Generic.IEnumerable<char> ? (object?)InputValues is not string || !string.IsNullOrWhiteSpace(InputValues?.ToString()) : ((object?)InputValues is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InputValues, static item => item is not null) : (InputValues is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InputValues), static item => item is not null)))) ? 1 : 0) + (InputsFile is not null ? 1 : 0) > 1 || ((((object?)InputValues is global::System.Collections.Generic.IEnumerable<char> ? (object?)InputValues is not string || !string.IsNullOrWhiteSpace(InputValues?.ToString()) : ((object?)InputValues is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InputValues, static item => item is not null) : (InputValues is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InputValues), static item => item is not null)))) || InputsFile is not null) && !(((object?)InputValues is global::System.Collections.Generic.IEnumerable<char> ? (object?)InputValues is not string || !string.IsNullOrWhiteSpace(InputValues?.ToString()) : ((object?)InputValues is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InputValues, static item => item is not null) : (InputValues is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InputValues), static item => item is not null)))) || !string.IsNullOrWhiteSpace(InputsFile))))
+        else if (GcsSource is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("GcsSource must not be blank.", [nameof(GcsSource)]);
+        }
+        else if (GitSourceDirectory is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("GitSourceDirectory must not be blank.", [nameof(GitSourceDirectory)]);
+        }
+        else if (GitSourceRef is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("GitSourceRef must not be blank.", [nameof(GitSourceRef)]);
+        }
+        else if (GitSourceRepo is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("GitSourceRepo must not be blank.", [nameof(GitSourceRepo)]);
+        }
+        else if (IgnoreFile is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("IgnoreFile must not be blank.", [nameof(IgnoreFile)]);
+        }
+        else if (LocalSource is not null && !(!string.IsNullOrWhiteSpace(GcsSource) || !string.IsNullOrWhiteSpace(GitSourceDirectory) || !string.IsNullOrWhiteSpace(GitSourceRef) || !string.IsNullOrWhiteSpace(GitSourceRepo) || !string.IsNullOrWhiteSpace(IgnoreFile) || !string.IsNullOrWhiteSpace(LocalSource)))
+        {
+            yield return new ValidationResult("LocalSource must not be blank.", [nameof(LocalSource)]);
+        }
+        if ((((object?)InputValues is global::System.Collections.Generic.IEnumerable<char> ? (object?)InputValues is not string || !string.IsNullOrWhiteSpace(InputValues?.ToString()) : ((object?)InputValues is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InputValues, static item => item is not null) : (InputValues is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InputValues), static item => item is not null)))) ? 1 : 0) + (InputsFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InputValues or InputsFile may be specified.", [nameof(InputValues), nameof(InputsFile)]);
+        }
+        else if (InputsFile is not null && !(((object?)InputValues is global::System.Collections.Generic.IEnumerable<char> ? (object?)InputValues is not string || !string.IsNullOrWhiteSpace(InputValues?.ToString()) : ((object?)InputValues is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)InputValues, static item => item is not null) : (InputValues is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)InputValues), static item => item is not null)))) || !string.IsNullOrWhiteSpace(InputsFile)))
+        {
+            yield return new ValidationResult("InputsFile must not be blank.", [nameof(InputsFile)]);
         }
         yield break;
     }

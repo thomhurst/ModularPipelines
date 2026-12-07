@@ -227,9 +227,17 @@ public record GcloudDesignCenterSpacesApplicationsCreateOptions : GcloudOptions,
         {
             yield return new ValidationResult("At least one of ScopeType must be specified.", [nameof(ScopeType)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(SourceApplicationTemplateRevision) || !string.IsNullOrWhiteSpace(SourceSharedTemplateRevisionUri)) || (SourceApplicationTemplateRevision is not null ? 1 : 0) + (SourceSharedTemplateRevisionUri is not null ? 1 : 0) != 1)
+        if ((SourceApplicationTemplateRevision is not null ? 1 : 0) + (SourceSharedTemplateRevisionUri is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceApplicationTemplateRevision or SourceSharedTemplateRevisionUri must be specified.", [nameof(SourceApplicationTemplateRevision), nameof(SourceSharedTemplateRevisionUri)]);
+        }
+        else if (SourceApplicationTemplateRevision is not null && !(!string.IsNullOrWhiteSpace(SourceApplicationTemplateRevision) || !string.IsNullOrWhiteSpace(SourceSharedTemplateRevisionUri)))
+        {
+            yield return new ValidationResult("SourceApplicationTemplateRevision must not be blank.", [nameof(SourceApplicationTemplateRevision)]);
+        }
+        else if (SourceSharedTemplateRevisionUri is not null && !(!string.IsNullOrWhiteSpace(SourceApplicationTemplateRevision) || !string.IsNullOrWhiteSpace(SourceSharedTemplateRevisionUri)))
+        {
+            yield return new ValidationResult("SourceSharedTemplateRevisionUri must not be blank.", [nameof(SourceSharedTemplateRevisionUri)]);
         }
         if ((CriticalityType is not null || CriticalityLevel is not null || CriticalityMissionCritical == true) && (!(!string.IsNullOrWhiteSpace(CriticalityType))))
         {

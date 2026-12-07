@@ -102,9 +102,17 @@ public record GcloudArtifactsGenericUploadOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDirectory)) || (Source is not null ? 1 : 0) + (SourceDirectory is not null ? 1 : 0) != 1)
+        if ((Source is not null ? 1 : 0) + (SourceDirectory is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Source or SourceDirectory must be specified.", [nameof(Source), nameof(SourceDirectory)]);
+        }
+        else if (Source is not null && !(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDirectory)))
+        {
+            yield return new ValidationResult("Source must not be blank.", [nameof(Source)]);
+        }
+        else if (SourceDirectory is not null && !(!string.IsNullOrWhiteSpace(Source) || !string.IsNullOrWhiteSpace(SourceDirectory)))
+        {
+            yield return new ValidationResult("SourceDirectory must not be blank.", [nameof(SourceDirectory)]);
         }
         yield break;
     }

@@ -127,9 +127,53 @@ public record GcloudDatastreamObjectsLookupOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)) || (SalesforceObjectName is not null ? 1 : 0) + ((MysqlDatabase is not null || MysqlTable is not null) ? 1 : 0) + ((OracleSchema is not null || OracleTable is not null) ? 1 : 0) + ((PostgresqlSchema is not null || PostgresqlTable is not null) ? 1 : 0) + ((SpannerTable is not null || SpannerSchema is not null) ? 1 : 0) + ((SqlServerSchema is not null || SqlServerTable is not null) ? 1 : 0) != 1)
+        if ((SalesforceObjectName is not null ? 1 : 0) + ((MysqlDatabase is not null || MysqlTable is not null) ? 1 : 0) + ((OracleSchema is not null || OracleTable is not null) ? 1 : 0) + ((PostgresqlSchema is not null || PostgresqlTable is not null) ? 1 : 0) + ((SpannerTable is not null || SpannerSchema is not null) ? 1 : 0) + ((SqlServerSchema is not null || SqlServerTable is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SalesforceObjectName, (MysqlDatabase or MysqlTable), (OracleSchema or OracleTable), (PostgresqlSchema or PostgresqlTable), (SpannerTable or SpannerSchema), or (SqlServerSchema or SqlServerTable) must be specified.", [nameof(SalesforceObjectName), nameof(MysqlDatabase), nameof(MysqlTable), nameof(OracleSchema), nameof(OracleTable), nameof(PostgresqlSchema), nameof(PostgresqlTable), nameof(SpannerTable), nameof(SpannerSchema), nameof(SqlServerSchema), nameof(SqlServerTable)]);
+        }
+        else if (SalesforceObjectName is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("SalesforceObjectName must not be blank.", [nameof(SalesforceObjectName)]);
+        }
+        else if (MysqlDatabase is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("MysqlDatabase must not be blank.", [nameof(MysqlDatabase)]);
+        }
+        else if (MysqlTable is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("MysqlTable must not be blank.", [nameof(MysqlTable)]);
+        }
+        else if (OracleSchema is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("OracleSchema must not be blank.", [nameof(OracleSchema)]);
+        }
+        else if (OracleTable is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("OracleTable must not be blank.", [nameof(OracleTable)]);
+        }
+        else if (PostgresqlSchema is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("PostgresqlSchema must not be blank.", [nameof(PostgresqlSchema)]);
+        }
+        else if (PostgresqlTable is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("PostgresqlTable must not be blank.", [nameof(PostgresqlTable)]);
+        }
+        else if (SpannerTable is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("SpannerTable must not be blank.", [nameof(SpannerTable)]);
+        }
+        else if (SpannerSchema is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("SpannerSchema must not be blank.", [nameof(SpannerSchema)]);
+        }
+        else if (SqlServerSchema is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("SqlServerSchema must not be blank.", [nameof(SqlServerSchema)]);
+        }
+        else if (SqlServerTable is not null && !(!string.IsNullOrWhiteSpace(SalesforceObjectName) || !string.IsNullOrWhiteSpace(MysqlDatabase) || !string.IsNullOrWhiteSpace(MysqlTable) || !string.IsNullOrWhiteSpace(OracleSchema) || !string.IsNullOrWhiteSpace(OracleTable) || !string.IsNullOrWhiteSpace(PostgresqlSchema) || !string.IsNullOrWhiteSpace(PostgresqlTable) || !string.IsNullOrWhiteSpace(SpannerTable) || !string.IsNullOrWhiteSpace(SpannerSchema) || !string.IsNullOrWhiteSpace(SqlServerSchema) || !string.IsNullOrWhiteSpace(SqlServerTable)))
+        {
+            yield return new ValidationResult("SqlServerTable must not be blank.", [nameof(SqlServerTable)]);
         }
         if ((SalesforceObjectName is not null || MysqlDatabase is not null || MysqlTable is not null || OracleSchema is not null || OracleTable is not null || PostgresqlSchema is not null || PostgresqlTable is not null || SpannerTable is not null || SpannerSchema is not null || SqlServerSchema is not null || SqlServerTable is not null) && (MysqlDatabase is not null || MysqlTable is not null) && (!(!string.IsNullOrWhiteSpace(MysqlDatabase))))
         {

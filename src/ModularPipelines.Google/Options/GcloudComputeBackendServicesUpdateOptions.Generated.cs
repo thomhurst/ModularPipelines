@@ -936,9 +936,13 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BypassCacheOnRequestHeaders is not null ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1 || ((BypassCacheOnRequestHeaders is not null || NoBypassCacheOnRequestHeaders == true) && !(!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) || NoBypassCacheOnRequestHeaders == true)))
+        if ((BypassCacheOnRequestHeaders is not null ? 1 : 0) + (NoBypassCacheOnRequestHeaders == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BypassCacheOnRequestHeaders or NoBypassCacheOnRequestHeaders may be specified.", [nameof(BypassCacheOnRequestHeaders), nameof(NoBypassCacheOnRequestHeaders)]);
+        }
+        else if (BypassCacheOnRequestHeaders is not null && !(!string.IsNullOrWhiteSpace(BypassCacheOnRequestHeaders) || NoBypassCacheOnRequestHeaders == true))
+        {
+            yield return new ValidationResult("BypassCacheOnRequestHeaders must not be blank.", [nameof(BypassCacheOnRequestHeaders)]);
         }
         if ((((object?)CacheKeyQueryStringBlacklist is global::System.Collections.Generic.IEnumerable<char> ? (object?)CacheKeyQueryStringBlacklist is not string || !string.IsNullOrWhiteSpace(CacheKeyQueryStringBlacklist?.ToString()) : ((object?)CacheKeyQueryStringBlacklist is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CacheKeyQueryStringBlacklist, static item => item is not null) : (CacheKeyQueryStringBlacklist is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CacheKeyQueryStringBlacklist), static item => item is not null)))) ? 1 : 0) + (((object?)CacheKeyQueryStringWhitelist is global::System.Collections.Generic.IEnumerable<char> ? (object?)CacheKeyQueryStringWhitelist is not string || !string.IsNullOrWhiteSpace(CacheKeyQueryStringWhitelist?.ToString()) : ((object?)CacheKeyQueryStringWhitelist is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CacheKeyQueryStringWhitelist, static item => item is not null) : (CacheKeyQueryStringWhitelist is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CacheKeyQueryStringWhitelist), static item => item is not null)))) ? 1 : 0) > 1)
         {
@@ -952,29 +956,49 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of ClearExternalManagedMigrationState or ExternalManagedMigrationState may be specified.", [nameof(ClearExternalManagedMigrationState), nameof(ExternalManagedMigrationState)]);
         }
-        if ((ClientTtl is not null ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1 || ((ClientTtl is not null || NoClientTtl == true) && !(!string.IsNullOrWhiteSpace(ClientTtl) || NoClientTtl == true)))
+        if ((ClientTtl is not null ? 1 : 0) + (NoClientTtl == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClientTtl or NoClientTtl may be specified.", [nameof(ClientTtl), nameof(NoClientTtl)]);
+        }
+        else if (ClientTtl is not null && !(!string.IsNullOrWhiteSpace(ClientTtl) || NoClientTtl == true))
+        {
+            yield return new ValidationResult("ClientTtl must not be blank.", [nameof(ClientTtl)]);
         }
         if ((((object?)CustomRequestHeader is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)CustomRequestHeader, static item => item is not null) : ((object?)CustomRequestHeader is global::System.Collections.Generic.IEnumerable<char> ? (object?)CustomRequestHeader is not string || !string.IsNullOrWhiteSpace(CustomRequestHeader?.ToString()) : ((object?)CustomRequestHeader is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)CustomRequestHeader, static item => item is not null) : (CustomRequestHeader is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)CustomRequestHeader), static item => item is not null))))) ? 1 : 0) + (NoCustomRequestHeaders == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CustomRequestHeader or NoCustomRequestHeaders may be specified.", [nameof(CustomRequestHeader), nameof(NoCustomRequestHeaders)]);
         }
-        if ((CustomResponseHeader is not null ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1 || ((CustomResponseHeader is not null || NoCustomResponseHeaders == true) && !(!string.IsNullOrWhiteSpace(CustomResponseHeader) || NoCustomResponseHeaders == true)))
+        if ((CustomResponseHeader is not null ? 1 : 0) + (NoCustomResponseHeaders == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CustomResponseHeader or NoCustomResponseHeaders may be specified.", [nameof(CustomResponseHeader), nameof(NoCustomResponseHeaders)]);
         }
-        if ((DefaultTtl is not null ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1 || ((DefaultTtl is not null || NoDefaultTtl == true) && !(!string.IsNullOrWhiteSpace(DefaultTtl) || NoDefaultTtl == true)))
+        else if (CustomResponseHeader is not null && !(!string.IsNullOrWhiteSpace(CustomResponseHeader) || NoCustomResponseHeaders == true))
+        {
+            yield return new ValidationResult("CustomResponseHeader must not be blank.", [nameof(CustomResponseHeader)]);
+        }
+        if ((DefaultTtl is not null ? 1 : 0) + (NoDefaultTtl == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DefaultTtl or NoDefaultTtl may be specified.", [nameof(DefaultTtl), nameof(NoDefaultTtl)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        else if (DefaultTtl is not null && !(!string.IsNullOrWhiteSpace(DefaultTtl) || NoDefaultTtl == true))
+        {
+            yield return new ValidationResult("DefaultTtl must not be blank.", [nameof(DefaultTtl)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1 || ((GlobalHealthChecks == true || HealthChecksRegion is not null) && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion))))
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalHealthChecks or HealthChecksRegion may be specified.", [nameof(GlobalHealthChecks), nameof(HealthChecksRegion)]);
+        }
+        else if (HealthChecksRegion is not null && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion)))
+        {
+            yield return new ValidationResult("HealthChecksRegion must not be blank.", [nameof(HealthChecksRegion)]);
         }
         if (((object?)LocalityLbPolicy is not null ? 1 : 0) + (NoLocalityLbPolicy == true ? 1 : 0) > 1)
         {
@@ -988,33 +1012,57 @@ public record GcloudComputeBackendServicesUpdateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of LoggingHttpResponseHeaders or NoLoggingHttpResponseHeaders may be specified.", [nameof(LoggingHttpResponseHeaders), nameof(NoLoggingHttpResponseHeaders)]);
         }
-        if ((MaxStreamDuration is not null ? 1 : 0) + (NoMaxStreamDuration == true ? 1 : 0) > 1 || ((MaxStreamDuration is not null || NoMaxStreamDuration == true) && !(!string.IsNullOrWhiteSpace(MaxStreamDuration) || NoMaxStreamDuration == true)))
+        if ((MaxStreamDuration is not null ? 1 : 0) + (NoMaxStreamDuration == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MaxStreamDuration or NoMaxStreamDuration may be specified.", [nameof(MaxStreamDuration), nameof(NoMaxStreamDuration)]);
         }
-        if ((MaxTtl is not null ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1 || ((MaxTtl is not null || NoMaxTtl == true) && !(!string.IsNullOrWhiteSpace(MaxTtl) || NoMaxTtl == true)))
+        else if (MaxStreamDuration is not null && !(!string.IsNullOrWhiteSpace(MaxStreamDuration) || NoMaxStreamDuration == true))
+        {
+            yield return new ValidationResult("MaxStreamDuration must not be blank.", [nameof(MaxStreamDuration)]);
+        }
+        if ((MaxTtl is not null ? 1 : 0) + (NoMaxTtl == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MaxTtl or NoMaxTtl may be specified.", [nameof(MaxTtl), nameof(NoMaxTtl)]);
         }
-        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (NegativeCachingPolicy is not null ? 1 : 0) > 1 || (((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || NegativeCachingPolicy is not null) && !((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || !string.IsNullOrWhiteSpace(NegativeCachingPolicy))))
+        else if (MaxTtl is not null && !(!string.IsNullOrWhiteSpace(MaxTtl) || NoMaxTtl == true))
+        {
+            yield return new ValidationResult("MaxTtl must not be blank.", [nameof(MaxTtl)]);
+        }
+        if (((object?)NegativeCaching is not null ? 1 : 0) + (NoNegativeCachingPolicies == true ? 1 : 0) + (NegativeCachingPolicy is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NegativeCaching, NoNegativeCachingPolicies, or NegativeCachingPolicy may be specified.", [nameof(NegativeCaching), nameof(NoNegativeCachingPolicies), nameof(NegativeCachingPolicy)]);
         }
-        if ((ServeWhileStale is not null ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1 || ((ServeWhileStale is not null || NoServeWhileStale == true) && !(!string.IsNullOrWhiteSpace(ServeWhileStale) || NoServeWhileStale == true)))
+        else if (NegativeCachingPolicy is not null && !((object?)NegativeCaching is not null || NoNegativeCachingPolicies == true || !string.IsNullOrWhiteSpace(NegativeCachingPolicy)))
+        {
+            yield return new ValidationResult("NegativeCachingPolicy must not be blank.", [nameof(NegativeCachingPolicy)]);
+        }
+        if ((ServeWhileStale is not null ? 1 : 0) + (NoServeWhileStale == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServeWhileStale or NoServeWhileStale may be specified.", [nameof(ServeWhileStale), nameof(NoServeWhileStale)]);
+        }
+        else if (ServeWhileStale is not null && !(!string.IsNullOrWhiteSpace(ServeWhileStale) || NoServeWhileStale == true))
+        {
+            yield return new ValidationResult("ServeWhileStale must not be blank.", [nameof(ServeWhileStale)]);
         }
         if ((((object?)ServiceBindings is global::System.Collections.Generic.IEnumerable<char> ? (object?)ServiceBindings is not string || !string.IsNullOrWhiteSpace(ServiceBindings?.ToString()) : ((object?)ServiceBindings is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)ServiceBindings, static item => item is not null) : (ServiceBindings is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)ServiceBindings), static item => item is not null)))) ? 1 : 0) + (NoServiceBindings == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceBindings or NoServiceBindings may be specified.", [nameof(ServiceBindings), nameof(NoServiceBindings)]);
         }
-        if ((ServiceLbPolicy is not null ? 1 : 0) + (NoServiceLbPolicy == true ? 1 : 0) > 1 || ((ServiceLbPolicy is not null || NoServiceLbPolicy == true) && !(!string.IsNullOrWhiteSpace(ServiceLbPolicy) || NoServiceLbPolicy == true)))
+        if ((ServiceLbPolicy is not null ? 1 : 0) + (NoServiceLbPolicy == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceLbPolicy or NoServiceLbPolicy may be specified.", [nameof(ServiceLbPolicy), nameof(NoServiceLbPolicy)]);
         }
-        if ((TlsSettings is not null ? 1 : 0) + (NoTlsSettings == true ? 1 : 0) > 1 || ((TlsSettings is not null || NoTlsSettings == true) && !(!string.IsNullOrWhiteSpace(TlsSettings) || NoTlsSettings == true)))
+        else if (ServiceLbPolicy is not null && !(!string.IsNullOrWhiteSpace(ServiceLbPolicy) || NoServiceLbPolicy == true))
+        {
+            yield return new ValidationResult("ServiceLbPolicy must not be blank.", [nameof(ServiceLbPolicy)]);
+        }
+        if ((TlsSettings is not null ? 1 : 0) + (NoTlsSettings == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of TlsSettings or NoTlsSettings may be specified.", [nameof(TlsSettings), nameof(NoTlsSettings)]);
+        }
+        else if (TlsSettings is not null && !(!string.IsNullOrWhiteSpace(TlsSettings) || NoTlsSettings == true))
+        {
+            yield return new ValidationResult("TlsSettings must not be blank.", [nameof(TlsSettings)]);
         }
         yield break;
     }

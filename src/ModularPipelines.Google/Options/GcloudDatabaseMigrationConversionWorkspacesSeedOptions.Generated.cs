@@ -97,9 +97,21 @@ public record GcloudDatabaseMigrationConversionWorkspacesSeedOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DestinationConnectionProfile) || !string.IsNullOrWhiteSpace(GcsPath) || !string.IsNullOrWhiteSpace(SourceConnectionProfile)) || (DestinationConnectionProfile is not null ? 1 : 0) + (GcsPath is not null ? 1 : 0) + (SourceConnectionProfile is not null ? 1 : 0) != 1)
+        if ((DestinationConnectionProfile is not null ? 1 : 0) + (GcsPath is not null ? 1 : 0) + (SourceConnectionProfile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DestinationConnectionProfile, GcsPath, or SourceConnectionProfile must be specified.", [nameof(DestinationConnectionProfile), nameof(GcsPath), nameof(SourceConnectionProfile)]);
+        }
+        else if (DestinationConnectionProfile is not null && !(!string.IsNullOrWhiteSpace(DestinationConnectionProfile) || !string.IsNullOrWhiteSpace(GcsPath) || !string.IsNullOrWhiteSpace(SourceConnectionProfile)))
+        {
+            yield return new ValidationResult("DestinationConnectionProfile must not be blank.", [nameof(DestinationConnectionProfile)]);
+        }
+        else if (GcsPath is not null && !(!string.IsNullOrWhiteSpace(DestinationConnectionProfile) || !string.IsNullOrWhiteSpace(GcsPath) || !string.IsNullOrWhiteSpace(SourceConnectionProfile)))
+        {
+            yield return new ValidationResult("GcsPath must not be blank.", [nameof(GcsPath)]);
+        }
+        else if (SourceConnectionProfile is not null && !(!string.IsNullOrWhiteSpace(DestinationConnectionProfile) || !string.IsNullOrWhiteSpace(GcsPath) || !string.IsNullOrWhiteSpace(SourceConnectionProfile)))
+        {
+            yield return new ValidationResult("SourceConnectionProfile must not be blank.", [nameof(SourceConnectionProfile)]);
         }
         yield break;
     }

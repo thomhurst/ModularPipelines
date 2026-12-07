@@ -155,9 +155,45 @@ public record GcloudAgentIdentityAuthProvidersCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)) || (ApiKey is not null ? 1 : 0) + ((ThreeLeggedOauthAuthorizationUrl is not null || ThreeLeggedOauthClientId is not null || ThreeLeggedOauthClientSecret is not null || ThreeLeggedOauthDefaultContinueUri is not null || ThreeLeggedOauthEnablePkce == true || ThreeLeggedOauthTokenUrl is not null) ? 1 : 0) + ((TwoLeggedOauthClientId is not null || TwoLeggedOauthClientSecret is not null || TwoLeggedOauthTokenUrl is not null) ? 1 : 0) != 1)
+        if ((ApiKey is not null ? 1 : 0) + ((ThreeLeggedOauthAuthorizationUrl is not null || ThreeLeggedOauthClientId is not null || ThreeLeggedOauthClientSecret is not null || ThreeLeggedOauthDefaultContinueUri is not null || ThreeLeggedOauthEnablePkce == true || ThreeLeggedOauthTokenUrl is not null) ? 1 : 0) + ((TwoLeggedOauthClientId is not null || TwoLeggedOauthClientSecret is not null || TwoLeggedOauthTokenUrl is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ApiKey, (ThreeLeggedOauthAuthorizationUrl, ThreeLeggedOauthClientId, ThreeLeggedOauthClientSecret, ThreeLeggedOauthDefaultContinueUri, ThreeLeggedOauthEnablePkce, or ThreeLeggedOauthTokenUrl), or (TwoLeggedOauthClientId, TwoLeggedOauthClientSecret, or TwoLeggedOauthTokenUrl) must be specified.", [nameof(ApiKey), nameof(ThreeLeggedOauthAuthorizationUrl), nameof(ThreeLeggedOauthClientId), nameof(ThreeLeggedOauthClientSecret), nameof(ThreeLeggedOauthDefaultContinueUri), nameof(ThreeLeggedOauthEnablePkce), nameof(ThreeLeggedOauthTokenUrl), nameof(TwoLeggedOauthClientId), nameof(TwoLeggedOauthClientSecret), nameof(TwoLeggedOauthTokenUrl)]);
+        }
+        else if (ApiKey is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ApiKey must not be blank.", [nameof(ApiKey)]);
+        }
+        else if (ThreeLeggedOauthAuthorizationUrl is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ThreeLeggedOauthAuthorizationUrl must not be blank.", [nameof(ThreeLeggedOauthAuthorizationUrl)]);
+        }
+        else if (ThreeLeggedOauthClientId is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ThreeLeggedOauthClientId must not be blank.", [nameof(ThreeLeggedOauthClientId)]);
+        }
+        else if (ThreeLeggedOauthClientSecret is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ThreeLeggedOauthClientSecret must not be blank.", [nameof(ThreeLeggedOauthClientSecret)]);
+        }
+        else if (ThreeLeggedOauthDefaultContinueUri is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ThreeLeggedOauthDefaultContinueUri must not be blank.", [nameof(ThreeLeggedOauthDefaultContinueUri)]);
+        }
+        else if (ThreeLeggedOauthTokenUrl is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("ThreeLeggedOauthTokenUrl must not be blank.", [nameof(ThreeLeggedOauthTokenUrl)]);
+        }
+        else if (TwoLeggedOauthClientId is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("TwoLeggedOauthClientId must not be blank.", [nameof(TwoLeggedOauthClientId)]);
+        }
+        else if (TwoLeggedOauthClientSecret is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("TwoLeggedOauthClientSecret must not be blank.", [nameof(TwoLeggedOauthClientSecret)]);
+        }
+        else if (TwoLeggedOauthTokenUrl is not null && !(!string.IsNullOrWhiteSpace(ApiKey) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthAuthorizationUrl) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientId) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(ThreeLeggedOauthDefaultContinueUri) || ThreeLeggedOauthEnablePkce == true || !string.IsNullOrWhiteSpace(ThreeLeggedOauthTokenUrl) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientId) || !string.IsNullOrWhiteSpace(TwoLeggedOauthClientSecret) || !string.IsNullOrWhiteSpace(TwoLeggedOauthTokenUrl)))
+        {
+            yield return new ValidationResult("TwoLeggedOauthTokenUrl must not be blank.", [nameof(TwoLeggedOauthTokenUrl)]);
         }
         yield break;
     }

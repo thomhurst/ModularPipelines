@@ -126,13 +126,33 @@ public record GcloudTasksCreateHttpTaskOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((BodyContent is not null ? 1 : 0) + (BodyFile is not null ? 1 : 0) > 1 || ((BodyContent is not null || BodyFile is not null) && !(BodyContent is not null || !string.IsNullOrWhiteSpace(BodyFile))))
+        if ((BodyContent is not null ? 1 : 0) + (BodyFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of BodyContent or BodyFile may be specified.", [nameof(BodyContent), nameof(BodyFile)]);
         }
-        if (((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1 || ((OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience))))
+        else if (BodyFile is not null && !(BodyContent is not null || !string.IsNullOrWhiteSpace(BodyFile)))
+        {
+            yield return new ValidationResult("BodyFile must not be blank.", [nameof(BodyFile)]);
+        }
+        if (((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (OauthServiceAccountEmail or OauthTokenScope) or (OidcServiceAccountEmail or OidcTokenAudience) may be specified.", [nameof(OauthServiceAccountEmail), nameof(OauthTokenScope), nameof(OidcServiceAccountEmail), nameof(OidcTokenAudience)]);
+        }
+        else if (OauthServiceAccountEmail is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthServiceAccountEmail must not be blank.", [nameof(OauthServiceAccountEmail)]);
+        }
+        else if (OauthTokenScope is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthTokenScope must not be blank.", [nameof(OauthTokenScope)]);
+        }
+        else if (OidcServiceAccountEmail is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcServiceAccountEmail must not be blank.", [nameof(OidcServiceAccountEmail)]);
+        }
+        else if (OidcTokenAudience is not null && !(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcTokenAudience must not be blank.", [nameof(OidcTokenAudience)]);
         }
         if ((OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && (OauthServiceAccountEmail is not null || OauthTokenScope is not null) && (!(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail))))
         {

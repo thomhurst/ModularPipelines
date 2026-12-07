@@ -208,9 +208,13 @@ public record GcloudContainerAttachedClustersRegisterOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(IssuerUrl)) || (HasPrivateIssuer == true ? 1 : 0) + (IssuerUrl is not null ? 1 : 0) != 1)
+        if ((HasPrivateIssuer == true ? 1 : 0) + (IssuerUrl is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of HasPrivateIssuer or IssuerUrl must be specified.", [nameof(HasPrivateIssuer), nameof(IssuerUrl)]);
+        }
+        else if (IssuerUrl is not null && !(HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(IssuerUrl)))
+        {
+            yield return new ValidationResult("IssuerUrl must not be blank.", [nameof(IssuerUrl)]);
         }
         if ((DisableCloudMonitoring == true ? 1 : 0) + (EnableCloudMonitoring == true ? 1 : 0) > 1)
         {

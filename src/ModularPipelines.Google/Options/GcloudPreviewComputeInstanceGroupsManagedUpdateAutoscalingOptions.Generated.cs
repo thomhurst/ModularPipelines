@@ -181,25 +181,77 @@ public record GcloudPreviewComputeInstanceGroupsManagedUpdateAutoscalingOptions 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearScaleInControl == true ? 1 : 0) + (ScaleInControl is not null ? 1 : 0) > 1 || ((ClearScaleInControl == true || ScaleInControl is not null) && !(ClearScaleInControl == true || !string.IsNullOrWhiteSpace(ScaleInControl))))
+        if ((ClearScaleInControl == true ? 1 : 0) + (ScaleInControl is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearScaleInControl or ScaleInControl may be specified.", [nameof(ClearScaleInControl), nameof(ScaleInControl)]);
         }
-        if ((CpuUtilizationPredictiveMethod is not null ? 1 : 0) + ((ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1 || ((CpuUtilizationPredictiveMethod is not null || ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization))))
+        else if (ScaleInControl is not null && !(ClearScaleInControl == true || !string.IsNullOrWhiteSpace(ScaleInControl)))
+        {
+            yield return new ValidationResult("ScaleInControl must not be blank.", [nameof(ScaleInControl)]);
+        }
+        if ((CpuUtilizationPredictiveMethod is not null ? 1 : 0) + ((ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CpuUtilizationPredictiveMethod or (ClearCpuRangeBoundaries, MaxCpuUtilization, or MinCpuUtilization) may be specified.", [nameof(CpuUtilizationPredictiveMethod), nameof(ClearCpuRangeBoundaries), nameof(MaxCpuUtilization), nameof(MinCpuUtilization)]);
         }
-        if ((CpuUtilizationPredictiveMethod is not null || ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && ((ClearCpuRangeBoundaries == true ? 1 : 0) + ((MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1 || ((ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && !(ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))))
+        else if (CpuUtilizationPredictiveMethod is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("CpuUtilizationPredictiveMethod must not be blank.", [nameof(CpuUtilizationPredictiveMethod)]);
+        }
+        else if (MaxCpuUtilization is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("MaxCpuUtilization must not be blank.", [nameof(MaxCpuUtilization)]);
+        }
+        else if (MinCpuUtilization is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("MinCpuUtilization must not be blank.", [nameof(MinCpuUtilization)]);
+        }
+        if ((CpuUtilizationPredictiveMethod is not null || ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && ((ClearCpuRangeBoundaries == true ? 1 : 0) + ((MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ClearCpuRangeBoundaries or (MaxCpuUtilization or MinCpuUtilization) may be specified.", [nameof(ClearCpuRangeBoundaries), nameof(MaxCpuUtilization), nameof(MinCpuUtilization)]);
         }
-        if ((DisableSchedule is not null ? 1 : 0) + (EnableSchedule is not null ? 1 : 0) + (RemoveSchedule is not null ? 1 : 0) + (SetSchedule is not null ? 1 : 0) + (UpdateSchedule is not null ? 1 : 0) > 1 || ((DisableSchedule is not null || EnableSchedule is not null || RemoveSchedule is not null || SetSchedule is not null || UpdateSchedule is not null) && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule))))
+        else if ((CpuUtilizationPredictiveMethod is not null || ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && (MaxCpuUtilization is not null && !(ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization))))
+        {
+            yield return new ValidationResult("MaxCpuUtilization must not be blank.", [nameof(MaxCpuUtilization)]);
+        }
+        else if ((CpuUtilizationPredictiveMethod is not null || ClearCpuRangeBoundaries == true || MaxCpuUtilization is not null || MinCpuUtilization is not null) && (MinCpuUtilization is not null && !(ClearCpuRangeBoundaries == true || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization))))
+        {
+            yield return new ValidationResult("MinCpuUtilization must not be blank.", [nameof(MinCpuUtilization)]);
+        }
+        if ((DisableSchedule is not null ? 1 : 0) + (EnableSchedule is not null ? 1 : 0) + (RemoveSchedule is not null ? 1 : 0) + (SetSchedule is not null ? 1 : 0) + (UpdateSchedule is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of DisableSchedule, EnableSchedule, RemoveSchedule, SetSchedule, or UpdateSchedule may be specified.", [nameof(DisableSchedule), nameof(EnableSchedule), nameof(RemoveSchedule), nameof(SetSchedule), nameof(UpdateSchedule)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (DisableSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("DisableSchedule must not be blank.", [nameof(DisableSchedule)]);
+        }
+        else if (EnableSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("EnableSchedule must not be blank.", [nameof(EnableSchedule)]);
+        }
+        else if (RemoveSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("RemoveSchedule must not be blank.", [nameof(RemoveSchedule)]);
+        }
+        else if (SetSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("SetSchedule must not be blank.", [nameof(SetSchedule)]);
+        }
+        else if (UpdateSchedule is not null && !(!string.IsNullOrWhiteSpace(DisableSchedule) || !string.IsNullOrWhiteSpace(EnableSchedule) || !string.IsNullOrWhiteSpace(RemoveSchedule) || !string.IsNullOrWhiteSpace(SetSchedule) || !string.IsNullOrWhiteSpace(UpdateSchedule)))
+        {
+            yield return new ValidationResult("UpdateSchedule must not be blank.", [nameof(UpdateSchedule)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

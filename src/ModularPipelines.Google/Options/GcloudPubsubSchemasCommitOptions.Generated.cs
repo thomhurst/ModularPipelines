@@ -72,9 +72,17 @@ public record GcloudPubsubSchemasCommitOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)) || (Definition is not null ? 1 : 0) + (DefinitionFile is not null ? 1 : 0) != 1)
+        if ((Definition is not null ? 1 : 0) + (DefinitionFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Definition or DefinitionFile must be specified.", [nameof(Definition), nameof(DefinitionFile)]);
+        }
+        else if (Definition is not null && !(!string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)))
+        {
+            yield return new ValidationResult("Definition must not be blank.", [nameof(Definition)]);
+        }
+        else if (DefinitionFile is not null && !(!string.IsNullOrWhiteSpace(Definition) || !string.IsNullOrWhiteSpace(DefinitionFile)))
+        {
+            yield return new ValidationResult("DefinitionFile must not be blank.", [nameof(DefinitionFile)]);
         }
         yield break;
     }

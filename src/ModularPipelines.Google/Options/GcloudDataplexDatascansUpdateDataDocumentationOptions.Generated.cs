@@ -119,9 +119,21 @@ public record GcloudDataplexDatascansUpdateDataDocumentationOptions : GcloudOpti
         {
             yield return new ValidationResult("At most one of Async or ValidateOnly may be specified.", [nameof(Async), nameof(ValidateOnly)]);
         }
-        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1 || ((OnDemand is not null || Schedule is not null || OneTime == true || TtlAfterScanCompletion is not null) && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion))))
+        if ((OnDemand is not null ? 1 : 0) + (Schedule is not null ? 1 : 0) + ((OneTime == true || TtlAfterScanCompletion is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of OnDemand, Schedule, or (OneTime or TtlAfterScanCompletion) may be specified.", [nameof(OnDemand), nameof(Schedule), nameof(OneTime), nameof(TtlAfterScanCompletion)]);
+        }
+        else if (OnDemand is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("OnDemand must not be blank.", [nameof(OnDemand)]);
+        }
+        else if (Schedule is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("Schedule must not be blank.", [nameof(Schedule)]);
+        }
+        else if (TtlAfterScanCompletion is not null && !(!string.IsNullOrWhiteSpace(OnDemand) || !string.IsNullOrWhiteSpace(Schedule) || OneTime == true || !string.IsNullOrWhiteSpace(TtlAfterScanCompletion)))
+        {
+            yield return new ValidationResult("TtlAfterScanCompletion must not be blank.", [nameof(TtlAfterScanCompletion)]);
         }
         yield break;
     }

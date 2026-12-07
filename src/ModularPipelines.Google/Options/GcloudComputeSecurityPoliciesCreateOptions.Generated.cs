@@ -86,13 +86,21 @@ public record GcloudComputeSecurityPoliciesCreateOptions : GcloudOptions, IValid
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((FileName is not null ? 1 : 0) + ((object?)Type is not null ? 1 : 0) > 1 || ((FileName is not null || (object?)Type is not null) && !(!string.IsNullOrWhiteSpace(FileName) || (object?)Type is not null)))
+        if ((FileName is not null ? 1 : 0) + ((object?)Type is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of FileName or Type may be specified.", [nameof(FileName), nameof(Type)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        else if (FileName is not null && !(!string.IsNullOrWhiteSpace(FileName) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("FileName must not be blank.", [nameof(FileName)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
         }
         yield break;
     }

@@ -127,25 +127,53 @@ public record GcloudContainerHubMembershipsRegisterOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)) || (GkeCluster is not null ? 1 : 0) + (GkeUri is not null ? 1 : 0) + ((Context is not null || KubeConfig is not null) ? 1 : 0) != 1)
+        if ((GkeCluster is not null ? 1 : 0) + (GkeUri is not null ? 1 : 0) + ((Context is not null || KubeConfig is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of GkeCluster, GkeUri, or (Context or KubeConfig) must be specified.", [nameof(GkeCluster), nameof(GkeUri), nameof(Context), nameof(KubeConfig)]);
+        }
+        else if (GkeCluster is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("GkeCluster must not be blank.", [nameof(GkeCluster)]);
+        }
+        else if (GkeUri is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("GkeUri must not be blank.", [nameof(GkeUri)]);
+        }
+        else if (Context is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("Context must not be blank.", [nameof(Context)]);
+        }
+        else if (KubeConfig is not null && !(!string.IsNullOrWhiteSpace(GkeCluster) || !string.IsNullOrWhiteSpace(GkeUri) || !string.IsNullOrWhiteSpace(Context) || !string.IsNullOrWhiteSpace(KubeConfig)))
+        {
+            yield return new ValidationResult("KubeConfig must not be blank.", [nameof(KubeConfig)]);
         }
         if ((GkeCluster is not null || GkeUri is not null || Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (Context is not null || KubeConfig is not null) && (!(!string.IsNullOrWhiteSpace(Context))))
         {
             yield return new ValidationResult("Context must be specified when other arguments in this group are specified.", [nameof(Context)]);
         }
-        if ((ServiceAccountKeyFile is not null ? 1 : 0) + ((EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) ? 1 : 0) > 1 || ((ServiceAccountKeyFile is not null || EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && !(!string.IsNullOrWhiteSpace(ServiceAccountKeyFile) || EnableWorkloadIdentity == true || HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(PublicIssuerUrl))))
+        if ((ServiceAccountKeyFile is not null ? 1 : 0) + ((EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceAccountKeyFile or (EnableWorkloadIdentity, HasPrivateIssuer, or PublicIssuerUrl) may be specified.", [nameof(ServiceAccountKeyFile), nameof(EnableWorkloadIdentity), nameof(HasPrivateIssuer), nameof(PublicIssuerUrl)]);
+        }
+        else if (ServiceAccountKeyFile is not null && !(!string.IsNullOrWhiteSpace(ServiceAccountKeyFile) || EnableWorkloadIdentity == true || HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(PublicIssuerUrl)))
+        {
+            yield return new ValidationResult("ServiceAccountKeyFile must not be blank.", [nameof(ServiceAccountKeyFile)]);
+        }
+        else if (PublicIssuerUrl is not null && !(!string.IsNullOrWhiteSpace(ServiceAccountKeyFile) || EnableWorkloadIdentity == true || HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(PublicIssuerUrl)))
+        {
+            yield return new ValidationResult("PublicIssuerUrl must not be blank.", [nameof(PublicIssuerUrl)]);
         }
         if ((ServiceAccountKeyFile is not null || EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (!(EnableWorkloadIdentity == true)))
         {
             yield return new ValidationResult("EnableWorkloadIdentity must be specified when other arguments in this group are specified.", [nameof(EnableWorkloadIdentity)]);
         }
-        if ((ServiceAccountKeyFile is not null || EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && ((HasPrivateIssuer == true ? 1 : 0) + (PublicIssuerUrl is not null ? 1 : 0) > 1 || ((HasPrivateIssuer == true || PublicIssuerUrl is not null) && !(HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(PublicIssuerUrl)))))
+        if ((ServiceAccountKeyFile is not null || EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && ((HasPrivateIssuer == true ? 1 : 0) + (PublicIssuerUrl is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of HasPrivateIssuer or PublicIssuerUrl may be specified.", [nameof(HasPrivateIssuer), nameof(PublicIssuerUrl)]);
+        }
+        else if ((ServiceAccountKeyFile is not null || EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (EnableWorkloadIdentity == true || HasPrivateIssuer == true || PublicIssuerUrl is not null) && (PublicIssuerUrl is not null && !(HasPrivateIssuer == true || !string.IsNullOrWhiteSpace(PublicIssuerUrl))))
+        {
+            yield return new ValidationResult("PublicIssuerUrl must not be blank.", [nameof(PublicIssuerUrl)]);
         }
         yield break;
     }

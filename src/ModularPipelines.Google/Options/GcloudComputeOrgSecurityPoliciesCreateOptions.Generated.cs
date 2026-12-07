@@ -75,13 +75,25 @@ public record GcloudComputeOrgSecurityPoliciesCreateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder or Organization must be specified.", [nameof(Folder), nameof(Organization)]);
         }
-        if ((FileName is not null ? 1 : 0) + ((object?)Type is not null ? 1 : 0) > 1 || ((FileName is not null || (object?)Type is not null) && !(!string.IsNullOrWhiteSpace(FileName) || (object?)Type is not null)))
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        if ((FileName is not null ? 1 : 0) + ((object?)Type is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of FileName or Type may be specified.", [nameof(FileName), nameof(Type)]);
+        }
+        else if (FileName is not null && !(!string.IsNullOrWhiteSpace(FileName) || (object?)Type is not null))
+        {
+            yield return new ValidationResult("FileName must not be blank.", [nameof(FileName)]);
         }
         yield break;
     }

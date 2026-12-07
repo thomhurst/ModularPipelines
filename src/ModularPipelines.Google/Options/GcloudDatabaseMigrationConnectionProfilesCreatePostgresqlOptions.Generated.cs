@@ -223,21 +223,69 @@ public record GcloudDatabaseMigrationConnectionProfilesCreatePostgresqlOptions :
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((EnableIamAuthentication == true ? 1 : 0) + ((Username is not null || Password is not null || PromptForPassword == true) ? 1 : 0) > 1 || ((EnableIamAuthentication == true || Username is not null || Password is not null || PromptForPassword == true) && !(EnableIamAuthentication == true || !string.IsNullOrWhiteSpace(Username) || !string.IsNullOrWhiteSpace(Password) || PromptForPassword == true)))
+        if ((EnableIamAuthentication == true ? 1 : 0) + ((Username is not null || Password is not null || PromptForPassword == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of EnableIamAuthentication or (Username, Password, or PromptForPassword) may be specified.", [nameof(EnableIamAuthentication), nameof(Username), nameof(Password), nameof(PromptForPassword)]);
         }
-        if ((EnableIamAuthentication == true || Username is not null || Password is not null || PromptForPassword == true) && (Username is not null || Password is not null || PromptForPassword == true) && ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1 || ((Password is not null || PromptForPassword == true) && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true))))
+        else if (Username is not null && !(EnableIamAuthentication == true || !string.IsNullOrWhiteSpace(Username) || !string.IsNullOrWhiteSpace(Password) || PromptForPassword == true))
+        {
+            yield return new ValidationResult("Username must not be blank.", [nameof(Username)]);
+        }
+        else if (Password is not null && !(EnableIamAuthentication == true || !string.IsNullOrWhiteSpace(Username) || !string.IsNullOrWhiteSpace(Password) || PromptForPassword == true))
+        {
+            yield return new ValidationResult("Password must not be blank.", [nameof(Password)]);
+        }
+        if ((EnableIamAuthentication == true || Username is not null || Password is not null || PromptForPassword == true) && (Username is not null || Password is not null || PromptForPassword == true) && ((Password is not null ? 1 : 0) + (PromptForPassword == true ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of Password or PromptForPassword may be specified.", [nameof(Password), nameof(PromptForPassword)]);
         }
-        if (((PrivateConnection is not null) ? 1 : 0) + ((PscServiceAttachment is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) + ((ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) ? 1 : 0) > 1 || ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey))))
+        else if ((EnableIamAuthentication == true || Username is not null || Password is not null || PromptForPassword == true) && (Username is not null || Password is not null || PromptForPassword == true) && (Password is not null && !(!string.IsNullOrWhiteSpace(Password) || PromptForPassword == true)))
+        {
+            yield return new ValidationResult("Password must not be blank.", [nameof(Password)]);
+        }
+        if (((PrivateConnection is not null) ? 1 : 0) + ((PscServiceAttachment is not null) ? 1 : 0) + ((StaticIpConnectivity == true) ? 1 : 0) + ((ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (PrivateConnection), (PscServiceAttachment), (StaticIpConnectivity), or (ForwardSshHostname, ForwardSshUsername, ForwardSshPort, ForwardSshPassword, or ForwardSshPrivateKey) may be specified.", [nameof(PrivateConnection), nameof(PscServiceAttachment), nameof(StaticIpConnectivity), nameof(ForwardSshHostname), nameof(ForwardSshUsername), nameof(ForwardSshPort), nameof(ForwardSshPassword), nameof(ForwardSshPrivateKey)]);
         }
-        if ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && ((ForwardSshPassword is not null ? 1 : 0) + (ForwardSshPrivateKey is not null ? 1 : 0) > 1 || ((ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && !(!string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))))
+        else if (PrivateConnection is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("PrivateConnection must not be blank.", [nameof(PrivateConnection)]);
+        }
+        else if (PscServiceAttachment is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("PscServiceAttachment must not be blank.", [nameof(PscServiceAttachment)]);
+        }
+        else if (ForwardSshHostname is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("ForwardSshHostname must not be blank.", [nameof(ForwardSshHostname)]);
+        }
+        else if (ForwardSshUsername is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("ForwardSshUsername must not be blank.", [nameof(ForwardSshUsername)]);
+        }
+        else if (ForwardSshPort is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("ForwardSshPort must not be blank.", [nameof(ForwardSshPort)]);
+        }
+        else if (ForwardSshPassword is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("ForwardSshPassword must not be blank.", [nameof(ForwardSshPassword)]);
+        }
+        else if (ForwardSshPrivateKey is not null && !(!string.IsNullOrWhiteSpace(PrivateConnection) || !string.IsNullOrWhiteSpace(PscServiceAttachment) || StaticIpConnectivity == true || !string.IsNullOrWhiteSpace(ForwardSshHostname) || !string.IsNullOrWhiteSpace(ForwardSshUsername) || !string.IsNullOrWhiteSpace(ForwardSshPort) || !string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey)))
+        {
+            yield return new ValidationResult("ForwardSshPrivateKey must not be blank.", [nameof(ForwardSshPrivateKey)]);
+        }
+        if ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && ((ForwardSshPassword is not null ? 1 : 0) + (ForwardSshPrivateKey is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of ForwardSshPassword or ForwardSshPrivateKey may be specified.", [nameof(ForwardSshPassword), nameof(ForwardSshPrivateKey)]);
+        }
+        else if ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshPassword is not null && !(!string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey))))
+        {
+            yield return new ValidationResult("ForwardSshPassword must not be blank.", [nameof(ForwardSshPassword)]);
+        }
+        else if ((PrivateConnection is not null || PscServiceAttachment is not null || StaticIpConnectivity == true || ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshHostname is not null || ForwardSshUsername is not null || ForwardSshPort is not null || ForwardSshPassword is not null || ForwardSshPrivateKey is not null) && (ForwardSshPrivateKey is not null && !(!string.IsNullOrWhiteSpace(ForwardSshPassword) || !string.IsNullOrWhiteSpace(ForwardSshPrivateKey))))
+        {
+            yield return new ValidationResult("ForwardSshPrivateKey must not be blank.", [nameof(ForwardSshPrivateKey)]);
         }
         yield break;
     }

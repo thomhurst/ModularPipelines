@@ -212,13 +212,45 @@ public record GcloudComputeVpnTunnelsCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)) || (PeerAddress is not null ? 1 : 0) + (PeerExternalGateway is not null ? 1 : 0) + (PeerGcpGateway is not null ? 1 : 0) + (PeerGcpGatewayRegion is not null ? 1 : 0) != 1)
+        if ((PeerAddress is not null ? 1 : 0) + (PeerExternalGateway is not null ? 1 : 0) + (PeerGcpGateway is not null ? 1 : 0) + (PeerGcpGatewayRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PeerAddress, PeerExternalGateway, PeerGcpGateway, or PeerGcpGatewayRegion must be specified.", [nameof(PeerAddress), nameof(PeerExternalGateway), nameof(PeerGcpGateway), nameof(PeerGcpGatewayRegion)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)) || (TargetVpnGateway is not null ? 1 : 0) + (TargetVpnGatewayRegion is not null ? 1 : 0) + (VpnGateway is not null ? 1 : 0) + (VpnGatewayRegion is not null ? 1 : 0) != 1)
+        else if (PeerAddress is not null && !(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)))
+        {
+            yield return new ValidationResult("PeerAddress must not be blank.", [nameof(PeerAddress)]);
+        }
+        else if (PeerExternalGateway is not null && !(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)))
+        {
+            yield return new ValidationResult("PeerExternalGateway must not be blank.", [nameof(PeerExternalGateway)]);
+        }
+        else if (PeerGcpGateway is not null && !(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)))
+        {
+            yield return new ValidationResult("PeerGcpGateway must not be blank.", [nameof(PeerGcpGateway)]);
+        }
+        else if (PeerGcpGatewayRegion is not null && !(!string.IsNullOrWhiteSpace(PeerAddress) || !string.IsNullOrWhiteSpace(PeerExternalGateway) || !string.IsNullOrWhiteSpace(PeerGcpGateway) || !string.IsNullOrWhiteSpace(PeerGcpGatewayRegion)))
+        {
+            yield return new ValidationResult("PeerGcpGatewayRegion must not be blank.", [nameof(PeerGcpGatewayRegion)]);
+        }
+        if ((TargetVpnGateway is not null ? 1 : 0) + (TargetVpnGatewayRegion is not null ? 1 : 0) + (VpnGateway is not null ? 1 : 0) + (VpnGatewayRegion is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of TargetVpnGateway, TargetVpnGatewayRegion, VpnGateway, or VpnGatewayRegion must be specified.", [nameof(TargetVpnGateway), nameof(TargetVpnGatewayRegion), nameof(VpnGateway), nameof(VpnGatewayRegion)]);
+        }
+        else if (TargetVpnGateway is not null && !(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)))
+        {
+            yield return new ValidationResult("TargetVpnGateway must not be blank.", [nameof(TargetVpnGateway)]);
+        }
+        else if (TargetVpnGatewayRegion is not null && !(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)))
+        {
+            yield return new ValidationResult("TargetVpnGatewayRegion must not be blank.", [nameof(TargetVpnGatewayRegion)]);
+        }
+        else if (VpnGateway is not null && !(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)))
+        {
+            yield return new ValidationResult("VpnGateway must not be blank.", [nameof(VpnGateway)]);
+        }
+        else if (VpnGatewayRegion is not null && !(!string.IsNullOrWhiteSpace(TargetVpnGateway) || !string.IsNullOrWhiteSpace(TargetVpnGatewayRegion) || !string.IsNullOrWhiteSpace(VpnGateway) || !string.IsNullOrWhiteSpace(VpnGatewayRegion)))
+        {
+            yield return new ValidationResult("VpnGatewayRegion must not be blank.", [nameof(VpnGatewayRegion)]);
         }
         yield break;
     }

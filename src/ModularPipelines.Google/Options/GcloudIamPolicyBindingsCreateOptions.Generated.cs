@@ -144,9 +144,17 @@ public record GcloudIamPolicyBindingsCreateOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(TargetPrincipalSet) || !string.IsNullOrWhiteSpace(TargetResource)) || (TargetPrincipalSet is not null ? 1 : 0) + (TargetResource is not null ? 1 : 0) != 1)
+        if ((TargetPrincipalSet is not null ? 1 : 0) + (TargetResource is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of TargetPrincipalSet or TargetResource must be specified.", [nameof(TargetPrincipalSet), nameof(TargetResource)]);
+        }
+        else if (TargetPrincipalSet is not null && !(!string.IsNullOrWhiteSpace(TargetPrincipalSet) || !string.IsNullOrWhiteSpace(TargetResource)))
+        {
+            yield return new ValidationResult("TargetPrincipalSet must not be blank.", [nameof(TargetPrincipalSet)]);
+        }
+        else if (TargetResource is not null && !(!string.IsNullOrWhiteSpace(TargetPrincipalSet) || !string.IsNullOrWhiteSpace(TargetResource)))
+        {
+            yield return new ValidationResult("TargetResource must not be blank.", [nameof(TargetResource)]);
         }
         yield break;
     }

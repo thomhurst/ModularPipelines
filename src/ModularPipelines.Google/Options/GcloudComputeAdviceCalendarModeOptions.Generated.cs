@@ -86,9 +86,25 @@ public record GcloudComputeAdviceCalendarModeOptions : GcloudOptions, IValidatab
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!((object?)ChipCount is not null || !string.IsNullOrWhiteSpace(TpuVersion) || !string.IsNullOrWhiteSpace(WorkloadType) || !string.IsNullOrWhiteSpace(MachineType) || (object?)VmCount is not null || !string.IsNullOrWhiteSpace(LocalSsd)) || (((object?)ChipCount is not null || TpuVersion is not null || WorkloadType is not null) ? 1 : 0) + ((MachineType is not null || (object?)VmCount is not null || LocalSsd is not null) ? 1 : 0) != 1)
+        if ((((object?)ChipCount is not null || TpuVersion is not null || WorkloadType is not null) ? 1 : 0) + ((MachineType is not null || (object?)VmCount is not null || LocalSsd is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of (ChipCount, TpuVersion, or WorkloadType) or (MachineType, VmCount, or LocalSsd) must be specified.", [nameof(ChipCount), nameof(TpuVersion), nameof(WorkloadType), nameof(MachineType), nameof(VmCount), nameof(LocalSsd)]);
+        }
+        else if (TpuVersion is not null && !((object?)ChipCount is not null || !string.IsNullOrWhiteSpace(TpuVersion) || !string.IsNullOrWhiteSpace(WorkloadType) || !string.IsNullOrWhiteSpace(MachineType) || (object?)VmCount is not null || !string.IsNullOrWhiteSpace(LocalSsd)))
+        {
+            yield return new ValidationResult("TpuVersion must not be blank.", [nameof(TpuVersion)]);
+        }
+        else if (WorkloadType is not null && !((object?)ChipCount is not null || !string.IsNullOrWhiteSpace(TpuVersion) || !string.IsNullOrWhiteSpace(WorkloadType) || !string.IsNullOrWhiteSpace(MachineType) || (object?)VmCount is not null || !string.IsNullOrWhiteSpace(LocalSsd)))
+        {
+            yield return new ValidationResult("WorkloadType must not be blank.", [nameof(WorkloadType)]);
+        }
+        else if (MachineType is not null && !((object?)ChipCount is not null || !string.IsNullOrWhiteSpace(TpuVersion) || !string.IsNullOrWhiteSpace(WorkloadType) || !string.IsNullOrWhiteSpace(MachineType) || (object?)VmCount is not null || !string.IsNullOrWhiteSpace(LocalSsd)))
+        {
+            yield return new ValidationResult("MachineType must not be blank.", [nameof(MachineType)]);
+        }
+        else if (LocalSsd is not null && !((object?)ChipCount is not null || !string.IsNullOrWhiteSpace(TpuVersion) || !string.IsNullOrWhiteSpace(WorkloadType) || !string.IsNullOrWhiteSpace(MachineType) || (object?)VmCount is not null || !string.IsNullOrWhiteSpace(LocalSsd)))
+        {
+            yield return new ValidationResult("LocalSsd must not be blank.", [nameof(LocalSsd)]);
         }
         if (((object?)ChipCount is not null || TpuVersion is not null || WorkloadType is not null || MachineType is not null || (object?)VmCount is not null || LocalSsd is not null) && ((object?)ChipCount is not null || TpuVersion is not null || WorkloadType is not null) && (!((object?)ChipCount is not null)))
         {

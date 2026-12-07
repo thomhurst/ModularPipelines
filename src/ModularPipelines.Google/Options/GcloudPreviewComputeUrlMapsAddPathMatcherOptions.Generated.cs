@@ -148,17 +148,33 @@ public record GcloudPreviewComputeUrlMapsAddPathMatcherOptions : GcloudOptions, 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DefaultBackendBucket) || !string.IsNullOrWhiteSpace(DefaultService)) || (DefaultBackendBucket is not null ? 1 : 0) + (DefaultService is not null ? 1 : 0) != 1)
+        if ((DefaultBackendBucket is not null ? 1 : 0) + (DefaultService is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DefaultBackendBucket or DefaultService must be specified.", [nameof(DefaultBackendBucket), nameof(DefaultService)]);
         }
-        if ((ExistingHost is not null ? 1 : 0) + (((object?)NewHosts is global::System.Collections.Generic.IEnumerable<char> ? (object?)NewHosts is not string || !string.IsNullOrWhiteSpace(NewHosts?.ToString()) : ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)NewHosts, static item => item is not null) : (NewHosts is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)NewHosts), static item => item is not null)))) ? 1 : 0) > 1 || ((ExistingHost is not null || ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<char> ? (object?)NewHosts is not string || !string.IsNullOrWhiteSpace(NewHosts?.ToString()) : ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)NewHosts, static item => item is not null) : (NewHosts is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)NewHosts), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(ExistingHost) || ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<char> ? (object?)NewHosts is not string || !string.IsNullOrWhiteSpace(NewHosts?.ToString()) : ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)NewHosts, static item => item is not null) : (NewHosts is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)NewHosts), static item => item is not null)))))))
+        else if (DefaultBackendBucket is not null && !(!string.IsNullOrWhiteSpace(DefaultBackendBucket) || !string.IsNullOrWhiteSpace(DefaultService)))
+        {
+            yield return new ValidationResult("DefaultBackendBucket must not be blank.", [nameof(DefaultBackendBucket)]);
+        }
+        else if (DefaultService is not null && !(!string.IsNullOrWhiteSpace(DefaultBackendBucket) || !string.IsNullOrWhiteSpace(DefaultService)))
+        {
+            yield return new ValidationResult("DefaultService must not be blank.", [nameof(DefaultService)]);
+        }
+        if ((ExistingHost is not null ? 1 : 0) + (((object?)NewHosts is global::System.Collections.Generic.IEnumerable<char> ? (object?)NewHosts is not string || !string.IsNullOrWhiteSpace(NewHosts?.ToString()) : ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)NewHosts, static item => item is not null) : (NewHosts is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)NewHosts), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ExistingHost or NewHosts may be specified.", [nameof(ExistingHost), nameof(NewHosts)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        else if (ExistingHost is not null && !(!string.IsNullOrWhiteSpace(ExistingHost) || ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<char> ? (object?)NewHosts is not string || !string.IsNullOrWhiteSpace(NewHosts?.ToString()) : ((object?)NewHosts is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)NewHosts, static item => item is not null) : (NewHosts is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)NewHosts), static item => item is not null))))))
+        {
+            yield return new ValidationResult("ExistingHost must not be blank.", [nameof(ExistingHost)]);
+        }
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
+        }
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
         }
         yield break;
     }

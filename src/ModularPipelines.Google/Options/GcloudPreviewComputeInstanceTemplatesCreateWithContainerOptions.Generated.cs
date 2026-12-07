@@ -492,13 +492,21 @@ public record GcloudPreviewComputeInstanceTemplatesCreateWithContainerOptions : 
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Address is not null ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1 || ((Address is not null || NoAddress == true) && !(!string.IsNullOrWhiteSpace(Address) || NoAddress == true)))
+        if ((Address is not null ? 1 : 0) + (NoAddress == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Address or NoAddress may be specified.", [nameof(Address), nameof(NoAddress)]);
         }
-        if ((ConfidentialCompute == true ? 1 : 0) + (ConfidentialComputeType is not null ? 1 : 0) > 1 || ((ConfidentialCompute == true || ConfidentialComputeType is not null) && !(ConfidentialCompute == true || !string.IsNullOrWhiteSpace(ConfidentialComputeType))))
+        else if (Address is not null && !(!string.IsNullOrWhiteSpace(Address) || NoAddress == true))
+        {
+            yield return new ValidationResult("Address must not be blank.", [nameof(Address)]);
+        }
+        if ((ConfidentialCompute == true ? 1 : 0) + (ConfidentialComputeType is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ConfidentialCompute or ConfidentialComputeType may be specified.", [nameof(ConfidentialCompute), nameof(ConfidentialComputeType)]);
+        }
+        else if (ConfidentialComputeType is not null && !(ConfidentialCompute == true || !string.IsNullOrWhiteSpace(ConfidentialComputeType)))
+        {
+            yield return new ValidationResult("ConfidentialComputeType must not be blank.", [nameof(ConfidentialComputeType)]);
         }
         if ((CustomCpu is not null || CustomMemory is not null || CustomExtensions == true || CustomVmType is not null) && (!(!string.IsNullOrWhiteSpace(CustomCpu))))
         {
@@ -508,17 +516,29 @@ public record GcloudPreviewComputeInstanceTemplatesCreateWithContainerOptions : 
         {
             yield return new ValidationResult("CustomMemory must be specified when other arguments in this group are specified.", [nameof(CustomMemory)]);
         }
-        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) > 1 || ((Image is not null || ImageFamily is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily))))
+        if ((Image is not null ? 1 : 0) + (ImageFamily is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Image or ImageFamily may be specified.", [nameof(Image), nameof(ImageFamily)]);
+        }
+        else if (Image is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily)))
+        {
+            yield return new ValidationResult("Image must not be blank.", [nameof(Image)]);
+        }
+        else if (ImageFamily is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageFamily)))
+        {
+            yield return new ValidationResult("ImageFamily must not be blank.", [nameof(ImageFamily)]);
         }
         if ((((object?)Scopes is global::System.Collections.Generic.IEnumerable<char> ? (object?)Scopes is not string || !string.IsNullOrWhiteSpace(Scopes?.ToString()) : ((object?)Scopes is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Scopes, static item => item is not null) : (Scopes is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Scopes), static item => item is not null)))) ? 1 : 0) + (NoScopes == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Scopes or NoScopes may be specified.", [nameof(Scopes), nameof(NoScopes)]);
         }
-        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1 || ((ServiceAccount is not null || NoServiceAccount == true) && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true)))
+        if ((ServiceAccount is not null ? 1 : 0) + (NoServiceAccount == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ServiceAccount or NoServiceAccount may be specified.", [nameof(ServiceAccount), nameof(NoServiceAccount)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || NoServiceAccount == true))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
         }
         yield break;
     }

@@ -109,9 +109,21 @@ public record GcloudServiceExtensionsWasmPluginsCreateOptions : GcloudOptions, I
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((PluginConfig is not null ? 1 : 0) + (PluginConfigFile is not null ? 1 : 0) + (PluginConfigUri is not null ? 1 : 0) > 1 || ((PluginConfig is not null || PluginConfigFile is not null || PluginConfigUri is not null) && !(!string.IsNullOrWhiteSpace(PluginConfig) || !string.IsNullOrWhiteSpace(PluginConfigFile) || !string.IsNullOrWhiteSpace(PluginConfigUri))))
+        if ((PluginConfig is not null ? 1 : 0) + (PluginConfigFile is not null ? 1 : 0) + (PluginConfigUri is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of PluginConfig, PluginConfigFile, or PluginConfigUri may be specified.", [nameof(PluginConfig), nameof(PluginConfigFile), nameof(PluginConfigUri)]);
+        }
+        else if (PluginConfig is not null && !(!string.IsNullOrWhiteSpace(PluginConfig) || !string.IsNullOrWhiteSpace(PluginConfigFile) || !string.IsNullOrWhiteSpace(PluginConfigUri)))
+        {
+            yield return new ValidationResult("PluginConfig must not be blank.", [nameof(PluginConfig)]);
+        }
+        else if (PluginConfigFile is not null && !(!string.IsNullOrWhiteSpace(PluginConfig) || !string.IsNullOrWhiteSpace(PluginConfigFile) || !string.IsNullOrWhiteSpace(PluginConfigUri)))
+        {
+            yield return new ValidationResult("PluginConfigFile must not be blank.", [nameof(PluginConfigFile)]);
+        }
+        else if (PluginConfigUri is not null && !(!string.IsNullOrWhiteSpace(PluginConfig) || !string.IsNullOrWhiteSpace(PluginConfigFile) || !string.IsNullOrWhiteSpace(PluginConfigUri)))
+        {
+            yield return new ValidationResult("PluginConfigUri must not be blank.", [nameof(PluginConfigUri)]);
         }
         yield break;
     }

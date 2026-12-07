@@ -131,17 +131,33 @@ public record GcloudPreviewComputeTargetSslProxiesUpdateOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearSslPolicy == true ? 1 : 0) + ((SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) ? 1 : 0) > 1 || ((ClearSslPolicy == true || SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && !(ClearSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicy) || GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion))))
+        if ((ClearSslPolicy == true ? 1 : 0) + ((SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearSslPolicy or (SslPolicy, GlobalSslPolicy, or SslPolicyRegion) may be specified.", [nameof(ClearSslPolicy), nameof(SslPolicy), nameof(GlobalSslPolicy), nameof(SslPolicyRegion)]);
         }
-        if ((ClearSslPolicy == true || SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && (SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && ((GlobalSslPolicy == true ? 1 : 0) + (SslPolicyRegion is not null ? 1 : 0) > 1 || ((GlobalSslPolicy == true || SslPolicyRegion is not null) && !(GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion)))))
+        else if (SslPolicy is not null && !(ClearSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicy) || GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion)))
+        {
+            yield return new ValidationResult("SslPolicy must not be blank.", [nameof(SslPolicy)]);
+        }
+        else if (SslPolicyRegion is not null && !(ClearSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicy) || GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion)))
+        {
+            yield return new ValidationResult("SslPolicyRegion must not be blank.", [nameof(SslPolicyRegion)]);
+        }
+        if ((ClearSslPolicy == true || SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && (SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && ((GlobalSslPolicy == true ? 1 : 0) + (SslPolicyRegion is not null ? 1 : 0) > 1))
         {
             yield return new ValidationResult("At most one of GlobalSslPolicy or SslPolicyRegion may be specified.", [nameof(GlobalSslPolicy), nameof(SslPolicyRegion)]);
         }
-        if ((((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<char> ? (object?)SslCertificates is not string || !string.IsNullOrWhiteSpace(SslCertificates?.ToString()) : ((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SslCertificates, static item => item is not null) : (SslCertificates is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SslCertificates), static item => item is not null)))) ? 1 : 0) + (ClearSslCertificates == true ? 1 : 0) + (ClearCertificateMap == true ? 1 : 0) + ((CertificateMap is not null) ? 1 : 0) > 1 || ((((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<char> ? (object?)SslCertificates is not string || !string.IsNullOrWhiteSpace(SslCertificates?.ToString()) : ((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SslCertificates, static item => item is not null) : (SslCertificates is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SslCertificates), static item => item is not null)))) || ClearSslCertificates == true || ClearCertificateMap == true || CertificateMap is not null) && !(((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<char> ? (object?)SslCertificates is not string || !string.IsNullOrWhiteSpace(SslCertificates?.ToString()) : ((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SslCertificates, static item => item is not null) : (SslCertificates is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SslCertificates), static item => item is not null)))) || ClearSslCertificates == true || ClearCertificateMap == true || !string.IsNullOrWhiteSpace(CertificateMap))))
+        else if ((ClearSslPolicy == true || SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && (SslPolicy is not null || GlobalSslPolicy == true || SslPolicyRegion is not null) && (SslPolicyRegion is not null && !(GlobalSslPolicy == true || !string.IsNullOrWhiteSpace(SslPolicyRegion))))
+        {
+            yield return new ValidationResult("SslPolicyRegion must not be blank.", [nameof(SslPolicyRegion)]);
+        }
+        if ((((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<char> ? (object?)SslCertificates is not string || !string.IsNullOrWhiteSpace(SslCertificates?.ToString()) : ((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SslCertificates, static item => item is not null) : (SslCertificates is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SslCertificates), static item => item is not null)))) ? 1 : 0) + (ClearSslCertificates == true ? 1 : 0) + (ClearCertificateMap == true ? 1 : 0) + ((CertificateMap is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SslCertificates, ClearSslCertificates, ClearCertificateMap, or (CertificateMap) may be specified.", [nameof(SslCertificates), nameof(ClearSslCertificates), nameof(ClearCertificateMap), nameof(CertificateMap)]);
+        }
+        else if (CertificateMap is not null && !(((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<char> ? (object?)SslCertificates is not string || !string.IsNullOrWhiteSpace(SslCertificates?.ToString()) : ((object?)SslCertificates is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SslCertificates, static item => item is not null) : (SslCertificates is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SslCertificates), static item => item is not null)))) || ClearSslCertificates == true || ClearCertificateMap == true || !string.IsNullOrWhiteSpace(CertificateMap)))
+        {
+            yield return new ValidationResult("CertificateMap must not be blank.", [nameof(CertificateMap)]);
         }
         yield break;
     }

@@ -79,9 +79,21 @@ public record GcloudModelArmorTemplatesSanitizeModelResponseOptions : GcloudOpti
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ModelResponseDataText is not null ? 1 : 0) + ((ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) ? 1 : 0) > 1 || ((ModelResponseDataText is not null || ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && !(!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType))))
+        if ((ModelResponseDataText is not null ? 1 : 0) + ((ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ModelResponseDataText or (ModelResponseDataByteItemFromFile or ModelResponseDataByteItemType) may be specified.", [nameof(ModelResponseDataText), nameof(ModelResponseDataByteItemFromFile), nameof(ModelResponseDataByteItemType)]);
+        }
+        else if (ModelResponseDataText is not null && !(!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)))
+        {
+            yield return new ValidationResult("ModelResponseDataText must not be blank.", [nameof(ModelResponseDataText)]);
+        }
+        else if (ModelResponseDataByteItemFromFile is not null && !(!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)))
+        {
+            yield return new ValidationResult("ModelResponseDataByteItemFromFile must not be blank.", [nameof(ModelResponseDataByteItemFromFile)]);
+        }
+        else if (ModelResponseDataByteItemType is not null && !(!string.IsNullOrWhiteSpace(ModelResponseDataText) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile) || !string.IsNullOrWhiteSpace(ModelResponseDataByteItemType)))
+        {
+            yield return new ValidationResult("ModelResponseDataByteItemType must not be blank.", [nameof(ModelResponseDataByteItemType)]);
         }
         if ((ModelResponseDataText is not null || ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (ModelResponseDataByteItemFromFile is not null || ModelResponseDataByteItemType is not null) && (!(!string.IsNullOrWhiteSpace(ModelResponseDataByteItemFromFile))))
         {

@@ -62,13 +62,29 @@ public record GcloudComputeDisksBulkCreateOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)) || (Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Region or Zone must be specified.", [nameof(Region), nameof(Zone)]);
         }
-        if ((SourceInstantSnapshotGroupRegion is not null ? 1 : 0) + (SourceInstantSnapshotGroupZone is not null ? 1 : 0) > 1 || ((SourceInstantSnapshotGroupRegion is not null || SourceInstantSnapshotGroupZone is not null) && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupZone))))
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
+        }
+        if ((SourceInstantSnapshotGroupRegion is not null ? 1 : 0) + (SourceInstantSnapshotGroupZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SourceInstantSnapshotGroupRegion or SourceInstantSnapshotGroupZone may be specified.", [nameof(SourceInstantSnapshotGroupRegion), nameof(SourceInstantSnapshotGroupZone)]);
+        }
+        else if (SourceInstantSnapshotGroupRegion is not null && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupZone)))
+        {
+            yield return new ValidationResult("SourceInstantSnapshotGroupRegion must not be blank.", [nameof(SourceInstantSnapshotGroupRegion)]);
+        }
+        else if (SourceInstantSnapshotGroupZone is not null && !(!string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupRegion) || !string.IsNullOrWhiteSpace(SourceInstantSnapshotGroupZone)))
+        {
+            yield return new ValidationResult("SourceInstantSnapshotGroupZone must not be blank.", [nameof(SourceInstantSnapshotGroupZone)]);
         }
         yield break;
     }

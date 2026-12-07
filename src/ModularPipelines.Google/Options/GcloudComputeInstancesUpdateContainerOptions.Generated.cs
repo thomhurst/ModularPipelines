@@ -176,13 +176,21 @@ public record GcloudComputeInstancesUpdateContainerOptions : GcloudOptions, IVal
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearContainerArgs == true ? 1 : 0) + (ContainerArg is not null ? 1 : 0) > 1 || ((ClearContainerArgs == true || ContainerArg is not null) && !(ClearContainerArgs == true || !string.IsNullOrWhiteSpace(ContainerArg))))
+        if ((ClearContainerArgs == true ? 1 : 0) + (ContainerArg is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearContainerArgs or ContainerArg may be specified.", [nameof(ClearContainerArgs), nameof(ContainerArg)]);
         }
-        if ((ClearContainerCommand == true ? 1 : 0) + (ContainerCommand is not null ? 1 : 0) > 1 || ((ClearContainerCommand == true || ContainerCommand is not null) && !(ClearContainerCommand == true || !string.IsNullOrWhiteSpace(ContainerCommand))))
+        else if (ContainerArg is not null && !(ClearContainerArgs == true || !string.IsNullOrWhiteSpace(ContainerArg)))
+        {
+            yield return new ValidationResult("ContainerArg must not be blank.", [nameof(ContainerArg)]);
+        }
+        if ((ClearContainerCommand == true ? 1 : 0) + (ContainerCommand is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearContainerCommand or ContainerCommand may be specified.", [nameof(ClearContainerCommand), nameof(ContainerCommand)]);
+        }
+        else if (ContainerCommand is not null && !(ClearContainerCommand == true || !string.IsNullOrWhiteSpace(ContainerCommand)))
+        {
+            yield return new ValidationResult("ContainerCommand must not be blank.", [nameof(ContainerCommand)]);
         }
         yield break;
     }

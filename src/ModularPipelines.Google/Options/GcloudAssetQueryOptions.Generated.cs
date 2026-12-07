@@ -116,17 +116,49 @@ public record GcloudAssetQueryOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)) || (Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
+        if ((Folder is not null ? 1 : 0) + (Organization is not null ? 1 : 0) + (Project is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of Folder, Organization, or Project must be specified.", [nameof(Folder), nameof(Organization), nameof(Project)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(JobReference) || !string.IsNullOrWhiteSpace(Statement)) || (JobReference is not null ? 1 : 0) + (Statement is not null ? 1 : 0) != 1)
+        else if (Folder is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Folder must not be blank.", [nameof(Folder)]);
+        }
+        else if (Organization is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Organization must not be blank.", [nameof(Organization)]);
+        }
+        else if (Project is not null && !(!string.IsNullOrWhiteSpace(Folder) || !string.IsNullOrWhiteSpace(Organization) || !string.IsNullOrWhiteSpace(Project)))
+        {
+            yield return new ValidationResult("Project must not be blank.", [nameof(Project)]);
+        }
+        if ((JobReference is not null ? 1 : 0) + (Statement is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of JobReference or Statement must be specified.", [nameof(JobReference), nameof(Statement)]);
         }
-        if ((SnapshotTime is not null ? 1 : 0) + ((StartTime is not null || EndTime is not null) ? 1 : 0) > 1 || ((SnapshotTime is not null || StartTime is not null || EndTime is not null) && !(!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime))))
+        else if (JobReference is not null && !(!string.IsNullOrWhiteSpace(JobReference) || !string.IsNullOrWhiteSpace(Statement)))
+        {
+            yield return new ValidationResult("JobReference must not be blank.", [nameof(JobReference)]);
+        }
+        else if (Statement is not null && !(!string.IsNullOrWhiteSpace(JobReference) || !string.IsNullOrWhiteSpace(Statement)))
+        {
+            yield return new ValidationResult("Statement must not be blank.", [nameof(Statement)]);
+        }
+        if ((SnapshotTime is not null ? 1 : 0) + ((StartTime is not null || EndTime is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SnapshotTime or (StartTime or EndTime) may be specified.", [nameof(SnapshotTime), nameof(StartTime), nameof(EndTime)]);
+        }
+        else if (SnapshotTime is not null && !(!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("SnapshotTime must not be blank.", [nameof(SnapshotTime)]);
+        }
+        else if (StartTime is not null && !(!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("StartTime must not be blank.", [nameof(StartTime)]);
+        }
+        else if (EndTime is not null && !(!string.IsNullOrWhiteSpace(SnapshotTime) || !string.IsNullOrWhiteSpace(StartTime) || !string.IsNullOrWhiteSpace(EndTime)))
+        {
+            yield return new ValidationResult("EndTime must not be blank.", [nameof(EndTime)]);
         }
         if ((SnapshotTime is not null || StartTime is not null || EndTime is not null) && (StartTime is not null || EndTime is not null) && (StartTime is not null || EndTime is not null) && (!(!string.IsNullOrWhiteSpace(StartTime))))
         {

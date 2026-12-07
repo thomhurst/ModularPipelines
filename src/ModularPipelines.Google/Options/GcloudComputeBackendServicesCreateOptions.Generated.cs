@@ -730,21 +730,45 @@ public record GcloudComputeBackendServicesCreateOptions : GcloudOptions, IValida
         {
             yield return new ValidationResult("At most one of CustomMetrics or CustomMetricsFile may be specified.", [nameof(CustomMetrics), nameof(CustomMetricsFile)]);
         }
-        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1 || ((Global == true || Region is not null) && !(Global == true || !string.IsNullOrWhiteSpace(Region))))
+        if ((Global == true ? 1 : 0) + (Region is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Global or Region may be specified.", [nameof(Global), nameof(Region)]);
         }
-        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1 || ((GlobalHealthChecks == true || HealthChecksRegion is not null) && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion))))
+        else if (Region is not null && !(Global == true || !string.IsNullOrWhiteSpace(Region)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        if ((GlobalHealthChecks == true ? 1 : 0) + (HealthChecksRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalHealthChecks or HealthChecksRegion may be specified.", [nameof(GlobalHealthChecks), nameof(HealthChecksRegion)]);
         }
-        if ((Identity is not null ? 1 : 0) + (TlsSettings is not null ? 1 : 0) > 1 || ((Identity is not null || TlsSettings is not null) && !(!string.IsNullOrWhiteSpace(Identity) || !string.IsNullOrWhiteSpace(TlsSettings))))
+        else if (HealthChecksRegion is not null && !(GlobalHealthChecks == true || !string.IsNullOrWhiteSpace(HealthChecksRegion)))
+        {
+            yield return new ValidationResult("HealthChecksRegion must not be blank.", [nameof(HealthChecksRegion)]);
+        }
+        if ((Identity is not null ? 1 : 0) + (TlsSettings is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Identity or TlsSettings may be specified.", [nameof(Identity), nameof(TlsSettings)]);
         }
-        if ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (NetworkEndpointGroupRegion is not null ? 1 : 0) + (NetworkEndpointGroupZone is not null ? 1 : 0) > 1 || ((GlobalNetworkEndpointGroup == true || NetworkEndpointGroupRegion is not null || NetworkEndpointGroupZone is not null) && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone))))
+        else if (Identity is not null && !(!string.IsNullOrWhiteSpace(Identity) || !string.IsNullOrWhiteSpace(TlsSettings)))
+        {
+            yield return new ValidationResult("Identity must not be blank.", [nameof(Identity)]);
+        }
+        else if (TlsSettings is not null && !(!string.IsNullOrWhiteSpace(Identity) || !string.IsNullOrWhiteSpace(TlsSettings)))
+        {
+            yield return new ValidationResult("TlsSettings must not be blank.", [nameof(TlsSettings)]);
+        }
+        if ((GlobalNetworkEndpointGroup == true ? 1 : 0) + (NetworkEndpointGroupRegion is not null ? 1 : 0) + (NetworkEndpointGroupZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of GlobalNetworkEndpointGroup, NetworkEndpointGroupRegion, or NetworkEndpointGroupZone may be specified.", [nameof(GlobalNetworkEndpointGroup), nameof(NetworkEndpointGroupRegion), nameof(NetworkEndpointGroupZone)]);
+        }
+        else if (NetworkEndpointGroupRegion is not null && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupRegion must not be blank.", [nameof(NetworkEndpointGroupRegion)]);
+        }
+        else if (NetworkEndpointGroupZone is not null && !(GlobalNetworkEndpointGroup == true || !string.IsNullOrWhiteSpace(NetworkEndpointGroupRegion) || !string.IsNullOrWhiteSpace(NetworkEndpointGroupZone)))
+        {
+            yield return new ValidationResult("NetworkEndpointGroupZone must not be blank.", [nameof(NetworkEndpointGroupZone)]);
         }
         yield break;
     }

@@ -274,13 +274,33 @@ public record GcloudPreviewComputeInstanceGroupsManagedCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((HealthCheck is not null ? 1 : 0) + (HttpHealthCheck is not null ? 1 : 0) + (HttpsHealthCheck is not null ? 1 : 0) > 1 || ((HealthCheck is not null || HttpHealthCheck is not null || HttpsHealthCheck is not null) && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck))))
+        if ((HealthCheck is not null ? 1 : 0) + (HttpHealthCheck is not null ? 1 : 0) + (HttpsHealthCheck is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of HealthCheck, HttpHealthCheck, or HttpsHealthCheck may be specified.", [nameof(HealthCheck), nameof(HttpHealthCheck), nameof(HttpsHealthCheck)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (HealthCheck is not null && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)))
+        {
+            yield return new ValidationResult("HealthCheck must not be blank.", [nameof(HealthCheck)]);
+        }
+        else if (HttpHealthCheck is not null && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)))
+        {
+            yield return new ValidationResult("HttpHealthCheck must not be blank.", [nameof(HttpHealthCheck)]);
+        }
+        else if (HttpsHealthCheck is not null && !(!string.IsNullOrWhiteSpace(HealthCheck) || !string.IsNullOrWhiteSpace(HttpHealthCheck) || !string.IsNullOrWhiteSpace(HttpsHealthCheck)))
+        {
+            yield return new ValidationResult("HttpsHealthCheck must not be blank.", [nameof(HttpsHealthCheck)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

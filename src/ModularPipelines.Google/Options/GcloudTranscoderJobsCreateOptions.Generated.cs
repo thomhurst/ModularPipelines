@@ -87,9 +87,21 @@ public record GcloudTranscoderJobsCreateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((File is not null ? 1 : 0) + (Json is not null ? 1 : 0) + (TemplateId is not null ? 1 : 0) > 1 || ((File is not null || Json is not null || TemplateId is not null) && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json) || !string.IsNullOrWhiteSpace(TemplateId))))
+        if ((File is not null ? 1 : 0) + (Json is not null ? 1 : 0) + (TemplateId is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of File, Json, or TemplateId may be specified.", [nameof(File), nameof(Json), nameof(TemplateId)]);
+        }
+        else if (File is not null && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json) || !string.IsNullOrWhiteSpace(TemplateId)))
+        {
+            yield return new ValidationResult("File must not be blank.", [nameof(File)]);
+        }
+        else if (Json is not null && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json) || !string.IsNullOrWhiteSpace(TemplateId)))
+        {
+            yield return new ValidationResult("Json must not be blank.", [nameof(Json)]);
+        }
+        else if (TemplateId is not null && !(!string.IsNullOrWhiteSpace(File) || !string.IsNullOrWhiteSpace(Json) || !string.IsNullOrWhiteSpace(TemplateId)))
+        {
+            yield return new ValidationResult("TemplateId must not be blank.", [nameof(TemplateId)]);
         }
         yield break;
     }

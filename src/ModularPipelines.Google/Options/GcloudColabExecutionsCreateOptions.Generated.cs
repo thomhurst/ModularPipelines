@@ -131,9 +131,29 @@ public record GcloudColabExecutionsCreateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)) || (DirectContent is not null ? 1 : 0) + ((DataformRepositoryName is not null || CommitSha is not null) ? 1 : 0) + ((GcsNotebookUri is not null || Generation is not null) ? 1 : 0) != 1)
+        if ((DirectContent is not null ? 1 : 0) + ((DataformRepositoryName is not null || CommitSha is not null) ? 1 : 0) + ((GcsNotebookUri is not null || Generation is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of DirectContent, (DataformRepositoryName or CommitSha), or (GcsNotebookUri or Generation) must be specified.", [nameof(DirectContent), nameof(DataformRepositoryName), nameof(CommitSha), nameof(GcsNotebookUri), nameof(Generation)]);
+        }
+        else if (DirectContent is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("DirectContent must not be blank.", [nameof(DirectContent)]);
+        }
+        else if (DataformRepositoryName is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("DataformRepositoryName must not be blank.", [nameof(DataformRepositoryName)]);
+        }
+        else if (CommitSha is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("CommitSha must not be blank.", [nameof(CommitSha)]);
+        }
+        else if (GcsNotebookUri is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("GcsNotebookUri must not be blank.", [nameof(GcsNotebookUri)]);
+        }
+        else if (Generation is not null && !(!string.IsNullOrWhiteSpace(DirectContent) || !string.IsNullOrWhiteSpace(DataformRepositoryName) || !string.IsNullOrWhiteSpace(CommitSha) || !string.IsNullOrWhiteSpace(GcsNotebookUri) || !string.IsNullOrWhiteSpace(Generation)))
+        {
+            yield return new ValidationResult("Generation must not be blank.", [nameof(Generation)]);
         }
         if ((DirectContent is not null || DataformRepositoryName is not null || CommitSha is not null || GcsNotebookUri is not null || Generation is not null) && (DataformRepositoryName is not null || CommitSha is not null) && (!(!string.IsNullOrWhiteSpace(DataformRepositoryName))))
         {
@@ -143,9 +163,17 @@ public record GcloudColabExecutionsCreateOptions : GcloudOptions, IValidatableOb
         {
             yield return new ValidationResult("GcsNotebookUri must be specified when other arguments in this group are specified.", [nameof(GcsNotebookUri)]);
         }
-        if (!(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(UserEmail)) || (ServiceAccount is not null ? 1 : 0) + (UserEmail is not null ? 1 : 0) != 1)
+        if ((ServiceAccount is not null ? 1 : 0) + (UserEmail is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ServiceAccount or UserEmail must be specified.", [nameof(ServiceAccount), nameof(UserEmail)]);
+        }
+        else if (ServiceAccount is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(UserEmail)))
+        {
+            yield return new ValidationResult("ServiceAccount must not be blank.", [nameof(ServiceAccount)]);
+        }
+        else if (UserEmail is not null && !(!string.IsNullOrWhiteSpace(ServiceAccount) || !string.IsNullOrWhiteSpace(UserEmail)))
+        {
+            yield return new ValidationResult("UserEmail must not be blank.", [nameof(UserEmail)]);
         }
         yield break;
     }

@@ -62,9 +62,17 @@ public record GcloudContainerHubClusterupgradeUpdateOptions : GcloudOptions, IVa
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) > 1 || ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
+        if ((RemoveUpgradeSoakingOverrides == true ? 1 : 0) + ((AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of RemoveUpgradeSoakingOverrides or (AddUpgradeSoakingOverride or UpgradeSelector) may be specified.", [nameof(RemoveUpgradeSoakingOverrides), nameof(AddUpgradeSoakingOverride), nameof(UpgradeSelector)]);
+        }
+        else if (AddUpgradeSoakingOverride is not null && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)))
+        {
+            yield return new ValidationResult("AddUpgradeSoakingOverride must not be blank.", [nameof(AddUpgradeSoakingOverride)]);
+        }
+        else if (UpgradeSelector is not null && !(RemoveUpgradeSoakingOverrides == true || !string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector)))
+        {
+            yield return new ValidationResult("UpgradeSelector must not be blank.", [nameof(UpgradeSelector)]);
         }
         if ((RemoveUpgradeSoakingOverrides == true || AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (AddUpgradeSoakingOverride is not null || UpgradeSelector is not null) && (!(!string.IsNullOrWhiteSpace(AddUpgradeSoakingOverride) || !string.IsNullOrWhiteSpace(UpgradeSelector))))
         {
@@ -78,9 +86,13 @@ public record GcloudContainerHubClusterupgradeUpdateOptions : GcloudOptions, IVa
         {
             yield return new ValidationResult("UpgradeSelector must be specified when other arguments in this group are specified.", [nameof(UpgradeSelector)]);
         }
-        if ((ResetUpstreamFleet == true ? 1 : 0) + (UpstreamFleet is not null ? 1 : 0) > 1 || ((ResetUpstreamFleet == true || UpstreamFleet is not null) && !(ResetUpstreamFleet == true || !string.IsNullOrWhiteSpace(UpstreamFleet))))
+        if ((ResetUpstreamFleet == true ? 1 : 0) + (UpstreamFleet is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ResetUpstreamFleet or UpstreamFleet may be specified.", [nameof(ResetUpstreamFleet), nameof(UpstreamFleet)]);
+        }
+        else if (UpstreamFleet is not null && !(ResetUpstreamFleet == true || !string.IsNullOrWhiteSpace(UpstreamFleet)))
+        {
+            yield return new ValidationResult("UpstreamFleet must not be blank.", [nameof(UpstreamFleet)]);
         }
         yield break;
     }

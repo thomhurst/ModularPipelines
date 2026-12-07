@@ -177,13 +177,29 @@ public record GcloudBuildsSubmitOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Source is not null ? 1 : 0) + (NoSource == true ? 1 : 0) > 1 || ((Source is not null || NoSource == true) && !(!string.IsNullOrWhiteSpace(Source) || NoSource == true)))
+        if ((Source is not null ? 1 : 0) + (NoSource == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Source or NoSource may be specified.", [nameof(Source), nameof(NoSource)]);
         }
-        if ((Config is not null ? 1 : 0) + (Pack is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1 || ((Config is not null || Pack is not null || Tag is not null) && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Pack) || !string.IsNullOrWhiteSpace(Tag))))
+        else if (Source is not null && !(!string.IsNullOrWhiteSpace(Source) || NoSource == true))
+        {
+            yield return new ValidationResult("Source must not be blank.", [nameof(Source)]);
+        }
+        if ((Config is not null ? 1 : 0) + (Pack is not null ? 1 : 0) + (Tag is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Config, Pack, or Tag may be specified.", [nameof(Config), nameof(Pack), nameof(Tag)]);
+        }
+        else if (Config is not null && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Pack) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Config must not be blank.", [nameof(Config)]);
+        }
+        else if (Pack is not null && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Pack) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Pack must not be blank.", [nameof(Pack)]);
+        }
+        else if (Tag is not null && !(!string.IsNullOrWhiteSpace(Config) || !string.IsNullOrWhiteSpace(Pack) || !string.IsNullOrWhiteSpace(Tag)))
+        {
+            yield return new ValidationResult("Tag must not be blank.", [nameof(Tag)]);
         }
         if ((Source is not null || NoSource == true) && (!(NoSource == true)))
         {

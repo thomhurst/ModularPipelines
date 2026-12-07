@@ -69,9 +69,21 @@ public record GcloudIapWebGetIamPolicyOptions : GcloudOptions, IValidatableObjec
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((Agent is not null ? 1 : 0) + (Endpoint is not null ? 1 : 0) + (McpServer is not null ? 1 : 0) > 1 || ((Agent is not null || Endpoint is not null || McpServer is not null) && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer))))
+        if ((Agent is not null ? 1 : 0) + (Endpoint is not null ? 1 : 0) + (McpServer is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Agent, Endpoint, or McpServer may be specified.", [nameof(Agent), nameof(Endpoint), nameof(McpServer)]);
+        }
+        else if (Agent is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("Agent must not be blank.", [nameof(Agent)]);
+        }
+        else if (Endpoint is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("Endpoint must not be blank.", [nameof(Endpoint)]);
+        }
+        else if (McpServer is not null && !(!string.IsNullOrWhiteSpace(Agent) || !string.IsNullOrWhiteSpace(Endpoint) || !string.IsNullOrWhiteSpace(McpServer)))
+        {
+            yield return new ValidationResult("McpServer must not be blank.", [nameof(McpServer)]);
         }
         yield break;
     }

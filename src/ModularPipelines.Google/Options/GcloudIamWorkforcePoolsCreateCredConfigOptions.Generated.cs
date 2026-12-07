@@ -145,9 +145,21 @@ public record GcloudIamWorkforcePoolsCreateCredConfigOptions : GcloudOptions, IV
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)) || (CredentialSourceFile is not null ? 1 : 0) + (CredentialSourceUrl is not null ? 1 : 0) + (ExecutableCommand is not null ? 1 : 0) != 1)
+        if ((CredentialSourceFile is not null ? 1 : 0) + (CredentialSourceUrl is not null ? 1 : 0) + (ExecutableCommand is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of CredentialSourceFile, CredentialSourceUrl, or ExecutableCommand must be specified.", [nameof(CredentialSourceFile), nameof(CredentialSourceUrl), nameof(ExecutableCommand)]);
+        }
+        else if (CredentialSourceFile is not null && !(!string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("CredentialSourceFile must not be blank.", [nameof(CredentialSourceFile)]);
+        }
+        else if (CredentialSourceUrl is not null && !(!string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("CredentialSourceUrl must not be blank.", [nameof(CredentialSourceUrl)]);
+        }
+        else if (ExecutableCommand is not null && !(!string.IsNullOrWhiteSpace(CredentialSourceFile) || !string.IsNullOrWhiteSpace(CredentialSourceUrl) || !string.IsNullOrWhiteSpace(ExecutableCommand)))
+        {
+            yield return new ValidationResult("ExecutableCommand must not be blank.", [nameof(ExecutableCommand)]);
         }
         if ((ServiceAccount is not null || ServiceAccountTokenLifetimeSeconds is not null) && (!(!string.IsNullOrWhiteSpace(ServiceAccount))))
         {

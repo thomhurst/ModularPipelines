@@ -229,13 +229,33 @@ public record GcloudPreviewComputeInstanceGroupsManagedSetAutoscalingOptions : G
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((CpuUtilizationPredictiveMethod is not null ? 1 : 0) + ((MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1 || ((CpuUtilizationPredictiveMethod is not null || MaxCpuUtilization is not null || MinCpuUtilization is not null) && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization))))
+        if ((CpuUtilizationPredictiveMethod is not null ? 1 : 0) + ((MaxCpuUtilization is not null || MinCpuUtilization is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of CpuUtilizationPredictiveMethod or (MaxCpuUtilization or MinCpuUtilization) may be specified.", [nameof(CpuUtilizationPredictiveMethod), nameof(MaxCpuUtilization), nameof(MinCpuUtilization)]);
         }
-        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1 || ((Region is not null || Zone is not null) && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone))))
+        else if (CpuUtilizationPredictiveMethod is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("CpuUtilizationPredictiveMethod must not be blank.", [nameof(CpuUtilizationPredictiveMethod)]);
+        }
+        else if (MaxCpuUtilization is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("MaxCpuUtilization must not be blank.", [nameof(MaxCpuUtilization)]);
+        }
+        else if (MinCpuUtilization is not null && !(!string.IsNullOrWhiteSpace(CpuUtilizationPredictiveMethod) || !string.IsNullOrWhiteSpace(MaxCpuUtilization) || !string.IsNullOrWhiteSpace(MinCpuUtilization)))
+        {
+            yield return new ValidationResult("MinCpuUtilization must not be blank.", [nameof(MinCpuUtilization)]);
+        }
+        if ((Region is not null ? 1 : 0) + (Zone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Region or Zone may be specified.", [nameof(Region), nameof(Zone)]);
+        }
+        else if (Region is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Region must not be blank.", [nameof(Region)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Region) || !string.IsNullOrWhiteSpace(Zone)))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

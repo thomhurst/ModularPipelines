@@ -86,9 +86,17 @@ public record GcloudContainerHubMembershipsGenerateGatewayRbacOptions : GcloudOp
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(AnthosSupport == true || !string.IsNullOrWhiteSpace(Groups) || !string.IsNullOrWhiteSpace(Users)) || (AnthosSupport == true ? 1 : 0) + (Groups is not null ? 1 : 0) + (Users is not null ? 1 : 0) != 1)
+        if ((AnthosSupport == true ? 1 : 0) + (Groups is not null ? 1 : 0) + (Users is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of AnthosSupport, Groups, or Users must be specified.", [nameof(AnthosSupport), nameof(Groups), nameof(Users)]);
+        }
+        else if (Groups is not null && !(AnthosSupport == true || !string.IsNullOrWhiteSpace(Groups) || !string.IsNullOrWhiteSpace(Users)))
+        {
+            yield return new ValidationResult("Groups must not be blank.", [nameof(Groups)]);
+        }
+        else if (Users is not null && !(AnthosSupport == true || !string.IsNullOrWhiteSpace(Groups) || !string.IsNullOrWhiteSpace(Users)))
+        {
+            yield return new ValidationResult("Users must not be blank.", [nameof(Users)]);
         }
         yield break;
     }

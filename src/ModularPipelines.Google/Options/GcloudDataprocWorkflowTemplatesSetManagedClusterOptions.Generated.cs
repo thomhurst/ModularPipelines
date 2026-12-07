@@ -708,17 +708,53 @@ public record GcloudDataprocWorkflowTemplatesSetManagedClusterOptions : GcloudOp
         {
             yield return new ValidationResult("At most one of ConfidentialCompute or ConfidentialComputeType may be specified.", [nameof(ConfidentialCompute), nameof(ConfidentialComputeType)]);
         }
-        if ((IdentityConfigFile is not null ? 1 : 0) + (((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<char> ? (object?)SecureMultiTenancyUserMapping is not string || !string.IsNullOrWhiteSpace(SecureMultiTenancyUserMapping?.ToString()) : ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SecureMultiTenancyUserMapping, static item => item is not null) : (SecureMultiTenancyUserMapping is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SecureMultiTenancyUserMapping), static item => item is not null)))) ? 1 : 0) > 1 || ((IdentityConfigFile is not null || ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<char> ? (object?)SecureMultiTenancyUserMapping is not string || !string.IsNullOrWhiteSpace(SecureMultiTenancyUserMapping?.ToString()) : ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SecureMultiTenancyUserMapping, static item => item is not null) : (SecureMultiTenancyUserMapping is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SecureMultiTenancyUserMapping), static item => item is not null))))) && !(!string.IsNullOrWhiteSpace(IdentityConfigFile) || ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<char> ? (object?)SecureMultiTenancyUserMapping is not string || !string.IsNullOrWhiteSpace(SecureMultiTenancyUserMapping?.ToString()) : ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SecureMultiTenancyUserMapping, static item => item is not null) : (SecureMultiTenancyUserMapping is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SecureMultiTenancyUserMapping), static item => item is not null)))))))
+        if ((IdentityConfigFile is not null ? 1 : 0) + (((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<char> ? (object?)SecureMultiTenancyUserMapping is not string || !string.IsNullOrWhiteSpace(SecureMultiTenancyUserMapping?.ToString()) : ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SecureMultiTenancyUserMapping, static item => item is not null) : (SecureMultiTenancyUserMapping is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SecureMultiTenancyUserMapping), static item => item is not null)))) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of IdentityConfigFile or SecureMultiTenancyUserMapping may be specified.", [nameof(IdentityConfigFile), nameof(SecureMultiTenancyUserMapping)]);
         }
-        if ((Image is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1 || ((Image is not null || ImageVersion is not null) && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageVersion))))
+        else if (IdentityConfigFile is not null && !(!string.IsNullOrWhiteSpace(IdentityConfigFile) || ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<char> ? (object?)SecureMultiTenancyUserMapping is not string || !string.IsNullOrWhiteSpace(SecureMultiTenancyUserMapping?.ToString()) : ((object?)SecureMultiTenancyUserMapping is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)SecureMultiTenancyUserMapping, static item => item is not null) : (SecureMultiTenancyUserMapping is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)SecureMultiTenancyUserMapping), static item => item is not null))))))
+        {
+            yield return new ValidationResult("IdentityConfigFile must not be blank.", [nameof(IdentityConfigFile)]);
+        }
+        if ((Image is not null ? 1 : 0) + (ImageVersion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Image or ImageVersion may be specified.", [nameof(Image), nameof(ImageVersion)]);
         }
-        if ((KerberosConfigFile is not null ? 1 : 0) + ((EnableKerberos == true || KerberosRootPrincipalPasswordUri is not null || KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) ? 1 : 0) > 1 || ((KerberosConfigFile is not null || EnableKerberos == true || KerberosRootPrincipalPasswordUri is not null || KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject))))
+        else if (Image is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageVersion)))
+        {
+            yield return new ValidationResult("Image must not be blank.", [nameof(Image)]);
+        }
+        else if (ImageVersion is not null && !(!string.IsNullOrWhiteSpace(Image) || !string.IsNullOrWhiteSpace(ImageVersion)))
+        {
+            yield return new ValidationResult("ImageVersion must not be blank.", [nameof(ImageVersion)]);
+        }
+        if ((KerberosConfigFile is not null ? 1 : 0) + ((EnableKerberos == true || KerberosRootPrincipalPasswordUri is not null || KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of KerberosConfigFile or (EnableKerberos, KerberosRootPrincipalPasswordUri, KerberosKmsKey, KerberosKmsKeyKeyring, KerberosKmsKeyLocation, or KerberosKmsKeyProject) may be specified.", [nameof(KerberosConfigFile), nameof(EnableKerberos), nameof(KerberosRootPrincipalPasswordUri), nameof(KerberosKmsKey), nameof(KerberosKmsKeyKeyring), nameof(KerberosKmsKeyLocation), nameof(KerberosKmsKeyProject)]);
+        }
+        else if (KerberosConfigFile is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosConfigFile must not be blank.", [nameof(KerberosConfigFile)]);
+        }
+        else if (KerberosRootPrincipalPasswordUri is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosRootPrincipalPasswordUri must not be blank.", [nameof(KerberosRootPrincipalPasswordUri)]);
+        }
+        else if (KerberosKmsKey is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosKmsKey must not be blank.", [nameof(KerberosKmsKey)]);
+        }
+        else if (KerberosKmsKeyKeyring is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosKmsKeyKeyring must not be blank.", [nameof(KerberosKmsKeyKeyring)]);
+        }
+        else if (KerberosKmsKeyLocation is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosKmsKeyLocation must not be blank.", [nameof(KerberosKmsKeyLocation)]);
+        }
+        else if (KerberosKmsKeyProject is not null && !(!string.IsNullOrWhiteSpace(KerberosConfigFile) || EnableKerberos == true || !string.IsNullOrWhiteSpace(KerberosRootPrincipalPasswordUri) || !string.IsNullOrWhiteSpace(KerberosKmsKey) || !string.IsNullOrWhiteSpace(KerberosKmsKeyKeyring) || !string.IsNullOrWhiteSpace(KerberosKmsKeyLocation) || !string.IsNullOrWhiteSpace(KerberosKmsKeyProject)))
+        {
+            yield return new ValidationResult("KerberosKmsKeyProject must not be blank.", [nameof(KerberosKmsKeyProject)]);
         }
         if ((KerberosConfigFile is not null || EnableKerberos == true || KerberosRootPrincipalPasswordUri is not null || KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) && (EnableKerberos == true || KerberosRootPrincipalPasswordUri is not null || KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) && (KerberosKmsKey is not null || KerberosKmsKeyKeyring is not null || KerberosKmsKeyLocation is not null || KerberosKmsKeyProject is not null) && (!(!string.IsNullOrWhiteSpace(KerberosKmsKey))))
         {
@@ -728,37 +764,109 @@ public record GcloudDataprocWorkflowTemplatesSetManagedClusterOptions : GcloudOp
         {
             yield return new ValidationResult("KmsKey must be specified when other arguments in this group are specified.", [nameof(KmsKey)]);
         }
-        if ((MasterInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (MasterInstanceSelection is not null ? 1 : 0) + (MasterMachineType is not null ? 1 : 0) + (MasterMachineTypes is not null ? 1 : 0) > 1 || ((MasterInstanceFlexibilityPolicyFile is not null || MasterInstanceSelection is not null || MasterMachineType is not null || MasterMachineTypes is not null) && !(!string.IsNullOrWhiteSpace(MasterInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(MasterInstanceSelection) || !string.IsNullOrWhiteSpace(MasterMachineType) || !string.IsNullOrWhiteSpace(MasterMachineTypes))))
+        if ((MasterInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (MasterInstanceSelection is not null ? 1 : 0) + (MasterMachineType is not null ? 1 : 0) + (MasterMachineTypes is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MasterInstanceFlexibilityPolicyFile, MasterInstanceSelection, MasterMachineType, or MasterMachineTypes may be specified.", [nameof(MasterInstanceFlexibilityPolicyFile), nameof(MasterInstanceSelection), nameof(MasterMachineType), nameof(MasterMachineTypes)]);
         }
-        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1 || ((Network is not null || Subnet is not null) && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet))))
+        else if (MasterInstanceFlexibilityPolicyFile is not null && !(!string.IsNullOrWhiteSpace(MasterInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(MasterInstanceSelection) || !string.IsNullOrWhiteSpace(MasterMachineType) || !string.IsNullOrWhiteSpace(MasterMachineTypes)))
+        {
+            yield return new ValidationResult("MasterInstanceFlexibilityPolicyFile must not be blank.", [nameof(MasterInstanceFlexibilityPolicyFile)]);
+        }
+        else if (MasterInstanceSelection is not null && !(!string.IsNullOrWhiteSpace(MasterInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(MasterInstanceSelection) || !string.IsNullOrWhiteSpace(MasterMachineType) || !string.IsNullOrWhiteSpace(MasterMachineTypes)))
+        {
+            yield return new ValidationResult("MasterInstanceSelection must not be blank.", [nameof(MasterInstanceSelection)]);
+        }
+        else if (MasterMachineType is not null && !(!string.IsNullOrWhiteSpace(MasterInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(MasterInstanceSelection) || !string.IsNullOrWhiteSpace(MasterMachineType) || !string.IsNullOrWhiteSpace(MasterMachineTypes)))
+        {
+            yield return new ValidationResult("MasterMachineType must not be blank.", [nameof(MasterMachineType)]);
+        }
+        else if (MasterMachineTypes is not null && !(!string.IsNullOrWhiteSpace(MasterInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(MasterInstanceSelection) || !string.IsNullOrWhiteSpace(MasterMachineType) || !string.IsNullOrWhiteSpace(MasterMachineTypes)))
+        {
+            yield return new ValidationResult("MasterMachineTypes must not be blank.", [nameof(MasterMachineTypes)]);
+        }
+        if ((Network is not null ? 1 : 0) + (Subnet is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Network or Subnet may be specified.", [nameof(Network), nameof(Subnet)]);
         }
-        if ((((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<char> ? (object?)MetricOverrides is not string || !string.IsNullOrWhiteSpace(MetricOverrides?.ToString()) : ((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)MetricOverrides, static item => item is not null) : (MetricOverrides is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)MetricOverrides), static item => item is not null)))) ? 1 : 0) + (MetricOverridesFile is not null ? 1 : 0) > 1 || ((((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<char> ? (object?)MetricOverrides is not string || !string.IsNullOrWhiteSpace(MetricOverrides?.ToString()) : ((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)MetricOverrides, static item => item is not null) : (MetricOverrides is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)MetricOverrides), static item => item is not null)))) || MetricOverridesFile is not null) && !(((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<char> ? (object?)MetricOverrides is not string || !string.IsNullOrWhiteSpace(MetricOverrides?.ToString()) : ((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)MetricOverrides, static item => item is not null) : (MetricOverrides is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)MetricOverrides), static item => item is not null)))) || !string.IsNullOrWhiteSpace(MetricOverridesFile))))
+        else if (Network is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet)))
+        {
+            yield return new ValidationResult("Network must not be blank.", [nameof(Network)]);
+        }
+        else if (Subnet is not null && !(!string.IsNullOrWhiteSpace(Network) || !string.IsNullOrWhiteSpace(Subnet)))
+        {
+            yield return new ValidationResult("Subnet must not be blank.", [nameof(Subnet)]);
+        }
+        if ((((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<char> ? (object?)MetricOverrides is not string || !string.IsNullOrWhiteSpace(MetricOverrides?.ToString()) : ((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)MetricOverrides, static item => item is not null) : (MetricOverrides is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)MetricOverrides), static item => item is not null)))) ? 1 : 0) + (MetricOverridesFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MetricOverrides or MetricOverridesFile may be specified.", [nameof(MetricOverrides), nameof(MetricOverridesFile)]);
+        }
+        else if (MetricOverridesFile is not null && !(((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<char> ? (object?)MetricOverrides is not string || !string.IsNullOrWhiteSpace(MetricOverrides?.ToString()) : ((object?)MetricOverrides is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)MetricOverrides, static item => item is not null) : (MetricOverrides is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)MetricOverrides), static item => item is not null)))) || !string.IsNullOrWhiteSpace(MetricOverridesFile)))
+        {
+            yield return new ValidationResult("MetricOverridesFile must not be blank.", [nameof(MetricOverridesFile)]);
         }
         if ((NoAddress == true ? 1 : 0) + (PublicIpAddress == true ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of NoAddress or PublicIpAddress may be specified.", [nameof(NoAddress), nameof(PublicIpAddress)]);
         }
-        if ((SecondaryWorkerInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (SecondaryWorkerInstanceSelection is not null ? 1 : 0) + (SecondaryWorkerMachineTypes is not null ? 1 : 0) > 1 || ((SecondaryWorkerInstanceFlexibilityPolicyFile is not null || SecondaryWorkerInstanceSelection is not null || SecondaryWorkerMachineTypes is not null) && !(!string.IsNullOrWhiteSpace(SecondaryWorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(SecondaryWorkerInstanceSelection) || !string.IsNullOrWhiteSpace(SecondaryWorkerMachineTypes))))
+        if ((SecondaryWorkerInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (SecondaryWorkerInstanceSelection is not null ? 1 : 0) + (SecondaryWorkerMachineTypes is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SecondaryWorkerInstanceFlexibilityPolicyFile, SecondaryWorkerInstanceSelection, or SecondaryWorkerMachineTypes may be specified.", [nameof(SecondaryWorkerInstanceFlexibilityPolicyFile), nameof(SecondaryWorkerInstanceSelection), nameof(SecondaryWorkerMachineTypes)]);
         }
-        if ((SingleNode == true ? 1 : 0) + ((MinNumWorkers is not null || NumSecondaryWorkers is not null || NumWorkers is not null || (object?)SecondaryWorkerType is not null) ? 1 : 0) > 1 || ((SingleNode == true || MinNumWorkers is not null || NumSecondaryWorkers is not null || NumWorkers is not null || (object?)SecondaryWorkerType is not null) && !(SingleNode == true || !string.IsNullOrWhiteSpace(MinNumWorkers) || !string.IsNullOrWhiteSpace(NumSecondaryWorkers) || !string.IsNullOrWhiteSpace(NumWorkers) || (object?)SecondaryWorkerType is not null)))
+        else if (SecondaryWorkerInstanceFlexibilityPolicyFile is not null && !(!string.IsNullOrWhiteSpace(SecondaryWorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(SecondaryWorkerInstanceSelection) || !string.IsNullOrWhiteSpace(SecondaryWorkerMachineTypes)))
+        {
+            yield return new ValidationResult("SecondaryWorkerInstanceFlexibilityPolicyFile must not be blank.", [nameof(SecondaryWorkerInstanceFlexibilityPolicyFile)]);
+        }
+        else if (SecondaryWorkerInstanceSelection is not null && !(!string.IsNullOrWhiteSpace(SecondaryWorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(SecondaryWorkerInstanceSelection) || !string.IsNullOrWhiteSpace(SecondaryWorkerMachineTypes)))
+        {
+            yield return new ValidationResult("SecondaryWorkerInstanceSelection must not be blank.", [nameof(SecondaryWorkerInstanceSelection)]);
+        }
+        else if (SecondaryWorkerMachineTypes is not null && !(!string.IsNullOrWhiteSpace(SecondaryWorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(SecondaryWorkerInstanceSelection) || !string.IsNullOrWhiteSpace(SecondaryWorkerMachineTypes)))
+        {
+            yield return new ValidationResult("SecondaryWorkerMachineTypes must not be blank.", [nameof(SecondaryWorkerMachineTypes)]);
+        }
+        if ((SingleNode == true ? 1 : 0) + ((MinNumWorkers is not null || NumSecondaryWorkers is not null || NumWorkers is not null || (object?)SecondaryWorkerType is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of SingleNode or (MinNumWorkers, NumSecondaryWorkers, NumWorkers, or SecondaryWorkerType) may be specified.", [nameof(SingleNode), nameof(MinNumWorkers), nameof(NumSecondaryWorkers), nameof(NumWorkers), nameof(SecondaryWorkerType)]);
         }
-        if ((WorkerInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (WorkerInstanceSelection is not null ? 1 : 0) + (WorkerMachineType is not null ? 1 : 0) + (WorkerMachineTypes is not null ? 1 : 0) > 1 || ((WorkerInstanceFlexibilityPolicyFile is not null || WorkerInstanceSelection is not null || WorkerMachineType is not null || WorkerMachineTypes is not null) && !(!string.IsNullOrWhiteSpace(WorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(WorkerInstanceSelection) || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerMachineTypes))))
+        else if (MinNumWorkers is not null && !(SingleNode == true || !string.IsNullOrWhiteSpace(MinNumWorkers) || !string.IsNullOrWhiteSpace(NumSecondaryWorkers) || !string.IsNullOrWhiteSpace(NumWorkers) || (object?)SecondaryWorkerType is not null))
+        {
+            yield return new ValidationResult("MinNumWorkers must not be blank.", [nameof(MinNumWorkers)]);
+        }
+        else if (NumSecondaryWorkers is not null && !(SingleNode == true || !string.IsNullOrWhiteSpace(MinNumWorkers) || !string.IsNullOrWhiteSpace(NumSecondaryWorkers) || !string.IsNullOrWhiteSpace(NumWorkers) || (object?)SecondaryWorkerType is not null))
+        {
+            yield return new ValidationResult("NumSecondaryWorkers must not be blank.", [nameof(NumSecondaryWorkers)]);
+        }
+        else if (NumWorkers is not null && !(SingleNode == true || !string.IsNullOrWhiteSpace(MinNumWorkers) || !string.IsNullOrWhiteSpace(NumSecondaryWorkers) || !string.IsNullOrWhiteSpace(NumWorkers) || (object?)SecondaryWorkerType is not null))
+        {
+            yield return new ValidationResult("NumWorkers must not be blank.", [nameof(NumWorkers)]);
+        }
+        if ((WorkerInstanceFlexibilityPolicyFile is not null ? 1 : 0) + (WorkerInstanceSelection is not null ? 1 : 0) + (WorkerMachineType is not null ? 1 : 0) + (WorkerMachineTypes is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of WorkerInstanceFlexibilityPolicyFile, WorkerInstanceSelection, WorkerMachineType, or WorkerMachineTypes may be specified.", [nameof(WorkerInstanceFlexibilityPolicyFile), nameof(WorkerInstanceSelection), nameof(WorkerMachineType), nameof(WorkerMachineTypes)]);
         }
-        if ((Zone is not null ? 1 : 0) + ((((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<char> ? (object?)AutoZoneExcludeZones is not string || !string.IsNullOrWhiteSpace(AutoZoneExcludeZones?.ToString()) : ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AutoZoneExcludeZones, static item => item is not null) : (AutoZoneExcludeZones is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AutoZoneExcludeZones), static item => item is not null)))) || Multizone == true) ? 1 : 0) > 1 || ((Zone is not null || ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<char> ? (object?)AutoZoneExcludeZones is not string || !string.IsNullOrWhiteSpace(AutoZoneExcludeZones?.ToString()) : ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AutoZoneExcludeZones, static item => item is not null) : (AutoZoneExcludeZones is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AutoZoneExcludeZones), static item => item is not null)))) || Multizone == true) && !(!string.IsNullOrWhiteSpace(Zone) || ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<char> ? (object?)AutoZoneExcludeZones is not string || !string.IsNullOrWhiteSpace(AutoZoneExcludeZones?.ToString()) : ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AutoZoneExcludeZones, static item => item is not null) : (AutoZoneExcludeZones is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AutoZoneExcludeZones), static item => item is not null)))) || Multizone == true)))
+        else if (WorkerInstanceFlexibilityPolicyFile is not null && !(!string.IsNullOrWhiteSpace(WorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(WorkerInstanceSelection) || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerMachineTypes)))
+        {
+            yield return new ValidationResult("WorkerInstanceFlexibilityPolicyFile must not be blank.", [nameof(WorkerInstanceFlexibilityPolicyFile)]);
+        }
+        else if (WorkerInstanceSelection is not null && !(!string.IsNullOrWhiteSpace(WorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(WorkerInstanceSelection) || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerMachineTypes)))
+        {
+            yield return new ValidationResult("WorkerInstanceSelection must not be blank.", [nameof(WorkerInstanceSelection)]);
+        }
+        else if (WorkerMachineType is not null && !(!string.IsNullOrWhiteSpace(WorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(WorkerInstanceSelection) || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerMachineTypes)))
+        {
+            yield return new ValidationResult("WorkerMachineType must not be blank.", [nameof(WorkerMachineType)]);
+        }
+        else if (WorkerMachineTypes is not null && !(!string.IsNullOrWhiteSpace(WorkerInstanceFlexibilityPolicyFile) || !string.IsNullOrWhiteSpace(WorkerInstanceSelection) || !string.IsNullOrWhiteSpace(WorkerMachineType) || !string.IsNullOrWhiteSpace(WorkerMachineTypes)))
+        {
+            yield return new ValidationResult("WorkerMachineTypes must not be blank.", [nameof(WorkerMachineTypes)]);
+        }
+        if ((Zone is not null ? 1 : 0) + ((((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<char> ? (object?)AutoZoneExcludeZones is not string || !string.IsNullOrWhiteSpace(AutoZoneExcludeZones?.ToString()) : ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AutoZoneExcludeZones, static item => item is not null) : (AutoZoneExcludeZones is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AutoZoneExcludeZones), static item => item is not null)))) || Multizone == true) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of Zone or (AutoZoneExcludeZones or Multizone) may be specified.", [nameof(Zone), nameof(AutoZoneExcludeZones), nameof(Multizone)]);
+        }
+        else if (Zone is not null && !(!string.IsNullOrWhiteSpace(Zone) || ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<char> ? (object?)AutoZoneExcludeZones is not string || !string.IsNullOrWhiteSpace(AutoZoneExcludeZones?.ToString()) : ((object?)AutoZoneExcludeZones is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)AutoZoneExcludeZones, static item => item is not null) : (AutoZoneExcludeZones is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)AutoZoneExcludeZones), static item => item is not null)))) || Multizone == true))
+        {
+            yield return new ValidationResult("Zone must not be blank.", [nameof(Zone)]);
         }
         yield break;
     }

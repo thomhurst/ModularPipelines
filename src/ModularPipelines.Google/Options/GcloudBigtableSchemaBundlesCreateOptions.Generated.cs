@@ -73,9 +73,13 @@ public record GcloudBigtableSchemaBundlesCreateOptions : GcloudOptions, IValidat
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ProtoDescriptorsFile)) || (ProtoDescriptorsFile is not null ? 1 : 0) != 1)
+        if ((ProtoDescriptorsFile is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ProtoDescriptorsFile must be specified.", [nameof(ProtoDescriptorsFile)]);
+        }
+        else if (ProtoDescriptorsFile is not null && !(!string.IsNullOrWhiteSpace(ProtoDescriptorsFile)))
+        {
+            yield return new ValidationResult("ProtoDescriptorsFile must not be blank.", [nameof(ProtoDescriptorsFile)]);
         }
         yield break;
     }

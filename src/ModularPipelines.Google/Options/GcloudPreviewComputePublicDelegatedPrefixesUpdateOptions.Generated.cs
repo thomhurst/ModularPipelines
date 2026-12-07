@@ -67,7 +67,7 @@ public record GcloudPreviewComputePublicDelegatedPrefixesUpdateOptions : GcloudO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(AnnouncePrefix == true || WithdrawPrefix == true) || (AnnouncePrefix == true ? 1 : 0) + (WithdrawPrefix == true ? 1 : 0) != 1)
+        if ((AnnouncePrefix == true ? 1 : 0) + (WithdrawPrefix == true ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of AnnouncePrefix or WithdrawPrefix must be specified.", [nameof(AnnouncePrefix), nameof(WithdrawPrefix)]);
         }

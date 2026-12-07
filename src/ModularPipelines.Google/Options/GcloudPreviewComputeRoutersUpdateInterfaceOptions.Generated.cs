@@ -108,9 +108,25 @@ public record GcloudPreviewComputeRoutersUpdateInterfaceOptions : GcloudOptions,
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((InterconnectAttachment is not null ? 1 : 0) + (InterconnectAttachmentRegion is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) + (VpnTunnelRegion is not null ? 1 : 0) > 1 || ((InterconnectAttachment is not null || InterconnectAttachmentRegion is not null || VpnTunnel is not null || VpnTunnelRegion is not null) && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion))))
+        if ((InterconnectAttachment is not null ? 1 : 0) + (InterconnectAttachmentRegion is not null ? 1 : 0) + (VpnTunnel is not null ? 1 : 0) + (VpnTunnelRegion is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of InterconnectAttachment, InterconnectAttachmentRegion, VpnTunnel, or VpnTunnelRegion may be specified.", [nameof(InterconnectAttachment), nameof(InterconnectAttachmentRegion), nameof(VpnTunnel), nameof(VpnTunnelRegion)]);
+        }
+        else if (InterconnectAttachment is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("InterconnectAttachment must not be blank.", [nameof(InterconnectAttachment)]);
+        }
+        else if (InterconnectAttachmentRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("InterconnectAttachmentRegion must not be blank.", [nameof(InterconnectAttachmentRegion)]);
+        }
+        else if (VpnTunnel is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("VpnTunnel must not be blank.", [nameof(VpnTunnel)]);
+        }
+        else if (VpnTunnelRegion is not null && !(!string.IsNullOrWhiteSpace(InterconnectAttachment) || !string.IsNullOrWhiteSpace(InterconnectAttachmentRegion) || !string.IsNullOrWhiteSpace(VpnTunnel) || !string.IsNullOrWhiteSpace(VpnTunnelRegion)))
+        {
+            yield return new ValidationResult("VpnTunnelRegion must not be blank.", [nameof(VpnTunnelRegion)]);
         }
         yield break;
     }

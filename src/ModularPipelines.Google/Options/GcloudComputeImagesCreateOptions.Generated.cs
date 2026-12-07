@@ -212,9 +212,29 @@ public record GcloudComputeImagesCreateOptions : GcloudOptions, IValidatableObje
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)) || (SourceDisk is not null ? 1 : 0) + (SourceImage is not null ? 1 : 0) + (SourceImageFamily is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) + (SourceUri is not null ? 1 : 0) != 1)
+        if ((SourceDisk is not null ? 1 : 0) + (SourceImage is not null ? 1 : 0) + (SourceImageFamily is not null ? 1 : 0) + (SourceSnapshot is not null ? 1 : 0) + (SourceUri is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of SourceDisk, SourceImage, SourceImageFamily, SourceSnapshot, or SourceUri must be specified.", [nameof(SourceDisk), nameof(SourceImage), nameof(SourceImageFamily), nameof(SourceSnapshot), nameof(SourceUri)]);
+        }
+        else if (SourceDisk is not null && !(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)))
+        {
+            yield return new ValidationResult("SourceDisk must not be blank.", [nameof(SourceDisk)]);
+        }
+        else if (SourceImage is not null && !(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)))
+        {
+            yield return new ValidationResult("SourceImage must not be blank.", [nameof(SourceImage)]);
+        }
+        else if (SourceImageFamily is not null && !(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)))
+        {
+            yield return new ValidationResult("SourceImageFamily must not be blank.", [nameof(SourceImageFamily)]);
+        }
+        else if (SourceSnapshot is not null && !(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)))
+        {
+            yield return new ValidationResult("SourceSnapshot must not be blank.", [nameof(SourceSnapshot)]);
+        }
+        else if (SourceUri is not null && !(!string.IsNullOrWhiteSpace(SourceDisk) || !string.IsNullOrWhiteSpace(SourceImage) || !string.IsNullOrWhiteSpace(SourceImageFamily) || !string.IsNullOrWhiteSpace(SourceSnapshot) || !string.IsNullOrWhiteSpace(SourceUri)))
+        {
+            yield return new ValidationResult("SourceUri must not be blank.", [nameof(SourceUri)]);
         }
         if ((KmsKey is not null || KmsKeyring is not null || KmsLocation is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKey))))
         {

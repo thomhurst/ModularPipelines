@@ -102,9 +102,13 @@ public record GcloudSqlExportTdeOptions : GcloudOptions, IValidatableObject
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)) || (PromptForPvkPassword == true ? 1 : 0) + (PvkPassword is not null ? 1 : 0) != 1)
+        if ((PromptForPvkPassword == true ? 1 : 0) + (PvkPassword is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of PromptForPvkPassword or PvkPassword must be specified.", [nameof(PromptForPvkPassword), nameof(PvkPassword)]);
+        }
+        else if (PvkPassword is not null && !(PromptForPvkPassword == true || !string.IsNullOrWhiteSpace(PvkPassword)))
+        {
+            yield return new ValidationResult("PvkPassword must not be blank.", [nameof(PvkPassword)]);
         }
         yield break;
     }

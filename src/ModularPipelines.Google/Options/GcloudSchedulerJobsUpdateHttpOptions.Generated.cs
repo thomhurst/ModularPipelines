@@ -250,9 +250,25 @@ public record GcloudSchedulerJobsUpdateHttpOptions : GcloudOptions, IValidatable
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ClearAuthToken == true ? 1 : 0) + ((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1 || ((ClearAuthToken == true || OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && !(ClearAuthToken == true || !string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience))))
+        if ((ClearAuthToken == true ? 1 : 0) + ((OauthServiceAccountEmail is not null || OauthTokenScope is not null) ? 1 : 0) + ((OidcServiceAccountEmail is not null || OidcTokenAudience is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearAuthToken, (OauthServiceAccountEmail or OauthTokenScope), or (OidcServiceAccountEmail or OidcTokenAudience) may be specified.", [nameof(ClearAuthToken), nameof(OauthServiceAccountEmail), nameof(OauthTokenScope), nameof(OidcServiceAccountEmail), nameof(OidcTokenAudience)]);
+        }
+        else if (OauthServiceAccountEmail is not null && !(ClearAuthToken == true || !string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthServiceAccountEmail must not be blank.", [nameof(OauthServiceAccountEmail)]);
+        }
+        else if (OauthTokenScope is not null && !(ClearAuthToken == true || !string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OauthTokenScope must not be blank.", [nameof(OauthTokenScope)]);
+        }
+        else if (OidcServiceAccountEmail is not null && !(ClearAuthToken == true || !string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcServiceAccountEmail must not be blank.", [nameof(OidcServiceAccountEmail)]);
+        }
+        else if (OidcTokenAudience is not null && !(ClearAuthToken == true || !string.IsNullOrWhiteSpace(OauthServiceAccountEmail) || !string.IsNullOrWhiteSpace(OauthTokenScope) || !string.IsNullOrWhiteSpace(OidcServiceAccountEmail) || !string.IsNullOrWhiteSpace(OidcTokenAudience)))
+        {
+            yield return new ValidationResult("OidcTokenAudience must not be blank.", [nameof(OidcTokenAudience)]);
         }
         if ((ClearAuthToken == true || OauthServiceAccountEmail is not null || OauthTokenScope is not null || OidcServiceAccountEmail is not null || OidcTokenAudience is not null) && (OauthServiceAccountEmail is not null || OauthTokenScope is not null) && (OauthServiceAccountEmail is not null || OauthTokenScope is not null) && (!(!string.IsNullOrWhiteSpace(OauthServiceAccountEmail))))
         {
@@ -266,33 +282,65 @@ public record GcloudSchedulerJobsUpdateHttpOptions : GcloudOptions, IValidatable
         {
             yield return new ValidationResult("At most one of ClearHeaders or (RemoveHeaders or UpdateHeaders) may be specified.", [nameof(ClearHeaders), nameof(RemoveHeaders), nameof(UpdateHeaders)]);
         }
-        if ((ClearMaxBackoff == true ? 1 : 0) + (MaxBackoff is not null ? 1 : 0) > 1 || ((ClearMaxBackoff == true || MaxBackoff is not null) && !(ClearMaxBackoff == true || !string.IsNullOrWhiteSpace(MaxBackoff))))
+        if ((ClearMaxBackoff == true ? 1 : 0) + (MaxBackoff is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMaxBackoff or MaxBackoff may be specified.", [nameof(ClearMaxBackoff), nameof(MaxBackoff)]);
         }
-        if ((ClearMaxDoublings == true ? 1 : 0) + (MaxDoublings is not null ? 1 : 0) > 1 || ((ClearMaxDoublings == true || MaxDoublings is not null) && !(ClearMaxDoublings == true || !string.IsNullOrWhiteSpace(MaxDoublings))))
+        else if (MaxBackoff is not null && !(ClearMaxBackoff == true || !string.IsNullOrWhiteSpace(MaxBackoff)))
+        {
+            yield return new ValidationResult("MaxBackoff must not be blank.", [nameof(MaxBackoff)]);
+        }
+        if ((ClearMaxDoublings == true ? 1 : 0) + (MaxDoublings is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMaxDoublings or MaxDoublings may be specified.", [nameof(ClearMaxDoublings), nameof(MaxDoublings)]);
         }
-        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (MaxRetryAttempts is not null ? 1 : 0) > 1 || ((ClearMaxRetryAttempts == true || MaxRetryAttempts is not null) && !(ClearMaxRetryAttempts == true || !string.IsNullOrWhiteSpace(MaxRetryAttempts))))
+        else if (MaxDoublings is not null && !(ClearMaxDoublings == true || !string.IsNullOrWhiteSpace(MaxDoublings)))
+        {
+            yield return new ValidationResult("MaxDoublings must not be blank.", [nameof(MaxDoublings)]);
+        }
+        if ((ClearMaxRetryAttempts == true ? 1 : 0) + (MaxRetryAttempts is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMaxRetryAttempts or MaxRetryAttempts may be specified.", [nameof(ClearMaxRetryAttempts), nameof(MaxRetryAttempts)]);
         }
-        if ((ClearMaxRetryDuration == true ? 1 : 0) + (MaxRetryDuration is not null ? 1 : 0) > 1 || ((ClearMaxRetryDuration == true || MaxRetryDuration is not null) && !(ClearMaxRetryDuration == true || !string.IsNullOrWhiteSpace(MaxRetryDuration))))
+        else if (MaxRetryAttempts is not null && !(ClearMaxRetryAttempts == true || !string.IsNullOrWhiteSpace(MaxRetryAttempts)))
+        {
+            yield return new ValidationResult("MaxRetryAttempts must not be blank.", [nameof(MaxRetryAttempts)]);
+        }
+        if ((ClearMaxRetryDuration == true ? 1 : 0) + (MaxRetryDuration is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMaxRetryDuration or MaxRetryDuration may be specified.", [nameof(ClearMaxRetryDuration), nameof(MaxRetryDuration)]);
         }
-        if ((ClearMessageBody == true ? 1 : 0) + (MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1 || ((ClearMessageBody == true || MessageBody is not null || MessageBodyFromFile is not null) && !(ClearMessageBody == true || !string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile))))
+        else if (MaxRetryDuration is not null && !(ClearMaxRetryDuration == true || !string.IsNullOrWhiteSpace(MaxRetryDuration)))
+        {
+            yield return new ValidationResult("MaxRetryDuration must not be blank.", [nameof(MaxRetryDuration)]);
+        }
+        if ((ClearMessageBody == true ? 1 : 0) + (MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMessageBody, MessageBody, or MessageBodyFromFile may be specified.", [nameof(ClearMessageBody), nameof(MessageBody), nameof(MessageBodyFromFile)]);
         }
-        if ((ClearMinBackoff == true ? 1 : 0) + (MinBackoff is not null ? 1 : 0) > 1 || ((ClearMinBackoff == true || MinBackoff is not null) && !(ClearMinBackoff == true || !string.IsNullOrWhiteSpace(MinBackoff))))
+        else if (MessageBody is not null && !(ClearMessageBody == true || !string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBody must not be blank.", [nameof(MessageBody)]);
+        }
+        else if (MessageBodyFromFile is not null && !(ClearMessageBody == true || !string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBodyFromFile must not be blank.", [nameof(MessageBodyFromFile)]);
+        }
+        if ((ClearMinBackoff == true ? 1 : 0) + (MinBackoff is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearMinBackoff or MinBackoff may be specified.", [nameof(ClearMinBackoff), nameof(MinBackoff)]);
         }
-        if ((ClearTimeZone == true ? 1 : 0) + (TimeZone is not null ? 1 : 0) > 1 || ((ClearTimeZone == true || TimeZone is not null) && !(ClearTimeZone == true || !string.IsNullOrWhiteSpace(TimeZone))))
+        else if (MinBackoff is not null && !(ClearMinBackoff == true || !string.IsNullOrWhiteSpace(MinBackoff)))
+        {
+            yield return new ValidationResult("MinBackoff must not be blank.", [nameof(MinBackoff)]);
+        }
+        if ((ClearTimeZone == true ? 1 : 0) + (TimeZone is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ClearTimeZone or TimeZone may be specified.", [nameof(ClearTimeZone), nameof(TimeZone)]);
+        }
+        else if (TimeZone is not null && !(ClearTimeZone == true || !string.IsNullOrWhiteSpace(TimeZone)))
+        {
+            yield return new ValidationResult("TimeZone must not be blank.", [nameof(TimeZone)]);
         }
         yield break;
     }

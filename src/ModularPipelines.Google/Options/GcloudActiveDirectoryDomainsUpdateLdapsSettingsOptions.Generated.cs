@@ -75,9 +75,17 @@ public record GcloudActiveDirectoryDomainsUpdateLdapsSettingsOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(ClearCertificates == true || !string.IsNullOrWhiteSpace(CertificatePfxFile) || !string.IsNullOrWhiteSpace(CertificatePassword)) || (ClearCertificates == true ? 1 : 0) + ((CertificatePfxFile is not null || CertificatePassword is not null) ? 1 : 0) != 1)
+        if ((ClearCertificates == true ? 1 : 0) + ((CertificatePfxFile is not null || CertificatePassword is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ClearCertificates or (CertificatePfxFile or CertificatePassword) must be specified.", [nameof(ClearCertificates), nameof(CertificatePfxFile), nameof(CertificatePassword)]);
+        }
+        else if (CertificatePfxFile is not null && !(ClearCertificates == true || !string.IsNullOrWhiteSpace(CertificatePfxFile) || !string.IsNullOrWhiteSpace(CertificatePassword)))
+        {
+            yield return new ValidationResult("CertificatePfxFile must not be blank.", [nameof(CertificatePfxFile)]);
+        }
+        else if (CertificatePassword is not null && !(ClearCertificates == true || !string.IsNullOrWhiteSpace(CertificatePfxFile) || !string.IsNullOrWhiteSpace(CertificatePassword)))
+        {
+            yield return new ValidationResult("CertificatePassword must not be blank.", [nameof(CertificatePassword)]);
         }
         if ((ClearCertificates == true || CertificatePfxFile is not null || CertificatePassword is not null) && (CertificatePfxFile is not null || CertificatePassword is not null) && (!(!string.IsNullOrWhiteSpace(CertificatePfxFile))))
         {

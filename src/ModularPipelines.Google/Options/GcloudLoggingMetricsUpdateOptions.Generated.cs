@@ -73,9 +73,25 @@ public record GcloudLoggingMetricsUpdateOptions : GcloudOptions, IValidatableObj
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)) || (ConfigFromFile is not null ? 1 : 0) + ((BucketName is not null || Description is not null || LogFilter is not null) ? 1 : 0) != 1)
+        if ((ConfigFromFile is not null ? 1 : 0) + ((BucketName is not null || Description is not null || LogFilter is not null) ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of ConfigFromFile or (BucketName, Description, or LogFilter) must be specified.", [nameof(ConfigFromFile), nameof(BucketName), nameof(Description), nameof(LogFilter)]);
+        }
+        else if (ConfigFromFile is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)))
+        {
+            yield return new ValidationResult("ConfigFromFile must not be blank.", [nameof(ConfigFromFile)]);
+        }
+        else if (BucketName is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)))
+        {
+            yield return new ValidationResult("BucketName must not be blank.", [nameof(BucketName)]);
+        }
+        else if (Description is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)))
+        {
+            yield return new ValidationResult("Description must not be blank.", [nameof(Description)]);
+        }
+        else if (LogFilter is not null && !(!string.IsNullOrWhiteSpace(ConfigFromFile) || !string.IsNullOrWhiteSpace(BucketName) || !string.IsNullOrWhiteSpace(Description) || !string.IsNullOrWhiteSpace(LogFilter)))
+        {
+            yield return new ValidationResult("LogFilter must not be blank.", [nameof(LogFilter)]);
         }
         yield break;
     }

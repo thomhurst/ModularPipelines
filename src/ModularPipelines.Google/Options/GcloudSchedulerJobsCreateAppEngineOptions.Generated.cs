@@ -157,9 +157,17 @@ public record GcloudSchedulerJobsCreateAppEngineOptions : GcloudOptions, IValida
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1 || ((MessageBody is not null || MessageBodyFromFile is not null) && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile))))
+        if ((MessageBody is not null ? 1 : 0) + (MessageBodyFromFile is not null ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of MessageBody or MessageBodyFromFile may be specified.", [nameof(MessageBody), nameof(MessageBodyFromFile)]);
+        }
+        else if (MessageBody is not null && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBody must not be blank.", [nameof(MessageBody)]);
+        }
+        else if (MessageBodyFromFile is not null && !(!string.IsNullOrWhiteSpace(MessageBody) || !string.IsNullOrWhiteSpace(MessageBodyFromFile)))
+        {
+            yield return new ValidationResult("MessageBodyFromFile must not be blank.", [nameof(MessageBodyFromFile)]);
         }
         yield break;
     }

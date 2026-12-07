@@ -80,9 +80,21 @@ public record GcloudAiPlatformLocalPredictOptions : GcloudOptions, IValidatableO
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!(!string.IsNullOrWhiteSpace(JsonInstances) || !string.IsNullOrWhiteSpace(JsonRequest) || !string.IsNullOrWhiteSpace(TextInstances)) || (JsonInstances is not null ? 1 : 0) + (JsonRequest is not null ? 1 : 0) + (TextInstances is not null ? 1 : 0) != 1)
+        if ((JsonInstances is not null ? 1 : 0) + (JsonRequest is not null ? 1 : 0) + (TextInstances is not null ? 1 : 0) != 1)
         {
             yield return new ValidationResult("Exactly one of JsonInstances, JsonRequest, or TextInstances must be specified.", [nameof(JsonInstances), nameof(JsonRequest), nameof(TextInstances)]);
+        }
+        else if (JsonInstances is not null && !(!string.IsNullOrWhiteSpace(JsonInstances) || !string.IsNullOrWhiteSpace(JsonRequest) || !string.IsNullOrWhiteSpace(TextInstances)))
+        {
+            yield return new ValidationResult("JsonInstances must not be blank.", [nameof(JsonInstances)]);
+        }
+        else if (JsonRequest is not null && !(!string.IsNullOrWhiteSpace(JsonInstances) || !string.IsNullOrWhiteSpace(JsonRequest) || !string.IsNullOrWhiteSpace(TextInstances)))
+        {
+            yield return new ValidationResult("JsonRequest must not be blank.", [nameof(JsonRequest)]);
+        }
+        else if (TextInstances is not null && !(!string.IsNullOrWhiteSpace(JsonInstances) || !string.IsNullOrWhiteSpace(JsonRequest) || !string.IsNullOrWhiteSpace(TextInstances)))
+        {
+            yield return new ValidationResult("TextInstances must not be blank.", [nameof(TextInstances)]);
         }
         yield break;
     }

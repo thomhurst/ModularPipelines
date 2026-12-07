@@ -56,9 +56,21 @@ public record GcloudTasksCmekConfigUpdateOptions : GcloudOptions, IValidatableOb
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (((ClearKmsKey == true) ? 1 : 0) + ((KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) ? 1 : 0) > 1 || ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject))))
+        if (((ClearKmsKey == true) ? 1 : 0) + ((KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of (ClearKmsKey) or (KmsKeyName, KmsKeyring, or KmsProject) may be specified.", [nameof(ClearKmsKey), nameof(KmsKeyName), nameof(KmsKeyring), nameof(KmsProject)]);
+        }
+        else if (KmsKeyName is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsKeyName must not be blank.", [nameof(KmsKeyName)]);
+        }
+        else if (KmsKeyring is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsKeyring must not be blank.", [nameof(KmsKeyring)]);
+        }
+        else if (KmsProject is not null && !(ClearKmsKey == true || !string.IsNullOrWhiteSpace(KmsKeyName) || !string.IsNullOrWhiteSpace(KmsKeyring) || !string.IsNullOrWhiteSpace(KmsProject)))
+        {
+            yield return new ValidationResult("KmsProject must not be blank.", [nameof(KmsProject)]);
         }
         if ((ClearKmsKey == true || KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && (KmsKeyName is not null || KmsKeyring is not null || KmsProject is not null) && (!(!string.IsNullOrWhiteSpace(KmsKeyName))))
         {

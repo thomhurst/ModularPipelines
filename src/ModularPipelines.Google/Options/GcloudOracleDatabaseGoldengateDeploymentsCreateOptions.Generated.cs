@@ -238,9 +238,21 @@ public record GcloudOracleDatabaseGoldengateDeploymentsCreateOptions : GcloudOpt
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((OggDataAdminPassword is not null ? 1 : 0) + ((OggDataAdminPasswordSecretVersion is not null || Secret is not null) ? 1 : 0) > 1 || ((OggDataAdminPassword is not null || OggDataAdminPasswordSecretVersion is not null || Secret is not null) && !(!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret))))
+        if ((OggDataAdminPassword is not null ? 1 : 0) + ((OggDataAdminPasswordSecretVersion is not null || Secret is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of OggDataAdminPassword or (OggDataAdminPasswordSecretVersion or Secret) may be specified.", [nameof(OggDataAdminPassword), nameof(OggDataAdminPasswordSecretVersion), nameof(Secret)]);
+        }
+        else if (OggDataAdminPassword is not null && !(!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)))
+        {
+            yield return new ValidationResult("OggDataAdminPassword must not be blank.", [nameof(OggDataAdminPassword)]);
+        }
+        else if (OggDataAdminPasswordSecretVersion is not null && !(!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)))
+        {
+            yield return new ValidationResult("OggDataAdminPasswordSecretVersion must not be blank.", [nameof(OggDataAdminPasswordSecretVersion)]);
+        }
+        else if (Secret is not null && !(!string.IsNullOrWhiteSpace(OggDataAdminPassword) || !string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion) || !string.IsNullOrWhiteSpace(Secret)))
+        {
+            yield return new ValidationResult("Secret must not be blank.", [nameof(Secret)]);
         }
         if ((OggDataAdminPassword is not null || OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (OggDataAdminPasswordSecretVersion is not null || Secret is not null) && (!(!string.IsNullOrWhiteSpace(OggDataAdminPasswordSecretVersion))))
         {

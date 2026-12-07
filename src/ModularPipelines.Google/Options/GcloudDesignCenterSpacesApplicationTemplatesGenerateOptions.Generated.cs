@@ -103,9 +103,29 @@ public record GcloudDesignCenterSpacesApplicationTemplatesGenerateOptions : Gclo
     /// <inheritdoc />
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if ((ArtifactLocationGcsUri is not null ? 1 : 0) + ((DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) ? 1 : 0) > 1 || ((ArtifactLocationGcsUri is not null || DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection))))
+        if ((ArtifactLocationGcsUri is not null ? 1 : 0) + ((DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) ? 1 : 0) > 1)
         {
             yield return new ValidationResult("At most one of ArtifactLocationGcsUri or (DeveloperConnectExportConfigDir, DeveloperConnectExportConfigBranch, DeveloperConnectExportConfigRepoUri, or Connection) may be specified.", [nameof(ArtifactLocationGcsUri), nameof(DeveloperConnectExportConfigDir), nameof(DeveloperConnectExportConfigBranch), nameof(DeveloperConnectExportConfigRepoUri), nameof(Connection)]);
+        }
+        else if (ArtifactLocationGcsUri is not null && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection)))
+        {
+            yield return new ValidationResult("ArtifactLocationGcsUri must not be blank.", [nameof(ArtifactLocationGcsUri)]);
+        }
+        else if (DeveloperConnectExportConfigDir is not null && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection)))
+        {
+            yield return new ValidationResult("DeveloperConnectExportConfigDir must not be blank.", [nameof(DeveloperConnectExportConfigDir)]);
+        }
+        else if (DeveloperConnectExportConfigBranch is not null && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection)))
+        {
+            yield return new ValidationResult("DeveloperConnectExportConfigBranch must not be blank.", [nameof(DeveloperConnectExportConfigBranch)]);
+        }
+        else if (DeveloperConnectExportConfigRepoUri is not null && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection)))
+        {
+            yield return new ValidationResult("DeveloperConnectExportConfigRepoUri must not be blank.", [nameof(DeveloperConnectExportConfigRepoUri)]);
+        }
+        else if (Connection is not null && !(!string.IsNullOrWhiteSpace(ArtifactLocationGcsUri) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigBranch) || !string.IsNullOrWhiteSpace(DeveloperConnectExportConfigRepoUri) || !string.IsNullOrWhiteSpace(Connection)))
+        {
+            yield return new ValidationResult("Connection must not be blank.", [nameof(Connection)]);
         }
         if ((ArtifactLocationGcsUri is not null || DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) && (DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) && (DeveloperConnectExportConfigDir is not null || DeveloperConnectExportConfigBranch is not null || DeveloperConnectExportConfigRepoUri is not null || Connection is not null) && (!(!string.IsNullOrWhiteSpace(DeveloperConnectExportConfigDir))))
         {
