@@ -107,7 +107,9 @@ counter must stay the same or increase. A run with memory readings but no valid 
 counter interval reports zero for both `PeakCpu` and `AverageCpu`,
 including in the results output. These zeros can indicate missing CPU measurements.
 `SampleCount` includes readings without a CPU utilization value, such as the first reading.
-The CPU average uses only intervals that yielded a CPU utilization value.
+The CPU average gives each valid counter interval equal weight, regardless of its length.
+For example, a short interval before the final shutdown read contributes as much as a full
+periodic interval.
 
 `ResourceUsage` is `null` when monitoring is disabled or unsupported, or when no sample
 could be taken.
