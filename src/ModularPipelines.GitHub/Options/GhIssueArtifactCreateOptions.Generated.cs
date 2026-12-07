@@ -80,7 +80,7 @@ public record GhIssueArtifactCreateOptions : GhOptions
     public string IssueNumber { get; private init; }
 
     /// <summary>
-    /// The [&lt;file&gt;[#&lt;name&gt;] operand.
+    /// The [&lt;file&gt;[#&lt;name&gt;] | &lt;url&gt;]... operand.
     /// </summary>
     [CliArgument(1, Phase = CommandLinePhase.EarlyOperand)]
     public IEnumerable<string>? FileName { get; set; }
