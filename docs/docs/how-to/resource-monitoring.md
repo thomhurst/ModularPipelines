@@ -24,11 +24,18 @@ the resource's threshold or a platform pressure signal indicates saturation.
 Machine CPU usage has been at or above 90% since 14:02:11 (now 98%). Running modules: BuildModule, TestModule
 ```
 
-On Linux, consecutive samples with new task stalls or CPU throttling also count as saturation,
-even when utilization is below its threshold. These warnings explicitly name the stall signal:
+On Linux, CPU task stalls or CPU throttling can count toward `SustainedSamples` even below
+`CpuThreshold`. A pressure-triggered CPU warning names the signal:
 
 ```text
 Machine CPU saturation since 14:02:11: Linux task stalls or CPU throttling detected (usage 12%). Running modules: BuildModule
+```
+
+Linux memory task stalls can also count toward `SustainedSamples` when memory utilization is
+below `MemoryThreshold`:
+
+```text
+Machine memory saturation since 14:02:11: Linux task stalls detected (usage 72%). Running modules: BuildModule
 ```
 
 On macOS, [kernel memory pressure](#macos-memory-pressure) can trigger a memory saturation warning
@@ -114,10 +121,16 @@ below host memory. Cgroup usage includes other processes in that cgroup and excl
 file cache (`inactive_file` from `memory.stat`) when available. The monitor skips unlimited,
 invalid, or unreadable cgroup limits.
 
-The monitor reads `cpu.stat` from the process cgroup and every visible ancestor, detecting increases in its `throttled_usec` and in the `some`
-stall-time total from `cpu.pressure` and `memory.pressure`. If cgroup pressure files are unavailable,
-it reads `/proc/pressure/cpu` and `/proc/pressure/memory` instead; these cover the host. A PSI stall or CPU throttling increase must cover at least 10% of the actual elapsed sample interval to count as a stall sample; brief routine contention and quota hits are ignored. Both signals remain subject to `SustainedSamples`. Each counter source has its own baseline, so losing one pressure file does not discard unrelated
-counters. Historical totals alone do not trigger warnings. Missing counters are ignored without disabling ordinary monitoring.
+The monitor reads CPU throttling time (`throttled_usec` in `cpu.stat`) from the process cgroup and
+every visible ancestor. It reads the `some` stall-time total from `cpu.pressure` and
+`memory.pressure` in the process cgroup. If the monitor cannot read a cgroup pressure file, it
+uses the corresponding host file (`/proc/pressure/cpu` or `/proc/pressure/memory`). Each pressure
+file falls back independently.
+
+An increase in PSI stall time or CPU throttling time must cover at least 10% of the actual
+elapsed sample interval to count toward `SustainedSamples`. Each counter source has its own
+baseline. Historical totals alone do not trigger warnings. Missing counters are ignored without
+disabling ordinary monitoring.
 
 See the kernel documentation for [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
 and [pressure stall information](https://docs.kernel.org/accounting/psi.html).
