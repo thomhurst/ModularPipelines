@@ -9,7 +9,8 @@ namespace ModularPipelines.Http;
 
 /// <summary>
 /// A delegating handler that adds retry resilience to HTTP requests using Kevlar.
-/// Handles transient failures including network errors and server errors (5xx).
+/// Handles transient failures, including network errors and responses listed in
+/// <see cref="HttpResilienceOptions.RetryableStatusCodes"/>.
 /// </summary>
 internal class ResilienceHttpHandler : DelegatingHandler
 {
