@@ -556,7 +556,7 @@ public class ResourceUsageMonitorTests
     }
 
     [Test]
-    public async Task Sample_NeverRecordsMoreThanMaxPeriods()
+    public async Task Sample_OnlySnapshotsModulesForRecordedPeriodsAtTheCap()
     {
         var harness = new Harness(options => options with { SustainedSamples = 1 });
         for (var index = 0; index < ResourceUsageMonitor.MaxPeriods - 1; index++)
@@ -565,13 +565,28 @@ public class ResourceUsageMonitorTests
             harness.Sample(cpu: 0.10);
         }
 
-        // One slot is left; CPU and memory saturate in the same sample.
+        var snapshotsBeforeFinalPeriod = harness.RunningModuleSnapshotCount;
+        harness.RunningModules = [typeof(BusyModule)];
+
+        // CPU takes the last slot, so memory cannot open a period in the same sample.
+        harness.Sample(cpu: 0.99, memory: 0.99);
+        harness.RunningModules = [typeof(OtherModule)];
         harness.Sample(cpu: 0.99, memory: 0.99);
         harness.Sample(cpu: 0.10);
-        harness.Sample(cpu: 0.99);
+
+        var logAtCap = harness.Log.ToString();
+        harness.Sample(cpu: 1, memory: 1);
+        harness.Sample(cpu: 1, memory: 1);
         harness.Sample(cpu: 0.10);
 
-        await Assert.That(harness.Monitor.GetResult()!.Periods.Count).IsEqualTo(ResourceUsageMonitor.MaxPeriods);
+        var usage = harness.Monitor.GetResult()!;
+        await Assert.That(harness.RunningModuleSnapshotCount - snapshotsBeforeFinalPeriod).IsEqualTo(2);
+        await Assert.That(usage.Periods.Count).IsEqualTo(ResourceUsageMonitor.MaxPeriods);
+        await Assert.That(usage.Periods[^1].Kind).IsEqualTo(ResourceKind.Cpu);
+        await Assert.That(usage.Periods[^1].Modules).IsEquivalentTo(["BusyModule", "OtherModule"]);
+        await Assert.That(usage.PeakCpu).IsEqualTo(1);
+        await Assert.That(usage.PeakMemory).IsEqualTo(1);
+        await Assert.That(harness.Log.ToString()).IsEqualTo(logAtCap);
     }
 
     [Test]
@@ -835,7 +850,11 @@ public class ResourceUsageMonitorTests
         public Harness(Func<ResourceMonitoringOptions, ResourceMonitoringOptions>? configure = null, bool hasReader = true, bool sampleBaseline = true)
         {
             var metrics = new Mock<IMetricsCollector>();
-            metrics.Setup(x => x.GetRunningModules()).Returns(() => RunningModules);
+            metrics.Setup(x => x.GetRunningModules()).Returns(() =>
+            {
+                RunningModuleSnapshotCount++;
+                return RunningModules;
+            });
             Monitor = new ResourceUsageMonitor(
                 Microsoft.Extensions.Options.Options.Create(new PipelineOptions
                 {
@@ -860,6 +879,8 @@ public class ResourceUsageMonitorTests
         public StringBuilder Log { get; } = new();
 
         public IReadOnlyList<Type> RunningModules { get; set; } = [];
+
+        public int RunningModuleSnapshotCount { get; private set; }
 
         public ResourceUsageMonitor Monitor { get; }
 

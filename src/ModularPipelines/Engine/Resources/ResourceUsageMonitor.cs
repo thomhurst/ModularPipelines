@@ -227,6 +227,11 @@ internal sealed class ResourceUsageMonitor(
             return;
         }
 
+        if (!tracker.IsOpen && _periods.Count + OpenPeriodCount >= MaxPeriods)
+        {
+            return;
+        }
+
         if (tracker.Consecutive == 0)
         {
             tracker.Start = now;
@@ -244,8 +249,7 @@ internal sealed class ResourceUsageMonitor(
         }
 
         if (tracker.IsOpen
-            || tracker.Consecutive < Math.Max(1, _options.SustainedSamples)
-            || _periods.Count + OpenPeriodCount >= MaxPeriods)
+            || tracker.Consecutive < Math.Max(1, _options.SustainedSamples))
         {
             return;
         }
