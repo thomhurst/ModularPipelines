@@ -10,6 +10,91 @@ namespace ModularPipelines.UnitTests.Context;
 public class HttpResilienceTests
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PositiveJitterCannotExceedMaximumDelay(bool useExponentialBackoff)
+    {
+        var options = new HttpResilienceOptions
+        {
+            InitialDelay = TimeSpan.FromSeconds(30),
+            MaxDelay = TimeSpan.FromSeconds(30),
+            UseExponentialBackoff = useExponentialBackoff,
+            JitterFactor = 1,
+        };
+
+        var delay = ResilienceHttpHandler.CalculateDelay(1, options, jitterSample: 0.75);
+
+        await Assert.That(delay).IsEqualTo(options.MaxDelay);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task LargeRetryDelaysSaturateAtMaximumWithoutOverflow(bool useExponentialBackoff)
+    {
+        var options = new HttpResilienceOptions
+        {
+            InitialDelay = TimeSpan.MaxValue,
+            MaxDelay = TimeSpan.MaxValue - TimeSpan.FromTicks(1),
+            UseExponentialBackoff = useExponentialBackoff,
+            JitterFactor = 1,
+        };
+
+        var delay = ResilienceHttpHandler.CalculateDelay(int.MaxValue, options, jitterSample: 0.75);
+
+        await Assert.That(delay).IsEqualTo(options.MaxDelay);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task NegativeJitterCannotProduceNegativeDelay(bool useExponentialBackoff)
+    {
+        var options = new HttpResilienceOptions
+        {
+            UseExponentialBackoff = useExponentialBackoff,
+            JitterFactor = 2,
+        };
+
+        var delay = ResilienceHttpHandler.CalculateDelay(1, options, jitterSample: 0);
+
+        await Assert.That(delay).IsEqualTo(TimeSpan.Zero);
+    }
+
+    [Test]
+    public async Task FixedDelayWithJitterDisabledStillHonorsMaximum()
+    {
+        var options = new HttpResilienceOptions
+        {
+            InitialDelay = TimeSpan.FromSeconds(30),
+            MaxDelay = TimeSpan.FromSeconds(5),
+            UseExponentialBackoff = false,
+            JitterFactor = 0,
+        };
+
+        var delay = ResilienceHttpHandler.CalculateDelay(1, options, jitterSample: 0.5);
+
+        await Assert.That(delay).IsEqualTo(options.MaxDelay);
+    }
+
+    [Test]
+    [Arguments(false, 2)]
+    [Arguments(true, 8)]
+    public async Task NegativeJitterAppliesToTheConfiguredBackoff(bool useExponentialBackoff, int expectedSeconds)
+    {
+        var options = new HttpResilienceOptions
+        {
+            InitialDelay = TimeSpan.FromSeconds(4),
+            UseExponentialBackoff = useExponentialBackoff,
+            JitterFactor = 1,
+        };
+
+        var delay = ResilienceHttpHandler.CalculateDelay(3, options, jitterSample: 0.25);
+
+        await Assert.That(delay).IsEqualTo(TimeSpan.FromSeconds(expectedSeconds));
+    }
+
+    [Test]
     [Arguments("GET", true)]
     [Arguments("HEAD", true)]
     [Arguments("PUT", true)]

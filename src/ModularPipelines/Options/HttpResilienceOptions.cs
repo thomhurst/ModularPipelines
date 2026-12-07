@@ -78,19 +78,19 @@ public record HttpResilienceOptions
 
     /// <summary>
     /// Gets the initial delay before the first retry. Default is 1 second.
-    /// Subsequent retries use exponential backoff based on this value.
+    /// Exponential backoff uses this value as its starting point.
     /// </summary>
     public TimeSpan InitialDelay { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Gets the maximum delay between retries. Default is 30 seconds.
-    /// This caps the exponential backoff to prevent excessively long waits.
+    /// This caps both fixed and exponential retry delays, including jitter.
     /// </summary>
     public TimeSpan MaxDelay { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// Gets a value indicating whether to use exponential backoff for retry delays. Default is true.
-    /// When false, uses the <see cref="InitialDelay"/> for all retries.
+    /// When false, uses the <see cref="InitialDelay"/> as the base for all retries.
     /// </summary>
     public bool UseExponentialBackoff { get; init; } = true;
 
