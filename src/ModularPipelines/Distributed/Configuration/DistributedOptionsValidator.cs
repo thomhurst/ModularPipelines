@@ -91,6 +91,10 @@ internal static class DistributedOptionsValidator
                 $"Distributed.MasterTimeout must exceed {nameof(DistributedOptions.WorkerHeartbeatInterval)}.");
         }
 
+        ValidateTimerUpperBound(options.WorkerHeartbeatInterval, nameof(DistributedOptions.WorkerHeartbeatInterval), failures);
+        ValidateTimerUpperBound(options.WorkerTimeout, nameof(DistributedOptions.WorkerTimeout), failures);
+        ValidateTimerUpperBound(options.MasterTimeout, nameof(DistributedOptions.MasterTimeout), failures);
+
         if (options.WorkerRegistrationTimeout < TimeSpan.Zero)
         {
             failures.Add("Distributed.WorkerRegistrationTimeout cannot be negative.");
@@ -99,6 +103,15 @@ internal static class DistributedOptionsValidator
         if (!TimeoutValidation.IsValid(options.ModuleResultTimeout))
         {
             failures.Add(TimeoutValidation.GetErrorMessage("Distributed.ModuleResultTimeout"));
+        }
+    }
+
+    private static void ValidateTimerUpperBound(TimeSpan duration, string optionName, List<string> failures)
+    {
+        if (duration > TimeoutValidation.MaximumTimeout)
+        {
+            failures.Add(
+                $"Distributed.{optionName} must be no greater than {TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds.");
         }
     }
 }
