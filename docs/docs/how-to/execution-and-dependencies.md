@@ -25,7 +25,7 @@ By default, dependencies declared with `[DependsOn<T>]` are **required**. This m
 
 1. **Auto-registration**: If the dependency module is not explicitly registered, ModularPipelines will automatically register it for you
 2. **Validation**: The pipeline validates that all required dependencies can be resolved before execution
-3. **Cascade skipping**: If a required dependency is skipped by a run condition or category filter, the dependent module is skipped too
+3. **Cascade skipping**: If a run condition or category filter leaves a required dependency with status `Skipped`, the dependent module is skipped too. A result [restored from history](./storing-and-retrieving-results.md) does not trigger cascade skipping.
 
 ```csharp
 // Required dependency (default)
