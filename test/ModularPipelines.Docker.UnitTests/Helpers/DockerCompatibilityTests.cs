@@ -15,16 +15,21 @@ public class DockerCompatibilityTests : TestBase
     public async Task ClientOptionsRenderBeforeCommand()
     {
         var builder = await GetService<ICommandLineBuilder>();
-        var arguments = builder.Build(new DockerInfoOptions
+        const string host = "tcp://first:2376";
+        var options = new DockerInfoOptions
         {
             Context = "remote",
             Debug = true,
-            Host = ["tcp://first:2376", "tcp://second:2376"],
             Tlsverify = true,
-        }).Arguments;
+        };
+
+        // Docker 29 help exposes a single host. The checked-in Docker 28 snapshot still models a list.
+        var hostProperty = typeof(DockerInfoOptions).GetProperty(nameof(DockerInfoOptions.Host))!;
+        hostProperty.SetValue(options, hostProperty.PropertyType == typeof(string) ? host : new[] { host });
+        var arguments = builder.Build(options).Arguments;
 
         await AssertArguments(arguments,
-            ["--context=remote", "--debug", "--host=tcp://first:2376", "--host=tcp://second:2376", "--tlsverify", "info"]);
+            ["--context=remote", "--debug", "--host=tcp://first:2376", "--tlsverify", "info"]);
     }
 
     [Test]
