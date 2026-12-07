@@ -38,6 +38,10 @@ The current schema version is available as `PipelineRunReport.CurrentSchemaVersi
 report is also exposed through `PipelineSummary.RunReport`.
 After a successful write, an information log records the report's resolved path.
 
+In a distributed run, only the master writes the JSON report or saves run history when the
+respective destination is enabled. A completed worker report is available in memory through
+`PipelineSummary.RunReport`, even when the worker has a report path or history retention configured.
+
 Each report has a unique `RunId`, `RunCorrelation` metadata for the machine and detected
 build system, and the previous run's finish time when it supplies a duration-delta baseline.
 Registering the Git or GitHub integration also adds the available commit, branch, and CI run URL.
@@ -298,6 +302,7 @@ external command, including commands with nonzero exit codes. Each entry contain
 `moduleId` (null outside a module), `totalProcessorTime`, `peakWorkingSetBytes`,
 `processTreeTotalProcessorTime`, and `peakProcessTreeCommittedMemoryBytes`.
 Each module also has its own `commandResourceUsage` array. Command text and environment
-variables are excluded. Worker measurements remain in the worker's report; the distributed
-master does not aggregate these arrays. Canceled executions that do not produce a command
-result do not contribute an entry.
+variables are excluded. In a distributed run, each worker's per-command measurements stay in
+its in-memory report. The master's run-level and per-module `commandResourceUsage` arrays
+contain only measurements collected by the master. Canceled executions that do not produce
+a command result do not contribute an entry.
