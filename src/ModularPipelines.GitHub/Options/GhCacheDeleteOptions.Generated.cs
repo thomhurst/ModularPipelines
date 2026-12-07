@@ -35,8 +35,8 @@ public record GhCacheDeleteOptions : GhOptions
     /// <summary>
     /// Return exit code 0 if no caches found. Must be used in conjunction with --all
     /// </summary>
-    [CliOption("--succeed-on-no-caches", Format = OptionFormat.EqualsSeparated)]
-    public string? SucceedOnNoCaches { get; set; }
+    [CliFlag("--succeed-on-no-caches")]
+    public bool? SucceedOnNoCaches { get; set; }
 
     /// <summary>
     /// Select another repository using the [HOST/]OWNER/REPO format

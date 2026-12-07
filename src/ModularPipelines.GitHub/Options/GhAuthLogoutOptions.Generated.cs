@@ -27,6 +27,12 @@ public record GhAuthLogoutOptions : GhOptions
     public string? Hostname { get; set; }
 
     /// <summary>
+    /// Remove local credentials without revoking the GitHub CLI OAuth token
+    /// </summary>
+    [CliFlag("--no-revoke")]
+    public bool? NoRevoke { get; set; }
+
+    /// <summary>
     /// The account to log out of
     /// </summary>
     [CliOption("--user", ShortForm = "-u", Format = OptionFormat.EqualsSeparated)]

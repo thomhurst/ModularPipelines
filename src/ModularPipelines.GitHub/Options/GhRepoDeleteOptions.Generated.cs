@@ -21,7 +21,13 @@ namespace ModularPipelines.GitHub.Options;
 public record GhRepoDeleteOptions : GhOptions
 {
     /// <summary>
-    /// Confirm deletion without prompting
+    /// Accept that deleting a private repository also deletes its forks
+    /// </summary>
+    [CliFlag("--accept-cascading-deletion-of-private-forks")]
+    public bool? AcceptCascadingDeletionOfPrivateForks { get; set; }
+
+    /// <summary>
+    /// Confirm deletion without prompting for confirmation
     /// </summary>
     [CliFlag("--yes")]
     public bool? Yes { get; set; }

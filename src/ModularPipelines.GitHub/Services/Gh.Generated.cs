@@ -32,6 +32,7 @@ internal partial class Gh : IGh
         IGhCodespace codespace,
         IGhConfig config,
         IGhDiscussion discussion,
+        IGhEvent @event,
         IGhExtension extension,
         IGhGist gist,
         IGhGpgKey gpgKey,
@@ -61,6 +62,7 @@ internal partial class Gh : IGh
         Codespace = codespace;
         Config = config;
         Discussion = discussion;
+        Event = @event;
         Extension = extension;
         Gist = gist;
         GpgKey = gpgKey;
@@ -105,6 +107,9 @@ internal partial class Gh : IGh
 
     /// <inheritdoc />
     public IGhDiscussion Discussion { get; }
+
+    /// <inheritdoc />
+    public IGhEvent Event { get; }
 
     /// <inheritdoc />
     public IGhExtension Extension { get; }
