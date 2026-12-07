@@ -199,9 +199,17 @@ an exception that already failed it; in that case it is recorded as an additiona
 ## Cancellation
 
 Every callback receives a `CancellationToken`. Ready and Start handlers receive the module's
-execution token. End, Failure, Skipped, and pipeline end handlers receive a token that is
-canceled only when the user or host cancels the pipeline, so they still run after a module
-failure. Extension points use `Task` rather than `ValueTask`.
+execution token. Module End, Failure, and Skipped handlers receive a token that is canceled only
+when the user or host cancels the pipeline, so they still run after a module failure.
+Extension points use `Task` rather than `ValueTask`.
+
+During ordinary completion, `IPipelineEventHandler.OnPipelineEndAsync` has no shutdown deadline.
+On host shutdown (for example, Ctrl+C or SIGTERM), the pipeline gives all pipeline-end handlers
+a shared five-second window for asynchronous cleanup. The window starts when the pipeline
+observes shutdown, including if a handler is already running. When the deadline expires, the
+pipeline cancels the token and stops waiting for cleanup, even if a handler ignores cancellation.
+Explicit pipeline cancellation cancels the token immediately and stops the asynchronous wait.
+Synchronous work before a handler returns its task is outside this deadline.
 
 ## Pipeline event handlers
 
