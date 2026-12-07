@@ -6,8 +6,9 @@ namespace ModularPipelines.Reporting;
 /// <remarks>
 /// CPU usage covers the whole machine, including processes unrelated to the pipeline.
 /// Memory usage covers the whole machine by default. On Linux, each memory sample comes
-/// from the host or the eligible visible cgroup v2 with the highest fraction of memory in use.
-/// An eligible cgroup has a readable usage value and a finite, positive memory limit at or below host memory.
+/// from whichever source has the highest fraction of memory in use. The candidates are the host,
+/// the process's cgroup v2, and its ancestors up to and including the cgroup v2 mount point.
+/// A cgroup is considered only if it has a readable usage value and a finite, positive memory limit at or below host memory.
 /// Fractions range from 0 to 1.
 /// </remarks>
 public sealed record ResourceUsage
