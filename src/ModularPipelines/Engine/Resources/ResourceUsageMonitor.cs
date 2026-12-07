@@ -125,7 +125,9 @@ internal sealed class ResourceUsageMonitor(
             return true;
         }
 
-        var memory = Math.Clamp(1 - ((double) reading.MemoryAvailableBytes / reading.MemoryTotalBytes), 0, 1);
+        var availableBytes = Math.Clamp(reading.MemoryAvailableBytes, 0, reading.MemoryTotalBytes);
+        var usedBytes = reading.MemoryTotalBytes - availableBytes;
+        var memory = (double) usedBytes / reading.MemoryTotalBytes;
         var now = new SampleTime(timeProvider.GetUtcNow(), timestamp);
 
         lock (_lock)
@@ -137,7 +139,8 @@ internal sealed class ResourceUsageMonitor(
                 var idleDelta = reading.CpuIdle - last.CpuIdle;
                 if (totalDelta > 0 && idleDelta >= 0)
                 {
-                    var cpuUsage = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
+                    var busyDelta = Math.Max(0, totalDelta - idleDelta);
+                    var cpuUsage = (double) busyDelta / totalDelta;
                     cpu = cpuUsage;
                     _cpuSampleCount++;
                     _cpuSum += cpuUsage;

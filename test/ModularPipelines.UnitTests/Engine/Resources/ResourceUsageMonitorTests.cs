@@ -24,6 +24,38 @@ public class ResourceUsageMonitorTests
     private static readonly DateTimeOffset Start = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
+    [Arguments(100L, 90L, true)]
+    [Arguments(10_000L, 9_001L, false)]
+    public async Task Sample_CpuWarnsAtThresholdButNotBelow(long total, long idle, bool warns)
+    {
+        var harness = new Harness(options => options with { CpuThreshold = 0.1, SustainedSamples = 1 }, sampleBaseline: false);
+        harness.Reader.FixedReading = new MachineResourceReading(0, 0, 100, 100);
+        harness.Monitor.Sample();
+
+        harness.Reader.FixedReading = new MachineResourceReading(idle, total, 100, 100);
+        harness.Time.Advance(TimeSpan.FromSeconds(1));
+        harness.Monitor.Sample();
+
+        await Assert.That(harness.RunningModuleSnapshotCount).IsEqualTo(warns ? 1 : 0);
+        await Assert.That(harness.Log.ToString().Contains("Machine CPU usage has been at or above 10%", StringComparison.Ordinal))
+            .IsEqualTo(warns);
+    }
+
+    [Test]
+    [Arguments(100L, 90L, true)]
+    [Arguments(10_000L, 9_001L, false)]
+    public async Task Sample_MemoryWarnsAtThresholdButNotBelow(long total, long available, bool warns)
+    {
+        var harness = new Harness(options => options with { MemoryThreshold = 0.1, SustainedSamples = 1 }, sampleBaseline: false);
+        harness.Reader.FixedReading = new MachineResourceReading(0, 0, total, available);
+        harness.Monitor.Sample();
+
+        await Assert.That(harness.RunningModuleSnapshotCount).IsEqualTo(warns ? 1 : 0);
+        await Assert.That(harness.Log.ToString().Contains("Machine memory usage has been at or above 10%", StringComparison.Ordinal))
+            .IsEqualTo(warns);
+    }
+
+    [Test]
     [Arguments(0.5)]
     [Arguments(4_294_967_295d)]
     public async Task Start_ReportsUnsupportedSampleInterval(double intervalMilliseconds)
@@ -1035,6 +1067,8 @@ public class ResourceUsageMonitorTests
 
         public bool HasMemoryPressure { get; set; }
 
+        public MachineResourceReading? FixedReading { get; set; }
+
         public int ReadCount { get; private set; }
 
         public Task WaitForNextReadAsync()
@@ -1063,7 +1097,7 @@ public class ResourceUsageMonitorTests
                 _idle += (long) Math.Round(1000 * (1 - Cpu));
             }
 
-            reading = new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure, HasMemoryPressure);
+            reading = FixedReading ?? new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure, HasMemoryPressure);
             _nextRead?.TrySetResult();
             return true;
         }
