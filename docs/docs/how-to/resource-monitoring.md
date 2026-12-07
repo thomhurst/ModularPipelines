@@ -18,7 +18,20 @@ Monitoring is on by default on Linux, Windows, and macOS. On other platforms it 
 
 The pipeline logs a warning that names the running modules when CPU or memory is saturated for
 `SustainedSamples` consecutive samples. A sample counts as saturated if utilization is at or above
-the resource's threshold or a platform pressure signal indicates saturation.
+the resource's threshold or a platform pressure signal indicates saturation. Different samples
+in the same streak can qualify in different ways.
+
+The warning names a pressure signal only if the sample that reaches `SustainedSamples` detects
+that signal. For example, suppose the CPU threshold is 90% and the warning requires three
+consecutive saturated samples. The streak starts at 12% usage with significant CPU throttling.
+The next two samples show 95% usage with no stalls or throttling. The third sample logs this warning:
+
+```text
+Machine CPU saturation since 14:02:11 (usage now 95%). Running modules: BuildModule
+```
+
+If every sample in the streak meets the utilization threshold and the warning sample detects
+no pressure signal, the warning gives the threshold:
 
 ```text
 Machine CPU usage has been at or above 90% since 14:02:11 (now 98%). Running modules: BuildModule, TestModule
