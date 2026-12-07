@@ -65,8 +65,13 @@ public sealed class Is64BitRequirement : PipelineRequirement
 }
 ```
 
-Requirements run in ascending `Order` (default `0`). Every requirement is evaluated, and all
-failures are reported together in one `RequirementNotMetException`. A requirement that throws is
+Requirements run in ascending `Order` (default `0`). Requirements with the same
+`Order` can run concurrently. Each higher-order group starts after the lower-order
+group finishes. If one requirement needs another to finish first, give the prerequisite
+a lower `Order` value.
+
+Every requirement is evaluated, and all failures are reported together in one
+`RequirementNotMetException`. A requirement that throws is
 reported as a failure too; its exception is available through `InnerExceptions`.
 
 `RequirementDecision.IsSatisfied` reports the outcome. Construct decisions with
