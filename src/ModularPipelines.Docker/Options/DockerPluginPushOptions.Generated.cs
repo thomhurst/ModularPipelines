@@ -38,12 +38,6 @@ public record DockerPluginPushOptions : DockerOptions
     }
 
     /// <summary>
-    /// Skip image signing (default true)
-    /// </summary>
-    [CliOption("--disable-content-trust", Format = OptionFormat.EqualsSeparated)]
-    public bool? DisableContentTrust { get; set; }
-
-    /// <summary>
     /// The PLUGIN[:TAG] operand.
     /// </summary>
     [CliArgument(0, Phase = CommandLinePhase.Passthrough, Required = true)]

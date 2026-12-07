@@ -35,7 +35,6 @@ internal partial class Docker : IDocker
         IDockerPlugin plugin,
         IDockerSwarm swarm,
         IDockerSystem system,
-        IDockerTrust trust,
         IDockerVolume volume,
         ICommandContext command
     )
@@ -50,7 +49,6 @@ internal partial class Docker : IDocker
         Plugin = plugin;
         Swarm = swarm;
         System = system;
-        Trust = trust;
         Volume = volume;
         _command = command;
     }
@@ -88,9 +86,6 @@ internal partial class Docker : IDocker
     public IDockerSystem System { get; }
 
     /// <inheritdoc />
-    public IDockerTrust Trust { get; }
-
-    /// <inheritdoc />
     public IDockerVolume Volume { get; }
 
     #endregion
@@ -104,6 +99,15 @@ internal partial class Docker : IDocker
         CancellationToken cancellationToken = default)
     {
         return await _command.ExecuteCommandLineToolAsync(options, executionOptions, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public virtual async Task<CommandResult> BakeAsync(
+        DockerBakeOptions? options = null,
+        CommandExecutionOptions? executionOptions = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await _command.ExecuteCommandLineToolAsync(options ?? new DockerBakeOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

@@ -79,7 +79,7 @@ public record DockerNetworkConnectOptions : DockerOptions
     public IEnumerable<string>? Link { get; set; }
 
     /// <summary>
-    /// Add a link-local address for the container
+    /// Add a link-local address for the container (default [])
     /// </summary>
     [CliOption("--link-local-ip", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? LinkLocalIp { get; set; }

@@ -1,11 +1,12 @@
 {
   "formatVersion": 1,
   "toolName": "docker",
-  "toolVersion": "28.0.4",
-  "commandCount": 211,
-  "commandTreeSha256": "2422f404383665cb826206bea6edd0b7db4c93eca9c8ff2e459cd70c79bce54e",
+  "toolVersion": "29.4.2",
+  "commandCount": 202,
+  "commandTreeSha256": "9cffd855a9abe9cef20024914e3b0c07cb534fa36551170dcbd4c95ff6482b05",
   "commands": [
     "docker attach",
+    "docker bake",
     "docker build",
     "docker buildx",
     "docker buildx bake",
@@ -196,16 +197,6 @@
     "docker system prune",
     "docker tag",
     "docker top",
-    "docker trust",
-    "docker trust inspect",
-    "docker trust key",
-    "docker trust key generate",
-    "docker trust key load",
-    "docker trust revoke",
-    "docker trust sign",
-    "docker trust signer",
-    "docker trust signer add",
-    "docker trust signer remove",
     "docker unpause",
     "docker update",
     "docker version",
@@ -236,10 +227,48 @@
     "docker plugin",
     "docker swarm",
     "docker system",
-    "docker trust",
-    "docker trust key",
-    "docker trust signer",
     "docker volume"
   ],
-  "exclusions": []
+  "exclusions": [
+    {
+      "command": "docker trust",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust inspect",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust key",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust key generate",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust key load",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust revoke",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust sign",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust signer",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust signer add",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    },
+    {
+      "command": "docker trust signer remove",
+      "reason": "Docker CLI 29.0.0 moved the built-in trust commands to the separate docker-trust plugin."
+    }
+  ]
 }

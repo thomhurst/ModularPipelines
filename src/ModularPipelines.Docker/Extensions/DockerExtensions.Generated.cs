@@ -38,7 +38,6 @@ public static class DockerExtensions
         services.TryAddScoped<IDockerPlugin, DockerPlugin>();
         services.TryAddScoped<IDockerSwarm, DockerSwarm>();
         services.TryAddScoped<IDockerSystem, DockerSystem>();
-        services.TryAddScoped<IDockerTrust, DockerTrust>();
         services.TryAddScoped<IDockerVolume, DockerVolume>();
         return services;
     }

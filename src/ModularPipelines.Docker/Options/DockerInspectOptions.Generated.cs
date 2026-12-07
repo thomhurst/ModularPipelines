@@ -61,7 +61,7 @@ public record DockerInspectOptions : DockerOptions
     public bool? Size { get; set; }
 
     /// <summary>
-    /// Return JSON for specified type
+    /// Only inspect objects of the given type
     /// </summary>
     [CliOption("--type", Format = OptionFormat.EqualsSeparated)]
     public string? Type { get; set; }
