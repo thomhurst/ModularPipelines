@@ -18,6 +18,46 @@ namespace ModularPipelines.Distributed.UnitTests.Configuration;
 public class DistributedOptionsTests
 {
     [Test]
+    [Arguments(-1, true)]
+    [Arguments(0, true)]
+    [Arguments(1, false)]
+    public async Task WorkerHeartbeatInterval_Validates_Timer_Bound(int offsetInMilliseconds, bool valid)
+    {
+        var maximumMilliseconds = uint.MaxValue - 1L;
+        var options = new DistributedOptions
+        {
+            WorkerHeartbeatInterval = TimeSpan.FromMilliseconds(maximumMilliseconds + offsetInMilliseconds),
+            // Keep both liveness timeouts greater than the interval to isolate the timer-bound check.
+            WorkerTimeout = TimeSpan.FromMilliseconds(maximumMilliseconds + 2),
+            MasterTimeout = TimeSpan.FromMilliseconds(maximumMilliseconds + 2),
+        }.EnableForTest();
+
+        var failures = DistributedOptionsValidator.Validate(options);
+
+        await Assert.That(failures.Any(failure => failure.StartsWith("Distributed.WorkerHeartbeatInterval", StringComparison.Ordinal)))
+            .IsEqualTo(!valid);
+    }
+
+    [Test]
+    [Arguments(4294967294L, true)]
+    [Arguments(4294967295L, false)]
+    public async Task Liveness_Timeouts_Validate_Timer_Bound(long milliseconds, bool valid)
+    {
+        var timeout = TimeSpan.FromMilliseconds(milliseconds);
+        var options = new DistributedOptions { WorkerTimeout = timeout, MasterTimeout = timeout }.EnableForTest();
+
+        var failures = DistributedOptionsValidator.Validate(options);
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(failures.Any(failure => failure.StartsWith("Distributed.WorkerTimeout", StringComparison.Ordinal)))
+                .IsEqualTo(!valid);
+            await Assert.That(failures.Any(failure => failure.StartsWith("Distributed.MasterTimeout", StringComparison.Ordinal)))
+                .IsEqualTo(!valid);
+        }
+    }
+
+    [Test]
     [Arguments(-1, false)]
     [Arguments(0, false)]
     [Arguments(1, true)]

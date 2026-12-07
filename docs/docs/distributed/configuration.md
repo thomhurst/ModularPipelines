@@ -90,6 +90,10 @@ builder.AddDistributedMode(o => o with
 | `RunCleanup` | `DistributedRunCleanupPolicy` | `Always` | Which pipeline outcomes delete the data backends stored for the run. See [Run data cleanup](#run-data-cleanup). |
 | `RunCleanupTimeout` | `TimeSpan` | `TimeSpan.FromMinutes(2)` | How long cleanup waits for workers to publish their final status, and how long each backend may take to delete the run's data. Cleanup is skipped when a worker does not finish in time. |
 
+The heartbeat interval and liveness timeouts use .NET timers.
+`WorkerHeartbeatInterval` must be positive and shorter than both `WorkerTimeout` and `MasterTimeout`.
+Both timeouts can be at most 4,294,967,294 milliseconds (about 49.7 days).
+
 Invalid combinations, such as `InstanceIndex >= TotalInstances`, `WorkerTimeout <= WorkerHeartbeatInterval`, `MasterTimeout <= WorkerHeartbeatInterval` or `MaxModuleLeaseExpirations < 1`,
 are reported by pipeline validation and stop the distributed backend from starting.
 

@@ -1,3 +1,5 @@
+using ModularPipelines.Validation;
+
 namespace ModularPipelines.Distributed.Configuration;
 
 /// <summary>
@@ -87,6 +89,10 @@ internal static class DistributedOptionsValidator
                 $"Distributed.MasterTimeout must exceed {nameof(DistributedOptions.WorkerHeartbeatInterval)}.");
         }
 
+        ValidateTimerUpperBound(options.WorkerHeartbeatInterval, nameof(DistributedOptions.WorkerHeartbeatInterval), failures);
+        ValidateTimerUpperBound(options.WorkerTimeout, nameof(DistributedOptions.WorkerTimeout), failures);
+        ValidateTimerUpperBound(options.MasterTimeout, nameof(DistributedOptions.MasterTimeout), failures);
+
         if (options.WorkerRegistrationTimeout < TimeSpan.Zero)
         {
             failures.Add("Distributed.WorkerRegistrationTimeout cannot be negative.");
@@ -95,6 +101,15 @@ internal static class DistributedOptionsValidator
         if (options.ModuleResultTimeout != Timeout.InfiniteTimeSpan && options.ModuleResultTimeout <= TimeSpan.Zero)
         {
             failures.Add("Distributed.ModuleResultTimeout must be positive or Timeout.InfiniteTimeSpan.");
+        }
+    }
+
+    private static void ValidateTimerUpperBound(TimeSpan duration, string optionName, List<string> failures)
+    {
+        if (duration > TimeoutValidation.MaximumTimeout)
+        {
+            failures.Add(
+                $"Distributed.{optionName} must be no greater than {TimeoutValidation.MaximumTimeout.TotalMilliseconds} milliseconds.");
         }
     }
 }
