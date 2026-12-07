@@ -56,6 +56,11 @@ public partial interface IGh
     IGhDiscussion Discussion { get; }
 
     /// <summary>
+    /// Gets the event sub-domain service.
+    /// </summary>
+    IGhEvent Event { get; }
+
+    /// <summary>
     /// Gets the extension sub-domain service.
     /// </summary>
     IGhExtension Extension { get; }

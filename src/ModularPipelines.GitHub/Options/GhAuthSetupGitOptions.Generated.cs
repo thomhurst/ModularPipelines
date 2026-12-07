@@ -23,8 +23,8 @@ public record GhAuthSetupGitOptions : GhOptions
     /// <summary>
     /// Force setup even if the host is not known. Must be used in conjunction with --hostname
     /// </summary>
-    [CliOption("--force", ShortForm = "-f", Format = OptionFormat.EqualsSeparated)]
-    public string? Force { get; set; }
+    [CliFlag("--force", ShortForm = "-f")]
+    public bool? Force { get; set; }
 
     /// <summary>
     /// The hostname to configure git for
