@@ -1011,8 +1011,9 @@ public abstract partial class CobraCliScraper(ICliCommandExecutor executor, IHel
     ///   -d, --detach                 Run container in background
     ///   -e, --env list               Set environment variables
     ///       --name string            Assign a name
+    ///   -r, --recursive[=true|false]  Recursively copy directories
     /// </summary>
-    [GeneratedRegex(@"^\s*(?:(?<short>-\w),\s*)?(?<long>--[\w.-]+)(?:\s+(?<type>\S+))?(?:\s{2,}(?<desc>.*))?$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^\s*(?:(?<short>-\w),\s*)?(?<long>--[\w.-]+)(?:\[=true\|false\]|(?:\s+(?<type>\S+))?)(?:\s{2,}(?<desc>.*))?$", RegexOptions.Multiline)]
     private static partial Regex CobraOptionPattern();
 
     /// <summary>

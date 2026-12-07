@@ -44,8 +44,22 @@ public class GhGlobalOptionsAuditTests
         await Assert.That(command!.Options.Any(option => option.SwitchName == "--repo")).IsFalse();
     }
 
-    private static string Fixture(string command) => File.ReadAllText(Path.Combine(
-        AppContext.BaseDirectory, "Fixtures", "Gh", "2.98.0", command.Replace(' ', '-') + ".txt"));
+    [Test]
+    [Arguments("--recursive", "-r", "Recursively copy directories")]
+    [Arguments("--expand", "-e", "Expand remote file names on remote shell")]
+    public async Task Codespace_Copy_Preserves_Boolean_Switches(string name, string alias, string description)
+    {
+        var help = Fixture("codespace cp", "2.105.0");
+        var command = await new AuditScraper().Parse(["gh", "codespace", "cp"], help);
+        var option = command!.Options.Single(option => option.SwitchName == name);
+
+        await Assert.That(option.ShortForm).IsEqualTo(alias);
+        await Assert.That(option.IsFlag).IsTrue();
+        await Assert.That(option.Description).IsEqualTo(description);
+    }
+
+    private static string Fixture(string command, string version = "2.98.0") => File.ReadAllText(Path.Combine(
+        AppContext.BaseDirectory, "Fixtures", "Gh", version, command.Replace(' ', '-') + ".txt"));
 
     private sealed class AuditScraper() : GhCliScraper(
         new ProcessCliCommandExecutor(NullLogger<ProcessCliCommandExecutor>.Instance),
