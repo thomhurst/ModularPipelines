@@ -9,6 +9,7 @@ title: Always Run
 By default, modules only run if their dependencies succeed. If a dependency fails, the module waiting will not start and will abort.
 
 Use `WithAlwaysRun()` to allow a cleanup module to run even if a dependency fails.
+If a required dependency is skipped by a run condition or category filter, the cleanup module is skipped too. See [Required vs Optional Dependencies](./execution-and-dependencies.md#required-vs-optional-dependencies).
 The cleanup module's own [skip conditions](./skipping.md) still apply. If a condition skips the module, its cleanup code does not run.
 
 ## Using ModuleConfiguration
@@ -42,8 +43,9 @@ public class CleanupModule : Module<CommandResult>
 
     protected override async Task<CommandResult> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
     {
-        // Clean up resources, even if Build or Test failed, if this module is not skipped
-        // Won't fail the pipeline even if cleanup itself fails
+        // Cleanup can run if BuildModule or TestModule fails.
+        // If either required dependency is skipped, this method never runs.
+        // A failure in cleanup itself does not fail the pipeline.
     }
 }
 ```
