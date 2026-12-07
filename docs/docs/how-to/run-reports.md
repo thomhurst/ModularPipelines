@@ -131,8 +131,11 @@ output wins when the limit is reached. Console error and command-error output is
 `stderrTail`, while console output and other module logs are retained in `stdoutTail`. Excerpts are
 taken only from secret-masked module buffers and are masked again when the report is created.
 
-When report writing is enabled, add application-specific metadata through a bounded
-`IRunReportEnricher`:
+## Add correlation metadata
+
+Use `IRunReportEnricher` to add application-specific correlation metadata. Enrichers run when
+a JSON report will be written or run history is enabled, so retained reports can include this
+metadata even without a separate JSON report file.
 
 ```csharp
 public sealed class DeploymentRunEnricher : IRunReportEnricher
@@ -163,6 +166,9 @@ exists, the final results table includes a `Δ previous` column. Deltas compare 
 runs and successful module executions, so failed or timed-out durations do not create false
 regressions on a later run. A footer below the table identifies the baseline run by its UTC finish
 time.
+
+To attach application-specific metadata to retained reports, see
+[Add correlation metadata](#add-correlation-metadata).
 
 Add the default history directory to `.gitignore` if you do not want to commit local run data:
 
