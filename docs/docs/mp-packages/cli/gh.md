@@ -94,6 +94,13 @@ public class RunCommandModule : Module<CommandResult>
 | `gh discussion edit` | `GhDiscussionEditOptions` |
 | `gh discussion list` | `GhDiscussionListOptions` |
 | `gh discussion view` | `GhDiscussionViewOptions` |
+| `gh event` | `GhEventOptions` |
+| `gh event listen` | `GhEventListenOptions` |
+| `gh event subscription` | `GhEventSubscriptionOptions` |
+| `gh event subscription create` | `GhEventSubscriptionCreateOptions` |
+| `gh event subscription delete` | `GhEventSubscriptionDeleteOptions` |
+| `gh event subscription list` | `GhEventSubscriptionListOptions` |
+| `gh event subscription view` | `GhEventSubscriptionViewOptions` |
 | `gh extension` | `GhExtensionOptions` |
 | `gh extension browse` | `GhExtensionBrowseOptions` |
 | `gh extension create` | `GhExtensionCreateOptions` |
@@ -115,6 +122,13 @@ public class RunCommandModule : Module<CommandResult>
 | `gh gpg-key delete` | `GhGpgKeyDeleteOptions` |
 | `gh gpg-key list` | `GhGpgKeyListOptions` |
 | `gh issue` | `GhIssueOptions` |
+| `gh issue artifact` | `GhIssueArtifactOptions` |
+| `gh issue artifact create` | `GhIssueArtifactCreateOptions` |
+| `gh issue artifact delete` | `GhIssueArtifactDeleteOptions` |
+| `gh issue artifact download` | `GhIssueArtifactDownloadOptions` |
+| `gh issue artifact edit` | `GhIssueArtifactEditOptions` |
+| `gh issue artifact list` | `GhIssueArtifactListOptions` |
+| `gh issue artifact view` | `GhIssueArtifactViewOptions` |
 | `gh issue close` | `GhIssueCloseOptions` |
 | `gh issue comment` | `GhIssueCommentOptions` |
 | `gh issue create` | `GhIssueCreateOptions` |

@@ -35,6 +35,7 @@ public static class GhExtensions
         services.TryAddScoped<IGhCodespace, GhCodespace>();
         services.TryAddScoped<IGhConfig, GhConfig>();
         services.TryAddScoped<IGhDiscussion, GhDiscussion>();
+        services.TryAddScoped<IGhEvent, GhEvent>();
         services.TryAddScoped<IGhExtension, GhExtension>();
         services.TryAddScoped<IGhGist, GhGist>();
         services.TryAddScoped<IGhGpgKey, GhGpgKey>();
