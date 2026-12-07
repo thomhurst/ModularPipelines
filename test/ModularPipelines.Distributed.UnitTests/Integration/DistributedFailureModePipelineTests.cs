@@ -1,0 +1,183 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using ModularPipelines.Distributed.Coordination;
+using ModularPipelines.Engine;
+using ModularPipelines.Exceptions;
+using ModularPipelines.Modules;
+using ModularPipelines.Options;
+using ModularPipelines.TestHelpers;
+
+namespace ModularPipelines.Distributed.UnitTests.Integration;
+
+public class DistributedFailureModePipelineTests
+{
+    private const string MasterCapability = "failure-mode-master";
+    private const string WorkerCapability = "failure-mode-worker";
+    private const string FailureMessage = "Failure mode test exception";
+
+    [Test]
+    [Arguments(FailureMode.FailFast)]
+    [Arguments(FailureMode.ContinueOnFailure)]
+    [Timeout(30_000)]
+    public async Task Failure_Mode_Controls_Remote_Work(FailureMode mode, CancellationToken cancellationToken)
+    {
+        var coordinator = new InMemoryDistributedCoordinator();
+        var workerExecution = new WorkerExecution();
+        var runId = Guid.NewGuid().ToString("N");
+
+        PipelineBuilder CreateBuilder(int index)
+        {
+            var builder = TestPipelineBuilder.Create();
+            builder.ConfigureOptions(options => options with { FailureMode = mode });
+            builder.AddDistributedMode(options => options with
+            {
+                InstanceIndex = index,
+                RunId = runId,
+                TotalInstances = 2,
+                MinimumWorkerCount = 1,
+                WorkerRegistrationTimeout = TimeSpan.FromSeconds(10),
+                ModuleResultTimeout = TimeSpan.FromSeconds(10),
+                Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
+            });
+            builder.Services.AddSingleton(workerExecution);
+            builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
+            builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
+            builder.AddModule<FailingModule>();
+            builder.AddModule<IndependentModule>();
+            builder.AddModule<RequiredDependent>();
+            builder.AddModule<IndependentFollowUp>();
+            return builder;
+        }
+
+        await using var master = await CreateBuilder(0).BuildAsync();
+        await using var worker = await CreateBuilder(1).BuildAsync();
+        var masterRun = master.RunAsync(cancellationToken);
+        var workerRun = worker.RunAsync(cancellationToken);
+
+        var results = master.Services.GetRequiredService<IModuleResultRegistry>();
+        var broadcast = coordinator.WaitForCancellationAsync(CancellationToken.None);
+
+        try
+        {
+            await Task.WhenAll(masterRun, workerRun);
+        }
+        catch (Exception exception) when (mode == FailureMode.FailFast
+            && exception is ModuleFailedException or PipelineFailedException)
+        {
+            // FailFast reports the module failure by throwing after teardown.
+        }
+
+        var failedResult = results.GetResult(typeof(FailingModule));
+        await Assert.That(failedResult?.Status).IsEqualTo(ModuleStatus.Failed);
+        await Assert.That(failedResult?.ExceptionOrDefault?.ToString()).Contains(FailureMessage);
+
+        var independentResult = results.GetResult(typeof(IndependentModule));
+        var followUpResult = results.GetResult(typeof(IndependentFollowUp));
+        if (mode == FailureMode.FailFast)
+        {
+            await Assert.That(masterRun.IsFaulted).IsTrue();
+            await Assert.That(broadcast.IsCompletedSuccessfully).IsTrue();
+            await Assert.That(await broadcast).IsEqualTo(DistributedCancellationReason.PipelineFailed);
+            await Assert.That(independentResult?.Status).IsEqualTo(ModuleStatus.Canceled);
+            await Assert.That(followUpResult?.Status).IsEqualTo(ModuleStatus.Canceled);
+            await Assert.That(workerExecution.CancellationObserved).IsTrue();
+        }
+        else
+        {
+            await Assert.That(broadcast.IsCompleted).IsFalse();
+            await Assert.That((await masterRun).Succeeded).IsFalse();
+            await Assert.That(independentResult?.Status).IsEqualTo(ModuleStatus.Succeeded);
+            await Assert.That(followUpResult?.Status).IsEqualTo(ModuleStatus.Succeeded);
+            await Assert.That(results.GetResult(typeof(RequiredDependent))?.Status).IsEqualTo(ModuleStatus.DependencyFailed);
+            await Assert.That(workerExecution.CancellationObserved).IsFalse();
+        }
+    }
+
+    [Test]
+    [Timeout(30_000)]
+    public async Task Ignored_Failure_Does_Not_Stop_Required_Dependent(CancellationToken cancellationToken)
+    {
+        var builder = TestPipelineBuilder.Create();
+        builder.AddDistributedMode(options => options with { TotalInstances = 1 });
+        builder.AddModule<IgnoredFailureModule>();
+        builder.AddModule<IgnoredFailureDependent>();
+
+        await using var pipeline = await builder.BuildAsync();
+        var summary = await pipeline.RunAsync(cancellationToken);
+
+        var results = pipeline.Services.GetRequiredService<IModuleResultRegistry>();
+        await Assert.That(summary.Succeeded).IsTrue();
+        await Assert.That(results.GetResult(typeof(IgnoredFailureModule))?.Status).IsEqualTo(ModuleStatus.FailureIgnored);
+        await Assert.That(results.GetResult(typeof(IgnoredFailureDependent))?.Status).IsEqualTo(ModuleStatus.Succeeded);
+    }
+
+    private sealed class WorkerExecution
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public bool CancellationObserved { get; set; }
+    }
+
+    [RequiresCapability(MasterCapability)]
+    private sealed class FailingModule(WorkerExecution worker) : Module<bool>
+    {
+        protected internal override async Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
+        {
+            await worker.Started.Task.WaitAsync(cancellationToken);
+            throw new InvalidDataException(FailureMessage);
+        }
+    }
+
+    [RequiresCapability(WorkerCapability)]
+    private sealed class IndependentModule(
+        WorkerExecution worker,
+        IOptions<PipelineOptions> options,
+        IDistributedWorkerCoordinator coordinator) : Module<bool>
+    {
+        protected internal override async Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
+        {
+            using var registration = cancellationToken.Register(() => worker.CancellationObserved = true);
+            worker.Started.TrySetResult();
+            if (options.Value.FailureMode == FailureMode.FailFast)
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            }
+            else
+            {
+                // Keep running until the master handles the failed dependency and publishes its dependent's result.
+                await coordinator.WaitForResultAsync(ModuleId.FromType(typeof(RequiredDependent)), cancellationToken);
+            }
+
+            return true;
+        }
+    }
+
+    [RequiresCapability(MasterCapability)]
+    [DependsOn<FailingModule>]
+    private sealed class RequiredDependent : Module<bool>
+    {
+        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("A required dependency failed.");
+    }
+
+    [RequiresCapability(WorkerCapability)]
+    [DependsOn<IndependentModule>]
+    private sealed class IndependentFollowUp : SimpleTestModule<bool>
+    {
+        protected override bool Result => true;
+    }
+
+    private sealed class IgnoredFailureModule : Module<bool>
+    {
+        protected override void Configure(ModuleConfigurationBuilder module) => module.WithIgnoreFailures();
+
+        protected internal override Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken) =>
+            throw new InvalidDataException(FailureMessage);
+    }
+
+    [DependsOn<IgnoredFailureModule>]
+    private sealed class IgnoredFailureDependent : SimpleTestModule<bool>
+    {
+        protected override bool Result => true;
+    }
+}

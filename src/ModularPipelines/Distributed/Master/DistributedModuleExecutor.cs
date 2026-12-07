@@ -13,6 +13,7 @@ using ModularPipelines.Engine.Attributes;
 using ModularPipelines.Engine.Dependencies;
 using ModularPipelines.Engine.Execution;
 using ModularPipelines.Engine.Executors;
+using ModularPipelines.Exceptions;
 using ModularPipelines.FileSystem;
 using ModularPipelines.Helpers;
 using ModularPipelines.Logging;
@@ -102,6 +103,8 @@ internal class DistributedModuleExecutor(
     public bool OwnsEntirePlan => true;
 
     private WorkerId MasterWorkerId => _options.Value.LocalWorkerId;
+
+    private bool IsFailFast => (_pipelineOptions?.Value.FailureMode ?? FailureMode.FailFast) == FailureMode.FailFast;
 
     public Task<IReadOnlyList<IModuleResult>> ExecuteAsync(
         ExecutionBackendRequest request,
@@ -317,10 +320,20 @@ internal class DistributedModuleExecutor(
     {
         plan.PipelineCts.Token.ThrowIfCancellationRequested();
 
+        if (GetRequiredDependencyFailure(moduleState, plan.Scheduler) is { } dependencyFailure)
+        {
+            var moduleType = moduleState.ModuleType;
+            var result = RegisterFailureResult(
+                moduleState.Module, moduleType, dependencyFailure, ModuleStatus.DependencyFailed, plan.Context);
+            await CompleteCollectedResultAsync(result, moduleType, plan, dependencyFailure).ConfigureAwait(false);
+            await plan.TerminalResults.TryPublishAsync(result, moduleType).ConfigureAwait(false);
+            return;
+        }
+
         if (await TryRestoreCachedResultAsync(moduleState, plan.Scheduler, plan.Context, plan.TerminalResults, plan.PipelineCts.Token)
                 .ConfigureAwait(false))
         {
-            if (moduleState.Result?.ExceptionOrDefault is not null)
+            if (IsFailFast && moduleState.Result?.ExceptionOrDefault is not null)
             {
                 plan.RequestFailureCancellation();
                 await plan.PipelineCts.CancelAsync().ConfigureAwait(false);
@@ -334,6 +347,27 @@ internal class DistributedModuleExecutor(
         {
             await collectTask.ConfigureAwait(false);
         }
+    }
+
+    private DependencyFailedException? GetRequiredDependencyFailure(ModuleState moduleState, IModuleScheduler scheduler)
+    {
+        if (moduleState.Module.Configuration.AlwaysRun)
+        {
+            return null;
+        }
+
+        foreach (var (dependencyType, optional) in moduleState.Dependencies)
+        {
+            if (!optional
+                && _resultRegistry.GetResult(dependencyType) is { ExceptionOrDefault: { } exception } result
+                && PipelineSummary.IsFailure(result)
+                && scheduler.GetModuleState(dependencyType) is { } dependencyState)
+            {
+                return new DependencyFailedException(exception, dependencyState.Module);
+            }
+        }
+
+        return null;
     }
 
     private async Task FinalizeExecutionAsync(
@@ -1274,13 +1308,13 @@ internal class DistributedModuleExecutor(
         DistributedPlan plan,
         Exception? schedulerException = null)
     {
-        var success = result is not null && result.ExceptionOrDefault is null;
+        var success = result is not null && !PipelineSummary.IsFailure(result);
         plan.Scheduler.MarkModuleCompleted(
             moduleType,
             success,
             success ? null : schedulerException,
             GetTerminalStatus(result));
-        if (!success)
+        if (!success && IsFailFast)
         {
             _logger.LogError("Distributed module {Module} failed — cancelling pipeline", moduleType.Name);
             plan.RequestFailureCancellation();

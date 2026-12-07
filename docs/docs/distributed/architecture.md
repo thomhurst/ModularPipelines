@@ -80,10 +80,12 @@ of module retries. Below `DistributedOptions.MaxModuleLeaseExpirations`, the mod
 the coordinator records a permanent failure instead. The default limit is `2`, allowing one recovery, and
 startup validation rejects values below `1`.
 
-When a module fails, the master immediately broadcasts `DistributedCancellationReason.PipelineFailed`,
-withdraws queued non-AlwaysRun assignments with `WithdrawAssignmentAsync`, and records them as canceled.
+In `FailFast` mode, a module failure causes the master to broadcast `DistributedCancellationReason.PipelineFailed`.
+It withdraws queued non-AlwaysRun assignments with `WithdrawAssignmentAsync` and records them as canceled.
 AlwaysRun modules keep running on the workers that hold them, and late AlwaysRun modules are still
-dispatched. When the host stops, the master broadcasts `Stopped`. It always signals completion last.
+dispatched. In `ContinueOnFailure` mode, the master records the failure and continues scheduling independent work.
+A module whose required dependency fails does not run unless configured to always run. When the host stops,
+the master broadcasts `Stopped` in either mode. It always signals completion last.
 
 ### Module Execution (Worker Side)
 
