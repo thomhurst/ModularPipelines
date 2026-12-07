@@ -36,6 +36,10 @@ even when memory utilization stays below `MemoryThreshold`.
 
 A second message is logged at information level when saturation ends.
 
+Each run has one shared cap of 50 warning periods across CPU and memory. Once 50 periods
+have triggered warnings, later episodes produce no saturation warning or recorded period.
+Periods that already triggered a warning still log a message when they end.
+
 The listed modules were running during the period. The list does not say which of them caused the load.
 
 ## Results output
@@ -46,7 +50,9 @@ The final results output includes one line for the run:
 Machine: CPU peak 98%, avg 71%; memory peak 83%; saturated for 2m 10s
 ```
 
-`saturated for` appears only when at least one warning was logged.
+The results show `saturated for` when the recorded saturation duration is greater than zero.
+The duration counts time covered by any recorded period, counting overlapping CPU and memory
+periods once. It excludes later episodes that the cap prevented from being recorded.
 
 ## Run report
 
@@ -57,8 +63,8 @@ when container throttling triggers a period; they are not percentages of a conta
 A period's peak is measured utilization, so pressure-triggered periods can have peaks below the
 configured threshold.
 
-A run records at most 50 saturation periods. The value is `null` when monitoring is disabled or
-unsupported, or when no sample could be taken.
+`ResourceUsage` is `null` when monitoring is disabled or unsupported, or when no sample
+could be taken.
 
 ## Acting on it
 
