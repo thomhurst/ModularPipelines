@@ -565,6 +565,28 @@ public class ValidationTests
     }
 
     [Test]
+    [Arguments(null, true)]
+    [Arguments(-1L, false)]
+    [Arguments(0L, false)]
+    [Arguments(4_294_967_294L, true)]
+    [Arguments(4_294_967_295L, false)]
+    public async Task ValidateAsync_ValidatesPipelineHttpTimeout(long? milliseconds, bool valid)
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureHttp(http => http with
+        {
+            Timeout = milliseconds is { } value ? TimeSpan.FromMilliseconds(value) : null,
+        });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.Errors.Any(error =>
+            error.Category == ValidationErrorCategory.Options
+            && error.Message.Contains("Http.Timeout"))).IsEqualTo(!valid);
+    }
+
+    [Test]
     public async Task ValidateAsync_WithInvalidNestedHttpResilience_ReturnsError()
     {
         var builder = Pipeline.CreateBuilder();

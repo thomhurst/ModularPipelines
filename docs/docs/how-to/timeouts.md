@@ -98,6 +98,15 @@ if (result.OutputMayBeIncomplete || result.StandardOutputTruncatedCharacters > 0
 using var json = System.Text.Json.JsonDocument.Parse(result.StandardOutput);
 ```
 
+## HTTP request timeouts
+
+`ConfigureHttp` accepts a default timeout greater than zero and up to 4,294,967,294 ms
+(about 49.7 days). Leave the default at `null` to use the HTTP client timeout.
+`HttpOptions.Timeout` and `DownloadOptions.Timeout` override that default and accept finite
+durations from zero through the same maximum. Zero is an immediate deadline, and
+`Timeout.InfiniteTimeSpan` disables the per-operation deadline. The HTTP client's own
+timeout can still apply.
+
 ## Download timeouts
 
 By default, the pipeline or HTTP client timeout applies only until the response headers arrive.

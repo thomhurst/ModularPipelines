@@ -16,8 +16,9 @@ public record DownloadOptions(Uri DownloadUri)
     /// </summary>
     /// <remarks>
     /// When null, the pipeline or HTTP client timeout applies only until response headers arrive;
-    /// body reads continue until completion or caller cancellation. Set a finite duration to limit
-    /// the entire download, or <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> for no total deadline.
+    /// body reads continue until completion or caller cancellation. Set a finite duration from zero
+    /// to 4,294,967,294 milliseconds to limit the entire download, or
+    /// <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> for no total deadline.
     /// The HTTP client's own timeout still applies while waiting for response headers.
     /// </remarks>
     public TimeSpan? Timeout { get; init; }

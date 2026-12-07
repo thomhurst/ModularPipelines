@@ -6,6 +6,7 @@ using ModularPipelines.Helpers;
 using ModularPipelines.Http;
 using ModularPipelines.Logging;
 using ModularPipelines.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Context;
 
@@ -82,6 +83,9 @@ internal class Downloader(
         using var request = new HttpRequestMessage(HttpMethod.Get, options.DownloadUri);
 
         options.RequestConfigurator?.Invoke(request);
+
+        cancellationToken.ThrowIfCancellationRequested();
+        TimeoutValidation.ThrowIfExceedsMaximum(options.Timeout, $"{nameof(DownloadOptions)}.{nameof(DownloadOptions.Timeout)}");
 
         var response = await _http.SendAsync(new HttpOptions(request)
         {

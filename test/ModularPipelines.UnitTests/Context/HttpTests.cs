@@ -23,6 +23,31 @@ namespace ModularPipelines.UnitTests.Context;
 public partial class HttpTests : TestBase
 {
     [Test]
+    [Arguments(4_294_967_294L, true)]
+    [Arguments(4_294_967_295L, false)]
+    public async Task SendAsync_ValidatesRequestTimeoutUpperBound(long milliseconds, bool valid)
+    {
+        using var handler = new SequenceResponseHandler(new HttpResponseMessage(HttpStatusCode.OK));
+        using var client = new HttpClient(handler);
+        var http = new ModularPipelines.Http.Http(Mock.Of<IHttpClientFactory>(), Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(), Microsoft.Extensions.Options.Options.Create(new PipelineOptions()));
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/timeout");
+        var options = new HttpOptions(request) { HttpClient = client, Timeout = TimeSpan.FromMilliseconds(milliseconds) };
+
+        if (valid)
+        {
+            using var response = await http.SendAsync(options);
+            await Assert.That(handler.CallCount).IsEqualTo(1);
+        }
+        else
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => http.SendAsync(options));
+            await Assert.That(exception!.ParamName).IsEqualTo("HttpOptions.Timeout");
+            await Assert.That(handler.CallCount).IsEqualTo(0);
+        }
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task SendAsync_PreCanceledTokenDoesNotLogOrSendRequest(bool customClient)

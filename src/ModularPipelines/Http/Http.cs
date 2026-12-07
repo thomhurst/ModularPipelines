@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using ModularPipelines.Context;
 using ModularPipelines.Logging;
 using ModularPipelines.Options;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Http;
 
@@ -42,6 +43,8 @@ internal class Http : IHttpContext
     public async Task<HttpResponseMessage> SendAsync(HttpOptions httpOptions, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        TimeoutValidation.ThrowIfExceedsMaximum(httpOptions.Timeout, $"{nameof(HttpOptions)}.{nameof(HttpOptions.Timeout)}");
 
         var httpClient = httpOptions.HttpClient
                          ?? _httpClientFactory.CreateClient(HttpClientNames.Default);
