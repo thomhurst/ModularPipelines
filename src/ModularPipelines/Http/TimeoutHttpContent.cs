@@ -29,8 +29,28 @@ internal sealed class TimeoutHttpContent : HttpContent
         var effectiveCancellationToken =
             copyCancellationTokenSource?.Token ?? _linkedCancellationTokenSource.Token;
         effectiveCancellationToken.ThrowIfCancellationRequested();
-        _innerContent.CopyTo(stream, context, effectiveCancellationToken);
-        effectiveCancellationToken.ThrowIfCancellationRequested();
+
+        // StreamContent does not pass the token to synchronous reads. Disposing it
+        // interrupts the owned stream without changing the original copy path.
+        using var cancellationRegistration = _innerContent is StreamContent
+            ? effectiveCancellationToken.Register(static state => ((StreamContent) state!).Dispose(), _innerContent)
+            : default;
+
+        try
+        {
+            _innerContent.CopyTo(stream, context, effectiveCancellationToken);
+            effectiveCancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (Exception exception)
+            when (effectiveCancellationToken.IsCancellationRequested
+                  && exception is ObjectDisposedException or IOException
+                      or HttpRequestException { InnerException: ObjectDisposedException or IOException })
+        {
+            throw new OperationCanceledException(
+                "The HTTP response body copy was canceled.",
+                exception,
+                effectiveCancellationToken);
+        }
     }
 
     protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)

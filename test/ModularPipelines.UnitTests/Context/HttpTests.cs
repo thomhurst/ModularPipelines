@@ -184,6 +184,57 @@ public partial class HttpTests : TestBase
     }
 
     [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task SendAsync_InterruptsBlockingSynchronousContentCopy(
+        bool expireDeadline,
+        bool throwIOExceptionWhenDisposed)
+    {
+        var timeout = TimeSpan.FromSeconds(1);
+        var timeProvider = new FakeTimeProvider();
+        var contentStream = new BlockingReadStream(throwIOExceptionWhenDisposed);
+        using var client = new HttpClient(new ImmediateResponseHandler(new StreamContent(contentStream)));
+        using var copyCancellation = new CancellationTokenSource();
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/blocked-copy");
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = timeout,
+            Logging = HttpLoggingOptions.Silent,
+        });
+        var copyTask = Task.Run(() => response.Content.CopyTo(Stream.Null, null, copyCancellation.Token));
+
+        try
+        {
+            await contentStream.ReadStarted.WaitAsync(TestHostSettings.DefaultTestTimeout);
+            if (expireDeadline)
+            {
+                timeProvider.Advance(timeout);
+            }
+            else
+            {
+                copyCancellation.Cancel();
+            }
+
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+                async () => await copyTask.WaitAsync(TestHostSettings.DefaultTestTimeout));
+            await Assert.That(exception!.CancellationToken.IsCancellationRequested).IsTrue();
+        }
+        finally
+        {
+            contentStream.Release();
+        }
+    }
+
+    [Test]
     public async Task StatusLogging_DisposesResponseWhenLoggingThrows()
     {
         var failure = new InvalidOperationException("Status logging failed.");
