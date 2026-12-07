@@ -17,8 +17,13 @@ both invoke skipped hooks and lifecycle notifications.
 
 `PlanAsync()` and `--dry-run` can invoke `WithSkipWhen` and `WithSkipWhenAll` delegates without an
 `IPlanningSafe` marker, including asynchronous delegates. Typed conditions registered with attributes,
-`WithRunIf`, or `WithSkipIf` require that marker to run during planning. Module selection, earlier skip
-decisions, and short-circuiting can prevent evaluation; not every delegate runs on every dry-run.
+`WithRunIf`, or `WithSkipIf` are subject to `IPlanningSafe` checks. When a `ConditionGroup` implements
+`IPlanningSafe`, planning can evaluate its members, including members without the marker. Keep
+execution-only checks out of planning-safe groups. See the
+[planning rules for run conditions](run-conditions.md#planning-safe-conditions).
+
+Module selection, earlier skip decisions, and short-circuiting can prevent evaluation, so a dry run
+might skip some delegates.
 Conditions must be side-effect-free and must not rely on being evaluated exactly once.
 If a fluent condition reads an awaited module result, that result does not exist during planning;
 the condition remains unresolved without executing modules. The plan reports an unknown skip decision
