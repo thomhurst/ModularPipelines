@@ -214,7 +214,9 @@ Keys are case-sensitive: `"docker"` and `"Docker"` select different limits. Keys
 
 ## Scope in distributed mode
 
-Modules in the same pipeline process share slots when they select the same named key or the same typed limiter. In distributed mode, each worker process has its own slots, so neither kind of limit caps total concurrency across workers. With a limit of one, two worker processes can each run one module using that limit at the same time.
+Modules in the same pipeline process share slots when they select the same named key or the same typed limiter. Each distributed worker enforces those limits with its own in-process semaphores.
+
+The master scheduler also enforces the configured limits across all workers in the same pipeline run. Queued and executing assignments reserve slots until they complete. With a limit of one, two modules that share a limit run one at a time, even if different workers execute them.
 
 See [Distributed Architecture](../distributed/architecture.md#module-execution-worker-side) for how workers execute assignments.
 
