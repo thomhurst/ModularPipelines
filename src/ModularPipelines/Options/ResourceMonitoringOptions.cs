@@ -16,6 +16,9 @@ public sealed record ResourceMonitoringOptions
 
     /// <summary>
     /// Gets the time between samples. Default: one second.
+    /// Positive values must be at least 1 millisecond and less than 4,294,967,295 milliseconds.
+    /// An out-of-range positive value logs a warning and skips monitoring for the run.
+    /// Zero or negative values disable monitoring.
     /// </summary>
     public TimeSpan SampleInterval { get; init; } = TimeSpan.FromSeconds(1);
 

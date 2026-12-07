@@ -33,7 +33,26 @@ internal sealed class ResourceUsageMonitor(
 
     public IAsyncDisposable Start()
     {
-        if (reader is null || !_options.Enabled || _options.SampleInterval <= TimeSpan.Zero)
+        if (!_options.Enabled || _options.SampleInterval <= TimeSpan.Zero)
+        {
+            return NoopScope.Instance;
+        }
+
+        // PeriodicTimer accepts periods from 1 ms up to (but excluding) uint.MaxValue ms.
+        if (_options.SampleInterval.TotalMilliseconds is < 1 or >= uint.MaxValue)
+        {
+            var monitoringStatus = reader is null
+                ? "Resource monitoring is off for this run because no resource reader is available."
+                : "Resource monitoring is off for this run.";
+            logger.LogWarning(
+                "{MonitoringStatus} ResourceMonitoring.SampleInterval is {SampleInterval}, outside the supported range. Set it to at least 1 millisecond and less than {ExclusiveMaximumMilliseconds} milliseconds",
+                monitoringStatus,
+                _options.SampleInterval,
+                uint.MaxValue);
+            return NoopScope.Instance;
+        }
+
+        if (reader is null)
         {
             return NoopScope.Instance;
         }

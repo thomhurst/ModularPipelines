@@ -22,6 +22,68 @@ public class ResourceUsageMonitorTests
     private static readonly DateTimeOffset Start = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
+    [Arguments(0.5)]
+    [Arguments(4_294_967_295d)]
+    public async Task Start_ReportsUnsupportedSampleInterval(double intervalMilliseconds)
+    {
+        var harness = new Harness(options => options with { SampleInterval = TimeSpan.FromMilliseconds(intervalMilliseconds) });
+        var initialReadCount = harness.Reader.ReadCount;
+
+        await using var scope = harness.Monitor.Start();
+
+        await Assert.That(harness.Reader.ReadCount).IsEqualTo(initialReadCount);
+        await Assert.That(harness.Log.ToString()).Contains("ResourceMonitoring.SampleInterval");
+        await Assert.That(harness.Log.ToString()).Contains("milliseconds");
+    }
+
+    [Test]
+    [Arguments(0.5)]
+    [Arguments(4_294_967_295d)]
+    public async Task Start_ReportsUnsupportedSampleIntervalWithoutReader(double intervalMilliseconds)
+    {
+        var harness = new Harness(options => options with { SampleInterval = TimeSpan.FromMilliseconds(intervalMilliseconds) }, hasReader: false);
+
+        await using var scope = harness.Monitor.Start();
+
+        await Assert.That(harness.Monitor.GetResult()).IsNull();
+        await Assert.That(harness.Log.ToString()).Contains("ResourceMonitoring.SampleInterval");
+        await Assert.That(harness.Log.ToString()).Contains("no resource reader is available");
+    }
+
+    [Test]
+    [Arguments(1d)]
+    [Arguments(4_294_967_294d)]
+    [Arguments(4_294_967_294.5)]
+    public async Task Start_SamplesAtSupportedIntervalBounds(double intervalMilliseconds)
+    {
+        var harness = new Harness(options => options with { SampleInterval = TimeSpan.FromMilliseconds(intervalMilliseconds) });
+        var initialReadCount = harness.Reader.ReadCount;
+
+        await using var scope = harness.Monitor.Start();
+
+        await Assert.That(harness.Reader.ReadCount).IsEqualTo(initialReadCount + 1);
+        await Assert.That(harness.Log.ToString()).DoesNotContain("ResourceMonitoring.SampleInterval");
+    }
+
+    [Test]
+    [Arguments(false, 0.5, true)]
+    [Arguments(false, 0.5, false)]
+    [Arguments(true, 0d, true)]
+    [Arguments(true, 0d, false)]
+    [Arguments(true, -1d, true)]
+    [Arguments(true, -1d, false)]
+    public async Task Start_SkipsSamplingQuietlyWhenDisabledOrIntervalIsNonpositive(bool enabled, double intervalMilliseconds, bool hasReader)
+    {
+        var harness = new Harness(options => options with { Enabled = enabled, SampleInterval = TimeSpan.FromMilliseconds(intervalMilliseconds) }, hasReader);
+        var initialReadCount = harness.Reader.ReadCount;
+
+        await using var scope = harness.Monitor.Start();
+
+        await Assert.That(harness.Reader.ReadCount).IsEqualTo(initialReadCount);
+        await Assert.That(harness.Log.ToString()).IsEmpty();
+    }
+
+    [Test]
     public async Task Gauges_ReportLatestActiveSample_AndStopAfterDisposal()
     {
         var measurements = new Dictionary<string, double>();
@@ -481,6 +543,7 @@ public class ResourceUsageMonitorTests
         await Assert.That(disabled.Reader.ReadCount).IsEqualTo(1);
         await Assert.That(disabled.Monitor.GetResult()).IsNull();
         await Assert.That(unsupported.Monitor.GetResult()).IsNull();
+        await Assert.That(unsupported.Log.ToString()).IsEmpty();
     }
 
     [Test]
