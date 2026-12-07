@@ -23,6 +23,16 @@ internal sealed class TimeoutHttpContent : HttpContent
         }
     }
 
+    protected override void SerializeToStream(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+    {
+        using var copyCancellationTokenSource = CreateReadCancellationTokenSource(cancellationToken);
+        var effectiveCancellationToken =
+            copyCancellationTokenSource?.Token ?? _linkedCancellationTokenSource.Token;
+        effectiveCancellationToken.ThrowIfCancellationRequested();
+        _innerContent.CopyTo(stream, context, effectiveCancellationToken);
+        effectiveCancellationToken.ThrowIfCancellationRequested();
+    }
+
     protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
     {
         return CopyInnerContentToAsync(stream, CancellationToken.None);
