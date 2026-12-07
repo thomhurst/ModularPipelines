@@ -82,7 +82,7 @@ public class ResourceUsageMonitorTests
     [Arguments(false)]
     [Arguments(true)]
     [Timeout(10_000)]
-    public async Task Gauges_StopWhenPeriodicSamplingFails(bool throws, CancellationToken cancellationToken)
+    public async Task Scope_StopsGaugesAndClosesPeriodsWhenSamplingFails(bool throws, CancellationToken cancellationToken)
     {
         var measurements = new Dictionary<string, double>();
         using var listener = new MeterListener();
@@ -98,7 +98,9 @@ public class ResourceUsageMonitorTests
         listener.SetMeasurementEventCallback<double>((instrument, value, tags, state) => measurements[instrument.Name] = value);
         listener.Start();
 
-        var harness = new Harness();
+        var harness = new Harness(options => options with { SustainedSamples = 1 });
+        harness.Reader.Cpu = 0.95;
+        harness.Reader.Memory = 0.95;
         await using var scope = harness.Monitor.Start();
         listener.RecordObservableInstruments();
         await Assert.That(measurements.Count).IsEqualTo(2);
@@ -116,20 +118,29 @@ public class ResourceUsageMonitorTests
         }
         while (measurements.Count != 0);
 
-        // A later successful read must not publish after periodic monitoring has stopped.
+        var usageAfterFailure = harness.Monitor.GetResult()!;
+
+        // The reader recovers before shutdown, after several minutes without monitoring.
+        harness.Time.Advance(TimeSpan.FromMinutes(5));
         harness.Reader.Throw = false;
         harness.Reader.Available = true;
-        harness.Monitor.Sample();
+        await scope.DisposeAsync();
+
         listener.RecordObservableInstruments();
+        var usageAfterDisposal = harness.Monitor.GetResult()!;
         await Assert.That(measurements).IsEmpty();
-        await Assert.That(harness.Monitor.GetResult()).IsNotNull();
+        await Assert.That(usageAfterDisposal.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(1));
+        await Assert.That(usageAfterFailure.Periods.Select(period => period.Kind))
+            .IsEquivalentTo([ResourceKind.Cpu, ResourceKind.Memory]);
+        await Assert.That(usageAfterFailure.SaturatedDuration).IsEqualTo(TimeSpan.FromSeconds(1));
+        await Assert.That(usageAfterDisposal.Periods.Count).IsEqualTo(2);
+        await Assert.That(usageAfterDisposal.SampleCount).IsEqualTo(1);
     }
 
     [Test]
     public async Task Sample_RecordsPeriodOnlyAfterSustainedSamples_AndNamesRunningModules()
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
 
         // Two samples over the threshold are not yet sustained.
         harness.Sample(cpu: 0.95);
@@ -195,8 +206,7 @@ public class ResourceUsageMonitorTests
     [Arguments(2)]
     public async Task Sample_SustainedStallsWarnEvenWithLowUsage_WithoutInflatingUsage(int signal)
     {
-        var harness = new Harness();
-        harness.RunningModules = [typeof(BusyModule)];
+        var harness = new Harness { RunningModules = [typeof(BusyModule)] };
         harness.Reader.Pressure = new ResourcePressureCounters("container", 0, 0, 0);
         harness.Sample(cpu: 0.1);
         for (var index = 1; index <= 3; index++)
@@ -464,7 +474,7 @@ public class ResourceUsageMonitorTests
         await scope.DisposeAsync();
 
         var usage = harness.Monitor.GetResult()!;
-        await Assert.That(usage.SampleCount).IsGreaterThanOrEqualTo(3);
+        await Assert.That(usage.SampleCount).IsEqualTo(5);
         await Assert.That(usage.Periods.Single().End).IsEqualTo(Start.AddSeconds(3));
     }
 
