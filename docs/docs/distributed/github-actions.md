@@ -45,8 +45,18 @@ cooperating matrix. Worker capability discovery is bounded to 10 minutes, platfo
 core tests to 75 minutes, and each runner job to 90 minutes. After a worker claims a module,
 the master adds 15 minutes of result slack (`ModuleResultTimeout`) to the module's own timeout
 budget, including configured retries. Redis coordination keys and fallback artifacts expire
-after two hours. A failed or lost worker fails the run within these limits; it does not silently
-rerun publishing or test work on another runner.
+after two hours.
+
+If a worker's lease expires without a result, the master asks Redis to recover the assignment.
+Redis requeues the assignment while the module is below the `MaxModuleLeaseExpirations` limit.
+Another runner with the required capabilities can then run the test module again within the same
+GitHub Actions attempt. CI uses the default limit of two. Only leases the worker renewed count
+toward the limit, so Redis requeues on the first counted expiration and records a terminal
+module failure on the second.
+For a requeued assignment that the master cannot run, the master fails the module if no live
+worker with the required capabilities is available for the 10-minute registration grace period.
+Publishing and repository mutations still require `ci-master` and can only run on instance 0.
+A GitHub Actions retry starts a fresh attempt with a new run ID and requires **Re-run all jobs**.
 
 The master uploads `pipeline-report-0-ubuntu-latest-<run_attempt>`, containing `artifacts/run-report.json`.
 All workflow uploads include the attempt number, so full retries preserve earlier evidence
