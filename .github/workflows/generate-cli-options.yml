@@ -40,8 +40,8 @@ jobs:
       - name: Test generation download verification
         shell: pwsh
         run: .github/scripts/Test-GenerationToolDownloads.ps1
-      - name: Test publication artifact boundary
-        run: node --test .github/scripts/generation-artifact.test.mjs
+      - name: Test generation publication and scheduled alerts
+        run: node --test .github/scripts/generation-artifact.test.mjs .github/scripts/scheduled-generation-alert.test.mjs
       - name: Test exact generated-file staging
         shell: pwsh
         run: tools/ModularPipelines.OptionsGenerator/scripts/Test-StageGeneratedChanges.ps1
@@ -1275,22 +1275,8 @@ jobs:
   report-scheduled-failure:
     name: Report scheduled failure
     if: >-
-      ${{
-        always()
-        && github.event_name == 'schedule'
-        && (
-          needs.validate-generation-safety.result == 'failure'
-          || needs.validate-generation-safety.result == 'cancelled'
-          || needs.tool-catalog.result == 'failure'
-          || needs.tool-catalog.result == 'cancelled'
-          || needs.generate.result == 'failure'
-          || needs.generate.result == 'cancelled'
-          || needs.generate-windows.result == 'failure'
-          || needs.generate-windows.result == 'cancelled'
-          || needs.publish.result == 'failure'
-          || needs.publish.result == 'cancelled'
-        )
-      }}
+      always() && github.event_name == 'schedule' &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     needs:
       - validate-generation-safety
       - tool-catalog
@@ -1299,51 +1285,31 @@ jobs:
       - publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: generate-cli-options-scheduled-alert
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       issues: write
     steps:
-      - name: Create or update failure issue
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        if: always()
+        with:
+          persist-credentials: false
+      - name: Report scheduled generation failure
+        if: always() && steps.checkout.outcome == 'success'
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-          ISSUE_TITLE: Generate CLI Options scheduled run failed
-          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GENERATION_EVENT: ${{ github.event_name }}
+          GENERATION_RUN_ID: ${{ github.run_id }}
+          GENERATION_RUN_NUMBER: ${{ github.run_number }}
+          GENERATION_RUN_ATTEMPT: ${{ github.run_attempt }}
           VALIDATE_RESULT: ${{ needs.validate-generation-safety.result }}
           CATALOG_RESULT: ${{ needs.tool-catalog.result }}
           LINUX_RESULT: ${{ needs.generate.result }}
           WINDOWS_RESULT: ${{ needs.generate-windows.result }}
           PUBLICATION_RESULT: ${{ needs.publish.result }}
-        run: |
-          issue_body="$(cat <<EOF
-          Scheduled CLI option generation failed.
-
-          - Run: $RUN_URL
-          - Generation safety: $VALIDATE_RESULT
-          - Tool catalog: $CATALOG_RESULT
-          - Linux generation: $LINUX_RESULT
-          - Windows generation: $WINDOWS_RESULT
-          - Publication: $PUBLICATION_RESULT
-
-          Inspect failed matrix jobs and keep this issue open until a scheduled run succeeds.
-          EOF
-          )"
-
-          existing_issue="$(
-            gh issue list \
-              --state open \
-              --search "$ISSUE_TITLE in:title" \
-              --limit 10 \
-              --json number,title \
-              --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" |
-              head -n 1
-          )"
-
-          if [ -n "$existing_issue" ]; then
-            gh issue comment "$existing_issue" --body "$issue_body"
-          else
-            gh issue create \
-              --title "$ISSUE_TITLE" \
-              --body "$issue_body" \
-              --label bug
-          fi
+        run: node .github/scripts/scheduled-generation-alert.mjs
