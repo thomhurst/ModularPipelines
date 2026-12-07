@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using ModularPipelines.Distributed.Coordination;
 using ModularPipelines.Engine;
+using ModularPipelines.Events;
 using ModularPipelines.Exceptions;
 using ModularPipelines.Modules;
 using ModularPipelines.Options;
@@ -40,6 +41,10 @@ public class DistributedFailureModePipelineTests
                 Capabilities = [new Capability(index == 0 ? MasterCapability : WorkerCapability)],
             });
             builder.Services.AddSingleton(workerExecution);
+            if (mode == FailureMode.FailFast)
+            {
+                builder.Services.AddSingleton<IModuleEventHandler, WaitForWorkerCancellation>();
+            }
             builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
             builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);
             builder.AddModule<FailingModule>();
@@ -80,7 +85,8 @@ public class DistributedFailureModePipelineTests
             await Assert.That(await broadcast).IsEqualTo(DistributedCancellationReason.PipelineFailed);
             await Assert.That(independentResult?.Status).IsEqualTo(ModuleStatus.Canceled);
             await Assert.That(followUpResult?.Status).IsEqualTo(ModuleStatus.Canceled);
-            await Assert.That(workerExecution.CancellationObserved).IsTrue();
+            await Assert.That(workerExecution.CancellationObserved.Task.IsCompletedSuccessfully).IsTrue();
+            await Assert.That(workerExecution.FailureHandlerFinished.Task.IsCompletedSuccessfully).IsTrue();
         }
         else
         {
@@ -89,7 +95,7 @@ public class DistributedFailureModePipelineTests
             await Assert.That(independentResult?.Status).IsEqualTo(ModuleStatus.Succeeded);
             await Assert.That(followUpResult?.Status).IsEqualTo(ModuleStatus.Succeeded);
             await Assert.That(results.GetResult(typeof(RequiredDependent))?.Status).IsEqualTo(ModuleStatus.DependencyFailed);
-            await Assert.That(workerExecution.CancellationObserved).IsFalse();
+            await Assert.That(workerExecution.CancellationObserved.Task.IsCompleted).IsFalse();
         }
     }
 
@@ -115,7 +121,22 @@ public class DistributedFailureModePipelineTests
     {
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public bool CancellationObserved { get; set; }
+        public TaskCompletionSource CancellationObserved { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TaskCompletionSource FailureHandlerFinished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private sealed class WaitForWorkerCancellation(WorkerExecution worker) : IModuleEventHandler
+    {
+        public async Task OnModuleFailureAsync(IModuleHookContext context, Exception exception, CancellationToken cancellationToken)
+        {
+            if (context.ModuleType == typeof(FailingModule))
+            {
+                // Bound the wait so the regression fails without leaving a blocked pipeline.
+                await worker.CancellationObserved.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+                worker.FailureHandlerFinished.TrySetResult();
+            }
+        }
     }
 
     [RequiresCapability(MasterCapability)]
@@ -136,7 +157,7 @@ public class DistributedFailureModePipelineTests
     {
         protected internal override async Task<bool> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
         {
-            using var registration = cancellationToken.Register(() => worker.CancellationObserved = true);
+            using var registration = cancellationToken.Register(() => worker.CancellationObserved.TrySetResult());
             worker.Started.TrySetResult();
             if (options.Value.FailureMode == FailureMode.FailFast)
             {

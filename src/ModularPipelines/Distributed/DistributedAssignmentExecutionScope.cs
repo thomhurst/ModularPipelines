@@ -1,18 +1,39 @@
+using ModularPipelines.Models;
+
 namespace ModularPipelines.Distributed;
 
-internal static class DistributedAssignmentExecutionScope
+internal sealed class DistributedAssignmentExecutionScope(Func<IModuleResult, Task<bool>>? publishFailure = null)
 {
-    private static readonly AsyncLocal<int> ScopeDepth = new();
+    private static readonly AsyncLocal<DistributedAssignmentExecutionScope?> Current = new();
 
-    public static bool IsActive => ScopeDepth.Value > 0;
+    private readonly Func<IModuleResult, Task<bool>>? _publishFailure = publishFailure;
 
-    public static IDisposable Enter()
+    public static bool IsActive => Current.Value is not null;
+
+    public bool FailurePublished { get; private set; }
+
+    public static IDisposable Enter() => new DistributedAssignmentExecutionScope().Activate();
+
+    public static async Task PublishFailureAsync(IModuleResult result)
     {
-        ScopeDepth.Value++;
-        return new Scope();
+        var scope = Current.Value;
+        if (scope is { FailurePublished: false }
+            && scope._publishFailure is { } publish
+            && result.Status != ModuleStatus.Canceled
+            && PipelineSummary.IsFailure(result))
+        {
+            scope.FailurePublished = await publish(result).ConfigureAwait(false);
+        }
     }
 
-    private sealed class Scope : IDisposable
+    public IDisposable Activate()
+    {
+        var activation = new Activation(Current.Value);
+        Current.Value = this;
+        return activation;
+    }
+
+    private sealed class Activation(DistributedAssignmentExecutionScope? previous) : IDisposable
     {
         private bool _disposed;
 
@@ -23,7 +44,7 @@ internal static class DistributedAssignmentExecutionScope
                 return;
             }
 
-            ScopeDepth.Value--;
+            Current.Value = previous;
             _disposed = true;
         }
     }

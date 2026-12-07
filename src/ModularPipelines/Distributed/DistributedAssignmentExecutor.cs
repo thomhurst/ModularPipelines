@@ -82,12 +82,13 @@ internal sealed class DistributedAssignmentExecutor(
             return null;
         }
 
+        var execution = new DistributedAssignmentExecutionScope(PublishBeforeCleanupAsync);
         SerializedModuleResult? serialized = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             serialized = await ExecuteAndSerializeAsync(
-                    lease, module, executionTimer, moduleLookup, dependencyResultCache, cancellationToken, leaseLostToken)
+                    lease, module, executionTimer, moduleLookup, dependencyResultCache, execution, cancellationToken, leaseLostToken)
                 .ConfigureAwait(false);
             if (serialized is not null)
             {
@@ -100,7 +101,7 @@ internal sealed class DistributedAssignmentExecutor(
         {
             LogExecutionFailure(exception, cancellationToken, assignment.ModuleId);
 
-            if (!leaseLostToken.IsCancellationRequested)
+            if (!execution.FailurePublished && !leaseLostToken.IsCancellationRequested)
             {
                 await PublishFailureAsync(lease, resolved.Value.ResultType, module, exception, executionTimer, serialized)
                     .ConfigureAwait(false);
@@ -108,6 +109,26 @@ internal sealed class DistributedAssignmentExecutor(
         }
 
         return module;
+
+        async Task<bool> PublishBeforeCleanupAsync(IModuleResult result)
+        {
+            if (leaseLostToken.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            try
+            {
+                // Let the master apply its failure mode before observers or scope disposal can block.
+                await PublishFailureResultAsync(lease, module, result, executionTimer).ConfigureAwait(false);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                logger.LogWarning(exception, "Early publication failed for {Module}; retrying after cleanup", assignment.ModuleId);
+                return false;
+            }
+        }
     }
 
     private void LogExecutionFailure(Exception exception, CancellationToken cancellationToken, ModuleId moduleId)
@@ -131,6 +152,7 @@ internal sealed class DistributedAssignmentExecutor(
         DistributedModuleExecutionTimer executionTimer,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        DistributedAssignmentExecutionScope execution,
         CancellationToken cancellationToken,
         CancellationToken leaseLostToken)
     {
@@ -192,10 +214,15 @@ internal sealed class DistributedAssignmentExecutor(
             metricsCollector?.RecordModuleStarted(moduleType, DateTimeOffset.UtcNow);
             try
             {
-                using (DistributedAssignmentExecutionScope.Enter())
+                using (execution.Activate())
                 {
                     await moduleRunner.ExecuteWithoutDependencyWaitAsync(moduleState, cancellationToken)
                         .ConfigureAwait(false);
+                }
+
+                if (execution.FailurePublished)
+                {
+                    return null;
                 }
 
                 result = await module.AsInternal().ResultTask.ConfigureAwait(false);
@@ -308,21 +335,7 @@ internal sealed class DistributedAssignmentExecutor(
                 new ExecutionBackendContext(resultRegistry).TryApplyResult(module, terminalResult);
             }
 
-            SerializedModuleResult serialized;
-            try
-            {
-                serialized = serializer.Serialize(terminalResult, assignment.ModuleId, lease.WorkerId);
-            }
-            catch (Exception serializationException) when (resultTask.IsCompletedSuccessfully)
-            {
-                // An accepted outcome that cannot cross the wire must still complete the master's waiter.
-                await PublishReplacementFailureAsync(lease, module, serializationException, executionTimer)
-                    .ConfigureAwait(false);
-                return;
-            }
-
-            serialized = serialized with { ExecutionTelemetry = executionTimer.CreateTelemetry() };
-            await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
+            await PublishFailureResultAsync(lease, module, terminalResult, executionTimer).ConfigureAwait(false);
         }
         catch (Exception publishException)
         {
@@ -331,6 +344,29 @@ internal sealed class DistributedAssignmentExecutor(
                 "Failed to publish failure result for module {Module}; the coordinator requeues it when its lease expires",
                 assignment.ModuleId);
         }
+    }
+
+    private async Task PublishFailureResultAsync(
+        ModuleLease lease,
+        IModule module,
+        IModuleResult result,
+        DistributedModuleExecutionTimer executionTimer)
+    {
+        SerializedModuleResult serialized;
+        try
+        {
+            serialized = serializer.Serialize(result, lease.Assignment.ModuleId, lease.WorkerId);
+        }
+        catch (Exception serializationException) when (module.AsInternal().ResultTask.IsCompletedSuccessfully)
+        {
+            // An accepted outcome that cannot cross the wire must still complete the master's waiter.
+            await PublishReplacementFailureAsync(lease, module, serializationException, executionTimer)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        serialized = serialized with { ExecutionTelemetry = executionTimer.CreateTelemetry() };
+        await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
     }
 
     /// <summary>

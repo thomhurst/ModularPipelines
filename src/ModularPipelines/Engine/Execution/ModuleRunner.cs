@@ -1192,10 +1192,11 @@ internal class ModuleRunner : IModuleRunner
         var result = executionContext.ExecutionTask.IsCompletedSuccessfully
             ? await executionContext.ExecutionTask.ConfigureAwait(false)
             : CreateFailureResult(moduleState.Module, moduleState.ModuleType, executionContext, exception);
-        PublishModuleResult(moduleState, executionContext, result);
+        var publishedResult = PublishModuleResult(moduleState, executionContext, result);
 
         try
         {
+            await DistributedAssignmentExecutionScope.PublishFailureAsync(publishedResult).ConfigureAwait(false);
             var observerToken = _engineCancellationToken.NonFailureCancellationToken;
             await InvokeObserverHandlersAsync(
                     () => _lifecycleEventInvoker.InvokeFailedEventAsync(
