@@ -103,6 +103,191 @@ public partial class HttpTests : TestBase
     }
 
     [Test]
+    public async Task SendAsync_SynchronouslyCopiesResponseContentWithDeadline()
+    {
+        var bytes = "response body"u8.ToArray();
+        using var client = new HttpClient(new ImmediateResponseHandler(new ByteArrayContent(bytes)));
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            new FakeTimeProvider());
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/synchronous-copy");
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = TimeSpan.FromSeconds(1),
+            Logging = HttpLoggingOptions.Silent,
+        });
+        using var destination = new MemoryStream();
+
+        response.Content.CopyTo(destination, null, CancellationToken.None);
+
+        await Assert.That(destination.ToArray().SequenceEqual(bytes)).IsTrue();
+    }
+
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task SendAsync_SynchronousContentCopyObservesCancellation(bool expireDeadline, bool cancelDuringCopy)
+    {
+        var timeout = TimeSpan.FromSeconds(1);
+        var timeProvider = new FakeTimeProvider();
+        using var copyCancellation = new CancellationTokenSource();
+
+        void CancelCopy()
+        {
+            if (expireDeadline)
+            {
+                timeProvider.Advance(timeout);
+            }
+            else
+            {
+                copyCancellation.Cancel();
+            }
+        }
+
+        var observedToken = CancellationToken.None;
+        using var client = new HttpClient(new ImmediateResponseHandler(
+            new CallbackCopyContent(token =>
+            {
+                observedToken = token;
+                CancelCopy();
+            })));
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/synchronous-copy-cancellation");
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = timeout,
+            Logging = HttpLoggingOptions.Silent,
+        });
+
+        if (!cancelDuringCopy)
+        {
+            CancelCopy();
+        }
+
+        var exception = Assert.Throws<OperationCanceledException>(
+            () => response.Content.CopyTo(Stream.Null, null, copyCancellation.Token));
+
+        await Assert.That(exception!.CancellationToken.IsCancellationRequested).IsTrue();
+        await Assert.That(observedToken.IsCancellationRequested).IsEqualTo(cancelDuringCopy);
+    }
+
+    [Test]
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    [Arguments(true, true)]
+    public async Task SendAsync_InterruptsBlockingSynchronousContentCopy(
+        bool expireDeadline,
+        bool throwIOExceptionWhenDisposed)
+    {
+        var timeout = TimeSpan.FromSeconds(1);
+        var timeProvider = new FakeTimeProvider();
+        var contentStream = new BlockingReadStream(throwIOExceptionWhenDisposed);
+        using var client = new HttpClient(new ImmediateResponseHandler(new StreamContent(contentStream)));
+        using var copyCancellation = new CancellationTokenSource();
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/blocked-copy");
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = timeout,
+            Logging = HttpLoggingOptions.Silent,
+        });
+        var copyTask = Task.Run(() => response.Content.CopyTo(Stream.Null, null, copyCancellation.Token));
+
+        try
+        {
+            await contentStream.ReadStarted.WaitAsync(TestHostSettings.DefaultTestTimeout);
+            if (expireDeadline)
+            {
+                timeProvider.Advance(timeout);
+            }
+            else
+            {
+                copyCancellation.Cancel();
+            }
+
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+                async () => await copyTask.WaitAsync(TestHostSettings.DefaultTestTimeout));
+            await Assert.That(exception!.CancellationToken.IsCancellationRequested).IsTrue();
+        }
+        finally
+        {
+            contentStream.Release();
+        }
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SendAsync_InterruptsSynchronousCopyOfStalledHttp11Response(bool expireDeadline)
+    {
+        var timeout = TimeSpan.FromSeconds(1);
+        var timeProvider = new FakeTimeProvider();
+        var sendRemainingBody = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = LocalHttpServer.Start(sendRemainingBody: sendRemainingBody.Task);
+        using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false });
+        using var copyCancellation = new CancellationTokenSource();
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, server.Uri);
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = timeout,
+            Logging = HttpLoggingOptions.Silent,
+        }).WaitAsync(TestHostSettings.DefaultTestTimeout);
+        using var destination = new FirstWriteStream();
+        var copyTask = Task.Run(() => response.Content.CopyTo(destination, null, copyCancellation.Token));
+
+        try
+        {
+            await destination.WriteStarted.Task.WaitAsync(TestHostSettings.DefaultTestTimeout);
+            if (expireDeadline)
+            {
+                timeProvider.Advance(timeout);
+            }
+            else
+            {
+                await copyCancellation.CancelAsync();
+            }
+
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+                async () => await copyTask.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Assert.That(exception!.CancellationToken.IsCancellationRequested).IsTrue();
+        }
+        finally
+        {
+            if (!copyTask.IsCompleted)
+            {
+                sendRemainingBody.TrySetResult();
+                await Task.WhenAny(copyTask, Task.Delay(TestHostSettings.DefaultTestTimeout));
+            }
+        }
+    }
+
+    [Test]
     public async Task StatusLogging_DisposesResponseWhenLoggingThrows()
     {
         var failure = new InvalidOperationException("Status logging failed.");
@@ -1331,6 +1516,25 @@ public partial class HttpTests : TestBase
                 Content = content,
                 RequestMessage = request,
             });
+        }
+    }
+
+    private sealed class FirstWriteStream : MemoryStream
+    {
+        public TaskCompletionSource WriteStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            base.Write(buffer, offset, count);
+            WriteStarted.TrySetResult();
+        }
+    }
+
+    private sealed class CallbackCopyContent(Action<CancellationToken> onCopy) : ByteArrayContent([])
+    {
+        protected override void SerializeToStream(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        {
+            onCopy(cancellationToken);
         }
     }
 

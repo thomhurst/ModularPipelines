@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net;
 
 namespace ModularPipelines.Http;
@@ -20,6 +21,46 @@ internal sealed class TimeoutHttpContent : HttpContent
         foreach (var header in innerContent.Headers)
         {
             Headers.TryAddWithoutValidation(header.Key, header.Value);
+        }
+    }
+
+    protected override void SerializeToStream(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+    {
+        using var copyCancellationTokenSource = CreateReadCancellationTokenSource(cancellationToken);
+        var effectiveCancellationToken =
+            copyCancellationTokenSource?.Token ?? _linkedCancellationTokenSource.Token;
+        effectiveCancellationToken.ThrowIfCancellationRequested();
+
+        // StreamContent does not pass the token to synchronous reads. Disposing it
+        // interrupts the owned stream without changing the original copy path.
+        using var cancellationRegistration = _innerContent is StreamContent
+            ? effectiveCancellationToken.Register(static state => ((StreamContent) state!).Dispose(), _innerContent)
+            : default;
+
+        try
+        {
+            var contentType = _innerContent.GetType();
+            if (contentType.Assembly == typeof(HttpContent).Assembly &&
+                contentType.FullName == "System.Net.Http.HttpConnectionResponseContent")
+            {
+                CopyNativeResponseTo(stream, effectiveCancellationToken);
+            }
+            else
+            {
+                _innerContent.CopyTo(stream, context, effectiveCancellationToken);
+            }
+
+            effectiveCancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (Exception exception)
+            when (effectiveCancellationToken.IsCancellationRequested
+                  && exception is ObjectDisposedException or IOException
+                      or HttpRequestException { InnerException: ObjectDisposedException or IOException })
+        {
+            throw new OperationCanceledException(
+                "The HTTP response body copy was canceled.",
+                exception,
+                effectiveCancellationToken);
         }
     }
 
@@ -90,6 +131,37 @@ internal sealed class TimeoutHttpContent : HttpContent
         }
 
         base.Dispose(disposing);
+    }
+
+    private void CopyNativeResponseTo(Stream destination, CancellationToken cancellationToken)
+    {
+        // SocketsHttpHandler's synchronous serializer ignores cancellation. Its
+        // response stream can cancel pending async reads. Keep writes synchronous
+        // on the caller's thread, as required by the synchronous copy API.
+        using var source = _innerContent.ReadAsStream(cancellationToken);
+        const int bufferSize = 8192;
+        var buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        try
+        {
+            while (true)
+            {
+                var read = source.ReadAsync(buffer.AsMemory(0, bufferSize), cancellationToken);
+                var bytesRead = read.IsCompletedSuccessfully
+                    ? read.Result
+                    : read.AsTask().GetAwaiter().GetResult();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (bytesRead == 0)
+                {
+                    return;
+                }
+
+                destination.Write(buffer, 0, bytesRead);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private async Task CopyInnerContentToAsync(
