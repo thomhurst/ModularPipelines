@@ -27,7 +27,7 @@ public sealed record ResourceUsage
     public double AverageCpu { get; init; }
 
     /// <summary>
-    /// Gets the highest sampled fraction of machine memory in use.
+    /// Gets the highest sampled fraction of memory in use across the sources selected for each sample.
     /// </summary>
     public double PeakMemory { get; init; }
 

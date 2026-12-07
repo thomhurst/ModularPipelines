@@ -14,7 +14,8 @@ public enum ResourceKind
     Cpu,
 
     /// <summary>
-    /// Machine-wide physical memory.
+    /// Physical memory usage, which on Linux can be relative to a cgroup v2 limit.
+    /// See the <see cref="ResourceUsage"/> remarks.
     /// </summary>
     Memory,
 }

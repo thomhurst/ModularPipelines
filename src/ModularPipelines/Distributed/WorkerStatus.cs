@@ -25,7 +25,10 @@ public sealed record WorkerStatus
     /// </summary>
     public bool IsFinal { get; init; }
 
-    /// <summary>Gets machine-wide resource usage sampled by this worker, when available.</summary>
+    /// <summary>
+    /// Gets CPU and memory usage sampled by this worker, when available.
+    /// On Linux, memory usage can be relative to a cgroup v2 limit. See the <see cref="Reporting.ResourceUsage"/> remarks.
+    /// </summary>
     public ResourceUsage? ResourceUsage { get; init; }
 
     /// <summary>Gets the worker's count of commands executed outside a module context.</summary>

@@ -81,7 +81,8 @@ public sealed record PipelineRunReport
     public PipelineMetrics? Metrics { get; init; }
 
     /// <summary>
-    /// Gets machine-wide CPU and memory usage sampled during the run, when monitoring was enabled and supported.
+    /// Gets CPU and memory usage sampled during the run, when monitoring was enabled and supported.
+    /// On Linux, memory usage can be relative to a cgroup v2 limit. See the <see cref="Reporting.ResourceUsage"/> remarks.
     /// </summary>
     public ResourceUsage? ResourceUsage { get; init; }
 
