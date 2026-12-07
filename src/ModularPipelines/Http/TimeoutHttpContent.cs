@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net;
 
 namespace ModularPipelines.Http;
@@ -38,7 +39,17 @@ internal sealed class TimeoutHttpContent : HttpContent
 
         try
         {
-            _innerContent.CopyTo(stream, context, effectiveCancellationToken);
+            var contentType = _innerContent.GetType();
+            if (contentType.Assembly == typeof(HttpContent).Assembly &&
+                contentType.FullName == "System.Net.Http.HttpConnectionResponseContent")
+            {
+                CopyNativeResponseTo(stream, effectiveCancellationToken);
+            }
+            else
+            {
+                _innerContent.CopyTo(stream, context, effectiveCancellationToken);
+            }
+
             effectiveCancellationToken.ThrowIfCancellationRequested();
         }
         catch (Exception exception)
@@ -120,6 +131,37 @@ internal sealed class TimeoutHttpContent : HttpContent
         }
 
         base.Dispose(disposing);
+    }
+
+    private void CopyNativeResponseTo(Stream destination, CancellationToken cancellationToken)
+    {
+        // SocketsHttpHandler's synchronous serializer ignores cancellation. Its
+        // response stream can cancel pending async reads. Keep writes synchronous
+        // on the caller's thread, as required by the synchronous copy API.
+        using var source = _innerContent.ReadAsStream(cancellationToken);
+        const int bufferSize = 8192;
+        var buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        try
+        {
+            while (true)
+            {
+                var read = source.ReadAsync(buffer.AsMemory(0, bufferSize), cancellationToken);
+                var bytesRead = read.IsCompletedSuccessfully
+                    ? read.Result
+                    : read.AsTask().GetAwaiter().GetResult();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (bytesRead == 0)
+                {
+                    return;
+                }
+
+                destination.Write(buffer, 0, bytesRead);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private async Task CopyInnerContentToAsync(

@@ -235,6 +235,59 @@ public partial class HttpTests : TestBase
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SendAsync_InterruptsSynchronousCopyOfStalledHttp11Response(bool expireDeadline)
+    {
+        var timeout = TimeSpan.FromSeconds(1);
+        var timeProvider = new FakeTimeProvider();
+        var sendRemainingBody = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var server = LocalHttpServer.Start(sendRemainingBody: sendRemainingBody.Task);
+        using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false });
+        using var copyCancellation = new CancellationTokenSource();
+        var http = new ModularPipelines.Http.Http(
+            Mock.Of<IHttpClientFactory>(),
+            Mock.Of<IModuleLoggerAccessor>(),
+            Mock.Of<IHttpLogger>(),
+            Microsoft.Extensions.Options.Options.Create(new PipelineOptions()),
+            timeProvider);
+        using var request = new HttpRequestMessage(HttpMethod.Get, server.Uri);
+        using var response = await http.SendAsync(new HttpOptions(request)
+        {
+            HttpClient = client,
+            Timeout = timeout,
+            Logging = HttpLoggingOptions.Silent,
+        }).WaitAsync(TestHostSettings.DefaultTestTimeout);
+        using var destination = new FirstWriteStream();
+        var copyTask = Task.Run(() => response.Content.CopyTo(destination, null, copyCancellation.Token));
+
+        try
+        {
+            await destination.WriteStarted.Task.WaitAsync(TestHostSettings.DefaultTestTimeout);
+            if (expireDeadline)
+            {
+                timeProvider.Advance(timeout);
+            }
+            else
+            {
+                await copyCancellation.CancelAsync();
+            }
+
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(
+                async () => await copyTask.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Assert.That(exception!.CancellationToken.IsCancellationRequested).IsTrue();
+        }
+        finally
+        {
+            if (!copyTask.IsCompleted)
+            {
+                sendRemainingBody.TrySetResult();
+                await Task.WhenAny(copyTask, Task.Delay(TestHostSettings.DefaultTestTimeout));
+            }
+        }
+    }
+
+    [Test]
     public async Task StatusLogging_DisposesResponseWhenLoggingThrows()
     {
         var failure = new InvalidOperationException("Status logging failed.");
@@ -1463,6 +1516,17 @@ public partial class HttpTests : TestBase
                 Content = content,
                 RequestMessage = request,
             });
+        }
+    }
+
+    private sealed class FirstWriteStream : MemoryStream
+    {
+        public TaskCompletionSource WriteStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            base.Write(buffer, offset, count);
+            WriteStarted.TrySetResult();
         }
     }
 
