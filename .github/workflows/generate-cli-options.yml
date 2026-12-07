@@ -1154,13 +1154,18 @@ jobs:
           GENERATION_MANIFEST: ${{ runner.temp }}/publication-paths.txt
           GENERATION_PACKAGE: ${{ matrix.package }}
           GENERATION_SOURCE_REF: ${{ github.ref_name }}
+          GENERATION_CREATE_PR: ${{ github.event.inputs.create-pr }}
         run: |
+          $currentBase = "origin/$($env:GENERATION_SOURCE_REF)"
+          if ($env:GENERATION_CREATE_PR -eq 'false') {
+            $currentBase = $env:GENERATION_SOURCE_SHA
+          }
           ./scripts/Assert-GeneratedOptionsFreshness.ps1 `
             -RepositoryRoot $env:GITHUB_WORKSPACE `
             -Tool $env:GENERATION_TOOL `
             -Package $env:GENERATION_PACKAGE `
             -NamespacePrefix $env:GENERATION_PREFIX `
-            -CurrentBase "origin/$($env:GENERATION_SOURCE_REF)"
+            -CurrentBase $currentBase
           tools/ModularPipelines.OptionsGenerator/scripts/Stage-GeneratedChanges.ps1 `
             -RepositoryRoot $env:GITHUB_WORKSPACE `
             -ManifestPath $env:GENERATION_MANIFEST `

@@ -213,6 +213,7 @@ try {
     Invoke-Git $tempRoot config user.name 'Generated Options Test'
     Invoke-Git $tempRoot add .
     Invoke-Git $tempRoot commit -m baseline
+    $dispatchCommit = (git -C $tempRoot rev-parse HEAD).Trim()
 
     $missingProvenanceError = $null
     try {
@@ -290,6 +291,60 @@ try {
     if ([string]::IsNullOrWhiteSpace($centralPackageError) -or
         -not $centralPackageError.Contains('are stale', [StringComparison]::Ordinal)) {
         throw "Central package change did not invalidate generated options: $centralPackageError"
+    }
+
+    $provenanceStep = [regex]::Match($publishJob,
+        '(?ms)^      - name: Validate provenance and stage exact generated paths\n.*?^        run: \|\n(?<script>.*?)\n\n')
+    if (-not $provenanceStep.Success) {
+        throw 'Could not resolve the publication provenance step.'
+    }
+    if (-not $provenanceStep.Value.Contains('GENERATION_CREATE_PR: ${{ github.event.inputs.create-pr }}')) {
+        throw 'Provenance validation must read the same create-pr input as publication.'
+    }
+    $validatePublication = [scriptblock]::Create($provenanceStep.Groups['script'].Value)
+    $dispatchRef = 'refs/remotes/origin/dispatch'
+    $publicationEnvironment = @{
+        GITHUB_WORKSPACE = $tempRoot
+        GENERATION_CREATE_PR = 'false'
+        GENERATION_MANIFEST = $changeManifest
+        GENERATION_MAX_FILE_BYTES = '5242880'
+        GENERATION_PACKAGE = 'ModularPipelines.Fake'
+        GENERATION_PREFIX = 'Fake'
+        GENERATION_SOURCE_REF = 'dispatch'
+        GENERATION_SOURCE_SHA = $dispatchCommit
+        GENERATION_TOOL = 'fake'
+    }
+    $originalEnvironment = @{}
+    Push-Location -LiteralPath $repositoryRoot
+    try {
+        foreach ($name in $publicationEnvironment.Keys) {
+            $originalEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
+            [Environment]::SetEnvironmentVariable($name, $publicationEnvironment[$name])
+        }
+        Invoke-Git $tempRoot update-ref $dispatchRef $dispatchCommit
+        Invoke-Git $tempRoot update-ref $dispatchRef ('0' * $dispatchCommit.Length) $dispatchCommit
+        & $validatePublication
+
+        Invoke-Git $tempRoot update-ref $dispatchRef HEAD
+        foreach ($createPr in @('true', '')) {
+            $env:GENERATION_CREATE_PR = $createPr
+            $publicationError = $null
+            try {
+                & $validatePublication
+            }
+            catch {
+                $publicationError = $_.Exception.Message
+            }
+            if ($publicationError -notlike "*are stale*current 'origin/dispatch'*") {
+                throw "Publication did not reject stale options for create-pr='$createPr': $publicationError"
+            }
+        }
+    }
+    finally {
+        Pop-Location
+        foreach ($name in $originalEnvironment.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $originalEnvironment[$name])
+        }
     }
 
     & $writeScript `
