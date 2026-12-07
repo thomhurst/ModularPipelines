@@ -859,7 +859,7 @@ public class CodeGeneratorOrchestrator
         }
 
         var toolDefinition = await cliScraper.CreateToolDefinitionAsync(cancellationToken).ConfigureAwait(false);
-        var toolVersion = await cliScraper.GetVersionAsync(cancellationToken);
+        var toolVersion = toolDefinition.ToolVersion ?? await cliScraper.GetVersionAsync(cancellationToken).ConfigureAwait(false);
 
         if (_logger.IsEnabled(LogLevel.Information))
         {
