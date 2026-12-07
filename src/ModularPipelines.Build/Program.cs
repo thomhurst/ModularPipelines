@@ -79,6 +79,12 @@ if (!DistributedBuildConfiguration.Configure(builder, Environment.GetEnvironment
     return;
 }
 
+if (Environment.GetEnvironmentVariable("MODULARPIPELINES_COORDINATOR_PROGRESS") is { Length: > 0 } progressPath)
+{
+    builder.Services.AddSingleton(new CoordinatorProgress(progressPath));
+    builder.AddModuleEventHandler<CoordinatorProgress>();
+}
+
 BuildPipelineConfiguration.ConfigureEnvironmentSpecificModules(builder);
 
 var pipelineSettings = builder.Configuration.GetSection("Pipeline").Get<PipelineSettings>() ?? new PipelineSettings();
