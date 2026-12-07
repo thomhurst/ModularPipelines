@@ -1,7 +1,7 @@
 namespace ModularPipelines.Reporting;
 
 /// <summary>
-/// Summarizes machine-wide CPU and memory usage sampled during a pipeline run.
+/// Summarizes CPU and memory usage sampled during a pipeline run.
 /// </summary>
 /// <remarks>
 /// CPU usage covers the whole machine, including processes unrelated to the pipeline.

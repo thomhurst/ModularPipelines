@@ -147,7 +147,12 @@ The `ModularPipelines` meter publishes:
 - `modular_pipelines.module.cache_hits` — fingerprint cache hit count
 - `modular_pipelines.module.cache_misses` — fingerprint cache miss count
 - `modular_pipelines.machine.cpu.utilization` — observable gauge of machine CPU usage
-- `modular_pipelines.machine.memory.utilization` — observable gauge of machine memory usage
+- `modular_pipelines.machine.memory.utilization` — observable gauge of memory utilization.
+  On Linux with cgroup v2, the reader compares the fraction of host memory in use
+  with the fraction of each eligible cgroup memory limit in use. The highest
+  fraction supplies the reading. The reader considers the process's cgroup and
+  its visible ancestors. See [Linux containers and pressure](./resource-monitoring.md#linux-containers-and-pressure)
+  for cgroup eligibility and how usage is calculated.
 
 The machine gauges use unit `1` and report fractions from 0 to 1 (for example,
 `0.75` means 75%). Each gauge independently reports the latest valid value for
