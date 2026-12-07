@@ -120,3 +120,22 @@ test('later job steps receive the exact runtime protection used by every probe',
   assert.equal(readFileSync(githubEnv, 'utf8'),
     `EXISTING=value\nXDG_CACHE_HOME=${cacheHome}\nDOTNET_MultiCoreJitMinNumCpus=FFFFFFFF\nDOTNET_ReadyToRun=0\n`);
 });
+
+test('crash report collection receives failed probe PIDs and preserves the original failure', async t => {
+  const log = t.mock.method(console, 'error', () => {});
+  const abort = Object.assign(new Error('PowerShell aborted'), { signal: 'SIGSEGV' });
+  let started = 0;
+  await assert.rejects(verifyPowerShell({}, () => {
+    const pid = ++started;
+    const probe = pid === 2 || pid === 4
+      ? Promise.reject(abort)
+      : Promise.resolve({ stdout: 'POWERSHELL_STARTUP_OK\n' });
+    return Object.assign(probe, { child: { pid } });
+  }, async (pids, startedAt) => {
+    assert.deepEqual([...pids].sort(), [2, 4]);
+    assert.ok(startedAt <= Date.now());
+    throw new Error('report directory unavailable');
+  }), error => error === abort);
+  assert.equal(log.mock.callCount(), 5);
+  assert.match(log.mock.calls[4].arguments[0], /report directory unavailable/);
+});

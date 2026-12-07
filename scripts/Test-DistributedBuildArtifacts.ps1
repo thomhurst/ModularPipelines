@@ -17,8 +17,8 @@ foreach ($step in $artifactSteps) {
     }
     else { $downloads += $name }
 }
-if ($uploads.Count -ne 10 -or $downloads.Count -ne 3) {
-    throw 'Expected ten attempt-scoped uploads and three producer-bound downloads, including the validated release packages and Cmd regression diagnostics.'
+if ($uploads.Count -ne 12 -or $downloads.Count -ne 3) {
+    throw 'Expected twelve attempt-scoped uploads and three producer-bound downloads.'
 }
 $producers = @(
     @{ Job = 'fast-fail'; Output = 'test_results_artifact' },
@@ -34,4 +34,24 @@ foreach ($producer in $producers) {
     $name = [regex]::Match($job, '(?m)^      ' + $producer.Output + ': (.+)$').Groups[1].Value.Trim()
     if ($name -cnotin $uploads) { throw "Producer output '$name' does not match an attempt-scoped upload." }
 }
-Write-Output 'Distributed artifacts: ten retry-safe uploads and three producer-bound downloads passed.'
+
+foreach ($jobName in @('pipeline', 'cross-platform-build')) {
+    $job = [regex]::Match($workflow, '(?ms)^  ' + $jobName + ':.*?(?=^  [a-z0-9-]+:|\z)').Value
+    $steps = [regex]::Matches($job, '(?m)^      - [\s\S]*?(?=^      - |\z)')
+    $startup = @($steps | Where-Object { $_.Value -match '(?m)^        id: powershell-startup\s*$' })
+    if ($startup.Count -ne 1 -or $startup[0].Value -notmatch 'run: node .github/actions/run-pipeline/powershell-cache\.mjs' -or
+        $startup[0].Value -notmatch "(?m)^        if: runner\.os == 'macOS'\s*$") {
+        throw "$jobName must run the PowerShell startup helper on macOS."
+    }
+    $nextStep = $steps[[array]::IndexOf($steps, $startup[0]) + 1].Value
+    if ($nextStep -notmatch "(?m)^        if: failure\(\) && steps\.powershell-startup\.outcome == 'failure'\s*$" -or
+        $nextStep -notmatch 'uses: actions/upload-artifact@' -or
+        $nextStep -notmatch 'path: \$\{\{ runner\.temp \}\}/powershell-startup-crash-reports/\*\.ips') {
+        throw "$jobName must upload just the staged crash reports immediately after the startup step fails."
+    }
+}
+$workerJob = [regex]::Match($workflow, '(?ms)^  pipeline-workers:.*?(?=^  [a-z0-9-]+:|\z)').Value
+if ($workerJob -notmatch '(?m)^    steps: \*pipeline-steps\s*$') {
+    throw 'Distributed workers must use the pipeline steps, including PowerShell crash report collection.'
+}
+Write-Output 'Distributed artifacts: retry-safe uploads, producer-bound downloads and macOS crash report routing passed.'

@@ -841,9 +841,19 @@ jobs:
         working-directory: .github/actions/run-pipeline
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Protect parallel PowerShell startup on macOS
+        id: powershell-startup
         if: runner.os == 'macOS'
         shell: bash
         run: node .github/actions/run-pipeline/powershell-cache.mjs
+      - name: Upload macOS PowerShell startup crash reports
+        if: failure() && steps.powershell-startup.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: powershell-startup-crash-reports-${{ github.job }}-${{ matrix.os }}-${{ matrix.instance }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/powershell-startup-crash-reports/*.ips
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Run Pipeline
         # A JavaScript action supplies job-scoped runtime credentials to its children.
         # Build outputs use durable GitHub artifacts; Redis carries coordination only.
@@ -984,9 +994,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Protect parallel PowerShell startup on macOS
+        id: powershell-startup
         if: runner.os == 'macOS'
         shell: bash
         run: node .github/actions/run-pipeline/powershell-cache.mjs
+      - name: Upload macOS PowerShell startup crash reports
+        if: failure() && steps.powershell-startup.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: powershell-startup-crash-reports-${{ github.job }}-${{ matrix.os }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/powershell-startup-crash-reports/*.ips
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Build and test core
         shell: pwsh
         run: |
