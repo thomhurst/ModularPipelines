@@ -9,7 +9,8 @@ namespace ModularPipelines.Http;
 
 /// <summary>
 /// A delegating handler that adds retry resilience to HTTP requests using Kevlar.
-/// Handles transient failures including network errors and server errors (5xx).
+/// Handles transient failures, including network errors and responses listed in
+/// <see cref="HttpResilienceOptions.RetryableStatusCodes"/>.
 /// </summary>
 internal class ResilienceHttpHandler : DelegatingHandler
 {
@@ -157,7 +158,8 @@ internal class ResilienceHttpHandler : DelegatingHandler
             .Retry(retryOptions =>
             {
                 retryOptions.MaxRetries = options.MaxRetryAttempts;
-                retryOptions.Backoff = Backoff.Custom(retryAttempt => CalculateDelay(retryAttempt, options));
+                retryOptions.Backoff = Backoff.Custom(retryAttempt => CalculateDelay(
+                    retryAttempt, options, options.JitterFactor > 0 ? Random.Shared.NextDouble() : 0.5));
                 retryOptions.OnRetry = OnRetry;
             });
     }
@@ -167,30 +169,38 @@ internal class ResilienceHttpHandler : DelegatingHandler
         return options.RetryableStatusCodes.Contains(response.StatusCode);
     }
 
-    private static TimeSpan CalculateDelay(int retryAttempt, HttpResilienceOptions options)
+    internal static TimeSpan CalculateDelay(int retryAttempt, HttpResilienceOptions options, double jitterSample)
     {
-        TimeSpan baseDelay;
+        var baseTicks = options.InitialDelay.Ticks;
+        var maxTicks = options.MaxDelay.Ticks;
+        if (baseTicks <= 0 || maxTicks <= 0)
+        {
+            return TimeSpan.Zero;
+        }
 
         if (options.UseExponentialBackoff)
         {
-            // Exponential backoff: delay = initialDelay * 2^(attempt-1)
-            var exponentialDelay = options.InitialDelay.TotalMilliseconds * Math.Pow(2, retryAttempt - 1);
-            baseDelay = TimeSpan.FromMilliseconds(Math.Min(exponentialDelay, options.MaxDelay.TotalMilliseconds));
-        }
-        else
-        {
-            baseDelay = options.InitialDelay;
+            // Check the cap before doubling the delay to avoid overflowing the tick count.
+            var exponent = retryAttempt - 1;
+            baseTicks = exponent >= 63 || baseTicks > (maxTicks >> exponent)
+                ? maxTicks
+                : baseTicks << exponent;
         }
 
-        // Apply jitter if configured (use Random.Shared for thread-safety)
-        if (options.JitterFactor > 0)
+        if (!(options.JitterFactor > 0) || jitterSample == 0.5)
         {
-            var jitter = baseDelay.TotalMilliseconds * options.JitterFactor * ((Random.Shared.NextDouble() * 2) - 1);
-            var delayWithJitter = baseDelay.TotalMilliseconds + jitter;
-            return TimeSpan.FromMilliseconds(Math.Max(0, delayWithJitter));
+            return TimeSpan.FromTicks(Math.Min(baseTicks, maxTicks));
         }
 
-        return baseDelay;
+        var multiplier = 1 + (((jitterSample * 2) - 1) * options.JitterFactor);
+        var jitteredTicks = baseTicks * multiplier;
+        if (jitteredTicks >= maxTicks)
+        {
+            // Return the exact cap even when it rounds to 2^63 as a double.
+            return options.MaxDelay;
+        }
+
+        return TimeSpan.FromTicks((long) Math.Max(0, jitteredTicks));
     }
 
     private ValueTask OnRetry(RetryEvent<HttpResponseMessage> retryEvent)

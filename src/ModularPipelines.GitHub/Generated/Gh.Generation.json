@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "gh",
-  "toolVersion": "2.102.0",
-  "commandTreeSha256": "3777cffcf304b41a18323a005d1f5bfd5dd24121249da59c9d985e6b8132d552",
-  "generatorSourceSha256": "0ac7e0f9fc7822fc76f79ca08dc29d676a04e60b9405a41d9796cd98564b3e3f"
+  "toolVersion": "2.106.0",
+  "commandTreeSha256": "a0e140b6c0bb3dc12fa7e9ffe03a9008f8e8cfc72053497bede2f2747cef1d7e",
+  "generatorSourceSha256": "c653306ac4a42d5d679d18b86a2cac1bf81037ed838557722689b806ee5a0a48"
 }

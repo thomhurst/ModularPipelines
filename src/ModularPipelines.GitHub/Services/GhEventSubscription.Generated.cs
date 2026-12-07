@@ -9,68 +9,67 @@ using System.CodeDom.Compiler;
 using ModularPipelines;
 using ModularPipelines.Context;
 using ModularPipelines.Options;
-using ModularPipelines.Docker.Options;
+using ModularPipelines.GitHub.Options;
 
-namespace ModularPipelines.Docker.Services;
+namespace ModularPipelines.GitHub.Services;
 
 /// <summary>
-/// docker trust commands.
+/// gh event subscription commands.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
-public class DockerTrust : IDockerTrust
+public class GhEventSubscription
 {
     private readonly ICommandContext _command;
-    private DockerTrustKey? _key;
-    private DockerTrustSigner? _signer;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="DockerTrust"/> class.
+    /// Initializes a new instance of the <see cref="GhEventSubscription"/> class.
     /// </summary>
-    public DockerTrust(ICommandContext command)
+    public GhEventSubscription(ICommandContext command)
     {
         _command = command;
     }
 
-    #region Sub-command Groups
-
-    /// <summary>
-    /// docker trust key sub-commands.
-    /// </summary>
-    public DockerTrustKey Key => _key ??= new DockerTrustKey(_command);
-
-    /// <summary>
-    /// docker trust signer sub-commands.
-    /// </summary>
-    public DockerTrustSigner Signer => _signer ??= new DockerTrustSigner(_command);
-
-    #endregion
-
     #region Commands
 
     /// <summary>
-    /// Manage trust on Docker images
+    /// Manage the event subscriptions of your account.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The command result.</returns>
     public virtual async Task<CommandResult> ExecuteAsync(
-        DockerTrustOptions? options = null,
+        GhEventSubscriptionOptions? options = null,
         CommandExecutionOptions? executionOptions = null,
         CancellationToken cancellationToken = default)
     {
-        return await _command.ExecuteCommandLineToolAsync(options ?? new DockerTrustOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
+        return await _command.ExecuteCommandLineToolAsync(options ?? new GhEventSubscriptionOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Return low-level information about keys and signatures
+    /// Create a subscription to events of the given types on a resource, without listening to it.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The command result.</returns>
-    public virtual async Task<CommandResult> InspectAsync(
-        DockerTrustInspectOptions options,
+    public virtual async Task<CommandResult> CreateAsync(
+        GhEventSubscriptionCreateOptions? options = null,
+        CommandExecutionOptions? executionOptions = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await _command.ExecuteCommandLineToolAsync(options ?? new GhEventSubscriptionCreateOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Delete an event subscription before it expires, which frees a place under the limit of subscriptions of your account.
+    /// </summary>
+    /// <param name="options">The command options.</param>
+    /// <param name="executionOptions">The execution configuration options.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The command result.</returns>
+    public virtual async Task<CommandResult> DeleteAsync(
+        GhEventSubscriptionDeleteOptions options,
         CommandExecutionOptions? executionOptions = null,
         CancellationToken cancellationToken = default)
     {
@@ -78,29 +77,29 @@ public class DockerTrust : IDockerTrust
     }
 
     /// <summary>
-    /// Remove trust for an image
+    /// List event subscriptions (preview)
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The command result.</returns>
-    public virtual async Task<CommandResult> RevokeAsync(
-        DockerTrustRevokeOptions options,
+    public virtual async Task<CommandResult> ListAsync(
+        GhEventSubscriptionListOptions? options = null,
         CommandExecutionOptions? executionOptions = null,
         CancellationToken cancellationToken = default)
     {
-        return await _command.ExecuteCommandLineToolAsync(options, executionOptions, cancellationToken).ConfigureAwait(false);
+        return await _command.ExecuteCommandLineToolAsync(options ?? new GhEventSubscriptionListOptions(), executionOptions, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Sign an image
+    /// View an event subscription (preview)
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The command result.</returns>
-    public virtual async Task<CommandResult> SignAsync(
-        DockerTrustSignOptions options,
+    public virtual async Task<CommandResult> ViewAsync(
+        GhEventSubscriptionViewOptions options,
         CommandExecutionOptions? executionOptions = null,
         CancellationToken cancellationToken = default)
     {

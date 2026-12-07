@@ -4,6 +4,7 @@ using ModularPipelines.Attributes;
 using ModularPipelines.Build.Helpers;
 using ModularPipelines.Build.Modules;
 using ModularPipelines.Build.Modules.UnitTests;
+using ModularPipelines.Build.Settings;
 using ModularPipelines.Distributed;
 using Moq;
 
@@ -51,6 +52,18 @@ public class BuildOutputPublicationTests
         await Assert.That(workerBuildDependency!.Optional).IsFalse();
         await Assert.That(workerPublicationDependency).IsNotNull();
         await Assert.That(workerPublicationDependency!.Optional).IsTrue();
+    }
+
+    [Test]
+    public async Task DotNet_Test_Module_Includes_The_Prebuilt_Fixture_In_Shared_Outputs()
+    {
+        var module = new RunDotNetUnitTestsModule(Microsoft.Extensions.Options.Options.Create(new PipelineSettings()));
+
+        await Assert.That(module.BuildOutputProjectFileNames).IsEquivalentTo(new[]
+        {
+            "ModularPipelines.DotNet.UnitTests.csproj",
+            "ModularPipelines.TestsForTests.csproj",
+        });
     }
 
     private sealed class UnusedTransport : IBuildOutputTransport

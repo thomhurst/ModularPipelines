@@ -211,7 +211,12 @@ public class CommandTests : TestBase
     [Arguments(7)]
     public async Task Command_Records_Process_Resource_Usage(int exitCode)
     {
-        var (command, pipeline) = await GetService<ICommandContext>(_ => { });
+        string? jobDiagnostic = null;
+        var commandLogger = new Mock<ICommandLogger>();
+        commandLogger.Setup(logger => logger.LogWindowsJobAccountingUnavailable(It.IsAny<CommandExecutionOptions>(), It.IsAny<string>()))
+            .Callback<CommandExecutionOptions, string>((_, diagnostic) => jobDiagnostic = diagnostic);
+        var (command, pipeline) = await GetService<ICommandContext>(services =>
+            services.Replace(ServiceDescriptor.Scoped(_ => commandLogger.Object)));
         var counter = pipeline.Services.GetRequiredService<ICommandExecutionCounter>();
         CommandResult result;
         try
@@ -219,8 +224,21 @@ public class CommandTests : TestBase
             result = await command.ExecuteCommandLineToolAsync(new PowerShellScriptOptions($$"""
                 $data = New-Object byte[] 1048576
                 for ($i = 0; $i -lt 100000; $i++) { $data[0] = 1 }
-                & (Get-Process -Id $PID).Path -NoProfile -Command 'for ($i = 0; $i -lt 500000; $i++) { $value = $i * 2 }'
-                Start-Sleep -Milliseconds 750
+                # Keep the workload in the job without launching a separate console host.
+                $startInfo = [System.Diagnostics.ProcessStartInfo]::new((Get-Process -Id $PID).Path)
+                $startInfo.UseShellExecute = $false
+                $startInfo.CreateNoWindow = $true
+                $startInfo.ArgumentList.Add('-NoProfile')
+                $startInfo.ArgumentList.Add('-Command')
+                $startInfo.ArgumentList.Add('for ($i = 0; $i -lt 500000; $i++) { $value = $i * 2 }')
+                $child = [System.Diagnostics.Process]::Start($startInfo)
+                try {
+                    $child.WaitForExit()
+                    if ($child.ExitCode -ne 0) { throw "CPU workload exited with code $($child.ExitCode)" }
+                }
+                finally {
+                    $child.Dispose()
+                }
                 exit {{exitCode}}
                 """));
         }
@@ -242,7 +260,8 @@ public class CommandTests : TestBase
 
         if (OperatingSystem.IsWindows())
         {
-            await Assert.That(result.ProcessTreeTotalProcessorTime).IsNotNull();
+            await Assert.That(result.ProcessTreeTotalProcessorTime.HasValue).IsTrue()
+                .Because(jobDiagnostic ?? "The command and its child exited before accounting.");
             await Assert.That(result.ProcessTreeTotalProcessorTime!.Value).IsGreaterThan(result.TotalProcessorTime.Value);
             await Assert.That(result.PeakProcessTreeCommittedMemoryBytes).IsNotNull();
             await Assert.That(result.PeakProcessTreeCommittedMemoryBytes!.Value).IsGreaterThan(0);
@@ -1286,8 +1305,45 @@ public class CommandTests : TestBase
         }
 
         await Assert.That(child.HasExited).IsFalse();
+        if (OperatingSystem.IsWindows())
+        {
+            commandLogger.Verify(logger => logger.LogWindowsJobAccountingUnavailable(
+                It.IsAny<CommandExecutionOptions>(),
+                It.Is<string>(diagnostic => diagnostic.Contains("active processes", StringComparison.Ordinal))), Times.Once());
+        }
+
         commandLogger.Verify(logger => logger.LogOutputDrainTimeout(
             It.IsAny<CommandLineToolOptions>(), It.Is<CommandExecutionOptions>(value => value.OutputDrainTimeout == options.OutputDrainTimeout)), Times.Once());
+    }
+
+    [Test]
+    [TUnit.Core.ParallelLimiter<ProcessFixtureParallelLimit>]
+    [RequiresTool("dotnet")]
+    [Timeout(30_000)]
+    public async Task Command_Observes_Cancellation_During_Windows_Job_Accounting(CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test("Windows only test");
+            return;
+        }
+
+        await using var fixture = new ProcessTreeFixture();
+        var commandLogger = new Mock<ICommandLogger>();
+        // Cancel from the accounting diagnostic to avoid racing the short retry window.
+        commandLogger.Setup(logger => logger.LogWindowsJobAccountingUnavailable(
+                It.IsAny<CommandExecutionOptions>(),
+                It.Is<string>(diagnostic => diagnostic.Contains("active processes", StringComparison.Ordinal))))
+            .Callback(fixture.Cancel);
+        var (command, _) = await GetService<ICommandContext>(services =>
+            services.Replace(ServiceDescriptor.Scoped(_ => commandLogger.Object)));
+        fixture.Start(command, "parent-exit", TimeSpan.Zero,
+            executionOptions: new CommandExecutionOptions { OutputDrainTimeout = TimeSpan.Zero });
+        var child = await fixture.WaitForReadyProcessAsync("child", TimeSpan.FromSeconds(10));
+        await fixture.TriggerAsync("parent-exit");
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => fixture.Execution.WaitAsync(cancellationToken));
+        await Assert.That(await WaitForExitAsync(child, TimeSpan.FromSeconds(5))).IsTrue();
     }
 
     [Test]

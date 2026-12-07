@@ -18,7 +18,7 @@ internal sealed class ResourceUsageMonitor(
 
     private readonly ResourceMonitoringOptions _options = options.Value.ResourceMonitoring;
     private readonly Lock _lock = new();
-    private readonly List<ResourceSaturationPeriod> _periods = [];
+    private readonly List<CompletedPeriod> _periods = [];
     private readonly SaturationTracker _cpu = new(ResourceKind.Cpu, "CPU");
     private readonly SaturationTracker _memory = new(ResourceKind.Memory, "memory");
 
@@ -33,7 +33,26 @@ internal sealed class ResourceUsageMonitor(
 
     public IAsyncDisposable Start()
     {
-        if (reader is null || !_options.Enabled || _options.SampleInterval <= TimeSpan.Zero)
+        if (!_options.Enabled || _options.SampleInterval <= TimeSpan.Zero)
+        {
+            return NoopScope.Instance;
+        }
+
+        // PeriodicTimer accepts periods from 1 ms up to (but excluding) uint.MaxValue ms.
+        if (_options.SampleInterval.TotalMilliseconds is < 1 or >= uint.MaxValue)
+        {
+            var monitoringStatus = reader is null
+                ? "Resource monitoring is off for this run because no resource reader is available."
+                : "Resource monitoring is off for this run.";
+            logger.LogWarning(
+                "{MonitoringStatus} ResourceMonitoring.SampleInterval is {SampleInterval}, outside the supported range. Set it to at least 1 millisecond and less than {ExclusiveMaximumMilliseconds} milliseconds",
+                monitoringStatus,
+                _options.SampleInterval,
+                uint.MaxValue);
+            return NoopScope.Instance;
+        }
+
+        if (reader is null)
         {
             return NoopScope.Instance;
         }
@@ -55,29 +74,30 @@ internal sealed class ResourceUsageMonitor(
                 return null;
             }
 
+            var periods = _periods.OrderBy(static period => period.StartTimestamp).ToArray();
             return new ResourceUsage
             {
                 PeakCpu = _peakCpu,
                 AverageCpu = _cpuSampleCount == 0 ? 0 : _cpuSum / _cpuSampleCount,
                 PeakMemory = _peakMemory,
                 SampleCount = _sampleCount,
-                SaturatedDuration = GetSaturatedDuration(_periods),
-                Periods = [.. _periods.OrderBy(static period => period.Start)],
+                SaturatedDuration = GetSaturatedDuration(periods),
+                Periods = [.. periods.Select(static period => period.Observation)],
             };
         }
     }
 
-    internal static TimeSpan GetSaturatedDuration(IEnumerable<ResourceSaturationPeriod> periods)
+    private TimeSpan GetSaturatedDuration(CompletedPeriod[] periodsInStartOrder)
     {
         var total = TimeSpan.Zero;
-        DateTimeOffset? coveredUntil = null;
-        foreach (var period in periods.OrderBy(static period => period.Start))
+        long? coveredUntil = null;
+        foreach (var period in periodsInStartOrder)
         {
-            var start = coveredUntil is { } covered && covered > period.Start ? covered : period.Start;
-            if (period.End > start)
+            var start = coveredUntil is { } covered ? Math.Max(covered, period.StartTimestamp) : period.StartTimestamp;
+            if (period.EndTimestamp > start)
             {
-                total += period.End - start;
-                coveredUntil = period.End;
+                total += timeProvider.GetElapsedTime(start, period.EndTimestamp);
+                coveredUntil = period.EndTimestamp;
             }
         }
 
@@ -96,14 +116,9 @@ internal sealed class ResourceUsageMonitor(
 
         var previous = _previous;
         var timestamp = timeProvider.GetTimestamp();
-        var elapsed = timeProvider.GetElapsedTime(_previousTimestamp, timestamp);
+        var elapsed = previous.HasValue ? timeProvider.GetElapsedTime(_previousTimestamp, timestamp) : TimeSpan.Zero;
         _previousTimestamp = timestamp;
         _previous = reading;
-        if (previous is not { } last)
-        {
-            // CPU usage is the change between two readings.
-            return true;
-        }
 
         if (reading.MemoryTotalBytes <= 0)
         {
@@ -111,33 +126,42 @@ internal sealed class ResourceUsageMonitor(
         }
 
         var memory = Math.Clamp(1 - ((double) reading.MemoryAvailableBytes / reading.MemoryTotalBytes), 0, 1);
-        var now = timeProvider.GetUtcNow();
+        var now = new SampleTime(timeProvider.GetUtcNow(), timestamp);
 
         lock (_lock)
         {
-            var totalDelta = reading.CpuTotal - last.CpuTotal;
-            var idleDelta = reading.CpuIdle - last.CpuIdle;
-            if (totalDelta > 0 && idleDelta >= 0)
+            double? cpu = null;
+            if (previous is { } last)
             {
-                var cpu = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
-                if (_monitoring)
+                var totalDelta = reading.CpuTotal - last.CpuTotal;
+                var idleDelta = reading.CpuIdle - last.CpuIdle;
+                if (totalDelta > 0 && idleDelta >= 0)
                 {
-                    ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
+                    var cpuUsage = Math.Clamp(1 - ((double) idleDelta / totalDelta), 0, 1);
+                    cpu = cpuUsage;
+                    _cpuSampleCount++;
+                    _cpuSum += cpuUsage;
+                    _peakCpu = Math.Max(_peakCpu, cpuUsage);
+                    var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
+                        ? "Linux task stalls or CPU throttling"
+                        : null;
+                    Track(_cpu, cpuUsage, _options.CpuThreshold, now, cpuSignal);
                 }
+                else
+                {
+                    Close(_cpu, now);
+                }
+            }
 
-                _cpuSampleCount++;
-                _cpuSum += cpu;
-                _peakCpu = Math.Max(_peakCpu, cpu);
-                var cpuSignal = HasCpuStalls(reading.Pressure, last.Pressure, elapsed)
-                    ? "Linux task stalls or CPU throttling"
-                    : null;
-                Track(_cpu, cpu, _options.CpuThreshold, now, cpuSignal);
+            if (_monitoring)
+            {
+                ModuleActivityTracing.RecordMachineUsage(this, cpu, memory);
             }
 
             _sampleCount++;
             _peakMemory = Math.Max(_peakMemory, memory);
             var pressure = reading.Pressure;
-            var baseline = last.Pressure;
+            var baseline = previous?.Pressure;
             var memoryStalled = pressure is not null && baseline is not null
                 && (pressure.MemoryPressureSource ?? pressure.Source) == (baseline.MemoryPressureSource ?? baseline.Source)
                 && SignificantStall(pressure.MemoryStallMicroseconds, baseline.MemoryStallMicroseconds, elapsed);
@@ -194,12 +218,17 @@ internal sealed class ResourceUsageMonitor(
 
     private static int ToPercent(double fraction) => (int) Math.Round(fraction * 100);
 
-    private void Track(SaturationTracker tracker, double value, double threshold, DateTimeOffset now, string? signal)
+    private void Track(SaturationTracker tracker, double value, double threshold, SampleTime now, string? signal)
     {
         var belowThreshold = value < threshold;
         if (belowThreshold && signal is null)
         {
             Close(tracker, now);
+            return;
+        }
+
+        if (!tracker.IsOpen && _periods.Count + OpenPeriodCount >= MaxPeriods)
+        {
             return;
         }
 
@@ -220,8 +249,7 @@ internal sealed class ResourceUsageMonitor(
         }
 
         if (tracker.IsOpen
-            || tracker.Consecutive < Math.Max(1, _options.SustainedSamples)
-            || _periods.Count + OpenPeriodCount >= MaxPeriods)
+            || tracker.Consecutive < Math.Max(1, _options.SustainedSamples))
         {
             return;
         }
@@ -233,7 +261,7 @@ internal sealed class ResourceUsageMonitor(
             logger.LogWarning(
                 "Machine {Resource} saturation since {Start:HH:mm:ss}: {Signal} detected (usage {Usage}%). Running modules: {Modules}",
                 tracker.DisplayName,
-                tracker.Start.ToLocalTime(),
+                tracker.Start.Utc.ToLocalTime(),
                 signal,
                 ToPercent(value),
                 modules);
@@ -245,7 +273,7 @@ internal sealed class ResourceUsageMonitor(
             logger.LogWarning(
                 "Machine {Resource} saturation since {Start:HH:mm:ss} (usage now {Usage}%). Running modules: {Modules}",
                 tracker.DisplayName,
-                tracker.Start.ToLocalTime(),
+                tracker.Start.Utc.ToLocalTime(),
                 ToPercent(value),
                 modules);
             return;
@@ -255,35 +283,39 @@ internal sealed class ResourceUsageMonitor(
             "Machine {Resource} usage has been at or above {Threshold}% since {Start:HH:mm:ss} (now {Usage}%). Running modules: {Modules}",
             tracker.DisplayName,
             ToPercent(threshold),
-            tracker.Start.ToLocalTime(),
+            tracker.Start.Utc.ToLocalTime(),
             ToPercent(value),
             modules);
     }
 
-    private void Close(SaturationTracker tracker, DateTimeOffset now)
+    private void Close(SaturationTracker tracker, SampleTime now)
     {
         if (tracker.IsOpen)
         {
-            _periods.Add(new ResourceSaturationPeriod
+            var observation = new ResourceSaturationPeriod
             {
                 Kind = tracker.Kind,
-                Start = tracker.Start,
-                End = now,
+                Start = tracker.Start.Utc,
+                End = now.Utc,
                 Peak = tracker.Peak,
                 Modules = [.. tracker.Modules],
-            });
-            logger.LogInformation(
-                "Machine {Resource} saturation ended after {Seconds:F0}s (peak usage {Peak}%)",
-                tracker.DisplayName,
-                (now - tracker.Start).TotalSeconds,
-                ToPercent(tracker.Peak));
+            };
+            _periods.Add(new CompletedPeriod(observation, tracker.Start.Timestamp, now.Timestamp));
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation(
+                    "Machine {Resource} saturation ended after {Seconds:F0}s (peak usage {Peak}%)",
+                    tracker.DisplayName,
+                    timeProvider.GetElapsedTime(tracker.Start.Timestamp, now.Timestamp).TotalSeconds,
+                    ToPercent(tracker.Peak));
+            }
         }
 
         tracker.IsOpen = false;
         tracker.Consecutive = 0;
     }
 
-    private void Stop()
+    private void SampleAndClosePeriods()
     {
         try
         {
@@ -295,17 +327,20 @@ internal sealed class ResourceUsageMonitor(
             logger.LogDebug(exception, "Final resource sample failed");
         }
 
-        var now = timeProvider.GetUtcNow();
+        ClosePeriods();
+    }
+
+    private void ClosePeriods()
+    {
+        var now = new SampleTime(timeProvider.GetUtcNow(), timeProvider.GetTimestamp());
         lock (_lock)
         {
-            _monitoring = false;
-            ModuleActivityTracing.RemoveMachineUsage(this);
             Close(_cpu, now);
             Close(_memory, now);
         }
     }
 
-    private async Task SamplePeriodicallyAsync(CancellationToken cancellationToken)
+    private async Task<bool> SamplePeriodicallyAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -315,19 +350,25 @@ internal sealed class ResourceUsageMonitor(
                 if (!Sample())
                 {
                     logger.LogDebug("Machine resource counters are unavailable; resource monitoring is off for this run");
-                    return;
+                    ClosePeriods();
+                    return false;
                 }
             }
             while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
+
+            return true;
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested && exception.CancellationToken == cancellationToken)
         {
             // Normal scope teardown.
+            return true;
         }
         catch (Exception exception)
         {
             // Monitoring is diagnostic only and must never fail the run.
             logger.LogDebug(exception, "Resource monitoring stopped after an error");
+            ClosePeriods();
+            return false;
         }
         finally
         {
@@ -339,13 +380,17 @@ internal sealed class ResourceUsageMonitor(
         }
     }
 
+    private readonly record struct SampleTime(DateTimeOffset Utc, long Timestamp);
+
+    private readonly record struct CompletedPeriod(ResourceSaturationPeriod Observation, long StartTimestamp, long EndTimestamp);
+
     private sealed class SaturationTracker(ResourceKind kind, string displayName)
     {
         public ResourceKind Kind { get; } = kind;
 
         public string DisplayName { get; } = displayName;
 
-        public SortedSet<string> Modules { get; } = new(StringComparer.Ordinal);
+        public SortedSet<string> Modules { get; } = [with(StringComparer.Ordinal)];
 
         public int Consecutive { get; set; }
 
@@ -353,7 +398,7 @@ internal sealed class ResourceUsageMonitor(
 
         public bool HadBelowThresholdSample { get; set; }
 
-        public DateTimeOffset Start { get; set; }
+        public SampleTime Start { get; set; }
 
         public double Peak { get; set; }
     }
@@ -369,7 +414,7 @@ internal sealed class ResourceUsageMonitor(
     {
         private readonly ResourceUsageMonitor _monitor;
         private readonly CancellationTokenSource _cancellation = new();
-        private readonly Task _task;
+        private readonly Task<bool> _task;
         private int _disposed;
 
         public Scope(ResourceUsageMonitor monitor)
@@ -386,9 +431,12 @@ internal sealed class ResourceUsageMonitor(
             }
 
             await _cancellation.CancelAsync().ConfigureAwait(false);
-            await _task.ConfigureAwait(false);
+            var samplingEndedNormally = await _task.ConfigureAwait(false);
             _cancellation.Dispose();
-            _monitor.Stop();
+            if (samplingEndedNormally)
+            {
+                _monitor.SampleAndClosePeriods();
+            }
         }
     }
 }

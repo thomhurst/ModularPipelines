@@ -1596,6 +1596,16 @@ public static partial class UsageSynopsisParser
 
     private static string GetOperandDocumentationName(string token, string canonicalName)
     {
+        if (GetWrappedPrefixSuffix(token) is "..." or "…" && token.StartsWith('['))
+        {
+            var alternatives = SplitTopLevelAlternatives(TrimWrapper(token.TrimEnd('.', '…')));
+            if (alternatives.Count > 1 && alternatives.All(static alternative =>
+                    IsOperandAlternative(alternative) && Tokenize(alternative).Count == 1))
+            {
+                return token;
+            }
+        }
+
         var placeholder = $"<{canonicalName}>";
         if (token.Contains(placeholder, StringComparison.Ordinal))
         {

@@ -56,10 +56,10 @@ public record DockerCommitOptions : DockerOptions
     public string? Message { get; set; }
 
     /// <summary>
-    /// Pause container during commit (default true)
+    /// Disable pausing container during commit
     /// </summary>
-    [CliOption("--pause", ShortForm = "-p", Format = OptionFormat.EqualsSeparated)]
-    public bool? Pause { get; set; }
+    [CliFlag("--no-pause")]
+    public bool? NoPause { get; set; }
 
     /// <summary>
     /// The CONTAINER operand.

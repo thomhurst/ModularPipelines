@@ -8,18 +8,24 @@
 using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
-using ModularPipelines.Docker.Options;
+using ModularPipelines.GitHub.Options;
 
-namespace ModularPipelines.Docker.Options;
+namespace ModularPipelines.GitHub.Options;
 
 /// <summary>
-/// Manage keys for signing Docker images
+/// Working with issue artifacts in the GitHub CLI is in preview and subject to change without notice.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
-[CliSubCommand("trust", "key")]
-public record DockerTrustKeyOptions : DockerOptions
+[CliSubCommand("issue", "artifact")]
+public record GhIssueArtifactOptions : GhOptions
 {
+    /// <summary>
+    /// Select another repository using the [HOST/]OWNER/REPO format
+    /// </summary>
+    [CliOption("--repo", ShortForm = "-R", Format = OptionFormat.EqualsSeparated)]
+    public string? Repo { get; set; }
+
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
     /// <returns>True because a redaction marker was appended.</returns>

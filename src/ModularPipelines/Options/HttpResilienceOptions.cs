@@ -12,7 +12,9 @@ namespace ModularPipelines.Options;
 /// <list type="bullet">
 /// <item><description>3 retry attempts with exponential backoff</description></item>
 /// <item><description>Retries on network failures (HttpRequestException)</description></item>
-/// <item><description>Retries on 5xx server errors and 408 Request Timeout</description></item>
+/// <item><description>Retries on HTTP 408 Request Timeout, 500 Internal Server Error, 502 Bad Gateway,
+/// 503 Service Unavailable, and 504 Gateway Timeout. Set <see cref="RetryableStatusCodes"/>
+/// to customize the list.</description></item>
 /// <item><description>Retries only GET, HEAD, PUT, DELETE, OPTIONS, and TRACE unless
 /// overridden by <see cref="RetryEnabled"/> on <see cref="HttpRequestMessage.Options"/></description></item>
 /// </list>
@@ -78,19 +80,19 @@ public record HttpResilienceOptions
 
     /// <summary>
     /// Gets the initial delay before the first retry. Default is 1 second.
-    /// Subsequent retries use exponential backoff based on this value.
+    /// Exponential backoff uses this value as its starting point.
     /// </summary>
     public TimeSpan InitialDelay { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Gets the maximum delay between retries. Default is 30 seconds.
-    /// This caps the exponential backoff to prevent excessively long waits.
+    /// This caps both fixed and exponential retry delays, including jitter.
     /// </summary>
     public TimeSpan MaxDelay { get; init; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// Gets a value indicating whether to use exponential backoff for retry delays. Default is true.
-    /// When false, uses the <see cref="InitialDelay"/> for all retries.
+    /// When false, uses the <see cref="InitialDelay"/> as the base for all retries.
     /// </summary>
     public bool UseExponentialBackoff { get; init; } = true;
 
@@ -103,7 +105,8 @@ public record HttpResilienceOptions
 
     /// <summary>
     /// Gets the HTTP status codes that should trigger a retry.
-    /// Default includes server errors (5xx) and 408 Request Timeout.
+    /// Defaults to 408 Request Timeout, 500 Internal Server Error, 502 Bad Gateway,
+    /// 503 Service Unavailable, and 504 Gateway Timeout. Set this property to replace that list.
     /// </summary>
     public IReadOnlyCollection<HttpStatusCode> RetryableStatusCodes
     {
@@ -123,7 +126,9 @@ public record HttpResilienceOptions
     public bool RetryOnTimeout { get; init; } = true;
 
     /// <summary>
-    /// Gets the default retryable HTTP status codes: 5xx server errors and 408 Request Timeout.
+    /// Gets the default retryable HTTP status codes (408 Request Timeout, 500 Internal Server Error, 502 Bad Gateway,
+    /// 503 Service Unavailable, and 504 Gateway Timeout).
+    /// Set <see cref="RetryableStatusCodes"/> to customize the list.
     /// </summary>
     public static IReadOnlyCollection<HttpStatusCode> DefaultRetryableStatusCodes { get; } =
         Array.AsReadOnly(

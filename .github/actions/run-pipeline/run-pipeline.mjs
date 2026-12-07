@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { artifactErrorMessage } from './artifact-errors.mjs';
+import { recordsCoordinatorDiagnostics, withCoordinatorDiagnostics } from './coordinator-diagnostics.mjs';
 
 // JavaScript actions receive the runtime token needed by @actions/artifact.
 // Keep it in this process tree rather than exporting it to subsequent steps.
@@ -24,19 +25,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     try {
       const { validate } = await import('./validate.mjs');
       await validate();
+      const { validateCoordinatorDiagnostics } = await import('./validate-coordinator-diagnostics.mjs');
+      await validateCoordinatorDiagnostics();
     } catch (error) {
       console.error(`Concurrent GitHub artifact validation failed: ${artifactErrorMessage(error)}`);
       process.exitCode = 1;
     }
   } else {
-    const child = startPipeline(process.env);
-    child.on('error', () => {
-      console.error('Unable to start the pipeline host.');
-      process.exitCode = 1;
+    const run = environment => new Promise(resolve => {
+      const child = startPipeline(environment);
+      const interrupt = () => child.kill('SIGINT');
+      const terminate = () => child.kill('SIGTERM');
+      process.once('SIGINT', interrupt);
+      process.once('SIGTERM', terminate);
+      child.once('error', () => console.error('Unable to start the pipeline host.'));
+      child.once('close', code => {
+        process.off('SIGINT', interrupt);
+        process.off('SIGTERM', terminate);
+        resolve(code ?? 1);
+      });
     });
-    child.on('exit', code => { process.exitCode = code ?? 1; });
-    for (const signal of ['SIGINT', 'SIGTERM']) {
-      process.once(signal, () => child.kill(signal));
-    }
+    process.exitCode = recordsCoordinatorDiagnostics(process.env)
+      ? await withCoordinatorDiagnostics(process.env, run)
+      : await run(process.env);
   }
 }

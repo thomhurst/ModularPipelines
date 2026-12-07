@@ -565,7 +565,34 @@ public class ValidationTests
     }
 
     [Test]
-    public async Task ValidateAsync_WithInvalidNestedHttpResilience_ReturnsError()
+    [Arguments(null, true)]
+    [Arguments(-1L, false)]
+    [Arguments(0L, false)]
+    [Arguments(4_294_967_294L, true)]
+    [Arguments(4_294_967_295L, false)]
+    public async Task ValidateAsync_ValidatesPipelineHttpTimeout(long? milliseconds, bool valid)
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureHttp(http => http with
+        {
+            Timeout = milliseconds is { } value ? TimeSpan.FromMilliseconds(value) : null,
+        });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.Errors.Any(error =>
+            error.Category == ValidationErrorCategory.Options
+            && error.Message.Contains("Http.Timeout"))).IsEqualTo(!valid);
+    }
+
+    [Test]
+    [Arguments(double.NaN, false)]
+    [Arguments(-0.1, false)]
+    [Arguments(2.0, false)]
+    [Arguments(0.0, true)]
+    [Arguments(1.0, true)]
+    public async Task ValidateAsync_ValidatesHttpResilienceJitterFactor(double jitterFactor, bool valid)
     {
         var builder = Pipeline.CreateBuilder();
         builder.AddModule<SimpleModule>();
@@ -573,15 +600,14 @@ public class ValidationTests
         {
             Http = options.Http with
             {
-                Resilience = new HttpResilienceOptions { JitterFactor = 2 },
+                Resilience = new HttpResilienceOptions { JitterFactor = jitterFactor },
             },
         });
 
         var result = await builder.ValidateAsync();
-
         await Assert.That(result.Errors.Any(error =>
             error.Category == ValidationErrorCategory.Options
-            && error.Message.Contains("Http.Resilience.JitterFactor"))).IsTrue();
+            && error.Message.Contains("Http.Resilience.JitterFactor"))).IsEqualTo(!valid);
     }
 
     [Test]
@@ -697,6 +723,36 @@ public class ValidationTests
         await Assert.That(result.Errors.Any(e =>
             e.Category == ValidationErrorCategory.Options &&
             e.Message.Contains("ModuleOutputFlushInterval"))).IsTrue();
+    }
+
+    [Test]
+    public async Task ValidateAsync_WithSubMillisecondModuleOutputFlushInterval_ReturnsError()
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureConsole(console => console with { ModuleOutputFlushInterval = TimeSpan.FromTicks(5_000) });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.HasErrors).IsTrue();
+        await Assert.That(result.Errors.Any(e =>
+            e.Category == ValidationErrorCategory.Options &&
+            e.Message.Contains("Console.ModuleOutputFlushInterval"))).IsTrue();
+    }
+
+    [Test]
+    [Arguments(0L)]
+    [Arguments(1L)]
+    [Arguments((long) uint.MaxValue - 1)]
+    public async Task ValidateAsync_WithSupportedModuleOutputFlushInterval_ReturnsNoErrors(long milliseconds)
+    {
+        var builder = Pipeline.CreateBuilder();
+        builder.AddModule<SimpleModule>();
+        builder.ConfigureConsole(console => console with { ModuleOutputFlushInterval = TimeSpan.FromMilliseconds(milliseconds) });
+
+        var result = await builder.ValidateAsync();
+
+        await Assert.That(result.HasErrors).IsFalse();
     }
 
     [Test]

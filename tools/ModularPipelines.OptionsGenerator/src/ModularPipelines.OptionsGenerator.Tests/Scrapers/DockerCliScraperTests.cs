@@ -31,6 +31,43 @@ public class DockerCliScraperTests
         await Assert.That(option.AcceptsMultipleValues).IsFalse();
     }
 
+    [Test]
+    public async Task Swarm_Init_Plugin_Help_Fails_The_Scrape()
+    {
+        const string pluginHelp = """
+            Usage:  docker [OPTIONS] COMMAND
+
+            docker-init is a Docker CLI plugin
+
+            Commands:
+              init                       Docker Init
+            """;
+        var scraper = CreateSwarmScraper(pluginHelp);
+
+        await Assert.That(async () => await scraper.ScrapeAsync().ToListAsync())
+            .Throws<InvalidOperationException>()
+            .WithMessageContaining("docker swarm init --help returned help for the docker-init CLI plugin");
+    }
+
+    [Test]
+    public async Task Swarm_Init_Built_In_Help_Is_Scraped()
+    {
+        const string builtInHelp = """
+            Usage:  docker swarm init [OPTIONS]
+
+            Initialize a swarm
+
+            Options:
+              --advertise-addr string   Advertised address
+            """;
+        var scraper = CreateSwarmScraper(builtInHelp);
+
+        var commands = await scraper.ScrapeAsync().ToListAsync();
+
+        var command = commands.Single(command => command.FullCommand == "docker swarm init");
+        await Assert.That(command.Options.Single().SwitchName).IsEqualTo("--advertise-addr");
+    }
+
     private const string RootHelp = """
         Usage: docker [OPTIONS] COMMAND
 
@@ -298,6 +335,49 @@ public class DockerCliScraperTests
                 .IsEqualTo("Use TLS; implied by --tlsverify");
             await Assert.That(command.Options.Single(option => option.SwitchName == "--tlsverify").Description)
                 .IsEqualTo("Use TLS and verify the remote");
+        }
+    }
+
+    private static DockerCliScraper CreateSwarmScraper(string initHelp) => new(
+        new SwarmHelpExecutor(initHelp),
+        new HelpTextCache(NullLogger<HelpTextCache>.Instance),
+        NullLogger<DockerCliScraper>.Instance);
+
+    private sealed class SwarmHelpExecutor(string initHelp) : ICliCommandExecutor
+    {
+        public Task<bool> IsAvailableAsync(string command, CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
+
+        public Task<CliCommandResult> ExecuteAsync(
+            string command,
+            string arguments,
+            string? workingDirectory = null,
+            CancellationToken cancellationToken = default)
+        {
+            var help = arguments switch
+            {
+                "--help" => """
+                    Usage: docker [OPTIONS] COMMAND
+
+                    Management Commands:
+                      swarm       Manage Swarm
+                    """,
+                "swarm --help" => """
+                    Usage: docker swarm COMMAND
+
+                    Commands:
+                      init        Initialize a swarm
+                    """,
+                "swarm init --help" => initHelp,
+                _ => throw new InvalidOperationException($"Unexpected help command: {arguments}"),
+            };
+
+            return Task.FromResult(new CliCommandResult
+            {
+                ExitCode = 0,
+                StandardOutput = help,
+                StandardError = string.Empty,
+            });
         }
     }
 

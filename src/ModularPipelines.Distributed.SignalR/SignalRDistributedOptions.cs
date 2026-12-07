@@ -38,7 +38,8 @@ public sealed record SignalRDistributedOptions
     public string? AccessToken { get; init; }
 
     /// <summary>
-    /// Gets how long a worker keeps trying to connect to the master. Default: 2 minutes.
+    /// Gets how long a worker keeps trying to connect to the master.
+    /// Must be positive and at most 4,294,967,294 milliseconds. Default: 2 minutes.
     /// </summary>
     public TimeSpan ConnectionTimeout { get; init; } = TimeSpan.FromMinutes(2);
 
@@ -111,7 +112,8 @@ public sealed record SignalRTunnelOptions
     public string CloudflaredPath { get; init; } = "cloudflared";
 
     /// <summary>
-    /// Gets how long to wait for the tunnel to report its public URL. Default: 30 seconds.
+    /// Gets how long to wait for the tunnel to report its public URL.
+    /// Must be positive and at most 4,294,967,294 milliseconds. Default: 30 seconds.
     /// </summary>
     public TimeSpan StartupTimeout { get; init; } = TimeSpan.FromSeconds(30);
 }

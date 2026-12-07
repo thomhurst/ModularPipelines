@@ -138,6 +138,7 @@ public partial class GhCliScraper(ICliCommandExecutor executor, IHelpTextCache h
         RepeatableOptions.Contains(switchName)
         // These commands document multiple attachments but print a scalar file hint.
         || (commandParts is ["issue" or "pr", "create" or "edit" or "comment"]
+                            or ["issue", "artifact", "create" or "edit"]
             && switchName.Equals("--attach", StringComparison.OrdinalIgnoreCase))
         || base.IsRepeatableOption(commandParts, switchName, typeHint, description, helpText);
 

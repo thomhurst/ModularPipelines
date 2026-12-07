@@ -53,7 +53,7 @@ public class BuildSolutionsModule(IOptions<PipelineSettings> pipelineSettings) :
 
         var testProjects = context.Services.GetRequiredService<IEnumerable<IModule>>()
             .OfType<RunUnitTestModule>()
-            .Select(module => module.BuildOutputProjectFileName);
+            .SelectMany(module => module.BuildOutputProjectFileNames);
         await BuildOutputArchive.CreateAsync(gitRoot, testProjects, cancellationToken).ConfigureAwait(false);
         await sharing.PublishAsync(gitRoot, cancellationToken).ConfigureAwait(false);
         return results;

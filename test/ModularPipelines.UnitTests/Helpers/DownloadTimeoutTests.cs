@@ -13,6 +13,20 @@ namespace ModularPipelines.UnitTests.Helpers;
 public class DownloadTimeoutTests
 {
     [Test]
+    public async Task OversizedTimeout_IsRejectedBeforeSending()
+    {
+        using var client = new HttpClient(new CallbackHandler((_, _) => throw new InvalidOperationException("Unexpected send")));
+        var downloader = CreateDownloader(client, TimeProvider.System);
+        var options = new DownloadOptions(new Uri("https://example.test/download"))
+        {
+            Timeout = TimeSpan.FromMilliseconds(4_294_967_295L),
+        };
+
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => downloader.DownloadResponseAsync(options));
+        await Assert.That(exception!.ParamName).IsEqualTo("DownloadOptions.Timeout");
+    }
+
+    [Test]
     [Arguments("string", false)]
     [Arguments("response", false)]
     [Arguments("file", false)]
@@ -112,17 +126,18 @@ public class DownloadTimeoutTests
     }
 
     [Test]
-    [Arguments(90, false)]
-    [Arguments(240, true)]
-    [Arguments(-1, true)]
-    public async Task ExplicitTimeout_OverridesPipelineDefaultAndIncludesBody(int seconds, bool completes)
+    [Arguments(90_000L, false)]
+    [Arguments(240_000L, true)]
+    [Arguments(-1L, true)]
+    [Arguments(4_294_967_294L, true)]
+    public async Task ExplicitTimeout_OverridesPipelineDefaultAndIncludesBody(long milliseconds, bool completes)
     {
         var time = new FakeTimeProvider();
         using var client = CreateClient(time);
         var downloader = CreateDownloader(client, time, TimeSpan.FromSeconds(30));
         var options = new DownloadOptions(new Uri("https://example.test/download"))
         {
-            Timeout = seconds < 0 ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(seconds),
+            Timeout = TimeSpan.FromMilliseconds(milliseconds),
         };
 
         if (completes)

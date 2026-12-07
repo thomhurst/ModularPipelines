@@ -1025,6 +1025,26 @@ public class UsageSynopsisParserTests
     }
 
     [Test]
+    public async Task Documents_Optional_Repeatable_File_Or_Url_Operand()
+    {
+        var result = UsageSynopsisParser.Parse(
+            "Usage: gh issue artifact create {<issue-number> | <issue-url>} [<file>[#<name>] | <url>]... [flags]",
+            ["gh", "issue", "artifact", "create"]);
+
+        await Assert.That(result.PositionalArguments).Count().IsEqualTo(2);
+        var argument = result.PositionalArguments[1];
+        using (Assert.Multiple())
+        {
+            await Assert.That(argument.PropertyName).IsEqualTo("FileName");
+            await Assert.That(argument.IsRequired).IsFalse();
+            await Assert.That(argument.IsVariadic).IsTrue();
+            await Assert.That(argument.CSharpType).IsEqualTo("IEnumerable<string>?");
+            await Assert.That(GeneratorUtils.EscapeXmlComment(argument.Description))
+                .IsEqualTo("The [&lt;file&gt;[#&lt;name&gt;] | &lt;url&gt;]... operand.");
+        }
+    }
+
+    [Test]
     public async Task Preserves_Variadic_Placeholder_In_Operand_Documentation()
     {
         var result = UsageSynopsisParser.Parse(

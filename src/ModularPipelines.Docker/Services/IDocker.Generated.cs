@@ -71,11 +71,6 @@ public partial interface IDocker
     IDockerSystem System { get; }
 
     /// <summary>
-    /// Gets the trust sub-domain service.
-    /// </summary>
-    IDockerTrust Trust { get; }
-
-    /// <summary>
     /// Gets the volume sub-domain service.
     /// </summary>
     IDockerVolume Volume { get; }
@@ -92,6 +87,15 @@ public partial interface IDocker
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The command result.</returns>
     public Task<CommandResult> AttachAsync(DockerAttachOptions options, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Build from a file
+    /// </summary>
+    /// <param name="options">The command options.</param>
+    /// <param name="executionOptions">The execution configuration options.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The command result.</returns>
+    public Task<CommandResult> BakeAsync(DockerBakeOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Start a build

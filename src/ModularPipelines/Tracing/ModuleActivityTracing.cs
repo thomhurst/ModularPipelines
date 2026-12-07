@@ -96,26 +96,32 @@ internal static class ModuleActivityTracing
         description: "Number of module fingerprint-cache misses.");
 
     private static readonly Lock ResourceSamplesLock = new();
-    private static readonly Dictionary<object, (double Cpu, double Memory, long Sequence)> ResourceSamples = [];
+    private static readonly Dictionary<object, (double Value, long Sequence)> CpuSamples = [];
+    private static readonly Dictionary<object, (double Value, long Sequence)> MemorySamples = [];
     private static long _resourceSampleSequence;
 
     private static readonly ObservableGauge<double> MachineCpuUtilization = TelemetryMeter.CreateObservableGauge(
         PipelineTelemetry.MachineCpuUtilizationMetric,
-        () => ObserveMachineUsage(cpu: true),
+        () => ObserveMachineUsage(CpuSamples),
         unit: "1",
         description: "Latest machine-wide CPU utilization as a fraction from 0 to 1.");
 
     private static readonly ObservableGauge<double> MachineMemoryUtilization = TelemetryMeter.CreateObservableGauge(
         PipelineTelemetry.MachineMemoryUtilizationMetric,
-        () => ObserveMachineUsage(cpu: false),
+        () => ObserveMachineUsage(MemorySamples),
         unit: "1",
         description: "Latest machine-wide memory utilization as a fraction from 0 to 1.");
 
-    internal static void RecordMachineUsage(object monitor, double cpu, double memory)
+    internal static void RecordMachineUsage(object monitor, double? cpu, double memory)
     {
         lock (ResourceSamplesLock)
         {
-            ResourceSamples[monitor] = (cpu, memory, ++_resourceSampleSequence);
+            var sequence = ++_resourceSampleSequence;
+            MemorySamples[monitor] = (memory, sequence);
+            if (cpu is { } cpuUsage)
+            {
+                CpuSamples[monitor] = (cpuUsage, sequence);
+            }
         }
     }
 
@@ -123,22 +129,24 @@ internal static class ModuleActivityTracing
     {
         lock (ResourceSamplesLock)
         {
-            ResourceSamples.Remove(monitor);
+            CpuSamples.Remove(monitor);
+            MemorySamples.Remove(monitor);
         }
     }
 
-    private static IEnumerable<Measurement<double>> ObserveMachineUsage(bool cpu)
+    private static IEnumerable<Measurement<double>> ObserveMachineUsage(
+        Dictionary<object, (double Value, long Sequence)> samples)
     {
         lock (ResourceSamplesLock)
         {
-            if (ResourceSamples.Count == 0)
+            if (samples.Count == 0)
             {
                 return [];
             }
 
             // Concurrent pipelines sample the same machine: emit one untagged time series.
-            var latest = ResourceSamples.Values.MaxBy(static sample => sample.Sequence);
-            return [new Measurement<double>(cpu ? latest.Cpu : latest.Memory)];
+            var (value, _) = samples.Values.MaxBy(static sample => sample.Sequence);
+            return [new Measurement<double>(value)];
         }
     }
 

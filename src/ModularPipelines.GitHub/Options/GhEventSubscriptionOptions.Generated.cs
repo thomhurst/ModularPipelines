@@ -8,17 +8,17 @@
 using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
-using ModularPipelines.Docker.Options;
+using ModularPipelines.GitHub.Options;
 
-namespace ModularPipelines.Docker.Options;
+namespace ModularPipelines.GitHub.Options;
 
 /// <summary>
-/// Manage entities who can sign Docker images
+/// Manage the event subscriptions of your account.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
-[CliSubCommand("trust", "signer")]
-public record DockerTrustSignerOptions : DockerOptions
+[CliSubCommand("event", "subscription")]
+public record GhEventSubscriptionOptions : GhOptions
 {
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>

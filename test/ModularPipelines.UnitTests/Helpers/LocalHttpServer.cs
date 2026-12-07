@@ -13,19 +13,19 @@ internal sealed class LocalHttpServer : IAsyncDisposable
     private readonly byte[] _responseBody;
     private readonly Task _serverTask;
 
-    private LocalHttpServer(byte[] responseBody)
+    private LocalHttpServer(byte[] responseBody, Task? sendRemainingBody)
     {
         _responseBody = responseBody;
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _listener.Start();
         Uri = new Uri($"http://127.0.0.1:{((IPEndPoint) _listener.LocalEndpoint).Port}/fixture.bin");
-        _serverTask = RunAsync(_cancellationTokenSource.Token);
+        _serverTask = RunAsync(sendRemainingBody, _cancellationTokenSource.Token);
     }
 
     public Uri Uri { get; }
 
-    public static LocalHttpServer Start(byte[]? responseBody = null) =>
-        new(responseBody ?? DefaultResponseBody);
+    public static LocalHttpServer Start(byte[]? responseBody = null, Task? sendRemainingBody = null) =>
+        new(responseBody ?? DefaultResponseBody, sendRemainingBody);
 
     public async ValueTask DisposeAsync()
     {
@@ -35,7 +35,7 @@ internal sealed class LocalHttpServer : IAsyncDisposable
         _cancellationTokenSource.Dispose();
     }
 
-    private async Task RunAsync(CancellationToken cancellationToken)
+    private async Task RunAsync(Task? sendRemainingBody, CancellationToken cancellationToken)
     {
         try
         {
@@ -59,7 +59,15 @@ internal sealed class LocalHttpServer : IAsyncDisposable
                 "Connection: close\r\n\r\n");
 
             await stream.WriteAsync(headers, cancellationToken);
-            await stream.WriteAsync(_responseBody, cancellationToken);
+            var body = _responseBody.AsMemory();
+            if (sendRemainingBody is not null && body.Length > 1)
+            {
+                await stream.WriteAsync(body[..1], cancellationToken);
+                await sendRemainingBody.WaitAsync(cancellationToken);
+                body = body[1..];
+            }
+
+            await stream.WriteAsync(body, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

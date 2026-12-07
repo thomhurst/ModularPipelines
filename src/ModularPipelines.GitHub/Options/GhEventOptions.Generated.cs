@@ -8,17 +8,17 @@
 using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
-using ModularPipelines.Docker.Options;
+using ModularPipelines.GitHub.Options;
 
-namespace ModularPipelines.Docker.Options;
+namespace ModularPipelines.GitHub.Options;
 
 /// <summary>
-/// Manage trust on Docker images
+/// Listen to events on GitHub resources as they happen, instead of polling. Changes made before the listener starts are not reported, so read the resource once it is listening.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
-[CliSubCommand("trust")]
-public record DockerTrustOptions : DockerOptions
+[CliSubCommand("event")]
+public record GhEventOptions : GhOptions
 {
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>

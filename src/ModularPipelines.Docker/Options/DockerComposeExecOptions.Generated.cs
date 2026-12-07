@@ -67,6 +67,12 @@ public record DockerComposeExecOptions : DockerOptions
     public int? Index { get; set; }
 
     /// <summary>
+    /// Disable pseudo-TTY allocation (default: auto-detected)
+    /// </summary>
+    [CliOption("--no-TTY", ShortForm = "-T", Format = OptionFormat.EqualsSeparated)]
+    public bool? NoTty { get; set; }
+
+    /// <summary>
     /// Give extended privileges to the process
     /// </summary>
     [CliFlag("--privileged")]
@@ -83,12 +89,6 @@ public record DockerComposeExecOptions : DockerOptions
     /// </summary>
     [CliOption("--workdir", ShortForm = "-w", Format = OptionFormat.EqualsSeparated)]
     public string? Workdir { get; set; }
-
-    /// <summary>
-    /// Disable pseudo-TTY allocation (default: auto-detected)
-    /// </summary>
-    [CliOption("--no-TTY", ShortForm = "-T", Format = OptionFormat.EqualsSeparated)]
-    public bool? NoTty { get; set; }
 
     /// <summary>
     /// The SERVICE operand.

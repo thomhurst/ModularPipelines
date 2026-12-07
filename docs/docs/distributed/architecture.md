@@ -28,7 +28,8 @@ and advanced users.
 5. Before scheduling work, the master registers module types for serialization. Dispatch
    starts immediately by default; `DistributedOptions.MinimumWorkerCount` can opt into a
    startup barrier. An assignment the master cannot run itself is published only once a
-   matching worker has registered, or fails with a routing error after `WorkerRegistrationTimeout`.
+   matching live worker has registered. If none matches, the master reports a routing error
+   when all expected live workers are present or `WorkerRegistrationTimeout` expires.
 
 ### Worker Startup
 

@@ -38,6 +38,10 @@ The current schema version is available as `PipelineRunReport.CurrentSchemaVersi
 report is also exposed through `PipelineSummary.RunReport`.
 After a successful write, an information log records the report's resolved path.
 
+In a distributed run, only the master writes the JSON report or saves run history when the
+respective destination is enabled. A completed worker report is available in memory through
+`PipelineSummary.RunReport`, even when the worker has a report path or history retention configured.
+
 Each report has a unique `RunId`, `RunCorrelation` metadata for the machine and detected
 build system, and the previous run's finish time when it supplies a duration-delta baseline.
 Registering the Git or GitHub integration also adds the available commit, branch, and CI run URL.
@@ -131,8 +135,11 @@ output wins when the limit is reached. Console error and command-error output is
 `stderrTail`, while console output and other module logs are retained in `stdoutTail`. Excerpts are
 taken only from secret-masked module buffers and are masked again when the report is created.
 
-When report writing is enabled, add application-specific metadata through a bounded
-`IRunReportEnricher`:
+## Add correlation metadata
+
+Use `IRunReportEnricher` to add application-specific correlation metadata. Enrichers run when
+a JSON report will be written or run history is enabled, so retained reports can include this
+metadata even without a separate JSON report file.
 
 ```csharp
 public sealed class DeploymentRunEnricher : IRunReportEnricher
@@ -163,6 +170,9 @@ exists, the final results table includes a `Δ previous` column. Deltas compare 
 runs and successful module executions, so failed or timed-out durations do not create false
 regressions on a later run. A footer below the table identifies the baseline run by its UTC finish
 time.
+
+To attach application-specific metadata to retained reports, see
+[Add correlation metadata](#add-correlation-metadata).
 
 Add the default history directory to `.gitignore` if you do not want to commit local run data:
 
@@ -283,15 +293,18 @@ measurements. Resource collection never fails a command.
 
 On Windows, `ProcessTreeTotalProcessorTime` and `PeakProcessTreeCommittedMemoryBytes`
 include processes in the command's job. Committed memory measures the job's commit
-charge, while working set measures resident memory. Tree metrics are `null` when whole-tree
-accounting is unavailable, including on Linux and macOS or when a descendant remains
-active at command completion.
+charge, while working set measures resident memory. If the job still reports active processes
+after the command exits, ModularPipelines retries the accounting query for about 100 ms.
+If the job reports no active processes during that wait, tree metrics can be recorded.
+Both metrics remain `null` if the job still reports active processes when the wait ends
+or if whole-tree accounting is otherwise unavailable, including on Linux and macOS.
 
 The JSON run report's `commandResourceUsage` array contains one entry per locally completed
 external command, including commands with nonzero exit codes. Each entry contains
 `moduleId` (null outside a module), `totalProcessorTime`, `peakWorkingSetBytes`,
 `processTreeTotalProcessorTime`, and `peakProcessTreeCommittedMemoryBytes`.
 Each module also has its own `commandResourceUsage` array. Command text and environment
-variables are excluded. Worker measurements remain in the worker's report; the distributed
-master does not aggregate these arrays. Canceled executions that do not produce a command
-result do not contribute an entry.
+variables are excluded. In a distributed run, each worker's per-command measurements stay in
+its in-memory report. The master's run-level and per-module `commandResourceUsage` arrays
+contain only measurements collected by the master. Canceled executions that do not produce
+a command result do not contribute an entry.

@@ -15,11 +15,14 @@ public sealed record ResourceUsage
 {
     /// <summary>
     /// Gets the highest sampled fraction of machine CPU in use.
+    /// CPU utilization requires a valid interval between counter readings.
+    /// This value is zero when no such interval was available, even if memory was sampled.
     /// </summary>
     public double PeakCpu { get; init; }
 
     /// <summary>
-    /// Gets the mean sampled fraction of machine CPU in use.
+    /// Gets the mean fraction of machine CPU in use across valid counter intervals.
+    /// This value is zero when no valid interval was available, even if memory was sampled.
     /// </summary>
     public double AverageCpu { get; init; }
 

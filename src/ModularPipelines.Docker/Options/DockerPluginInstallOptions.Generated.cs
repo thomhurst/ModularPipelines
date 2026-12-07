@@ -50,12 +50,6 @@ public record DockerPluginInstallOptions : DockerOptions
     public bool? Disable { get; set; }
 
     /// <summary>
-    /// Skip image verification (default true)
-    /// </summary>
-    [CliOption("--disable-content-trust", Format = OptionFormat.EqualsSeparated)]
-    public bool? DisableContentTrust { get; set; }
-
-    /// <summary>
     /// Grant all permissions necessary to run the plugin
     /// </summary>
     [CliFlag("--grant-all-permissions")]

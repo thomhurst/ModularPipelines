@@ -36,8 +36,11 @@ public record HttpOptions(HttpRequestMessage HttpRequestMessage)
     /// <para>When set, the request will be canceled if it exceeds this duration.</para>
     /// <para>If the request does not complete within the timeout, a <see cref="System.OperationCanceledException"/> or
     /// <see cref="System.Threading.Tasks.TaskCanceledException"/> will be thrown.</para>
-    /// <para>If not set (null), the request will use the default HttpClient timeout or run until completion
-    /// or until the passed cancellation token is canceled.</para>
+    /// <para>Finite values range from zero to 4,294,967,294 milliseconds. Use
+    /// <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> to disable this deadline.</para>
+    /// <para>A null value uses the pipeline HTTP timeout when configured. The framework's default
+    /// client falls back to 100 seconds. A caller-supplied client's own timeout is its fallback
+    /// and can impose a shorter limit on the wait for response headers.</para>
     /// </remarks>
     public TimeSpan? Timeout { get; init; }
 

@@ -8,46 +8,40 @@
 using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
-using ModularPipelines.Docker.Options;
+using ModularPipelines.GitHub.Options;
 
-namespace ModularPipelines.Docker.Options;
+namespace ModularPipelines.GitHub.Options;
 
 /// <summary>
-/// Sign an image
+/// Delete an event subscription before it expires, which frees a place under the limit of subscriptions of your account.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
-[CliSubCommand("trust", "sign")]
-public record DockerTrustSignOptions : DockerOptions
+[CliSubCommand("event", "subscription", "delete")]
+public record GhEventSubscriptionDeleteOptions : GhOptions
 {
     /// <summary>
-    /// Sign an image
+    /// Delete an event subscription before it expires, which frees a place under the limit of subscriptions of your account.
     /// </summary>
-    /// <param name="ImageTag">The IMAGE:TAG operand.</param>
-    public DockerTrustSignOptions(
-        string ImageTag
+    /// <param name="Id">The &lt;id&gt; operand.</param>
+    public GhEventSubscriptionDeleteOptions(
+        string Id
     )
     {
-        global::System.ArgumentNullException.ThrowIfNull(ImageTag);
-        this.ImageTag = ImageTag;
+        global::System.ArgumentNullException.ThrowIfNull(Id);
+        this.Id = Id;
     }
 
-    public void Deconstruct(out string ImageTag)
+    public void Deconstruct(out string Id)
     {
-        ImageTag = this.ImageTag;
+        Id = this.Id;
     }
 
     /// <summary>
-    /// Sign a locally tagged image
-    /// </summary>
-    [CliFlag("--local")]
-    public bool? Local { get; set; }
-
-    /// <summary>
-    /// The IMAGE:TAG operand.
+    /// The &lt;id&gt; operand.
     /// </summary>
     [CliArgument(0, Phase = CommandLinePhase.EarlyOperand, Required = true)]
-    public string ImageTag { get; private init; }
+    public string Id { get; private init; }
 
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
