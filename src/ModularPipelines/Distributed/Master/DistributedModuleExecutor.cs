@@ -168,7 +168,7 @@ internal class DistributedModuleExecutor(
             // Wait for workers to register before distributing work. Keep this inside the
             // shutdown scope so cancellation or coordinator failure still notifies workers.
             var options = _options.Value;
-            var registrationDeadline = DateTimeOffset.UtcNow + options.WorkerRegistrationTimeout;
+            var registrationDeadline = GetWorkerRegistrationDeadline(options.WorkerRegistrationTimeout);
             await WaitForMinimumWorkersAsync(registrationDeadline, executionCts.Token)
                 .ConfigureAwait(false);
             var masterCapabilities = await LocalCapabilities.GetAsync(
@@ -1184,7 +1184,7 @@ internal class DistributedModuleExecutor(
             return;
         }
 
-        var registrationDeadline = DateTimeOffset.UtcNow + _options.Value.WorkerRegistrationTimeout;
+        var registrationDeadline = GetWorkerRegistrationDeadline(_options.Value.WorkerRegistrationTimeout);
         var expectedWorkers = Math.Max(0, _options.Value.TotalInstances - 1);
         IReadOnlyList<WorkerRegistration> workers;
         do
@@ -1225,6 +1225,14 @@ internal class DistributedModuleExecutor(
         {
             PipelineSchemaVersionValidator.Validate(schema, worker.PipelineSchemaVersion, $"worker {worker.WorkerId}");
         }
+    }
+
+    private static DateTimeOffset GetWorkerRegistrationDeadline(TimeSpan timeout)
+    {
+        var now = DateTimeOffset.UtcNow;
+        return timeout > DateTimeOffset.MaxValue - now
+            ? DateTimeOffset.MaxValue
+            : now + timeout;
     }
 
     private static async Task DelayUntilNextWorkerCheckAsync(
