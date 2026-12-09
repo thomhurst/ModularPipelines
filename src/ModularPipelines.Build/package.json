@@ -9,7 +9,7 @@
     "remark-preset-lint-recommended": "^7.0.1"
   },
   "overrides": {
-    "minimatch": "^11.0.11",
-    "glob": "^15.0.2"
+    "minimatch": "^11.0.12",
+    "glob": "^15.0.3"
   }
 }
