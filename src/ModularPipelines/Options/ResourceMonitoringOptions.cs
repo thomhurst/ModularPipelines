@@ -1,15 +1,17 @@
 namespace ModularPipelines.Options;
 
 /// <summary>
-/// Configures machine-wide CPU and memory monitoring during a pipeline run.
+/// Configures CPU and memory monitoring during a pipeline run.
 /// </summary>
 /// <remarks>
 /// Monitoring is supported on Linux, Windows, and macOS. On other platforms it does nothing.
+/// CPU utilization is machine-wide. Memory utilization is machine-wide except on Linux with cgroup v2,
+/// where it can be relative to a cgroup's memory limit; see <see cref="MemoryThreshold"/>.
 /// </remarks>
 public sealed record ResourceMonitoringOptions
 {
     /// <summary>
-    /// Gets a value indicating whether machine CPU and memory are sampled during the run.
+    /// Gets a value indicating whether CPU and memory are sampled during the run.
     /// Default: <see langword="true"/>.
     /// </summary>
     public bool Enabled { get; init; } = true;
@@ -29,9 +31,17 @@ public sealed record ResourceMonitoringOptions
     public double CpuThreshold { get; init; } = 0.9;
 
     /// <summary>
-    /// Gets the fraction of machine memory in use, from 0 to 1, at or above which the machine counts as saturated.
+    /// Gets the fraction of memory in use, from 0 to 1, at or above which memory counts as saturated.
+    /// On Linux with cgroup v2 the fraction can be relative to a cgroup's memory limit rather than host memory.
     /// Default: 0.9.
     /// </summary>
+    /// <remarks>
+    /// On Windows and macOS, and on Linux without an eligible cgroup, the threshold applies to machine memory.
+    /// On Linux with cgroup v2, the monitor compares host memory with the process cgroup and each visible
+    /// ancestor that has a finite <c>memory.max</c> at or below host memory, and applies the threshold to
+    /// whichever has the highest fraction in use. Cgroup usage includes other processes in that cgroup.
+    /// A cgroup at 95% of its limit therefore meets the default threshold even while host memory is at 25%.
+    /// </remarks>
     public double MemoryThreshold { get; init; } = 0.9;
 
     /// <summary>
