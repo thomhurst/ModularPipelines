@@ -30,28 +30,31 @@ consecutive saturated samples. The streak starts at 12% usage with significant C
 The next two samples show 95% usage with no stalls or throttling. The third sample logs this warning:
 
 ```text
-Machine CPU saturation since 14:02:11 (usage now 95%). Running modules: BuildModule
+Machine CPU saturation since 14:02:11 (usage now 95%). Running modules: Build.BuildModule, MyPipeline
 ```
 
 If every sample in the streak meets the utilization threshold and the warning sample detects
 no pressure signal, the warning gives the threshold:
 
 ```text
-Machine CPU usage has been at or above 90% since 14:02:11 (now 98%). Running modules: BuildModule, TestModule
+Machine CPU usage has been at or above 90% since 14:02:11 (now 98%). Running modules: Build.BuildModule, MyPipeline, Build.TestModule, MyPipeline
 ```
+
+Warnings and run reports use qualified type names and assembly names to distinguish modules
+that share a short name.
 
 On Linux, CPU task stalls or CPU throttling can count toward `SustainedSamples` even below
 `CpuThreshold`. A pressure-triggered CPU warning names the signal:
 
 ```text
-Machine CPU saturation since 14:02:11: Linux task stalls or CPU throttling detected (usage 12%). Running modules: BuildModule
+Machine CPU saturation since 14:02:11: Linux task stalls or CPU throttling detected (usage 12%). Running modules: Build.BuildModule, MyPipeline
 ```
 
 Linux memory task stalls can also count toward `SustainedSamples` when memory utilization is
 below `MemoryThreshold`:
 
 ```text
-Machine memory saturation since 14:02:11: Linux task stalls detected (usage 72%). Running modules: BuildModule
+Machine memory saturation since 14:02:11: Linux task stalls detected (usage 72%). Running modules: Build.BuildModule, MyPipeline
 ```
 
 On macOS, [kernel memory pressure](#macos-memory-pressure) can trigger a memory saturation warning
