@@ -80,10 +80,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     # About two minutes of setup, up to 15 minutes waiting for the other runner
     # (MasterStartTimeout and WorkerRegistrationTimeout in Program.cs), then the run itself.
-    # If the worker never registers, the master waits WorkerRegistrationTimeout twice: once for
-    # MinimumWorkerCount and again before failing WindowsProbeModule with a routing error, so the
-    # budget covers both waits and the framework can report that error before the job is killed.
-    timeout-minutes: 40
+    # If the worker never registers, the MinimumWorkerCount wait and the routing check that fails
+    # WindowsProbeModule share one WorkerRegistrationTimeout window, so one wait plus setup and
+    # run time fits, and the framework reports the routing error before the job is killed.
+    timeout-minutes: 25
     steps:
       # Make a common cross-OS input difference explicit instead of relying on runner defaults.
       - shell: bash
