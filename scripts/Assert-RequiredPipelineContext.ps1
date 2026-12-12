@@ -39,7 +39,7 @@ param(
     [string]$CrossPlatformBuildResult = 'skipped',
 
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
-    [string]$ArtifactStorageResult = 'skipped',
+    [string]$CoordinatorDiagnosticsResult = 'skipped',
 
     [Parameter(Mandatory)]
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
@@ -109,9 +109,9 @@ if ($TrimAotResult -ne $expectedQualityResult) {
     throw "Trim/AOT result was '$TrimAotResult'; expected '$expectedQualityResult'."
 }
 
-$expectedArtifactStorageResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
-if ($ArtifactStorageResult -ne $expectedArtifactStorageResult) {
-    throw "Artifact storage result was '$ArtifactStorageResult'; expected '$expectedArtifactStorageResult'."
+$expectedCoordinatorDiagnosticsResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
+if ($CoordinatorDiagnosticsResult -ne $expectedCoordinatorDiagnosticsResult) {
+    throw "Coordinator diagnostics result was '$CoordinatorDiagnosticsResult'; expected '$expectedCoordinatorDiagnosticsResult'."
 }
 
 if ($RunIntegrationValidation -notin @('true', 'false')) {

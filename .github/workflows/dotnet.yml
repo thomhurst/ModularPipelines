@@ -221,11 +221,11 @@ jobs:
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         with:
           node-version: '26'
-      - name: Install CI build-output transport dependencies
+      - name: Install run-pipeline action dependencies
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         working-directory: .github/actions/run-pipeline
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test CI build-output transport
+      - name: Test run-pipeline action
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         working-directory: .github/actions/run-pipeline
         run: npm test
@@ -701,8 +701,9 @@ jobs:
           path: ${{ runner.temp }}/pipeline-host
           retention-days: 1
 
-  artifact-storage:
-    name: concurrent CI artifact storage
+  coordinator-diagnostics:
+    # Proves coordinator diagnostics survive a normal exit and SIGKILL in GitHub artifact storage.
+    name: coordinator diagnostics artifacts
     needs: fast-fail
     if: needs.fast-fail.outputs.run_full_pipeline == 'true'
     runs-on: ubuntu-latest
@@ -720,7 +721,7 @@ jobs:
         working-directory: .github/actions/run-pipeline
       - uses: ./.github/actions/run-pipeline
         env:
-          MODULARPIPELINES_ARTIFACT_CHECK: 'true'
+          MODULARPIPELINES_COORDINATOR_DIAGNOSTICS_CHECK: 'true'
 
   pipeline:
     name: full pipeline (${{ matrix.os }}, instance ${{ matrix.instance }})
@@ -1257,7 +1258,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-    needs: [fast-fail, tooling-validation, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, artifact-storage, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]
+    needs: [fast-fail, tooling-validation, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, coordinator-diagnostics, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
@@ -1290,7 +1291,7 @@ jobs:
             -Distributed '${{ needs.fast-fail.outputs.distributed }}' `
             -WorkerPipelineResult '${{ needs.pipeline-workers.result }}' `
             -CrossPlatformBuildResult '${{ needs.cross-platform-build.result }}' `
-            -ArtifactStorageResult '${{ needs.artifact-storage.result }}' `
+            -CoordinatorDiagnosticsResult '${{ needs.coordinator-diagnostics.result }}' `
             -AnalyzersResult '${{ needs.analyzers.result }}' `
             -TrimAotResult '${{ needs.trim-aot.result }}' `
             -ToolingValidationResult '${{ needs.tooling-validation.result }}' `
