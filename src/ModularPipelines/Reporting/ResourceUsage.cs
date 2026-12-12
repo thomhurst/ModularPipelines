@@ -1,11 +1,14 @@
 namespace ModularPipelines.Reporting;
 
 /// <summary>
-/// Summarizes machine-wide CPU and memory usage sampled during a pipeline run.
+/// Summarizes CPU and memory usage sampled during a pipeline run.
 /// </summary>
 /// <remarks>
-/// Values cover the whole machine, including processes unrelated to the pipeline.
-/// On Linux, memory uses a visible cgroup v2 limit when it is lower than host memory.
+/// CPU usage covers the whole machine, including processes unrelated to the pipeline.
+/// Memory usage covers the whole machine by default. On Linux, each memory sample comes
+/// from whichever source has the highest fraction of memory in use. The candidates are the host,
+/// the process's cgroup v2, and its ancestors up to and including the cgroup v2 mount point.
+/// A cgroup is considered only if it has a readable usage value and a finite, positive memory limit at or below host memory.
 /// Fractions range from 0 to 1.
 /// </remarks>
 public sealed record ResourceUsage
@@ -25,7 +28,7 @@ public sealed record ResourceUsage
     public double AverageCpu { get; init; }
 
     /// <summary>
-    /// Gets the highest sampled fraction of machine memory in use.
+    /// Gets the highest sampled fraction of memory in use across the sources selected for each sample.
     /// </summary>
     public double PeakMemory { get; init; }
 

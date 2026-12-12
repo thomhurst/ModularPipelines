@@ -110,7 +110,7 @@ internal static class ModuleActivityTracing
         PipelineTelemetry.MachineMemoryUtilizationMetric,
         () => ObserveMachineUsage(MemorySamples),
         unit: "1",
-        description: "Latest machine-wide memory utilization as a fraction from 0 to 1.");
+        description: "Latest memory utilization as a fraction from 0 to 1. On Linux with cgroup v2, this is the highest fraction of host memory or an eligible cgroup memory limit in use.");
 
     internal static void RecordMachineUsage(object monitor, double? cpu, double memory)
     {
