@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
+using ModularPipelines.Validation;
 
 namespace ModularPipelines.Helpers.Internal;
 
@@ -48,11 +49,7 @@ internal static class ProcessRunner
         CancellationToken interruptCancellationToken,
         string? standardInput = null)
     {
-        if (outputDrainTimeout != Timeout.InfiniteTimeSpan
-            && (outputDrainTimeout < TimeSpan.Zero || outputDrainTimeout.TotalMilliseconds > uint.MaxValue - 1))
-        {
-            throw new ArgumentOutOfRangeException(nameof(outputDrainTimeout));
-        }
+        TimeoutValidation.ThrowIfInvalid(outputDrainTimeout, nameof(outputDrainTimeout), allowZero: true);
 
         using var process = new Process { StartInfo = command.CreateStartInfo() };
         process.Start();

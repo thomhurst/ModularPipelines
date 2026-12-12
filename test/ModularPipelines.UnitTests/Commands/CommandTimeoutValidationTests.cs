@@ -8,42 +8,45 @@ namespace ModularPipelines.UnitTests.Commands;
 public class CommandTimeoutValidationTests : TestBase
 {
     [Test]
-    [Arguments(false, 0L)]
-    [Arguments(false, -2L)]
-    [Arguments(false, 4294967295L)]
-    [Arguments(false, long.MaxValue / TimeSpan.TicksPerMillisecond)]
-    [Arguments(true, -2L)]
-    [Arguments(true, 4294967295L)]
-    [Arguments(true, long.MaxValue / TimeSpan.TicksPerMillisecond)]
-    public async Task Invalid_Timeout_Throws_Synchronously_Before_Process_Launch(bool gracefulShutdown, long milliseconds)
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), 0L)]
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), -2L)]
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), 4294967295L)]
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), long.MaxValue / TimeSpan.TicksPerMillisecond)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), -2L)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), 4294967295L)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), long.MaxValue / TimeSpan.TicksPerMillisecond)]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout), -2L)]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout), 4294967295L)]
+    public async Task Invalid_Timeout_Throws_Synchronously_Before_Process_Launch(string optionName, long milliseconds)
     {
         var (command, pipeline) = await GetService<ICommandContext>(null);
         await using var pipelineLifetime = pipeline;
-        var options = CreateOptions(gracefulShutdown, TimeSpan.FromMilliseconds(milliseconds));
+        var options = WithTimeout(new CommandExecutionOptions { InternalDryRun = true }, optionName, TimeSpan.FromMilliseconds(milliseconds));
 
-        // A missing executable would fail differently if validation reached process launch.
+        // Dry run keeps this process-free even if timeout validation is missing.
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
         {
-            _ = command.ExecuteCommandLineToolAsync(new CommandLineToolOptions("missing-timeout-test-executable"), options);
+            _ = command.ExecuteCommandLineToolAsync(new CommandLineToolOptions("unused"), options);
         });
 
-        await Assert.That(exception!.ParamName).IsEqualTo(gracefulShutdown
-            ? nameof(CommandExecutionOptions.GracefulShutdownTimeout)
-            : nameof(CommandExecutionOptions.ExecutionTimeout));
+        await Assert.That(exception!.ParamName).IsEqualTo(optionName);
     }
 
     [Test]
-    [Arguments(false, -1L)]
-    [Arguments(false, 10000L)]
-    [Arguments(false, 4294967294L)]
-    [Arguments(true, -1L)]
-    [Arguments(true, 0L)]
-    [Arguments(true, 4294967294L)]
-    public async Task Supported_Timeout_Is_Accepted(bool gracefulShutdown, long milliseconds)
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), -1L)]
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), 10000L)]
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout), 4294967294L)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), -1L)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), 0L)]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout), 4294967294L)]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout), -1L)]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout), 0L)]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout), 4294967294L)]
+    public async Task Supported_Timeout_Is_Accepted(string optionName, long milliseconds)
     {
         var (command, pipeline) = await GetService<ICommandContext>(null);
         await using var pipelineLifetime = pipeline;
-        var options = CreateOptions(gracefulShutdown, TimeSpan.FromMilliseconds(milliseconds)) with { InternalDryRun = true };
+        var options = WithTimeout(new CommandExecutionOptions { InternalDryRun = true }, optionName, TimeSpan.FromMilliseconds(milliseconds));
 
         var result = await command.ExecuteCommandLineToolAsync(new CommandLineToolOptions("unused"), options);
 
@@ -63,34 +66,36 @@ public class CommandTimeoutValidationTests : TestBase
     }
 
     [Test]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task Interceptor_Cannot_Introduce_Invalid_Timeout(bool gracefulShutdown)
+    [Arguments(nameof(CommandExecutionOptions.ExecutionTimeout))]
+    [Arguments(nameof(CommandExecutionOptions.GracefulShutdownTimeout))]
+    [Arguments(nameof(CommandExecutionOptions.OutputDrainTimeout))]
+    public async Task Interceptor_Cannot_Introduce_Invalid_Timeout(string optionName)
     {
         var (command, pipeline) = await GetService<ICommandContext>(services =>
-            services.AddSingleton<ICommandInterceptor>(new InvalidTimeoutInterceptor(gracefulShutdown)));
+            services.AddSingleton<ICommandInterceptor>(new InvalidTimeoutInterceptor(optionName)));
         await using var pipelineLifetime = pipeline;
 
         var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            command.ExecuteCommandLineToolAsync(new CommandLineToolOptions("missing-timeout-test-executable")));
+            command.ExecuteCommandLineToolAsync(new CommandLineToolOptions("unused"), new CommandExecutionOptions { InternalDryRun = true }));
 
-        await Assert.That(exception!.ParamName).IsEqualTo(gracefulShutdown
-            ? nameof(CommandExecutionOptions.GracefulShutdownTimeout)
-            : nameof(CommandExecutionOptions.ExecutionTimeout));
+        await Assert.That(exception!.ParamName).IsEqualTo(optionName);
     }
 
-    private sealed class InvalidTimeoutInterceptor(bool gracefulShutdown) : ICommandInterceptor
+    private sealed class InvalidTimeoutInterceptor(string optionName) : ICommandInterceptor
     {
         public ValueTask<CommandResult> InvokeAsync(CommandInvocation invocation, CommandDelegate next, CancellationToken cancellationToken) =>
             next(invocation with
             {
-                ExecutionOptions = gracefulShutdown
-                    ? invocation.ExecutionOptions with { GracefulShutdownTimeout = TimeSpan.MaxValue }
-                    : invocation.ExecutionOptions with { ExecutionTimeout = TimeSpan.MaxValue },
+                ExecutionOptions = WithTimeout(invocation.ExecutionOptions, optionName, TimeSpan.MaxValue),
             }, cancellationToken);
     }
 
-    private static CommandExecutionOptions CreateOptions(bool gracefulShutdown, TimeSpan timeout) => gracefulShutdown
-        ? new CommandExecutionOptions { GracefulShutdownTimeout = timeout }
-        : new CommandExecutionOptions { ExecutionTimeout = timeout };
+    private static CommandExecutionOptions WithTimeout(CommandExecutionOptions options, string optionName, TimeSpan timeout) =>
+        optionName switch
+        {
+            nameof(CommandExecutionOptions.ExecutionTimeout) => options with { ExecutionTimeout = timeout },
+            nameof(CommandExecutionOptions.GracefulShutdownTimeout) => options with { GracefulShutdownTimeout = timeout },
+            nameof(CommandExecutionOptions.OutputDrainTimeout) => options with { OutputDrainTimeout = timeout },
+            _ => throw new ArgumentOutOfRangeException(nameof(optionName)),
+        };
 }
