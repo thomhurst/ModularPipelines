@@ -40,7 +40,8 @@ processes in that session holding the most USER objects, and the `SharedSection`
 desktop heap sizes. Comparing a failing phase with the earlier phases' baselines
 shows whether desktop heap or GUI object exhaustion accompanies the failure.
 
-When the probe fails, two follow-up probes run: `cmd.exe /d /c exit 0`, which
+When the probe fails, two follow-up probes run after the snapshot, so it records
+the state that accompanied the failure: `cmd.exe /d /c exit 0`, which
 separates a general process-initialization fault from one specific to PowerShell,
 and the original probe again after two seconds, which shows whether the fault
 persists. Their results are diagnostics only and never change the exit code.

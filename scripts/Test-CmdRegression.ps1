@@ -54,6 +54,9 @@ function Invoke-Case {
         if ($text -notmatch 'Windows startup snapshot:') { throw "$Name lost the in-process diagnostics." }
         $followUp = $text -match '"Probe":"repeat-after-delay"'
         if ($followUp -ne $ExpectFollowUp) { throw "$Name follow-up probes: expected $ExpectFollowUp, got $followUp." }
+        if ($followUp -and $text.IndexOf('Windows startup snapshot:') -gt $text.IndexOf('"Probe":"repeat-after-delay"')) {
+            throw "$Name ran the follow-up probes before the startup snapshot."
+        }
         if ($ExpectFollowUp -and $IsWindows -and $text -notmatch '"Probe":"native-shell"') { throw "$Name lost the native shell probe." }
         if ($IsWindows -and $text -notmatch '"WindowStation":"[^"]+"') { throw "$Name lost the Windows session state." }
         if ($IsWindows -and $ExpectFollowUp -and $text -notmatch 'Windows events \(recent, System\): \d+ record') {

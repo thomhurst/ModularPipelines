@@ -35,11 +35,12 @@ foreach ($phase in $phases) {
             $probe = Invoke-WindowsStartupProbe -FilePath $ProbePath -Arguments $ProbeArguments -TimeoutSeconds $ProbeTimeoutSeconds
             & {
                 $probe | ConvertTo-Json -Compress | Write-Output
+                # Snapshot first: the follow-up probes take seconds, and Windows may recover meanwhile.
+                Write-WindowsStartupSnapshot -Phase $phase.Name -IncludeEvents:($phaseExitCode -ne 0 -or $probe.ExitCode -ne 0)
                 if ($probe.ExitCode -ne 0) {
                     Invoke-WindowsStartupFollowUpProbes -FilePath $ProbePath -Arguments $ProbeArguments -TimeoutSeconds $ProbeTimeoutSeconds |
                         ConvertTo-Json -Depth 3 -Compress | Write-Output
                 }
-                Write-WindowsStartupSnapshot -Phase $phase.Name -IncludeEvents:($phaseExitCode -ne 0 -or $probe.ExitCode -ne 0)
             } |
                 Tee-Object -FilePath (Join-Path $LogDirectory "$($phase.Name)-startup.log")
         }
