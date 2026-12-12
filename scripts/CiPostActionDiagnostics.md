@@ -31,14 +31,30 @@ build and test. The guard still enforces their respective 180, 300 and 120 secon
 budgets; the 15 minute job deadline, no-build test execution, artifact upload,
 checkout cleanup and required gate remain authoritative.
 
-After each phase, a ten-second PowerShell startup probe records its exit code
-and elapsed time. The surviving shell prints process counts, handle counts and
-console/build process metadata. On phase or probe failure it also reads at most
-20 recent records from each of Application and System, with bounded event reads,
-retaining event identity and selected application/module/exception fields only.
-It excludes command lines, environment values, paths and arbitrary event
-messages. Snapshot failures cannot replace the original phase exit code. A failed
-probe fails the job and prevents later phases; it never retries the phase.
+After each phase, a ten-second PowerShell startup probe records its exit code,
+elapsed time and, when still readable, the child's session ID. The surviving
+shell prints process counts, handle counts and console/build process metadata.
+On Windows it also records, after every phase, its session ID, window station and
+desktop names, the session-wide USER and GDI object counts and peaks, the five
+processes in that session holding the most USER objects, and the `SharedSection`
+desktop heap sizes. Comparing a failing phase with the earlier phases' baselines
+shows whether desktop heap or GUI object exhaustion accompanies the failure.
+
+When the probe fails, two follow-up probes run after the snapshot, so it records
+the state that accompanied the failure: `cmd.exe /d /c exit 0`, which
+separates a general process-initialization fault from one specific to PowerShell,
+and the original probe again after two seconds, which shows whether the fault
+persists. Their results are diagnostics only and never change the exit code.
+
+On phase or probe failure the shell also reads at most 20 recent records with
+the known startup-failure event IDs, and the 10 most recent records of any ID,
+from each of Application and System over the last two minutes. Each query prints
+its record count, so an empty result is distinguishable from lost output. Event
+reads are bounded and keep event identity, level and selected
+application/module/exception fields only. Collection excludes command lines,
+environment values, paths and arbitrary event messages. Snapshot failures cannot
+replace the original phase exit code. A failed probe fails the job and prevents
+later phases; it never retries the phase.
 
 The snapshot is written to `<phase>-startup.log` beside the phase log **and** to
 the ordinary step log, so failed Node artifact upload does not lose that output.
@@ -48,7 +64,10 @@ exits still need runner/post-action evidence. No successful probe or green run
 proves the root cause fixed. #6895 remains open for diagnosis and correction.
 
 Run `pwsh scripts/Test-CmdRegression.ps1` for fixture-based checks of phase budgets,
-arguments, failure propagation, probe deadlines and event-field filtering. The
+arguments, failure propagation, probe deadlines, follow-up probes, event-field
+filtering and compilation of the session-state interop. Session-state values and
+event summaries are asserted only when the script runs on Windows; CI runs it on
+Linux, so the Cmd job's own snapshots are the hosted Windows evidence. The
 fixtures do not execute .NET builds or require a failing hosted runner.
 
 ## Keep diagnostics enabled until an affected run is captured
