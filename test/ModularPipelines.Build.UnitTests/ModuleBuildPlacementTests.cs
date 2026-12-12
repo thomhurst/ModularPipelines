@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModularPipelines.Attributes;
 using ModularPipelines.Build.Helpers;
 using ModularPipelines.Build.Modules;
+using ModularPipelines.Build.Modules.LocalMachine;
 using ModularPipelines.Build.Modules.UnitTests;
 using ModularPipelines.Build.Settings;
 using ModularPipelines.Extensions;
@@ -39,14 +40,16 @@ public class ModuleBuildPlacementTests
     [Test]
     public async Task Packing_Does_Not_Wait_For_Tests()
     {
-        var dependencies = typeof(PackProjectsModule).GetCustomAttributes()
-            .Select(attribute => attribute.GetType())
-            .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(DependsOnAttribute<>))
-            .Select(type => type.GetGenericArguments()[0])
-            .ToArray();
+        var dependencies = DependenciesOf(typeof(PackProjectsModule));
 
         await Assert.That(dependencies).Contains(typeof(BuildSolutionsModule));
         await Assert.That(dependencies).DoesNotContain(typeof(RunAllUnitTestsModule));
+    }
+
+    [Test]
+    public async Task Local_Feed_Upload_Waits_For_Tests()
+    {
+        await Assert.That(DependenciesOf(typeof(UploadPackagesToLocalNuGetModule))).Contains(typeof(RunAllUnitTestsModule));
     }
 
     [Test]
@@ -74,6 +77,12 @@ public class ModuleBuildPlacementTests
             "ModularPipelines.TestsForTests.csproj",
         });
     }
+
+    private static Type[] DependenciesOf(Type moduleType) => moduleType.GetCustomAttributes()
+        .Select(attribute => attribute.GetType())
+        .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(DependsOnAttribute<>))
+        .Select(type => type.GetGenericArguments()[0])
+        .ToArray();
 
     private static async Task<Dictionary<Type, int>> PlanWavesAsync(bool modulesBuildTheirProjects)
     {
