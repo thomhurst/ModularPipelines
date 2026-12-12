@@ -43,8 +43,8 @@ test('installed artifact SDK imports and round-trips the archive and manifest th
   const destination = path.join(root, 'destination');
   await Promise.all([mkdir(source), mkdir(destination)]);
   const files = new Map([
-    ['_build-output.tar.gz', Buffer.from([0x1f, 0x8b, 0, 255, 1, 2, 3])],
-    ['_build-output.tar.gz.json', Buffer.from('{"size":7,"sha256":"test"}')],
+    ['archive.bin', Buffer.from([0x1f, 0x8b, 0, 255, 1, 2, 3])],
+    ['coordinator.json', Buffer.from('{"size":7,"sha256":"test"}')],
   ]);
   await Promise.all([...files].map(([name, contents]) => writeFile(path.join(source, name), contents)));
   const specification = getUploadZipSpecification([...files.keys()].map(name => path.join(source, name)), source);

@@ -20,17 +20,23 @@ export function startPipeline(sourceEnvironment, startProcess = spawn) {
   });
 }
 
+// Returns the process exit code; only messages from artifactErrorMessage reach the log.
+export async function checkCoordinatorDiagnostics(validate = async () => {
+  const { validateCoordinatorDiagnostics } = await import('./validate-coordinator-diagnostics.mjs');
+  await validateCoordinatorDiagnostics();
+}) {
+  try {
+    await validate();
+    return 0;
+  } catch (error) {
+    console.error(`Coordinator diagnostics artifact validation failed: ${artifactErrorMessage(error)}`);
+    return 1;
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.env.MODULARPIPELINES_ARTIFACT_CHECK === 'true') {
-    try {
-      const { validate } = await import('./validate.mjs');
-      await validate();
-      const { validateCoordinatorDiagnostics } = await import('./validate-coordinator-diagnostics.mjs');
-      await validateCoordinatorDiagnostics();
-    } catch (error) {
-      console.error(`Concurrent GitHub artifact validation failed: ${artifactErrorMessage(error)}`);
-      process.exitCode = 1;
-    }
+  if (process.env.MODULARPIPELINES_COORDINATOR_DIAGNOSTICS_CHECK === 'true') {
+    process.exitCode = await checkCoordinatorDiagnostics();
   } else {
     const run = environment => new Promise(resolve => {
       const child = startPipeline(environment);

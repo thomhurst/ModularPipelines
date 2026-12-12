@@ -1,16 +1,24 @@
 using Microsoft.Extensions.Options;
-using ModularPipelines.Attributes;
 using ModularPipelines.Build.Settings;
+using ModularPipelines.Configuration;
 
 namespace ModularPipelines.Build.Modules.UnitTests;
 
-[DependsOn<RunCoreUnitTestsModule>]
 public abstract class RunGeneratedOptionsUnitTestsModule(
     IOptions<PipelineSettings> pipelineSettings)
     : RunUnitTestModule(pipelineSettings)
 {
     private const string TypeNamePrefix = "Run";
     private const string TypeNameSuffix = "UnitTestsModule";
+
+    // On a single runner, waiting for the core suite keeps these CPU-heavy smoke tests from
+    // competing with it. Distributed workers already bound how many modules each runs, so
+    // waiting there would only queue every generated suite behind the core suite.
+    protected override void Configure(ModuleConfigurationBuilder module)
+    {
+        base.Configure(module);
+        module.DependsOnIf<RunCoreUnitTestsModule>(!Settings.ModulesBuildTheirProjects);
+    }
 
     protected override string TestProjectFileName =>
         $"ModularPipelines.{GetIntegrationName(GetType())}.UnitTests.csproj";
@@ -54,8 +62,8 @@ public sealed class RunDotNetUnitTestsModule(IOptions<PipelineSettings> pipeline
     : RunGeneratedOptionsUnitTestsModule(pipelineSettings)
 {
     // The .NET tests launch this fixture separately with --no-build.
-    internal override IReadOnlyList<string> BuildOutputProjectFileNames =>
-        [BuildOutputProjectFileName, "ModularPipelines.TestsForTests.csproj"];
+    internal override IReadOnlyList<string> BuildProjectFileNames =>
+        [ProjectFileName, "ModularPipelines.TestsForTests.csproj"];
 }
 
 public sealed class RunFluxUnitTestsModule(IOptions<PipelineSettings> pipelineSettings)

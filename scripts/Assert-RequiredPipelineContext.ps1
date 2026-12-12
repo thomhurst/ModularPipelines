@@ -39,7 +39,7 @@ param(
     [string]$CrossPlatformBuildResult = 'skipped',
 
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
-    [string]$ArtifactStorageResult = 'skipped',
+    [string]$CoordinatorDiagnosticsResult = 'skipped',
 
     [Parameter(Mandatory)]
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
@@ -48,6 +48,10 @@ param(
     [Parameter(Mandatory)]
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
     [string]$TrimAotResult,
+
+    [Parameter(Mandatory)]
+    [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
+    [string]$ToolingValidationResult,
 
     [AllowEmptyString()]
     [string]$RunDistributedTemplate = 'false',
@@ -91,6 +95,12 @@ if ($RunFullPipeline -notin @('true', 'false')) {
     throw "Full pipeline routing value was '$RunFullPipeline'; required context cannot pass."
 }
 
+# Tooling validation runs beside the pipeline for every pull request except generated refreshes.
+$expectedToolingResult = if ($IsGeneratedIntegration -eq 'true') { 'skipped' } else { 'success' }
+if ($ToolingValidationResult -ne $expectedToolingResult) {
+    throw "Tooling validation result was '$ToolingValidationResult'; expected '$expectedToolingResult'."
+}
+
 $expectedQualityResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
 if ($AnalyzersResult -ne $expectedQualityResult) {
     throw "Analyzers result was '$AnalyzersResult'; expected '$expectedQualityResult'."
@@ -99,9 +109,9 @@ if ($TrimAotResult -ne $expectedQualityResult) {
     throw "Trim/AOT result was '$TrimAotResult'; expected '$expectedQualityResult'."
 }
 
-$expectedArtifactStorageResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
-if ($ArtifactStorageResult -ne $expectedArtifactStorageResult) {
-    throw "Artifact storage result was '$ArtifactStorageResult'; expected '$expectedArtifactStorageResult'."
+$expectedCoordinatorDiagnosticsResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
+if ($CoordinatorDiagnosticsResult -ne $expectedCoordinatorDiagnosticsResult) {
+    throw "Coordinator diagnostics result was '$CoordinatorDiagnosticsResult'; expected '$expectedCoordinatorDiagnosticsResult'."
 }
 
 if ($RunIntegrationValidation -notin @('true', 'false')) {
@@ -124,7 +134,8 @@ if ($WorkerPipelineResult -ne $expectedWorkerResult) {
     throw "Worker pipeline result was '$WorkerPipelineResult'; expected '$expectedWorkerResult'."
 }
 
-$expectedCrossPlatformResult = if ($RunFullPipeline -eq 'true' -and $Distributed -eq 'false') { 'success' } else { 'skipped' }
+# Distributed instances all run Linux, so the cross-platform job covers Windows and macOS in both modes.
+$expectedCrossPlatformResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
 if ($CrossPlatformBuildResult -ne $expectedCrossPlatformResult) {
     throw "Cross-platform build result was '$CrossPlatformBuildResult'; expected '$expectedCrossPlatformResult'."
 }

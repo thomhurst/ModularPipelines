@@ -10,11 +10,12 @@ using ModularPipelines.Modules;
 namespace ModularPipelines.Build.Modules;
 
 [RequiresCapability("ci-master")]
+// Packing reads only the build outputs, so it overlaps the test modules. Failed tests still
+// fail the pipeline, which keeps the release artifact and the publish job from running.
 [DependsOn<BuildSolutionsModule>(Optional = true)]
 [DependsOn<NugetVersionGeneratorModule>]
 [DependsOn<PackageFilesRemovalModule>]
 [DependsOn<FindProjectDependenciesModule>]
-[DependsOn<RunAllUnitTestsModule>]
 [RunIf<ModularPipelines.OnLinux>]
 public class PackProjectsModule : Module<CommandResult[]>
 {

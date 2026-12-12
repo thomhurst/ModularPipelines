@@ -26,10 +26,15 @@ namespace ModularPipelines.Build.Modules.UnitTests;
 /// <summary>
 /// Runs a unit test project and renders its failures and skipped tests as structured output.
 /// </summary>
-[DependsOn<BuildSolutionsModule>]
-[DependsOn<PublishRedisBuildOutputModule>(Optional = true)]
+/// <remarks>
+/// A standalone run tests the outputs of <see cref="BuildSolutionsModule"/>. In a distributed
+/// run each module builds its own projects on the worker that claims it, so workers build
+/// in parallel instead of waiting for one runner to build every solution.
+/// </remarks>
+[DependsOn<NugetVersionGeneratorModule>]
 [RunIf<ModularPipelines.OnLinux>]
 [RequiresCapability("linux")]
+[RequiresCapability(DistributedBuildConfiguration.TestRunnerCapability)]
 [ExecutionHint(ExecutionHint.CpuBound)]
 public abstract partial class RunUnitTestModule(IOptions<PipelineSettings> pipelineSettings) : Module<CommandResult>
 {
@@ -42,26 +47,29 @@ public abstract partial class RunUnitTestModule(IOptions<PipelineSettings> pipel
 
     protected abstract string TestProjectFileName { get; }
 
-    internal string BuildOutputProjectFileName => TestProjectFileName;
+    internal string ProjectFileName => TestProjectFileName;
 
-    internal virtual IReadOnlyList<string> BuildOutputProjectFileNames => [BuildOutputProjectFileName];
+    /// <summary>
+    /// Gets the projects this module builds before running its tests, when it builds its own.
+    /// </summary>
+    internal virtual IReadOnlyList<string> BuildProjectFileNames => [ProjectFileName];
+
+    private protected PipelineSettings Settings => pipelineSettings.Value;
 
     protected override void Configure(ModuleConfigurationBuilder module) => module
-        .WithShield(Shield.Retry(0));
+        .WithShield(Shield.Retry(0))
+        .DependsOnIf<BuildSolutionsModule>(!Settings.ModulesBuildTheirProjects);
 
     protected override async Task<CommandResult> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         var repositoryInfo = await context.Tools.Git.Information.GetInfoAsync(cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Git repository information is unavailable.");
-        await context.Services.GetRequiredService<BuildOutputSharing>().RestoreAsync(
-            context.Artifacts,
-            ModuleId.FromType(typeof(PublishRedisBuildOutputModule)),
-            repositoryInfo.Root.Path,
-            cancellationToken).ConfigureAwait(false);
+        if (Settings.ModulesBuildTheirProjects)
+        {
+            await BuildProjectsAsync(context, repositoryInfo.Root, cancellationToken).ConfigureAwait(false);
+        }
 
-        var testProject = repositoryInfo.Root
-            .GetFiles(file => file.Name.Equals(TestProjectFileName, StringComparison.OrdinalIgnoreCase))
-            .Single();
+        var testProject = FindProject(repositoryInfo.Root, TestProjectFileName);
         // Static instrumentation of large generated assemblies can outlast MTP's startup
         // handshake timeout. Dynamic instrumentation is supported on our Linux x64 runners;
         // other architectures retain the collector's default instrumentation settings.
@@ -89,6 +97,29 @@ public abstract partial class RunUnitTestModule(IOptions<PipelineSettings> pipel
             coverageArguments,
             cancellationToken).ConfigureAwait(false);
     }
+
+    private async Task BuildProjectsAsync(IModuleContext context, FolderPath repositoryRoot, CancellationToken cancellationToken)
+    {
+        var packageVersion = await context.GetModule<NugetVersionGeneratorModule>();
+        var projects = BuildProjectFileNames.Select(name => FindProject(repositoryRoot, name).Path).ToArray();
+        await context.Services.GetRequiredService<ModuleBuildLock>().RunAsync(
+            async () =>
+            {
+                foreach (var project in projects)
+                {
+                    await context.Tools.DotNet.BuildAsync(
+                        ReleaseBuild.CreateOptions(project, packageVersion.Value),
+                        cancellationToken: cancellationToken).ConfigureAwait(false);
+                }
+
+                return true;
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private static FilePath FindProject(FolderPath repositoryRoot, string projectFileName) => repositoryRoot
+        .GetFiles(file => file.Name.Equals(projectFileName, StringComparison.OrdinalIgnoreCase))
+        .Single();
 
     /// <summary>
     /// Runs an already-built test project and renders its failures and skipped tests.

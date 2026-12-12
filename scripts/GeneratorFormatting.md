@@ -1,8 +1,8 @@
 # Generator formatting in CI
 
 The `.NET` workflow verifies changed handwritten OptionsGenerator C# files with
-the repository SDK and the generator solution. The fast-fail job propagates any
-formatter failure to the required `pipeline (ubuntu-latest)` aggregate. The core
+the repository SDK and the generator solution. The tooling validation job propagates
+any formatter failure to the required `pipeline (ubuntu-latest)` aggregate. The core
 analyzer check remains separate.
 
 Pull requests compare against their merge base; pushes compare the complete push

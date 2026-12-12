@@ -27,17 +27,22 @@ var builder = Pipeline.CreateBuilder(new PipelineBuilderSettings
     LoadModularPipelinesAssemblies = true,
 });
 
+var distributed = DistributedBuildConfiguration.IsDistributed(Environment.GetEnvironmentVariable);
+
 builder.Configuration
     .AddJsonFile("appsettings.json")
     .AddUserSecrets<Program>()
     .AddEnvironmentVariables();
 
-builder.Services.Configure<PipelineSettings>(builder.Configuration.GetSection("Pipeline"));
-builder.Services.AddSingleton<BuildOutputSharing>();
-if (Environment.GetEnvironmentVariable("MODULARPIPELINES_GITHUB_ARTIFACTS") == "true")
+if (distributed)
 {
-    builder.Services.AddSingleton<IBuildOutputTransport, GitHubBuildOutputTransport>();
+    // Workers build what their modules run, so the coordinator builds only packed projects.
+    builder.Configuration.AddInMemoryCollection(
+        [new KeyValuePair<string, string?>($"Pipeline:{nameof(PipelineSettings.ModulesBuildTheirProjects)}", bool.TrueString)]);
 }
+
+builder.Services.Configure<PipelineSettings>(builder.Configuration.GetSection("Pipeline"));
+builder.Services.AddSingleton<ModuleBuildLock>();
 builder.Services.Configure<LocalNuGetSettings>(builder.Configuration.GetSection("LocalNuGet"));
 builder.Services.Configure<PublishSettings>(builder.Configuration.GetSection("Publish"));
 builder.Services.Configure<CodacySettings>(builder.Configuration.GetSection("Codacy"));
@@ -51,9 +56,6 @@ if (await versionOutput.TryWriteAsync(builder).ConfigureAwait(false))
 
 builder
     .AddModule<BuildSolutionsModule>()
-    .AddModule<PublishRedisBuildOutputModule>()
-    .AddModule<BuildAndTestCoreOnWindowsModule>()
-    .AddModule<BuildAndTestCoreOnMacOSModule>()
     .AddModules(UnitTestProjects.ModuleTypes)
     .AddModule<RunAllUnitTestsModule>()
     .AddModule<NugetVersionGeneratorModule>()
@@ -66,7 +68,20 @@ builder
     .AddModule<GenerateReadMeModule>()
     .AddModule<PrintGitInformationModule>();
 
-// The fast-fail job already ran the OptionsGenerator tests. Registering the module would
+if (distributed)
+{
+    builder.AddModule<BuildExamplesModule>();
+}
+else
+{
+    // Distributed CI has no Windows or macOS instance: the workflow's cross-platform job builds
+    // and tests the core on those systems instead.
+    builder
+        .AddModule<BuildAndTestCoreOnWindowsModule>()
+        .AddModule<BuildAndTestCoreOnMacOSModule>();
+}
+
+// A separate CI job runs the OptionsGenerator tests. Registering the module would
 // either rerun them or report a pass it never produced; skipping it would cascade through
 // RunAllUnitTestsModule, which requires every unit test module.
 if (!FastFailValidation.IsComplete(Environment.GetEnvironmentVariable))
