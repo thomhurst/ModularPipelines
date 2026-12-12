@@ -24,6 +24,38 @@ public class ResourceUsageMonitorTests
     private static readonly DateTimeOffset Start = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
+    [Arguments(100L, 90L, true)]
+    [Arguments(10_000L, 9_001L, false)]
+    public async Task Sample_CpuWarnsAtThresholdButNotBelow(long total, long idle, bool warns)
+    {
+        var harness = new Harness(options => options with { CpuThreshold = 0.1, SustainedSamples = 1 }, sampleBaseline: false);
+        harness.Reader.FixedReading = new MachineResourceReading(0, 0, 100, 100);
+        harness.Monitor.Sample();
+
+        harness.Reader.FixedReading = new MachineResourceReading(idle, total, 100, 100);
+        harness.Time.Advance(TimeSpan.FromSeconds(1));
+        harness.Monitor.Sample();
+
+        await Assert.That(harness.RunningModuleSnapshotCount).IsEqualTo(warns ? 1 : 0);
+        await Assert.That(harness.Log.ToString().Contains("Machine CPU usage has been at or above 10%", StringComparison.Ordinal))
+            .IsEqualTo(warns);
+    }
+
+    [Test]
+    [Arguments(100L, 90L, true)]
+    [Arguments(10_000L, 9_001L, false)]
+    public async Task Sample_MemoryWarnsAtThresholdButNotBelow(long total, long available, bool warns)
+    {
+        var harness = new Harness(options => options with { MemoryThreshold = 0.1, SustainedSamples = 1 }, sampleBaseline: false);
+        harness.Reader.FixedReading = new MachineResourceReading(0, 0, total, available);
+        harness.Monitor.Sample();
+
+        await Assert.That(harness.RunningModuleSnapshotCount).IsEqualTo(warns ? 1 : 0);
+        await Assert.That(harness.Log.ToString().Contains("Machine memory usage has been at or above 10%", StringComparison.Ordinal))
+            .IsEqualTo(warns);
+    }
+
+    [Test]
     [Arguments(0.5)]
     [Arguments(4_294_967_295d)]
     public async Task Start_ReportsUnsupportedSampleInterval(double intervalMilliseconds)
@@ -671,8 +703,8 @@ public class ResourceUsageMonitorTests
     [Test]
     public async Task Start_WhenDisabledOrUnsupported_DoesNothing()
     {
-        var disabled = new Harness(options => options with { Enabled = false }, sampleBaseline: false);
-        var unsupported = new Harness(hasReader: false);
+        var disabled = new Harness(options => options with { Enabled = false, CpuThreshold = double.NaN }, sampleBaseline: false);
+        var unsupported = new Harness(options => options with { MemoryThreshold = double.NaN }, hasReader: false);
 
         await disabled.Monitor.Start().DisposeAsync();
         await unsupported.Monitor.Start().DisposeAsync();
@@ -680,7 +712,45 @@ public class ResourceUsageMonitorTests
         await Assert.That(disabled.Reader.ReadCount).IsEqualTo(0);
         await Assert.That(disabled.Monitor.GetResult()).IsNull();
         await Assert.That(unsupported.Monitor.GetResult()).IsNull();
+        await Assert.That(disabled.Log.ToString()).IsEmpty();
         await Assert.That(unsupported.Log.ToString()).IsEmpty();
+    }
+
+    [Test]
+    [Arguments(double.NaN)]
+    [Arguments(double.NegativeInfinity)]
+    [Arguments(double.PositiveInfinity)]
+    [Arguments(-0.01)]
+    [Arguments(1.01)]
+    public async Task Start_ReportsInvalidThresholdsAndSkipsSampling(double threshold)
+    {
+        var cpu = new Harness(options => options with { CpuThreshold = threshold }, sampleBaseline: false);
+        var memory = new Harness(options => options with { MemoryThreshold = threshold }, sampleBaseline: false);
+        var both = new Harness(options => options with { CpuThreshold = threshold, MemoryThreshold = threshold }, sampleBaseline: false);
+
+        await cpu.Monitor.Start().DisposeAsync();
+        await memory.Monitor.Start().DisposeAsync();
+        await both.Monitor.Start().DisposeAsync();
+
+        await Assert.That(cpu.Log.ToString()).Contains("ResourceMonitoring.CpuThreshold").And.DoesNotContain("ResourceMonitoring.MemoryThreshold");
+        await Assert.That(memory.Log.ToString()).Contains("ResourceMonitoring.MemoryThreshold").And.DoesNotContain("ResourceMonitoring.CpuThreshold");
+        await Assert.That(both.Log.ToString()).Contains("ResourceMonitoring.CpuThreshold").And.Contains("ResourceMonitoring.MemoryThreshold");
+        await Assert.That(cpu.Reader.ReadCount).IsEqualTo(0);
+        await Assert.That(memory.Reader.ReadCount).IsEqualTo(0);
+        await Assert.That(both.Reader.ReadCount).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(0d)]
+    [Arguments(1d)]
+    public async Task Start_SamplesAtValidThresholdEndpoints(double threshold)
+    {
+        var harness = new Harness(options => options with { CpuThreshold = threshold, MemoryThreshold = threshold }, sampleBaseline: false);
+
+        await using var scope = harness.Monitor.Start();
+
+        await Assert.That(harness.Reader.ReadCount).IsEqualTo(1);
+        await Assert.That(harness.Log.ToString()).IsEmpty();
     }
 
     [Test]
@@ -997,6 +1067,8 @@ public class ResourceUsageMonitorTests
 
         public bool HasMemoryPressure { get; set; }
 
+        public MachineResourceReading? FixedReading { get; set; }
+
         public int ReadCount { get; private set; }
 
         public Task WaitForNextReadAsync()
@@ -1025,7 +1097,7 @@ public class ResourceUsageMonitorTests
                 _idle += (long) Math.Round(1000 * (1 - Cpu));
             }
 
-            reading = new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure, HasMemoryPressure);
+            reading = FixedReading ?? new MachineResourceReading(_idle, _total, 1000, (long) Math.Round(1000 * (1 - Memory)), Pressure, HasMemoryPressure);
             _nextRead?.TrySetResult();
             return true;
         }

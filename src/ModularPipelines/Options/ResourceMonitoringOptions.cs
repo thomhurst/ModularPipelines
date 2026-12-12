@@ -7,6 +7,7 @@ namespace ModularPipelines.Options;
 /// Monitoring is supported on Linux, Windows, and macOS. On other platforms it does nothing.
 /// CPU utilization is machine-wide. Memory utilization is machine-wide except on Linux with cgroup v2,
 /// where it can be relative to a cgroup's memory limit; see <see cref="MemoryThreshold"/>.
+/// An invalid CPU or memory threshold logs a warning and skips monitoring for the run.
 /// </remarks>
 public sealed record ResourceMonitoringOptions
 {
@@ -25,13 +26,15 @@ public sealed record ResourceMonitoringOptions
     public TimeSpan SampleInterval { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
-    /// Gets the fraction of machine CPU in use, from 0 to 1, at or above which the machine counts as saturated.
+    /// Gets the fraction of machine CPU in use at or above which the machine counts as saturated.
+    /// Must be finite and between 0 and 1 inclusive.
     /// Default: 0.9.
     /// </summary>
     public double CpuThreshold { get; init; } = 0.9;
 
     /// <summary>
-    /// Gets the fraction of memory in use, from 0 to 1, at or above which memory counts as saturated.
+    /// Gets the fraction of memory in use at or above which memory counts as saturated.
+    /// Must be finite and between 0 and 1 inclusive.
     /// On Linux with cgroup v2 the fraction can be relative to a cgroup's memory limit rather than host memory.
     /// Default: 0.9.
     /// </summary>
