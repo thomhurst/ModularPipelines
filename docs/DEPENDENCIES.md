@@ -68,6 +68,15 @@ The remaining exceptions are intentional:
   Keep the override and resolution until sockjs accepts a patched version.
   When changing this pin, verify the docs development server applies a page
   edit in an open browser and verify a SockJS WebSocket round trip.
+- **css-what 8.1.0**, requested as 6.x by css-select 4 and 5, cheerio-select,
+  and svgo 3. Version 6 overflows the call stack on deeply nested selectors
+  ([GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942)).
+  Version 8 is an ES module with the same exports (`parse`, `isTraversal`,
+  `stringify`, `SelectorType`, `AttributeAction`, `IgnoreCaseMode`); these
+  CommonJS consumers load it with `require()` on the supported Node versions.
+  When changing this pin, check that selector matching in css-select and
+  cheerio-select still works, and that svgo's style inlining does too.
+  Keep the override and resolution until these consumers accept a patched version.
 - **react-loadable peer** from react-loadable-ssr-addon-v5-slorber 1.0.3.
   [Docusaurus core 3.10.2](https://registry.npmjs.org/@docusaurus/core/3.10.2)
   supplies `react-loadable` as the alias `npm:@docusaurus/react-loadable@6.0.0`.
