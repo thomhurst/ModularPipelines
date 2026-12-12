@@ -9,7 +9,7 @@ public class UnitTestProjectCoverageTests
     public async Task Pipeline_Registers_Every_Unit_Test_Project_Exactly_Once()
     {
         var repositoryRoot = FindRepositoryRoot();
-        // These projects run in dedicated workflow jobs: Build in fast-fail, Cmd on Windows.
+        // These projects run in dedicated workflow jobs: Build in tooling validation, Cmd on Windows.
         string[] dedicatedJobProjects = ["ModularPipelines.Build.UnitTests.csproj", "ModularPipelines.Cmd.UnitTests.csproj"];
         var expected = Directory.EnumerateDirectories(Path.Combine(repositoryRoot, "test"), "*.UnitTests")
             .SelectMany(directory => Directory.EnumerateFiles(directory, "*.UnitTests.csproj"))
@@ -18,7 +18,7 @@ public class UnitTestProjectCoverageTests
             .ToArray();
         var registered = UnitTestProjects.ModuleTypes
             .Select(type => (RunUnitTestModule) Activator.CreateInstance(type, Microsoft.Extensions.Options.Options.Create(new PipelineSettings()))!)
-            .Select(module => module.BuildOutputProjectFileName)
+            .Select(module => module.ProjectFileName)
             .ToArray();
 
         await Assert.That(registered.Length).IsEqualTo(registered.Distinct(StringComparer.Ordinal).Count());

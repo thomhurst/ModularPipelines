@@ -17,8 +17,9 @@ namespace ModularPipelines.Build.Modules;
 /// </summary>
 /// <remarks>
 /// Linux builds every solution and runs every test project. Other platforms only need to
-/// prove that the core library compiles and passes its tests there; compiling the large
-/// generated integrations on these runners dominated the distributed critical path.
+/// prove that the core library compiles and passes its tests there. Distributed CI runs only
+/// Linux instances and covers Windows and macOS in the workflow's cross-platform job, so the
+/// pipeline registers these modules only for standalone runs.
 /// </remarks>
 [ExecutionHint(ExecutionHint.CpuBound)]
 public abstract class BuildAndTestCoreOnPlatformModule(IOptions<PipelineSettings> pipelineSettings) : Module<CommandResult[]>

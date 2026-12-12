@@ -126,7 +126,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
-      test_results_artifact: options-generator-test-results-${{ github.run_attempt }}
       distributed: ${{ steps.distribution.outputs.distributed }}
       matrix: ${{ steps.distribution.outputs.matrix }}
       worker_matrix: ${{ steps.distribution.outputs.worker_matrix }}
@@ -146,17 +145,6 @@ jobs:
       release_version: ${{ needs.prepare-release.outputs.version }}
     permissions:
       contents: read
-    services:
-      redis:
-        # Hash field expiry in the coordinator requires Redis 7.4 or later.
-        image: redis:8.12-alpine
-        ports:
-          - 6379/tcp
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -280,10 +268,6 @@ jobs:
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         shell: pwsh
         run: ./scripts/Test-CorePackageDependencies.ps1
-      - name: Test semantic formatting with F# references
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: pwsh
-        run: ./scripts/Test-FSharpFormatting.ps1 -ArtifactsPath $env:RUNNER_TEMP
       - name: Verify public API baseline coverage
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         shell: pwsh
@@ -305,226 +289,6 @@ jobs:
             --use remark-preset-lint-recommended \
             --output
           git diff --exit-code -- ../../README.md ../../README_Template.md
-      - name: Validate pipeline template
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: bash
-        run: |
-          release_package_version=0.0.0-local
-          framework_version="$release_package_version"
-          dotnet pack src/ModularPipelines/ModularPipelines.csproj \
-            -c Release \
-            -p:PackageVersion="$release_package_version" \
-            --output "$RUNNER_TEMP/template-pack"
-          dotnet pack src/ModularPipelines.DotNet/ModularPipelines.DotNet.csproj \
-            -c Release \
-            -p:PackageVersion="$release_package_version" \
-            --output "$RUNNER_TEMP/template-pack"
-          dotnet pack src/ModularPipelines.Testing/ModularPipelines.Testing.csproj \
-            -c Release \
-            -p:PackageVersion="$release_package_version" \
-            --output "$RUNNER_TEMP/template-pack"
-          dotnet pack src/ModularPipelines.Templates/ModularPipelines.Templates.csproj \
-            -c Release \
-            -p:PackageVersion="$release_package_version" \
-            --output "$RUNNER_TEMP/template-pack"
-          dotnet new install \
-            "$RUNNER_TEMP/template-pack/ModularPipelines.Templates.$release_package_version.nupkg"
-          dotnet new modularpipeline --help | grep -F -- '--no-restore'
-          dotnet new modularpipeline --help | grep -F -- '--tests'
-          dotnet new modularpipeline \
-            --name TemplateVersionSmoke \
-            --output "$RUNNER_TEMP/template-version-smoke" \
-            --no-restore
-          test "$(grep -Fc "Version=\"$release_package_version\"" \
-            "$RUNNER_TEMP/template-version-smoke/Directory.Packages.props")" -eq 2
-          test ! -d "$RUNNER_TEMP/template-version-smoke/Tests"
-          ! grep -Eq 'ModularPipelines.Testing|TUnit' \
-            "$RUNNER_TEMP/template-version-smoke/Directory.Packages.props"
-          dotnet restore \
-            "$RUNNER_TEMP/template-version-smoke/TemplateVersionSmoke.csproj" \
-            -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/template-pack" \
-            -p:RestorePackagesPath="$RUNNER_TEMP/template-version-packages"
-          export NUGET_PACKAGES="$RUNNER_TEMP/template-version-packages"
-          dotnet build \
-            "$RUNNER_TEMP/template-version-smoke/TemplateVersionSmoke.csproj" \
-            -c Release \
-            --no-restore
-          dotnet new modularpipeline \
-            --name TemplateTestsSmoke \
-            --output "$RUNNER_TEMP/template-tests-smoke" \
-            --tests \
-            --no-restore
-          test "$(grep -Fc "Version=\"$release_package_version\"" \
-            "$RUNNER_TEMP/template-tests-smoke/Directory.Packages.props")" -eq 3
-          dotnet restore \
-            "$RUNNER_TEMP/template-tests-smoke/Tests/TemplateTestsSmoke.Tests.csproj" \
-            -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/template-pack"
-          dotnet run \
-            --project "$RUNNER_TEMP/template-tests-smoke/Tests/TemplateTestsSmoke.Tests.csproj" \
-            --configuration Release \
-            --no-restore
-          dotnet new modularpipeline \
-            --name TemplateSmoke \
-            --output "$RUNNER_TEMP/template-smoke" \
-            --solution ../Example.slnx \
-            --publish-project ../src/Example/Example.csproj \
-            --framework-version "$framework_version" \
-            --no-restore
-          grep -F '"Solution": "../Example.slnx"' \
-            "$RUNNER_TEMP/template-smoke/appsettings.json"
-          grep -F '"PublishProject": "../src/Example/Example.csproj"' \
-            "$RUNNER_TEMP/template-smoke/appsettings.json"
-          grep -F 'namespace TemplateSmoke.Modules;' \
-            "$RUNNER_TEMP/template-smoke/Modules/BuildModule.cs"
-          dotnet build "$RUNNER_TEMP/template-smoke/TemplateSmoke.csproj" -c Release
-          dotnet new classlib \
-            --name Example \
-            --output "$RUNNER_TEMP/src/Example" \
-            --no-restore
-          dotnet new sln \
-            --name Example \
-            --output "$RUNNER_TEMP" \
-            --format slnx
-          dotnet sln "$RUNNER_TEMP/Example.slnx" \
-            add "$RUNNER_TEMP/src/Example/Example.csproj"
-          dotnet new modularpipeline \
-            --name TemplateRun \
-            --output "$RUNNER_TEMP/template-run" \
-            --solution ../Example.slnx \
-            --publish-project ../src/Example/Example.csproj \
-            --framework-version "$framework_version" \
-            --no-restore
-          mkdir "$RUNNER_TEMP/template-caller"
-          (
-            cd "$RUNNER_TEMP/template-caller"
-            dotnet run \
-              --project "$RUNNER_TEMP/template-run/TemplateRun.csproj" \
-              --configuration Release
-          )
-          test -f "$RUNNER_TEMP/template-run/artifacts/publish/Example.dll"
-          test ! -d "$RUNNER_TEMP/template-caller/artifacts"
-          dotnet publish \
-            "$RUNNER_TEMP/template-run/TemplateRun.csproj" \
-            --configuration Release \
-            --output "$RUNNER_TEMP/template-published"
-          cp -R \
-            "$RUNNER_TEMP/template-run" \
-            "$RUNNER_TEMP/relocated-template-run"
-          rm -rf "$RUNNER_TEMP/relocated-template-run/artifacts"
-          mkdir "$RUNNER_TEMP/published-caller"
-          (
-            cd "$RUNNER_TEMP/published-caller"
-            MODULAR_PIPELINES_DIRECTORY="$RUNNER_TEMP/relocated-template-run" \
-              dotnet "$RUNNER_TEMP/template-published/TemplateRun.dll"
-          )
-          test -f "$RUNNER_TEMP/relocated-template-run/artifacts/publish/Example.dll"
-          test ! -d "$RUNNER_TEMP/published-caller/artifacts"
-      - name: Validate F# Interactive documentation
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: pwsh
-        run: ./scripts/Test-DocumentationFsi.ps1 -PackageDirectory "$env:RUNNER_TEMP/template-pack" -PackageVersion '0.0.0-local'
-      - name: Run real Redis contract and integration tests
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: bash
-        env:
-          MODULAR_PIPELINES_REDIS_TEST_CONNECTION_STRING: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
-        run: |
-          # Keep subsecond lease checks from competing with hundreds of unrelated tests.
-          status=0
-          for PACKAGE in ModularPipelines.Distributed.Redis ModularPipelines.Distributed.Discovery.Redis
-          do
-            dotnet run --project "test/$PACKAGE.UnitTests/$PACKAGE.UnitTests.csproj" \
-              --configuration Release --framework net11.0 -- \
-              --maximum-parallel-tests 4 \
-              --results-directory "$RUNNER_TEMP/redis-test-results/$PACKAGE" \
-              --report-trx --report-trx-filename test-results.trx || status=$?
-          done
-          exit $status
-      - name: Upload Redis test results
-        if: always() && steps.generated_integration.outputs.is_generated_integration != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: redis-test-results-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/redis-test-results
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Test consumer JSON source generation
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        run: dotnet run --project test/ModularPipelines.Consumer.UnitTests/ModularPipelines.Consumer.UnitTests.csproj --configuration Release --framework net11.0
-      - name: Test build pipeline modules
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        run: dotnet run --project test/ModularPipelines.Build.UnitTests/ModularPipelines.Build.UnitTests.csproj --configuration Release --framework net11.0
-      - name: Run OptionsGenerator unit tests
-        id: options_generator_tests
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        run: |
-          dotnet restore tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx
-          dotnet run \
-            --project tools/ModularPipelines.OptionsGenerator/src/ModularPipelines.OptionsGenerator.Tests/ModularPipelines.OptionsGenerator.Tests.csproj \
-            --configuration Release \
-            --framework net11.0 \
-            --no-restore \
-            -- \
-            --coverage \
-            --coverage-output-format cobertura \
-            --hangdump \
-            --hangdump-timeout 20m \
-            --results-directory "$RUNNER_TEMP/options-generator-test-results" \
-            --report-trx \
-            --report-trx-filename test-results.trx
-      - name: Build and test changed Python integration
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: pwsh
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:BASE_SHA) -or $env:BASE_SHA -match '^0+$') {
-            $env:BASE_SHA = git rev-parse "$($env:HEAD_SHA)^"
-            if ($LASTEXITCODE -ne 0) { throw 'Unable to determine Python comparison base.' }
-          }
-          $changedPaths = @(git diff --name-only $env:BASE_SHA $env:HEAD_SHA -- src/ModularPipelines.Python test/ModularPipelines.Python.UnitTests)
-          if ($LASTEXITCODE -ne 0) { throw 'Unable to determine changed Python paths.' }
-          if ($changedPaths.Count -eq 0) { exit 0 }
-          dotnet build src/ModularPipelines.Python/ModularPipelines.Python.slnx -c Release /m:1 -p:UseSharedCompilation=false
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project test/ModularPipelines.Python.UnitTests/ModularPipelines.Python.UnitTests.csproj --framework net11.0 -c Release --no-build
-          exit $LASTEXITCODE
-
-      - name: Verify generator formatting
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        timeout-minutes: 12
-        shell: pwsh
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          $files = @(./scripts/Get-GeneratorFormattingFiles.ps1 `
-            -EventName $env:EVENT_NAME -BaseSha $env:BASE_SHA -HeadSha $env:HEAD_SHA)
-          if ($files.Count -eq 0) {
-            Write-Output 'No changed generator C# files require formatting verification.'
-            exit 0
-          }
-
-          ./scripts/Invoke-AgentDotNet.ps1 -TimeoutSeconds 600 -DotNetArguments (@(
-            'format',
-            'tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx',
-            '--no-restore', '--verify-no-changes', '--severity', 'info', '--include'
-          ) + $files)
-          exit $LASTEXITCODE
-      - name: Verify generated global options
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        shell: pwsh
-        run: tools/ModularPipelines.OptionsGenerator/scripts/Test-GeneratedGlobalOptions.ps1
-      - name: Upload OptionsGenerator test results
-        if: always() && steps.generated_integration.outputs.is_generated_integration != 'true' && (steps.options_generator_tests.outcome == 'success' || steps.options_generator_tests.outcome == 'failure')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: options-generator-test-results-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/options-generator-test-results
-          if-no-files-found: error
-          retention-days: 1
 
   analyzers:
     name: analyzers
@@ -650,6 +414,258 @@ jobs:
             Write-Output 'No analyzer diagnostics were found.'
           }
 
+  tooling-validation:
+    name: Tooling and template validation
+    # These .NET checks take several minutes and nothing in the pipeline depends on them, so
+    # they run beside it instead of delaying every pipeline runner behind fast-fail.
+    # Generated refreshes skip them, as they did in fast-fail.
+    needs: fast-fail
+    if: needs.fast-fail.outputs.is_generated_integration == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    services:
+      redis:
+        # Hash field expiry in the coordinator requires Redis 7.4 or later.
+        image: redis:8.12-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Cache NuGet
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Test semantic formatting with F# references
+        shell: pwsh
+        run: ./scripts/Test-FSharpFormatting.ps1 -ArtifactsPath $env:RUNNER_TEMP
+      - name: Validate pipeline template
+        shell: bash
+        run: |
+          release_package_version=0.0.0-local
+          framework_version="$release_package_version"
+          dotnet pack src/ModularPipelines/ModularPipelines.csproj \
+            -c Release \
+            -p:PackageVersion="$release_package_version" \
+            --output "$RUNNER_TEMP/template-pack"
+          dotnet pack src/ModularPipelines.DotNet/ModularPipelines.DotNet.csproj \
+            -c Release \
+            -p:PackageVersion="$release_package_version" \
+            --output "$RUNNER_TEMP/template-pack"
+          dotnet pack src/ModularPipelines.Testing/ModularPipelines.Testing.csproj \
+            -c Release \
+            -p:PackageVersion="$release_package_version" \
+            --output "$RUNNER_TEMP/template-pack"
+          dotnet pack src/ModularPipelines.Templates/ModularPipelines.Templates.csproj \
+            -c Release \
+            -p:PackageVersion="$release_package_version" \
+            --output "$RUNNER_TEMP/template-pack"
+          dotnet new install \
+            "$RUNNER_TEMP/template-pack/ModularPipelines.Templates.$release_package_version.nupkg"
+          dotnet new modularpipeline --help | grep -F -- '--no-restore'
+          dotnet new modularpipeline --help | grep -F -- '--tests'
+          dotnet new modularpipeline \
+            --name TemplateVersionSmoke \
+            --output "$RUNNER_TEMP/template-version-smoke" \
+            --no-restore
+          test "$(grep -Fc "Version=\"$release_package_version\"" \
+            "$RUNNER_TEMP/template-version-smoke/Directory.Packages.props")" -eq 2
+          test ! -d "$RUNNER_TEMP/template-version-smoke/Tests"
+          ! grep -Eq 'ModularPipelines.Testing|TUnit' \
+            "$RUNNER_TEMP/template-version-smoke/Directory.Packages.props"
+          dotnet restore \
+            "$RUNNER_TEMP/template-version-smoke/TemplateVersionSmoke.csproj" \
+            -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/template-pack" \
+            -p:RestorePackagesPath="$RUNNER_TEMP/template-version-packages"
+          export NUGET_PACKAGES="$RUNNER_TEMP/template-version-packages"
+          dotnet build \
+            "$RUNNER_TEMP/template-version-smoke/TemplateVersionSmoke.csproj" \
+            -c Release \
+            --no-restore
+          dotnet new modularpipeline \
+            --name TemplateTestsSmoke \
+            --output "$RUNNER_TEMP/template-tests-smoke" \
+            --tests \
+            --no-restore
+          test "$(grep -Fc "Version=\"$release_package_version\"" \
+            "$RUNNER_TEMP/template-tests-smoke/Directory.Packages.props")" -eq 3
+          dotnet restore \
+            "$RUNNER_TEMP/template-tests-smoke/Tests/TemplateTestsSmoke.Tests.csproj" \
+            -p:RestoreAdditionalProjectSources="$RUNNER_TEMP/template-pack"
+          dotnet run \
+            --project "$RUNNER_TEMP/template-tests-smoke/Tests/TemplateTestsSmoke.Tests.csproj" \
+            --configuration Release \
+            --no-restore
+          dotnet new modularpipeline \
+            --name TemplateSmoke \
+            --output "$RUNNER_TEMP/template-smoke" \
+            --solution ../Example.slnx \
+            --publish-project ../src/Example/Example.csproj \
+            --framework-version "$framework_version" \
+            --no-restore
+          grep -F '"Solution": "../Example.slnx"' \
+            "$RUNNER_TEMP/template-smoke/appsettings.json"
+          grep -F '"PublishProject": "../src/Example/Example.csproj"' \
+            "$RUNNER_TEMP/template-smoke/appsettings.json"
+          grep -F 'namespace TemplateSmoke.Modules;' \
+            "$RUNNER_TEMP/template-smoke/Modules/BuildModule.cs"
+          dotnet build "$RUNNER_TEMP/template-smoke/TemplateSmoke.csproj" -c Release
+          dotnet new classlib \
+            --name Example \
+            --output "$RUNNER_TEMP/src/Example" \
+            --no-restore
+          dotnet new sln \
+            --name Example \
+            --output "$RUNNER_TEMP" \
+            --format slnx
+          dotnet sln "$RUNNER_TEMP/Example.slnx" \
+            add "$RUNNER_TEMP/src/Example/Example.csproj"
+          dotnet new modularpipeline \
+            --name TemplateRun \
+            --output "$RUNNER_TEMP/template-run" \
+            --solution ../Example.slnx \
+            --publish-project ../src/Example/Example.csproj \
+            --framework-version "$framework_version" \
+            --no-restore
+          mkdir "$RUNNER_TEMP/template-caller"
+          (
+            cd "$RUNNER_TEMP/template-caller"
+            dotnet run \
+              --project "$RUNNER_TEMP/template-run/TemplateRun.csproj" \
+              --configuration Release
+          )
+          test -f "$RUNNER_TEMP/template-run/artifacts/publish/Example.dll"
+          test ! -d "$RUNNER_TEMP/template-caller/artifacts"
+          dotnet publish \
+            "$RUNNER_TEMP/template-run/TemplateRun.csproj" \
+            --configuration Release \
+            --output "$RUNNER_TEMP/template-published"
+          cp -R \
+            "$RUNNER_TEMP/template-run" \
+            "$RUNNER_TEMP/relocated-template-run"
+          rm -rf "$RUNNER_TEMP/relocated-template-run/artifacts"
+          mkdir "$RUNNER_TEMP/published-caller"
+          (
+            cd "$RUNNER_TEMP/published-caller"
+            MODULAR_PIPELINES_DIRECTORY="$RUNNER_TEMP/relocated-template-run" \
+              dotnet "$RUNNER_TEMP/template-published/TemplateRun.dll"
+          )
+          test -f "$RUNNER_TEMP/relocated-template-run/artifacts/publish/Example.dll"
+          test ! -d "$RUNNER_TEMP/published-caller/artifacts"
+      - name: Validate F# Interactive documentation
+        shell: pwsh
+        run: ./scripts/Test-DocumentationFsi.ps1 -PackageDirectory "$env:RUNNER_TEMP/template-pack" -PackageVersion '0.0.0-local'
+      - name: Run real Redis contract and integration tests
+        shell: bash
+        env:
+          MODULAR_PIPELINES_REDIS_TEST_CONNECTION_STRING: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
+        run: |
+          # Keep subsecond lease checks from competing with hundreds of unrelated tests.
+          status=0
+          for PACKAGE in ModularPipelines.Distributed.Redis ModularPipelines.Distributed.Discovery.Redis
+          do
+            dotnet run --project "test/$PACKAGE.UnitTests/$PACKAGE.UnitTests.csproj" \
+              --configuration Release --framework net11.0 -- \
+              --maximum-parallel-tests 4 \
+              --results-directory "$RUNNER_TEMP/redis-test-results/$PACKAGE" \
+              --report-trx --report-trx-filename test-results.trx || status=$?
+          done
+          exit $status
+      - name: Upload Redis test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: redis-test-results-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/redis-test-results
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Test consumer JSON source generation
+        run: dotnet run --project test/ModularPipelines.Consumer.UnitTests/ModularPipelines.Consumer.UnitTests.csproj --configuration Release --framework net11.0
+      - name: Test build pipeline modules
+        run: dotnet run --project test/ModularPipelines.Build.UnitTests/ModularPipelines.Build.UnitTests.csproj --configuration Release --framework net11.0
+      - name: Run OptionsGenerator unit tests
+        id: options_generator_tests
+        run: |
+          dotnet restore tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx
+          dotnet run \
+            --project tools/ModularPipelines.OptionsGenerator/src/ModularPipelines.OptionsGenerator.Tests/ModularPipelines.OptionsGenerator.Tests.csproj \
+            --configuration Release \
+            --framework net11.0 \
+            --no-restore \
+            -- \
+            --coverage \
+            --coverage-output-format cobertura \
+            --hangdump \
+            --hangdump-timeout 20m \
+            --results-directory "$RUNNER_TEMP/options-generator-test-results" \
+            --report-trx \
+            --report-trx-filename test-results.trx
+      - name: Build and test changed Python integration
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:BASE_SHA) -or $env:BASE_SHA -match '^0+$') {
+            $env:BASE_SHA = git rev-parse "$($env:HEAD_SHA)^"
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to determine Python comparison base.' }
+          }
+          $changedPaths = @(git diff --name-only $env:BASE_SHA $env:HEAD_SHA -- src/ModularPipelines.Python test/ModularPipelines.Python.UnitTests)
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to determine changed Python paths.' }
+          if ($changedPaths.Count -eq 0) { exit 0 }
+          dotnet build src/ModularPipelines.Python/ModularPipelines.Python.slnx -c Release /m:1 -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project test/ModularPipelines.Python.UnitTests/ModularPipelines.Python.UnitTests.csproj --framework net11.0 -c Release --no-build
+          exit $LASTEXITCODE
+
+      - name: Verify generator formatting
+        timeout-minutes: 12
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          $files = @(./scripts/Get-GeneratorFormattingFiles.ps1 `
+            -EventName $env:EVENT_NAME -BaseSha $env:BASE_SHA -HeadSha $env:HEAD_SHA)
+          if ($files.Count -eq 0) {
+            Write-Output 'No changed generator C# files require formatting verification.'
+            exit 0
+          }
+
+          ./scripts/Invoke-AgentDotNet.ps1 -TimeoutSeconds 600 -DotNetArguments (@(
+            'format',
+            'tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx',
+            '--no-restore', '--verify-no-changes', '--severity', 'info', '--include'
+          ) + $files)
+          exit $LASTEXITCODE
+      - name: Verify generated global options
+        shell: pwsh
+        run: tools/ModularPipelines.OptionsGenerator/scripts/Test-GeneratedGlobalOptions.ps1
+      - name: Upload OptionsGenerator test results
+        if: always() && (steps.options_generator_tests.outcome == 'success' || steps.options_generator_tests.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: options-generator-test-results-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/options-generator-test-results
+          if-no-files-found: error
+          retention-days: 1
+
   pipeline-host:
     name: Build portable pipeline host
     outputs:
@@ -731,7 +747,8 @@ jobs:
       # Workstation GC keeps the build/test footprint lower than server GC (which allocates a
       # heap per core) on these multi-core runners.
       DOTNET_gcServer: "0"
-      # Markdown and OptionsGenerator tests passed in the prerequisite job.
+      # Fast-fail checks the Markdown, and tooling validation runs the OptionsGenerator tests,
+      # so the pipeline skips both.
       FAST_FAIL_VALIDATED: "true"
 
     # Keep comments above this anchored sequence: zizmor 1.30.1 fails on a leading comment (#6742).
@@ -763,11 +780,6 @@ jobs:
         with:
           name: ${{ needs.pipeline-host.outputs.artifact_name }}
           path: ${{ runner.temp }}/pipeline-host
-      - name: Restore OptionsGenerator test results
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: ${{ needs.fast-fail.outputs.test_results_artifact }}
-          path: tools/ModularPipelines.OptionsGenerator/src/ModularPipelines.OptionsGenerator.Tests/bin/Release/net11.0/TestResults
       - name: Increase swap space
         if: runner.os == 'Linux'
         shell: bash
@@ -792,7 +804,7 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
-      # Windows and macOS workers only build the core tests, which restore their own graph.
+      # Every pipeline instance runs Linux; the cross-platform job restores its own graph.
       - name: Restore
         if: runner.os == 'Linux'
         shell: bash
@@ -859,7 +871,8 @@ jobs:
           retention-days: 7
       - name: Run Pipeline
         # A JavaScript action supplies job-scoped runtime credentials to its children.
-        # Build outputs use durable GitHub artifacts; Redis carries coordination only.
+        # The coordinator's diagnostics use GitHub artifacts and Redis carries coordination
+        # only. Each worker builds the test projects its modules run.
         uses: ./.github/actions/run-pipeline
         env:
           MODULARPIPELINES_GITHUB_ARTIFACTS: ${{ needs.fast-fail.outputs.distributed == 'true' }}
@@ -957,8 +970,10 @@ jobs:
   cross-platform-build:
     name: build (${{ matrix.os }})
     needs: fast-fail
-    # Secretless builds retain Windows/macOS compilation outside the standalone host.
-    if: ${{ !cancelled() && needs.fast-fail.outputs.run_full_pipeline == 'true' && needs.fast-fail.outputs.distributed != 'true' }}
+    # Pipeline instances all run Linux, so this job builds and tests the core on Windows and
+    # macOS in both modes. As a plain job it releases each runner when it finishes, instead
+    # of holding it until the distributed pipeline ends.
+    if: ${{ !cancelled() && needs.fast-fail.outputs.run_full_pipeline == 'true' }}
     permissions:
       contents: read
     strategy:
@@ -1242,7 +1257,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-    needs: [fast-fail, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, artifact-storage, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]
+    needs: [fast-fail, tooling-validation, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, artifact-storage, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
@@ -1278,6 +1293,7 @@ jobs:
             -ArtifactStorageResult '${{ needs.artifact-storage.result }}' `
             -AnalyzersResult '${{ needs.analyzers.result }}' `
             -TrimAotResult '${{ needs.trim-aot.result }}' `
+            -ToolingValidationResult '${{ needs.tooling-validation.result }}' `
             -GeneratedIntegrationResult '${{ needs.generated-integration.result }}' `
             -RunIntegrationValidation '${{ needs.fast-fail.outputs.run_integration_validation }}' `
             -IntegrationResult '${{ needs.changed-integration.result }}' `

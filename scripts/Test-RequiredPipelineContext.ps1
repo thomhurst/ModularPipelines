@@ -26,6 +26,7 @@ foreach ($runFull in @('true', 'false', '', 'invalid')) {
                             -GeneratedIntegrationResult $generatedResult -CrossPlatformBuildResult $crossPlatformResult `
                             -ArtifactStorageResult $crossPlatformResult `
                             -AnalyzersResult $crossPlatformResult -TrimAotResult $crossPlatformResult `
+                            -ToolingValidationResult $(if ($generated -eq 'true') { 'skipped' } else { 'success' }) `
                             -RunIntegrationValidation 'false' -IntegrationResult 'skipped' *> $null
                     }
                     catch {
@@ -49,7 +50,7 @@ foreach ($runFull in @('true', 'false')) {
             foreach ($crossPlatformResult in @('success', 'failure', 'cancelled', 'skipped')) {
                 $fullResult = if ($runFull -eq 'true') { 'success' } else { 'skipped' }
                 $shouldPass = ($runFull -eq 'false' -and $workerResult -eq 'skipped' -and $crossPlatformResult -eq 'skipped') -or
-                    ($runFull -eq 'true' -and $distributed -eq 'true' -and $workerResult -eq 'success' -and $crossPlatformResult -eq 'skipped') -or
+                    ($runFull -eq 'true' -and $distributed -eq 'true' -and $workerResult -eq 'success' -and $crossPlatformResult -eq 'success') -or
                     ($runFull -eq 'true' -and $distributed -eq 'false' -and $workerResult -eq 'skipped' -and $crossPlatformResult -eq 'success')
                 $passed = $true
                 try {
@@ -58,7 +59,7 @@ foreach ($runFull in @('true', 'false')) {
                         -Distributed $distributed -WorkerPipelineResult $workerResult `
                         -CrossPlatformBuildResult $crossPlatformResult `
                         -ArtifactStorageResult $fullResult `
-                        -AnalyzersResult $fullResult -TrimAotResult $fullResult `
+                        -AnalyzersResult $fullResult -TrimAotResult $fullResult -ToolingValidationResult success `
                         -RunIntegrationValidation 'false' -IntegrationResult 'skipped' *> $null
                 }
                 catch {
@@ -92,6 +93,7 @@ foreach ($runIntegration in @('true', 'false', '', 'invalid')) {
                     -ArtifactStorageResult $(if ($full) { 'success' } else { 'skipped' }) `
                     -AnalyzersResult $(if ($full) { 'success' } else { 'skipped' }) `
                     -TrimAotResult $(if ($full) { 'success' } else { 'skipped' }) `
+                    -ToolingValidationResult $(if ($generated) { 'skipped' } else { 'success' }) `
                     -GeneratedIntegrationResult $(if ($generated) { 'success' } else { 'skipped' }) `
                     -RunIntegrationValidation $runIntegration -IntegrationResult $integrationResult *> $null
             }
@@ -113,7 +115,7 @@ foreach ($runFull in @('true', 'false')) {
             & $assertScript -RunFullPipeline $runFull -IsGeneratedIntegration 'false' `
                 -FastFailResult success -FullPipelineResult $expected -GeneratedIntegrationResult skipped `
                 -CrossPlatformBuildResult $expected -ArtifactStorageResult $storageResult `
-                -AnalyzersResult $expected -TrimAotResult $expected `
+                -AnalyzersResult $expected -TrimAotResult $expected -ToolingValidationResult success `
                 -RunIntegrationValidation false -IntegrationResult skipped *> $null
         }
         catch { $passed = $false }
@@ -122,6 +124,33 @@ foreach ($runFull in @('true', 'false')) {
         }
     }
 }
+
+# Tooling validation is required for every route except generated refreshes, which skip it.
+$toolingCaseCount = 0
+foreach ($route in @('full', 'generated', 'fast-only')) {
+    foreach ($toolingResult in @('success', 'failure', 'cancelled', 'skipped')) {
+        $full = $route -eq 'full'
+        $generated = $route -eq 'generated'
+        $expected = if ($full) { 'success' } else { 'skipped' }
+        $passed = $true
+        try {
+            & $assertScript -RunFullPipeline $full.ToString().ToLowerInvariant() `
+                -IsGeneratedIntegration $generated.ToString().ToLowerInvariant() `
+                -FastFailResult success -FullPipelineResult $expected `
+                -GeneratedIntegrationResult $(if ($generated) { 'success' } else { 'skipped' }) `
+                -CrossPlatformBuildResult $expected -ArtifactStorageResult $expected `
+                -AnalyzersResult $expected -TrimAotResult $expected -ToolingValidationResult $toolingResult `
+                -RunIntegrationValidation false -IntegrationResult skipped *> $null
+        }
+        catch { $passed = $false }
+        $expectedTooling = if ($generated) { 'skipped' } else { 'success' }
+        if ($passed -ne ($toolingResult -eq $expectedTooling)) {
+            throw "Unexpected tooling validation gate: route=$route tooling=$toolingResult."
+        }
+        $toolingCaseCount++
+    }
+}
+Write-Host "Required tooling validation routing: $toolingCaseCount cases passed."
 
 $qualityCaseCount = 0
 foreach ($route in @('full', 'distributed', 'generated', 'integration', 'fast-only')) {
@@ -136,8 +165,9 @@ foreach ($route in @('full', 'distributed', 'generated', 'integration', 'fast-on
                     -FastFailResult success -FullPipelineResult $expected `
                     -Distributed ($route -eq 'distributed').ToString().ToLowerInvariant() `
                     -WorkerPipelineResult $(if ($route -eq 'distributed') { 'success' } else { 'skipped' }) `
-                    -CrossPlatformBuildResult $(if ($route -eq 'full') { 'success' } else { 'skipped' }) `
+                    -CrossPlatformBuildResult $expected `
                     -ArtifactStorageResult $expected `
+                    -ToolingValidationResult $(if ($route -eq 'generated') { 'skipped' } else { 'success' }) `
                     -GeneratedIntegrationResult $(if ($route -eq 'generated') { 'success' } else { 'skipped' }) `
                     -RunIntegrationValidation ($route -eq 'integration').ToString().ToLowerInvariant() `
                     -IntegrationResult $(if ($route -eq 'integration') { 'success' } else { 'skipped' }) `
@@ -163,6 +193,7 @@ foreach ($validation in @('DistributedTemplate', 'GoValidation', 'DocsDeploy')) 
                 FastFailResult = 'success'; FullPipelineResult = 'skipped'
                 GeneratedIntegrationResult = 'skipped'; RunIntegrationValidation = 'false'
                 IntegrationResult = 'skipped'; AnalyzersResult = 'skipped'; TrimAotResult = 'skipped'
+                ToolingValidationResult = 'success'
             }
             $arguments["Run$validation"] = $required
             $arguments["${validation}Result"] = $result
@@ -194,7 +225,7 @@ foreach ($requiredText in @(
              'name: pipeline (${{ matrix.os }})',
              'os: [ubuntu-latest]',
              'runs-on: ${{ matrix.os }}',
-             'needs: [fast-fail, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, artifact-storage, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]',
+             'needs: [fast-fail, tooling-validation, pipeline, pipeline-workers, cross-platform-build, generated-integration, changed-integration, artifact-storage, analyzers, trim-aot, cmd-tests, distributed-template, go-validation, docs-deploy]',
              "if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)",
              '-RunFullPipeline ''${{ needs.fast-fail.outputs.run_full_pipeline }}''',
              '-Distributed ''${{ needs.fast-fail.outputs.distributed }}''',
@@ -203,6 +234,7 @@ foreach ($requiredText in @(
              '-ArtifactStorageResult ''${{ needs.artifact-storage.result }}''',
              '-AnalyzersResult ''${{ needs.analyzers.result }}''',
              '-TrimAotResult ''${{ needs.trim-aot.result }}''',
+             '-ToolingValidationResult ''${{ needs.tooling-validation.result }}''',
              '-RunIntegrationValidation ''${{ needs.fast-fail.outputs.run_integration_validation }}''',
              '-IntegrationResult ''${{ needs.changed-integration.result }}''',
              '-RunDistributedTemplate ''${{ needs.fast-fail.outputs.run_distributed_template }}''',

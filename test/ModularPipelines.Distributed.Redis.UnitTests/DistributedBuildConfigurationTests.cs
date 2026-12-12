@@ -14,9 +14,12 @@ public class DistributedBuildConfigurationTests
         var builder = Pipeline.CreateBuilder([]);
         var environment = CreateEnvironment(index, count);
 
+        await Assert.That(DistributedBuildConfiguration.IsDistributed(environment.GetValueOrDefault)).IsFalse();
         await Assert.That(DistributedBuildConfiguration.Configure(builder, environment.GetValueOrDefault)).IsTrue();
         await Assert.That(builder.Services.Any(service => service.ServiceType == typeof(RedisConnectionProvider))).IsFalse();
-        await Assert.That(await GetProvidedCapabilitiesAsync(builder)).Contains(new Capability("ci-master"));
+        var capabilities = await GetProvidedCapabilitiesAsync(builder);
+        await Assert.That(capabilities).Contains(new Capability("ci-master"));
+        await Assert.That(capabilities).Contains(new Capability("ci-test-runner"));
     }
 
     [Test]
@@ -31,6 +34,7 @@ public class DistributedBuildConfigurationTests
             var environment = CreateEnvironment(index, "4");
             environment[missing] = null;
 
+            await Assert.That(DistributedBuildConfiguration.IsDistributed(environment.GetValueOrDefault)).IsFalse();
             await Assert.That(DistributedBuildConfiguration.Configure(builder, environment.GetValueOrDefault)).IsEqualTo(shouldRun);
             await Assert.That(builder.Services.Any(service => service.ServiceType == typeof(RedisConnectionProvider))).IsFalse();
             await Assert.That((await GetProvidedCapabilitiesAsync(builder)).Contains(new Capability("ci-master")))
@@ -41,10 +45,11 @@ public class DistributedBuildConfigurationTests
     [Test]
     [Arguments("0")]
     [Arguments("1")]
-    public async Task Configures_One_Attempt_Scoped_Run_With_Master_Only_Capability(string index)
+    public async Task Configures_One_Attempt_Scoped_Run_With_Separate_Coordinator_And_Test_Runners(string index)
     {
         var builder = Pipeline.CreateBuilder([]);
         var environment = CreateEnvironment(index, "4");
+        await Assert.That(DistributedBuildConfiguration.IsDistributed(environment.GetValueOrDefault)).IsTrue();
         await Assert.That(DistributedBuildConfiguration.Configure(builder, environment.GetValueOrDefault)).IsTrue();
         await using var services = builder.Services.BuildServiceProvider();
         var distributed = services.GetRequiredService<IOptions<DistributedOptions>>().Value;
@@ -56,6 +61,8 @@ public class DistributedBuildConfigurationTests
         await Assert.That(distributed.InstanceIndex).IsEqualTo(int.Parse(index));
         await Assert.That(distributed.MinimumWorkerCount).IsEqualTo(3);
         await Assert.That(distributed.Capabilities.Contains(new Capability("ci-master"))).IsEqualTo(index == "0");
+        // The coordinator builds the packed projects; only workers build and run tests.
+        await Assert.That(distributed.Capabilities.Contains(new Capability("ci-test-runner"))).IsEqualTo(index != "0");
         await Assert.That(distributed.ModuleResultTimeout < TimeSpan.FromMinutes(90)).IsTrue();
         await Assert.That(redis.TimeToLive > distributed.ModuleResultTimeout).IsTrue();
         // Independently scheduled runners may spend more than five minutes waiting for the master.

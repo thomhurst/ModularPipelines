@@ -41,7 +41,7 @@ test('only a published release can publish: PRs, nightly runs and dispatches can
 
 test('the publication graph waits for every validation without holding up workers', () => {
   assert.deepEqual(dependencies('publish'), ['fast-fail', 'required-pipeline', 'pipeline']);
-  assert.deepEqual(dependencies('required-pipeline').sort(), ['fast-fail', 'pipeline', 'pipeline-workers',
+  assert.deepEqual(dependencies('required-pipeline').sort(), ['fast-fail', 'tooling-validation', 'pipeline', 'pipeline-workers',
     'cross-platform-build', 'generated-integration', 'changed-integration', 'artifact-storage', 'analyzers', 'trim-aot', 'cmd-tests',
     'distributed-template', 'go-validation', 'docs-deploy'].sort());
   assert.deepEqual(dependencies('pipeline'), ['fast-fail', 'pipeline-host']);

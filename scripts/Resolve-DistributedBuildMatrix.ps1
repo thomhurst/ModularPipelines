@@ -17,7 +17,10 @@ if ($RunId -notmatch '^\d+$' -or $RunAttempt -notmatch '^[1-9]\d*$') {
 $distributed = $AllowDistributed -eq 'true' -and
     -not [string]::IsNullOrWhiteSpace($RedisEndpoint) -and
     -not [string]::IsNullOrWhiteSpace($RedisKey)
-$runners = @(if ($distributed) { @('ubuntu-latest', 'ubuntu-latest', 'windows-latest', 'macos-latest', 'ubuntu-latest', 'ubuntu-latest') } else { @('ubuntu-latest') })
+# The coordinator builds and packs the released projects while three Linux workers build and
+# run the tests. Windows and macOS run in the workflow's cross-platform job, which releases
+# its runners when its own tests finish instead of waiting for the whole pipeline.
+$runners = @(if ($distributed) { @('ubuntu-latest', 'ubuntu-latest', 'ubuntu-latest', 'ubuntu-latest') } else { @('ubuntu-latest') })
 $instances = @(for ($index = 0; $index -lt $runners.Count; $index++) {
     @{ instance = $index; os = $runners[$index]; total = $runners.Count }
 })

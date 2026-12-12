@@ -49,6 +49,10 @@ param(
     [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
     [string]$TrimAotResult,
 
+    [Parameter(Mandatory)]
+    [ValidateSet('success', 'failure', 'cancelled', 'skipped')]
+    [string]$ToolingValidationResult,
+
     [AllowEmptyString()]
     [string]$RunDistributedTemplate = 'false',
     [AllowEmptyString()]
@@ -91,6 +95,12 @@ if ($RunFullPipeline -notin @('true', 'false')) {
     throw "Full pipeline routing value was '$RunFullPipeline'; required context cannot pass."
 }
 
+# Tooling validation runs beside the pipeline for every pull request except generated refreshes.
+$expectedToolingResult = if ($IsGeneratedIntegration -eq 'true') { 'skipped' } else { 'success' }
+if ($ToolingValidationResult -ne $expectedToolingResult) {
+    throw "Tooling validation result was '$ToolingValidationResult'; expected '$expectedToolingResult'."
+}
+
 $expectedQualityResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
 if ($AnalyzersResult -ne $expectedQualityResult) {
     throw "Analyzers result was '$AnalyzersResult'; expected '$expectedQualityResult'."
@@ -124,7 +134,8 @@ if ($WorkerPipelineResult -ne $expectedWorkerResult) {
     throw "Worker pipeline result was '$WorkerPipelineResult'; expected '$expectedWorkerResult'."
 }
 
-$expectedCrossPlatformResult = if ($RunFullPipeline -eq 'true' -and $Distributed -eq 'false') { 'success' } else { 'skipped' }
+# Distributed instances all run Linux, so the cross-platform job covers Windows and macOS in both modes.
+$expectedCrossPlatformResult = if ($RunFullPipeline -eq 'true') { 'success' } else { 'skipped' }
 if ($CrossPlatformBuildResult -ne $expectedCrossPlatformResult) {
     throw "Cross-platform build result was '$CrossPlatformBuildResult'; expected '$expectedCrossPlatformResult'."
 }

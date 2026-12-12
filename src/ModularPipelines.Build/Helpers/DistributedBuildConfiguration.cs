@@ -11,6 +11,25 @@ internal static class DistributedBuildConfiguration
 {
     public const string MasterCapability = "ci-master";
 
+    /// <summary>
+    /// Marks a process that builds and runs test modules: distributed workers, or a standalone run.
+    /// </summary>
+    /// <remarks>
+    /// The distributed coordinator lacks it, so its package build never shares a checkout or
+    /// its memory with test builds.
+    /// </remarks>
+    public const string TestRunnerCapability = "ci-test-runner";
+
+    /// <summary>
+    /// Gets whether the environment selects a distributed run: more than one instance, with
+    /// Redis credentials. Other runs are standalone.
+    /// </summary>
+    public static bool IsDistributed(Func<string, string?> getEnvironmentVariable) =>
+        int.TryParse(getEnvironmentVariable("MODULARPIPELINES_TOTAL_INSTANCES"), out var count)
+        && count > 1
+        && !string.IsNullOrWhiteSpace(getEnvironmentVariable("REDIS_ENDPOINT"))
+        && !string.IsNullOrWhiteSpace(getEnvironmentVariable("REDIS_KEY"));
+
     public static async Task PrintRedisDiagnosticsAsync(Func<string, string?> getEnvironmentVariable, ILogger logger)
     {
         var connectionOptions = RespireOptions.Parse(getEnvironmentVariable("REDIS_ENDPOINT")
@@ -62,8 +81,8 @@ internal static class DistributedBuildConfiguration
         var countText = getEnvironmentVariable("MODULARPIPELINES_TOTAL_INSTANCES");
         if (string.IsNullOrWhiteSpace(indexText) && string.IsNullOrWhiteSpace(countText))
         {
-            // A standalone run is its own master, so it owns master-only modules.
-            builder.AddCapabilities(new Capability(MasterCapability));
+            // A standalone run is its own master and test runner.
+            builder.AddCapabilities(new Capability(MasterCapability), new Capability(TestRunnerCapability));
             return true;
         }
 
@@ -76,7 +95,7 @@ internal static class DistributedBuildConfiguration
 
         var endpoint = getEnvironmentVariable("REDIS_ENDPOINT");
         var password = getEnvironmentVariable("REDIS_KEY");
-        if (count == 1 || string.IsNullOrWhiteSpace(endpoint) || string.IsNullOrWhiteSpace(password))
+        if (!IsDistributed(getEnvironmentVariable) || endpoint is null || password is null)
         {
             // Secretless matrix jobs must not each repeat the standalone pipeline.
             if (index != 0)
@@ -84,7 +103,7 @@ internal static class DistributedBuildConfiguration
                 return false;
             }
 
-            builder.AddCapabilities(new Capability(MasterCapability));
+            builder.AddCapabilities(new Capability(MasterCapability), new Capability(TestRunnerCapability));
             return true;
         }
 
@@ -106,7 +125,7 @@ internal static class DistributedBuildConfiguration
             InstanceIndex = index,
             TotalInstances = count,
             RunId = runId,
-            Capabilities = index == 0 ? [new Capability(MasterCapability)] : [],
+            Capabilities = index == 0 ? [new Capability(MasterCapability)] : [new Capability(TestRunnerCapability)],
             MinimumWorkerCount = count - 1,
             WorkerRegistrationTimeout = TimeSpan.FromMinutes(10),
             // Workers enforce each module's own timeout; the master's backstop adds this slack

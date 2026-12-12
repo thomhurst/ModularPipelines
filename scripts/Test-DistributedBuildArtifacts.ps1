@@ -17,11 +17,10 @@ foreach ($step in $artifactSteps) {
     }
     else { $downloads += $name }
 }
-if ($uploads.Count -ne 12 -or $downloads.Count -ne 3) {
-    throw 'Expected twelve attempt-scoped uploads and three producer-bound downloads.'
+if ($uploads.Count -ne 12 -or $downloads.Count -ne 2) {
+    throw 'Expected twelve attempt-scoped uploads and two producer-bound downloads.'
 }
 $producers = @(
-    @{ Job = 'fast-fail'; Output = 'test_results_artifact' },
     @{ Job = 'pipeline-host'; Output = 'artifact_name' },
     @{ Job = 'pipeline'; Output = 'release_artifact' }
 )
