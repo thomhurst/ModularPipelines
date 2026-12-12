@@ -318,7 +318,7 @@ jobs:
         if: steps.should-run.outputs.run == 'true' && matrix.tool == 'go'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       - name: Install Maven
         if: steps.should-run.outputs.run == 'true' && matrix.tool == 'mvn'
@@ -336,13 +336,13 @@ jobs:
         if: steps.should-run.outputs.run == 'true' && matrix.tool == 'gradle'
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
-          gradle-version: 9.9.3
+          gradle-version: 9.9.4
 
       - name: Install Node.js for npm and npx
         if: steps.should-run.outputs.run == 'true' && (matrix.tool == 'npm' || matrix.tool == 'npx')
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.0
 
       - name: Install pinned npm and npx
         if: steps.should-run.outputs.run == 'true' && (matrix.tool == 'npm' || matrix.tool == 'npx')
