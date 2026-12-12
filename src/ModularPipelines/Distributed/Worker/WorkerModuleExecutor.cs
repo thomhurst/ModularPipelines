@@ -161,6 +161,7 @@ internal class WorkerModuleExecutor(
             cancellationToken);
         using var pipelineCts = CancellationTokenSource.CreateLinkedTokenSource(workerCts.Token);
         var workerToken = workerCts.Token;
+        var localFailureCancellation = new LocalFailureCancellation(pipelineCts, workerToken);
         var moduleLookup = BuildModuleLookup(request.Modules);
         var dependencyResultCache = new DependencyResultCache(_coordinator, workerToken);
         var registration = await RegisterAsync(workerToken).ConfigureAwait(false);
@@ -204,7 +205,7 @@ internal class WorkerModuleExecutor(
                     using var executionCts = CancellationTokenSource.CreateLinkedTokenSource(
                         leaseToken, lease.Assignment.AlwaysRun ? workerToken : pipelineCts.Token);
                     var module = await ExecuteLeaseAsync(lease, claimedAt, moduleLookup, dependencyResultCache,
-                            executionCts.Token, inFlightLeases.GetLossToken(lease))
+                            localFailureCancellation, executionCts.Token, inFlightLeases.GetLossToken(lease))
                         .ConfigureAwait(false);
 
                     // A claimed module belongs in this worker's summary whether it succeeds or fails.
@@ -259,7 +260,8 @@ internal class WorkerModuleExecutor(
                     _serializer,
                     _resultRegistry,
                     _logger,
-                    acceptedArtifacts: acceptedArtifacts)
+                    acceptedArtifacts: acceptedArtifacts,
+                    cancellationToken: resultCts.Token)
                 .ConfigureAwait(false);
         }
 
@@ -436,6 +438,7 @@ internal class WorkerModuleExecutor(
         DateTimeOffset claimedAt,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        LocalFailureCancellation localFailureCancellation,
         CancellationToken cancellationToken,
         CancellationToken leaseLostToken)
     {
@@ -452,6 +455,7 @@ internal class WorkerModuleExecutor(
             claimedAt,
             moduleLookup,
             dependencyResultCache,
+            localFailureCancellation,
             cancellationToken,
             leaseLostToken);
     }

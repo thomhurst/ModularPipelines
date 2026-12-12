@@ -25,6 +25,12 @@ public sealed record ModuleAssignment
     /// </summary>
     public bool AlwaysRun { get; init; }
 
+    [System.Text.Json.Serialization.JsonInclude]
+    internal bool NotifyFailureBeforeCleanup { get; init; }
+
+    [System.Text.Json.Serialization.JsonInclude]
+    internal bool FailFast { get; init; }
+
     /// <summary>Gets the user-configured scheduling priority.</summary>
     public ModulePriority Priority { get; init; } = ModulePriority.Normal;
 

@@ -29,7 +29,7 @@ internal sealed class ResultSizeLimitedHubProtocol(IHubProtocol inner, long maxM
 
     public void WriteMessage(HubMessage message, IBufferWriter<byte> output)
     {
-        if (message is InvocationMessage { Target: HubMethodNames.PublishResult })
+        if (message is InvocationMessage { Target: HubMethodNames.PublishResult or HubMethodNames.PublishFailureBeforeCleanup })
         {
             output.Write(GetMessageBytes(message).Span);
             return;
@@ -41,7 +41,7 @@ internal sealed class ResultSizeLimitedHubProtocol(IHubProtocol inner, long maxM
     public ReadOnlyMemory<byte> GetMessageBytes(HubMessage message)
     {
         var bytes = inner.GetMessageBytes(message);
-        if (message is not InvocationMessage { Target: HubMethodNames.PublishResult } invocation
+        if (message is not InvocationMessage { Target: HubMethodNames.PublishResult or HubMethodNames.PublishFailureBeforeCleanup } invocation
             || bytes.Length <= maxMessageSizeBytes)
         {
             return bytes;

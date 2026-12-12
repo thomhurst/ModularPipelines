@@ -22,7 +22,7 @@ namespace ModularPipelines.Distributed.SignalR.Coordination;
 /// <see langword="null"/> so the worker stops, other operations fail, and
 /// <see cref="GetMasterStateAsync"/> reports the master as lost unless it had signalled completion.
 /// </remarks>
-internal sealed class SignalRWorkerCoordinator : IDistributedWorkerCoordinator, IAsyncDisposable
+internal sealed class SignalRWorkerCoordinator : IDistributedWorkerCoordinator, IEarlyFailurePublisher, IAsyncDisposable
 {
     private readonly HubConnection _connection;
     private readonly ILogger<SignalRWorkerCoordinator> _logger;
@@ -118,6 +118,11 @@ internal sealed class SignalRWorkerCoordinator : IDistributedWorkerCoordinator, 
         }
     }
 
+    public Task PublishFailureBeforeCleanupAsync(SerializedModuleResult result, ModuleLease lease, CancellationToken cancellationToken) =>
+        InvokeAsync(
+            token => _connection.InvokeAsync(HubMethodNames.PublishFailureBeforeCleanup, result, lease, token),
+            cancellationToken);
+
     public Task<SerializedModuleResult> WaitForResultAsync(ModuleId moduleId, CancellationToken cancellationToken) =>
         InvokeAsync(
             token => _connection.InvokeAsync<SerializedModuleResult>(HubMethodNames.WaitForResult, moduleId, token),
@@ -170,13 +175,15 @@ internal sealed class SignalRWorkerCoordinator : IDistributedWorkerCoordinator, 
             token => _connection.InvokeAsync<DistributedCancellationReason>(HubMethodNames.WaitForCancellation, token),
             cancellationToken);
 
-    public Task<DistributedMasterState> GetMasterStateAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(
-            Volatile.Read(ref _masterCompleted)
-                ? DistributedMasterState.Completed
-                : Volatile.Read(ref _connectionClosed)
-                    ? DistributedMasterState.Lost
-                    : DistributedMasterState.Running);
+    public Task<DistributedMasterState> GetMasterStateAsync(CancellationToken cancellationToken)
+    {
+        if (Volatile.Read(ref _masterCompleted))
+        {
+            return Task.FromResult(DistributedMasterState.Completed);
+        }
+
+        return Task.FromResult(Volatile.Read(ref _connectionClosed) ? DistributedMasterState.Lost : DistributedMasterState.Running);
+    }
 
     public async ValueTask DisposeAsync()
     {

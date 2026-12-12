@@ -13,6 +13,8 @@ public sealed record ModuleLease
     /// <summary>Gets the unique identifier of this claim.</summary>
     public required string LeaseId { get; init; }
 
+    internal bool FailureCleanupPending { get; init; }
+
     /// <summary>Gets the worker that holds the lease.</summary>
     public required WorkerId WorkerId { get; init; }
 

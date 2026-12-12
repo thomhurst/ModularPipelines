@@ -153,6 +153,7 @@ internal class ModuleRunner : IModuleRunner
         moduleState.ExecutionDeferred = false;
         var moduleType = moduleState.ModuleType;
         var moduleName = moduleType.Name;
+        var honorCallerCancellation = executionLimit is not null || DistributedAssignmentExecutionScope.Owns(module);
         var limiterCancellationToken = default(CancellationToken);
         IInternalModuleLogger? readyLogger = null;
 
@@ -201,7 +202,7 @@ internal class ModuleRunner : IModuleRunner
                     }
 
                     using var limiterCancellationTokenSource = CreateLimiterCancellationTokenSource(
-                        module, cancellationToken, honorCallerCancellation: executionLimit is not null);
+                        module, cancellationToken, honorCallerCancellation);
                     limiterCancellationToken = limiterCancellationTokenSource?.Token
                         ?? _engineCancellationToken.NonFailureCancellationToken;
                     using var semaphoreHandle = await _parallelLimitHandler
@@ -220,7 +221,7 @@ internal class ModuleRunner : IModuleRunner
 
                     _logger.LogDebug("Starting module {ModuleName}", moduleName);
                     var executionContext = CreateExecutionContext(module, moduleType);
-                    executionContext.HonorCallerCancellation = executionLimit is not null;
+                    executionContext.HonorCallerCancellation = honorCallerCancellation;
                     ApplyDependencySkip(moduleState, executionContext);
                     executionContext.AllowHistoricalResultWhenSkipped = allowHistoricalResultWhenSkipped;
 
@@ -1191,10 +1192,11 @@ internal class ModuleRunner : IModuleRunner
         var result = executionContext.ExecutionTask.IsCompletedSuccessfully
             ? await executionContext.ExecutionTask.ConfigureAwait(false)
             : CreateFailureResult(moduleState.Module, moduleState.ModuleType, executionContext, exception);
-        PublishModuleResult(moduleState, executionContext, result);
+        var publishedResult = PublishModuleResult(moduleState, executionContext, result);
 
         try
         {
+            await DistributedAssignmentExecutionScope.PublishFailureAsync(moduleState.Module, publishedResult).ConfigureAwait(false);
             var observerToken = _engineCancellationToken.NonFailureCancellationToken;
             await InvokeObserverHandlersAsync(
                     () => _lifecycleEventInvoker.InvokeFailedEventAsync(

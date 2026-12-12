@@ -56,7 +56,7 @@ public class DistributedResultCollectorTests
 
         var collector = new DistributedResultCollector(coordinatorMock.Object, serializer);
 
-        var result = await collector.WaitForResultAsync(ModuleId.FromType(typeof(TestModule)), CancellationToken.None);
+        var (result, _) = await collector.WaitForResultAsync(ModuleId.FromType(typeof(TestModule)), CancellationToken.None);
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Status).IsEqualTo(ModuleStatus.Succeeded);
@@ -127,7 +127,7 @@ public class DistributedResultCollectorTests
         var tracker = new DistributedTelemetryTracker();
         var collector = new DistributedResultCollector(coordinator.Object, serializer, telemetryTracker: tracker);
 
-        var result = await collector.WaitForResultAsync(moduleId, CancellationToken.None);
+        var (result, _) = await collector.WaitForResultAsync(moduleId, CancellationToken.None);
         var report = tracker.CreateReport(now, now.AddSeconds(1), configuredWorkerCount: 2)!;
 
         await Assert.That(report.Modules.Single().ModuleId).IsEqualTo(moduleId);
@@ -166,7 +166,7 @@ public class DistributedResultCollectorTests
             commandExecutionCounter,
             OptionsFactory.Create(new DistributedOptions { InstanceIndex = 0 }));
 
-        var collected = await collector.WaitForResultAsync(
+        var (collected, _) = await collector.WaitForResultAsync(
             ModuleId.FromType(typeof(TestModule)),
             CancellationToken.None);
 

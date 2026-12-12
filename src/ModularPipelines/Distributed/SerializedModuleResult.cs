@@ -23,6 +23,10 @@ public sealed record SerializedModuleResult
     /// </summary>
     public IReadOnlyList<ArtifactReference> Artifacts { get; init; } = [];
 
+    [System.Text.Json.Serialization.JsonInclude]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    internal bool FailureCleanupPending { get; init; }
+
     /// <summary>Gets the number of commands attributed to the module on its worker.</summary>
     public int CommandCount { get; init; }
 

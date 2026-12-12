@@ -77,7 +77,7 @@ Every instance automatically advertises its operating system through the matchin
 2. **All instances** (master and workers) poll the queue, pick up assignments that match their capabilities, execute the module, and publish the serialized result. The master participates as a worker alongside external workers.
 3. The **master** waits for each result, deserializes it, and feeds it back into the dependency graph so downstream modules can proceed.
 4. Workers send periodic **heartbeats** that renew the leases on their in-flight modules; the master requeues expired leases until `MaxModuleLeaseExpirations` is reached, then fails the module.
-5. When a module fails, the master immediately broadcasts a `PipelineFailed` cancellation: workers cancel non-AlwaysRun modules and only claim AlwaysRun work, and the master withdraws queued non-AlwaysRun assignments. A user stop broadcasts `Stopped`, which cancels everything.
+5. In `FailFast` mode, a module failure causes the master to broadcast `PipelineFailed`. Workers cancel non-AlwaysRun modules and only claim AlwaysRun work, and the master withdraws queued non-AlwaysRun assignments. In `ContinueOnFailure` mode, the master records the failure and lets independent work continue. A user stop broadcasts `Stopped` in either mode and cancels everything.
 
 ## Packages
 

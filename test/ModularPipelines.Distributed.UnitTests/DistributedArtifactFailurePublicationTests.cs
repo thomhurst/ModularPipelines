@@ -94,7 +94,7 @@ public class DistributedArtifactFailurePublicationTests
                 lease, DateTimeOffset.UtcNow,
                 DependencyResultApplicator.BuildModuleLookup([module]),
                 new DependencyResultCache(coordinator.Object, cancellationToken),
-                execution.Token, leaseLost.Token).WaitAsync(cancellationToken);
+                localFailureCancellation: null, execution.Token, leaseLost.Token).WaitAsync(cancellationToken);
 
             // The module completed successfully, but its required upload failed afterwards.
             await Assert.That(module.AsInternal().ResultTask.Result.Status).IsEqualTo(ModuleStatus.Succeeded);

@@ -44,6 +44,7 @@ internal sealed class DistributedAssignmentExecutor(
         DateTimeOffset claimedAt,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        LocalFailureCancellation? localFailureCancellation,
         CancellationToken cancellationToken,
         CancellationToken leaseLostToken = default)
     {
@@ -82,35 +83,108 @@ internal sealed class DistributedAssignmentExecutor(
             return null;
         }
 
+        var execution = new DistributedAssignmentExecutionScope(module, NotifyFailureBeforeCleanupAsync);
         SerializedModuleResult? serialized = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             serialized = await ExecuteAndSerializeAsync(
-                    lease, module, executionTimer, moduleLookup, dependencyResultCache, cancellationToken, leaseLostToken)
+                    lease, module, executionTimer, moduleLookup, dependencyResultCache, execution, cancellationToken, leaseLostToken)
                 .ConfigureAwait(false);
             if (serialized is not null)
             {
                 // Publication alone does not confirm acceptance: an expired lease is ignored.
                 // Dependencies and summaries read the coordinator's final result and artifacts.
-                await coordinator.PublishResultAsync(serialized, lease, cancellationToken).ConfigureAwait(false);
+                if (execution.FailureObserved)
+                {
+                    executionTimer.FinishExecution();
+                    serialized = serialized with
+                    {
+                        CommandCount = serializer.GetCommandCount(module.GetType()),
+                        CompletedAt = DateTimeOffset.UtcNow,
+                        ExecutionTelemetry = executionTimer.CreateTelemetry(),
+                    };
+                    await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
+                }
+                else
+                {
+                    await coordinator.PublishResultAsync(serialized, lease, cancellationToken).ConfigureAwait(false);
+                }
             }
         }
         catch (Exception exception)
         {
-            LogExecutionFailure(exception, cancellationToken, assignment.ModuleId);
+            LogExecutionFailure(exception, assignment.ModuleId, cancellationToken);
+
+            if (exception is OperationCanceledException && !execution.FailureObserved && localFailureCancellation is not null)
+            {
+                // A canceled sibling must not make the master stop this worker before the
+                // original failure has finished cleanup and published its result.
+                await localFailureCancellation.WaitForPublicationAsync(leaseLostToken).ConfigureAwait(false);
+            }
 
             if (!leaseLostToken.IsCancellationRequested)
             {
+                if (execution.FailureObserved && serialized is null)
+                {
+                    executionTimer.FinishExecution();
+                }
+
                 await PublishFailureAsync(lease, resolved.Value.ResultType, module, exception, executionTimer, serialized)
                     .ConfigureAwait(false);
             }
         }
+        finally
+        {
+            localFailureCancellation?.CompletePublication(lease);
+        }
 
         return module;
+
+        async Task NotifyFailureBeforeCleanupAsync(IModuleResult result)
+        {
+            if (!(assignment.FailFast || assignment.NotifyFailureBeforeCleanup)
+                || leaseLostToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (assignment.NotifyFailureBeforeCleanup)
+            {
+                try
+                {
+                    var failure = serializer.Serialize(result, assignment.ModuleId, lease.WorkerId) with
+                    {
+                        ExecutionTelemetry = executionTimer.CreateTelemetry(),
+                    };
+                    if (await DistributedFailurePublisher.TryPublishBeforeCleanupAsync(coordinator, failure, lease).ConfigureAwait(false))
+                    {
+                        return;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    logger.LogWarning(exception, "Early failure notification failed for {Module}", assignment.ModuleId);
+                }
+            }
+
+            if (!leaseLostToken.IsCancellationRequested && localFailureCancellation is not null)
+            {
+                // Only the master broadcasts failure. Stop this process's ordinary work while
+                // the failed assignment finishes cleanup and prepares its final result.
+                try
+                {
+                    await localFailureCancellation.CancelAsync(lease).ConfigureAwait(false);
+                }
+                catch (AggregateException exception)
+                {
+                    logger.LogWarning(exception, "A local failure cancellation callback threw for {Module}", assignment.ModuleId);
+                }
+            }
+        }
     }
 
-    private void LogExecutionFailure(Exception exception, CancellationToken cancellationToken, ModuleId moduleId)
+    private void LogExecutionFailure(Exception exception, ModuleId moduleId, CancellationToken cancellationToken)
     {
         if (WorkerCancellationClassifier.IsExpected(exception, cancellationToken))
         {
@@ -131,6 +205,7 @@ internal sealed class DistributedAssignmentExecutor(
         DistributedModuleExecutionTimer executionTimer,
         Dictionary<ModuleId, IModule> moduleLookup,
         DependencyResultCache dependencyResultCache,
+        DistributedAssignmentExecutionScope execution,
         CancellationToken cancellationToken,
         CancellationToken leaseLostToken)
     {
@@ -192,7 +267,7 @@ internal sealed class DistributedAssignmentExecutor(
             metricsCollector?.RecordModuleStarted(moduleType, DateTimeOffset.UtcNow);
             try
             {
-                using (DistributedAssignmentExecutionScope.Enter())
+                using (execution.Activate())
                 {
                     await moduleRunner.ExecuteWithoutDependencyWaitAsync(moduleState, cancellationToken)
                         .ConfigureAwait(false);
@@ -215,7 +290,11 @@ internal sealed class DistributedAssignmentExecutor(
                     status);
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
+            if (!execution.FailureObserved)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
             IReadOnlyList<ArtifactReference> artifacts;
             var uploadStartedAt = Stopwatch.GetTimestamp();
             try
@@ -308,21 +387,7 @@ internal sealed class DistributedAssignmentExecutor(
                 new ExecutionBackendContext(resultRegistry).TryApplyResult(module, terminalResult);
             }
 
-            SerializedModuleResult serialized;
-            try
-            {
-                serialized = serializer.Serialize(terminalResult, assignment.ModuleId, lease.WorkerId);
-            }
-            catch (Exception serializationException) when (resultTask.IsCompletedSuccessfully)
-            {
-                // An accepted outcome that cannot cross the wire must still complete the master's waiter.
-                await PublishReplacementFailureAsync(lease, module, serializationException, executionTimer)
-                    .ConfigureAwait(false);
-                return;
-            }
-
-            serialized = serialized with { ExecutionTelemetry = executionTimer.CreateTelemetry() };
-            await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
+            await PublishFailureResultAsync(lease, module, terminalResult, executionTimer).ConfigureAwait(false);
         }
         catch (Exception publishException)
         {
@@ -331,6 +396,29 @@ internal sealed class DistributedAssignmentExecutor(
                 "Failed to publish failure result for module {Module}; the coordinator requeues it when its lease expires",
                 assignment.ModuleId);
         }
+    }
+
+    private async Task PublishFailureResultAsync(
+        ModuleLease lease,
+        IModule module,
+        IModuleResult result,
+        DistributedModuleExecutionTimer executionTimer)
+    {
+        SerializedModuleResult serialized;
+        try
+        {
+            serialized = serializer.Serialize(result, lease.Assignment.ModuleId, lease.WorkerId);
+        }
+        catch (Exception serializationException) when (module.AsInternal().ResultTask.IsCompletedSuccessfully)
+        {
+            // An accepted outcome that cannot cross the wire must still complete the master's waiter.
+            await PublishReplacementFailureAsync(lease, module, serializationException, executionTimer)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        serialized = serialized with { ExecutionTelemetry = executionTimer.CreateTelemetry() };
+        await DistributedFailurePublisher.PublishAsync(coordinator, serialized, lease).ConfigureAwait(false);
     }
 
     /// <summary>

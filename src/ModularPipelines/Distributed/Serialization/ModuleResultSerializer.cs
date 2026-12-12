@@ -16,6 +16,8 @@ internal class ModuleResultSerializer(
     private readonly JsonSerializerOptions _options = CreateOptions();
     private readonly ConditionalWeakTable<Type, JsonSerializerOptions> _deserializationOptions = [];
 
+    internal int GetCommandCount(Type moduleType) => _commandExecutionCounter?.GetCount(moduleType) ?? 0;
+
     internal static JsonSerializerOptions CreateOptions(AssemblyLoadContext? loadContext = null)
     {
         var options = new JsonSerializerOptions
@@ -63,7 +65,7 @@ internal class ModuleResultSerializer(
             CompletedAt = DateTimeOffset.UtcNow,
             CommandCount = resolved is null
                 ? 0
-                : _commandExecutionCounter?.GetCount(resolved.Value.ModuleType) ?? 0,
+                : GetCommandCount(resolved.Value.ModuleType),
         };
     }
 

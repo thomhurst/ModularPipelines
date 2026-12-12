@@ -13,6 +13,7 @@ internal static class HubMethodNames
     public const string Heartbeat = "Heartbeat";
     public const string DequeueModule = "DequeueModule";
     public const string PublishResult = "PublishResult";
+    public const string PublishFailureBeforeCleanup = "PublishFailureBeforeCleanup";
     public const string WaitForResult = "WaitForResult";
     public const string WaitForCancellation = "WaitForCancellation";
     public const string AcknowledgeCompletion = "AcknowledgeCompletion";

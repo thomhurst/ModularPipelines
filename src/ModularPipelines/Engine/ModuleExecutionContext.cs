@@ -101,7 +101,7 @@ internal class ModuleExecutionContext(IModule module, Type moduleType) : IModule
     public bool AllowHistoricalResultWhenSkipped { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets a value indicating whether a custom backend's request can cancel AlwaysRun execution.
+    /// Gets or sets a value indicating whether a backend's request can cancel AlwaysRun execution.
     /// </summary>
     public bool HonorCallerCancellation { get; set; }
 

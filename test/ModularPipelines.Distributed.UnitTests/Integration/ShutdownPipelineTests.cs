@@ -4,6 +4,7 @@ using ModularPipelines.Context;
 using ModularPipelines.Distributed.Coordination;
 using ModularPipelines.Events;
 using ModularPipelines.Models;
+using ModularPipelines.Options;
 using ModularPipelines.TestHelpers;
 using PipelineEngineCancellationToken = ModularPipelines.Engine.EngineCancellationToken;
 
@@ -13,14 +14,18 @@ public class ShutdownPipelineTests
 {
     [Test]
     [Timeout(30_000)]
-    [Arguments(false)]
-    [Arguments(true)]
-    public async Task Shutdown_Cancels_The_Shared_Probe_And_Notifies_Workers(bool sigterm, CancellationToken cancellationToken)
+    [Arguments(false, FailureMode.FailFast)]
+    [Arguments(true, FailureMode.FailFast)]
+    [Arguments(false, FailureMode.ContinueOnFailure)]
+    [Arguments(true, FailureMode.ContinueOnFailure)]
+    public async Task Shutdown_Cancels_The_Shared_Probe_And_Notifies_Workers(
+        bool sigterm, FailureMode mode, CancellationToken cancellationToken)
     {
         var coordinator = new InMemoryDistributedCoordinator();
         var provider = new WaitingCapabilityProvider();
         var endHandler = new RecordingEndHandler();
         var builder = TestPipelineBuilder.Create();
+        builder.ConfigureOptions(options => options with { FailureMode = mode });
         builder.AddDistributedMode(options => options with { TotalInstances = 1 });
         builder.Services.AddSingleton<IDistributedMasterCoordinator>(coordinator);
         builder.Services.AddSingleton<IDistributedWorkerCoordinator>(coordinator);

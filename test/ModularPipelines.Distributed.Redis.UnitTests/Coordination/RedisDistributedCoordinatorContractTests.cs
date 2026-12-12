@@ -104,6 +104,47 @@ public class RedisDistributedCoordinatorContractTests
         }, readySignalCount: 1, workerTimeout: TimeSpan.FromSeconds(30));
 
     [Test]
+    public Task Early_Failure_Holds_The_Lease_Until_The_Owner_Finishes_Cleanup() =>
+        RunAsync(async (coordinator, _, _) =>
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var token = timeout.Token;
+            var redisCoordinator = (RedisDistributedCoordinator) coordinator;
+            var assignment = DistributedCoordinatorContract.CreateAssignment("EarlyFailure") with
+            {
+                NotifyFailureBeforeCleanup = true,
+            };
+            var worker = new WorkerId("worker");
+            await coordinator.EnqueueModuleAsync(assignment, token);
+            var lease = await coordinator.DequeueModuleAsync(worker, new HashSet<Capability>(), token);
+            await Assert.That(lease?.Assignment.NotifyFailureBeforeCleanup).IsTrue();
+            var failure = new SerializedModuleResult
+            {
+                ModuleId = assignment.ModuleId,
+                WorkerId = worker,
+                Payload = "failure",
+                CompletedAt = DateTimeOffset.UtcNow,
+            };
+
+            await redisCoordinator.PublishFailureBeforeCleanupAsync(failure, lease!, token);
+            await Assert.That((await coordinator.GetActiveLeasesAsync(token)).Single().FailureCleanupPending).IsTrue();
+            await coordinator.PublishResultAsync(failure with { Payload = "canceled" }, lease: null, token);
+            await Assert.That((await coordinator.GetActiveLeasesAsync(token)).Single().FailureCleanupPending).IsTrue();
+
+            var provisional = await coordinator.WaitForResultAsync(assignment.ModuleId, token);
+            await Assert.That(provisional.FailureCleanupPending).IsTrue();
+            await Assert.That(provisional.CommandCount).IsEqualTo(0);
+
+            await coordinator.PublishResultAsync(failure with { CommandCount = 1 }, lease, token);
+            await coordinator.PublishResultAsync(failure with { CommandCount = 2 }, lease, token);
+            await Assert.That(await coordinator.GetActiveLeasesAsync(token)).IsEmpty();
+            var finalResult = await coordinator.WaitForResultAsync(assignment.ModuleId, token);
+            await Assert.That(finalResult.FailureCleanupPending).IsFalse();
+            await Assert.That(finalResult.Payload).IsEqualTo(failure.Payload);
+            await Assert.That(finalResult.CommandCount).IsEqualTo(1);
+        });
+
+    [Test]
     [Arguments(1, false)]
     [Arguments(5, false)]
     [Arguments(1, true)]

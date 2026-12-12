@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using ModularPipelines.Caching;
 using ModularPipelines.Configuration;
 using ModularPipelines.Context;
+using ModularPipelines.Distributed;
 using ModularPipelines.Engine.Execution;
 using ModularPipelines.Exceptions;
 using ModularPipelines.Helpers;
@@ -428,8 +429,8 @@ internal class ModuleExecutionPipeline(
         ModuleExecutionContext executionContext,
         CancellationToken engineCancellationToken)
     {
-        // Custom requests already filter failure cancellation for AlwaysRun modules.
-        // Built-in AlwaysRun execution retains its independent cancellation source.
+        // Backend requests already filter failure cancellation for AlwaysRun modules.
+        // Standalone AlwaysRun execution retains its independent cancellation source.
         var isAlwaysRun = config.AlwaysRun;
         if (!isAlwaysRun || executionContext.HonorCallerCancellation)
         {
@@ -1056,7 +1057,12 @@ internal class ModuleExecutionPipeline(
             exception,
             wasLogged: true);
 
-        if (moduleContext.Services.Options.FailureMode == FailureMode.FailFast)
+        // The distributed master decides when to cancel after collecting the published result.
+        if (DistributedAssignmentExecutionScope.Owns(executionContext.Module))
+        {
+            _engineCancellationToken.RecordException(moduleFailedException);
+        }
+        else if (moduleContext.Services.Options.FailureMode == FailureMode.FailFast)
         {
             logger.LogDebug("Module failed. Cancelling the pipeline");
             _engineCancellationToken.CancelWithException(moduleFailedException);

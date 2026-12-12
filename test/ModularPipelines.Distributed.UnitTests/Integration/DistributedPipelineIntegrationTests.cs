@@ -86,7 +86,7 @@ public class DistributedPipelineIntegrationTests
         await coordinator.PublishResultAsync(serialized, lease: null, CancellationToken.None);
 
         // Collector waits for result
-        var result = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleA)), CancellationToken.None);
+        var (result, _) = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleA)), CancellationToken.None);
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Status).IsEqualTo(ModuleStatus.Succeeded);
@@ -180,9 +180,9 @@ public class DistributedPipelineIntegrationTests
         await coordinator.PublishResultAsync(serializedC, lease: null, CancellationToken.None);
 
         // Collect all 3
-        var collectedA = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleA)), CancellationToken.None);
-        var collectedB = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleB)), CancellationToken.None);
-        var collectedC = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleC)), CancellationToken.None);
+        var (collectedA, _) = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleA)), CancellationToken.None);
+        var (collectedB, _) = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleB)), CancellationToken.None);
+        var (collectedC, _) = await collector.WaitForResultAsync(ModuleId.FromType(typeof(ModuleC)), CancellationToken.None);
 
         await Assert.That(collectedA).IsNotNull();
         await Assert.That(collectedA!.Status).IsEqualTo(ModuleStatus.Succeeded);

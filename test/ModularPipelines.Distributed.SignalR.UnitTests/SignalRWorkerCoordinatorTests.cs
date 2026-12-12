@@ -117,6 +117,39 @@ public class SignalRWorkerCoordinatorTests
         await Assert.That(lease).IsNull();
     }
 
+    [Test]
+    [Timeout(10_000)]
+    public async Task Early_Failure_Holds_The_Remote_Lease_Until_Final_Publication(CancellationToken cancellationToken)
+    {
+        await using var test = await SignalRTestMaster.StartAsync();
+        var worker = await test.ConnectWorkerAsync();
+        var registration = SignalRTestMaster.Registration("worker-a");
+        await worker.RegisterWorkerAsync(registration, cancellationToken);
+        var assignment = Assignment("Signal.Failure") with { NotifyFailureBeforeCleanup = true };
+        await test.Master.EnqueueModuleAsync(assignment, cancellationToken);
+        var lease = await worker.DequeueModuleAsync(registration.WorkerId, new HashSet<Capability>(), cancellationToken);
+        await Assert.That(lease?.Assignment.NotifyFailureBeforeCleanup).IsTrue();
+        var result = new SerializedModuleResult
+        {
+            ModuleId = assignment.ModuleId,
+            WorkerId = registration.WorkerId,
+            Payload = "failure",
+            CompletedAt = DateTimeOffset.UtcNow,
+        };
+
+        await worker.PublishFailureBeforeCleanupAsync(result, lease!, cancellationToken);
+        await Assert.That((await test.Master.WaitForResultAsync(assignment.ModuleId, cancellationToken)).Payload)
+            .IsEqualTo(result.Payload);
+        await Assert.That((await test.Master.GetActiveLeasesAsync(cancellationToken)).Single().FailureCleanupPending)
+            .IsTrue();
+
+        await worker.PublishResultAsync(result with { CommandCount = 1 }, lease, cancellationToken);
+        await Assert.That(await test.Master.GetActiveLeasesAsync(cancellationToken)).IsEmpty();
+        var finalResult = await test.Master.WaitForResultAsync(assignment.ModuleId, cancellationToken);
+        await Assert.That(finalResult.FailureCleanupPending).IsFalse();
+        await Assert.That(finalResult.CommandCount).IsEqualTo(1);
+    }
+
     private static ModuleAssignment Assignment(string moduleId) => new()
     {
         ModuleId = new ModuleId(moduleId),
