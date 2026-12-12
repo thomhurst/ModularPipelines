@@ -38,7 +38,8 @@ public sealed record ResourceMonitoringOptions
     /// Gets the number of consecutive saturated samples of the same resource before a warning and
     /// saturation period are recorded. A sample counts as saturated when utilization meets or exceeds
     /// its threshold or a platform signal indicates saturation, such as Linux task stalls or CPU
-    /// throttling, or a macOS kernel memory pressure warning or critical state. Default: 3.
+    /// throttling, or a macOS kernel memory pressure warning or critical state.
+    /// Values below 1 act as 1, so the first saturated sample can trigger a warning. Default: 3.
     /// </summary>
     public int SustainedSamples { get; init; } = 3;
 }
