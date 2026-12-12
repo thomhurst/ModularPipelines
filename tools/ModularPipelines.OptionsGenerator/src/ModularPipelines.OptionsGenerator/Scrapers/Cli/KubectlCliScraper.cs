@@ -138,6 +138,11 @@ public class KubectlCliScraper(ICliCommandExecutor executor, IHelpTextCache help
     protected override IReadOnlyList<UsageRequiredAlternativeGroup> NormalizeRequiredAlternativeGroups(
         CliCommandDefinition command, IReadOnlyList<UsageRequiredAlternativeGroup> groups)
     {
+        if (command.CommandParts is ["rollout", "history" or "status" or "undo"])
+        {
+            return [.. groups.SelectMany(group => NormalizeRolloutResourceAlternatives(group, command.Options))];
+        }
+
         string[] selectionSwitches = command.CommandParts switch
         {
             ["annotate" or "label" or "delete"] => ["--all", "--selector", "--field-selector"],
@@ -151,10 +156,6 @@ public class KubectlCliScraper(ICliCommandExecutor executor, IHelpTextCache help
             ? [.. command.Options.Where(option => option.SwitchName != "--kustomize")]
             : command.Options;
         var normalized = groups.Select(group => NormalizeResourceInputs(group, resourceOptions, selectionOptions)).ToList();
-        if (command.CommandParts is ["rollout", "history" or "status" or "undo"])
-        {
-            normalized = [.. normalized.SelectMany(group => NormalizeRolloutResourceAlternatives(group, command.Options))];
-        }
         // Update values can come from operands or options. Only --list=true selects
         // the env listing mode; resources always needs at least one limits/requests update.
         UsageRequiredAlternativeMember[] updateSources = command.CommandParts switch
@@ -187,13 +188,36 @@ public class KubectlCliScraper(ICliCommandExecutor executor, IHelpTextCache help
             return [group];
         }
 
-        var resourceInputs = new UsageRequiredAlternativeGroup
+        // These rollout commands use ResourceTypeOrNameArgs(true, ...), so TYPE alone selects resources.
+        var positionalTargets = group with
         {
-            Members = [.. options.Where(option => option.SwitchName is "--filename" or "--kustomize")
-                .Select(option => new UsageRequiredAlternativeMember { OptionSwitch = option.SwitchName })],
-            Groups = [group],
+            Members = [.. group.Members.Select(NormalizeCombinedResource)],
+            Groups = [.. group.Groups.Select(branch => branch with
+            {
+                Members = [.. branch.Members.Select(member => member.PositionalPropertyName == "Name"
+                    ? member with { IsRequired = false, ValuePattern = @"\S" }
+                    : member)],
+            })],
         };
-        return [resourceInputs with { IsRequired = false, IsMutuallyExclusive = true }, resourceInputs];
+        var fileInputs = options.Where(option => option.SwitchName is "--filename" or "--kustomize")
+            .Select(option => new UsageRequiredAlternativeMember { OptionSwitch = option.SwitchName }).ToArray();
+        var resourceOperands = positionalTargets.EnumerateMembers()
+            .Where(member => member.PositionalPropertyName is "Type" or "TypeOrName");
+        return
+        [
+            new()
+            {
+                IsRequired = false,
+                IsMutuallyExclusive = true,
+                Members = fileInputs,
+                Groups = [positionalTargets],
+            },
+            new()
+            {
+                AllowManualArguments = true,
+                Members = [.. fileInputs, .. resourceOperands],
+            },
+        ];
     }
 
     // Resource input can use TYPE NAME, TYPE/NAME, selectors, filenames, or a kustomization.

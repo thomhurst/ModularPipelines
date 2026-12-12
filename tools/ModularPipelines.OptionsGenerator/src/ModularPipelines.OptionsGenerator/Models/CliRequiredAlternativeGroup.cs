@@ -7,6 +7,9 @@ namespace ModularPipelines.OptionsGenerator.Models;
 /// </summary>
 public sealed record CliRequiredAlternativeGroup
 {
+    // Manual command tokens can supply inputs outside the modeled usage forms.
+    internal bool AllowManualArguments { get; init; }
+
     /// <summary>
     /// An option whose presence activates this constraint; otherwise the constraint is inactive.
     /// </summary>

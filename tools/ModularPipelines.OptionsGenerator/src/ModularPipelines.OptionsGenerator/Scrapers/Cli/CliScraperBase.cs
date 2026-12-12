@@ -1230,6 +1230,7 @@ public abstract partial class CliScraperBase : ICliScraper
             IsRequired = group.IsRequired,
             IsChoice = group.IsChoice,
             IsMutuallyExclusive = group.IsMutuallyExclusive,
+            AllowManualArguments = group.AllowManualArguments,
             IsUsageFormChoice = group.IsChoice && !group.IsMutuallyExclusive && (group.Groups.Count > 0
                 || group.Members.Any(member => member.ValuePattern is not null || member.RequiredFlagValue is not null)),
             Members = [.. members

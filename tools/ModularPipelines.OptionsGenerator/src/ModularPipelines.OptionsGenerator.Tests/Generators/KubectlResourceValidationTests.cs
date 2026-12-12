@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ModularPipelines.Attributes;
 using ModularPipelines.Generated;
 using ModularPipelines.Helpers.Internal;
+using ModularPipelines.Options;
 using ModularPipelines.OptionsGenerator.Generators;
 using ModularPipelines.OptionsGenerator.Models;
 using ModularPipelines.OptionsGenerator.Scrapers.Cli;
@@ -15,12 +16,14 @@ public partial class RequiredConstructorValidationTests
     private static readonly string[] KubectlResourceUpdates = ["owner=team"];
     private static readonly string[] ManualFilenameArguments = ["--filename", "manifest.yaml"];
     private static readonly string[] TypedFilename = ["manifest.yaml"];
+    private static readonly string[] RolloutTerminatorAndBlank = ["--", " "];
+    private static readonly string[] ManualRolloutTarget = ["deployment/web"];
 
     [Test]
     [Arguments("history")]
     [Arguments("status")]
     [Arguments("undo")]
-    public async Task Kubectl_Rollout_Alternatives_Accept_Files_And_Complete_Operands(string commandName)
+    public async Task Kubectl_Rollout_Alternatives_Accept_Files_And_Resource_Targets(string commandName)
     {
         var command = await ScrapeResourceCommand($"rollout {commandName}", $$"""
             Usage:
@@ -29,16 +32,36 @@ public partial class RequiredConstructorValidationTests
             Options:
               -f, --filename stringArray   Files identifying resources.
               -k, --kustomize string       Kustomization directory.
+              -l, --selector string        Label selector.
+              -R, --recursive              Process directories recursively.
             """);
-        var options = Compile(await Generate([.. command.Options], command.PositionalArguments,
-            command.RequiredAlternativeGroups)).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
+        var globalOptions = new CliOptionDefinition[]
+        {
+            new() { SwitchName = "--context", PropertyName = "Context", CSharpType = "string?" },
+            new() { SwitchName = "--namespace", ShortForm = "-n", PropertyName = "Namespace", CSharpType = "string?" },
+        };
+        var generated = await Generate([.. command.Options], command.PositionalArguments,
+            command.RequiredAlternativeGroups, globalOptions);
+        var options = Compile(generated, """
+            namespace ModularPipelines.Tool.Options
+            {
+                public partial record ToolOptions
+                {
+                    public IEnumerable<string>? Arguments { get; init; }
+                    public bool ArgumentsContainOptionTerminator { get; init; }
+                    public IEnumerable<ModularPipelines.Options.AdditionalCommandLineArgument>? AdditionalArguments { get; init; }
+                }
+            }
+            """).GetType("ModularPipelines.Tool.Options.ToolRunOptions")!;
 
         (string? Type, string? Name, string? TypeOrName, string[]? Filename, string? Kustomize, bool Valid)[] cases =
         [
             (null, null, null, null, null, false),
-            ("deployments", null, null, null, null, false),
+            ("deployments", null, null, null, null, true),
             (null, "web", null, null, null, false),
             ("deployments", "web", null, null, null, true),
+            ("deployments", "", null, null, null, false),
+            ("deployments", " ", null, null, null, false),
             (null, null, "deployments/web", null, null, true),
             (null, null, "deployments/", null, null, false),
             (null, null, "/web", null, null, false),
@@ -75,6 +98,91 @@ public partial class RequiredConstructorValidationTests
         }
 
         var target = Activator.CreateInstance(options)!;
+        options.GetProperty("Selector")!.SetValue(target, "app=web");
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
+
+        options.GetProperty("Type")!.SetValue(target, "deployments");
+        Validator.ValidateObject(target, new(target), true);
+        await Assert.That(RenderResourceOperands(target)).IsEquivalentTo(["deployments"],
+            TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(RenderRolloutOption(target, "Selector")).IsEquivalentTo(["--selector=app=web"]);
+
+        options.GetProperty("Name")!.SetValue(target, " ");
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
+        options.GetProperty("Name")!.SetValue(target, null);
+
+        options.GetProperty("Type")!.SetValue(target, null);
+        options.GetProperty("Selector")!.SetValue(target, null);
+        var arguments = options.GetProperty("Arguments")!;
+        var additionalArguments = options.GetProperty("AdditionalArguments")!;
+        arguments.SetValue(target, RolloutTerminatorAndBlank);
+        additionalArguments.SetValue(target, new AdditionalCommandLineArgument[]
+        {
+            new(" ", CommandLinePhase.EarlyOperand),
+            new("--context=staging", IsGlobalOption: true),
+        });
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
+
+        (string[] Tokens, bool Valid)[] manualCases =
+        [
+            (["--context=staging"], false),
+            (["--context", "staging"], false),
+            (["-n", "staging"], false),
+            (["--selector", "app=web"], false),
+            (["--context", "staging", "deployment/web"], true),
+            (["--", "deployment/web"], true),
+            (ManualFilenameArguments, true),
+            (["--filename", "-"], true),
+            (["-"], false),
+            (["--filename=manifest.yaml"], true),
+            (["-fmanifest.yaml"], true),
+            (["-Rfmanifest.yaml"], true),
+            (["-Rf=manifest.yaml"], true),
+            (["-Rf", "manifest.yaml"], true),
+            (["-Rf="], false),
+            (["-R=false"], false),
+            (["-Rn", "staging"], false),
+            (["-Rnf"], false),
+            (["-Rn", "staging", "deployment/web"], true),
+            (["--kustomize", "overlay"], true),
+            (["--filename"], false),
+            (["--filename="], false),
+        ];
+        additionalArguments.SetValue(target, null);
+        foreach (var (tokens, valid) in manualCases)
+        {
+            arguments.SetValue(target, tokens);
+            await Assert.That(Validator.TryValidateObject(target, new(target), [], true))
+                .IsEqualTo(valid).Because(string.Join(" ", tokens));
+        }
+
+        (AdditionalCommandLineArgument Additional, string[] Tokens, bool Valid)[] splitCases =
+        [
+            (new("--filename"), ["-"], true),
+            (new("--filename", IsGlobalOption: true), ["-"], false),
+            (new("--filename", CommandLinePhase.Terminal), ["-"], false),
+            (new("--selector"), ["app=web"], false),
+            (new("--selector"), ["app=web", "deployment/web"], true),
+        ];
+        foreach (var (additional, tokens, valid) in splitCases)
+        {
+            additionalArguments.SetValue(target, new[] { additional });
+            arguments.SetValue(target, tokens);
+            await Assert.That(Validator.TryValidateObject(target, new(target), [], true))
+                .IsEqualTo(valid).Because($"{additional} and {string.Join(" ", tokens)}");
+        }
+
+        arguments.SetValue(target, ManualRolloutTarget);
+        additionalArguments.SetValue(target, null);
+        Validator.ValidateObject(target, new(target), true);
+
+        arguments.SetValue(target, null);
+        additionalArguments.SetValue(target, new AdditionalCommandLineArgument[] { new("--") });
+        await Assert.That(Validator.TryValidateObject(target, new(target), [], true)).IsFalse();
+        additionalArguments.SetValue(target, new AdditionalCommandLineArgument[] { new("deployment/web", CommandLinePhase.EarlyOperand) });
+        Validator.ValidateObject(target, new(target), true);
+
+        additionalArguments.SetValue(target, null);
         options.GetProperty("Type")!.SetValue(target, "deployments");
         options.GetProperty("Name")!.SetValue(target, "web");
         await Assert.That(RenderResourceOperands(target)).IsEquivalentTo(["deployments", "web"],
@@ -84,17 +192,10 @@ public partial class RequiredConstructorValidationTests
         options.GetProperty("Name")!.SetValue(target, null);
         options.GetProperty("TypeOrName")!.SetValue(target, "deployments/web");
         var kustomize = options.GetProperty("Kustomize")!;
-        var attribute = kustomize.CustomAttributes.Single(value => value.AttributeType.Name == nameof(CliOptionAttribute));
-        var optionAttribute = new CliOptionAttribute((string) attribute.ConstructorArguments.Single().Value!)
-        {
-            Format = (OptionFormat) attribute.NamedArguments.Single(value => value.MemberName == nameof(CliOptionAttribute.Format)).TypedValue.Value!,
-        };
         foreach (var value in new[] { "", " ", " \t" })
         {
             kustomize.SetValue(target, value);
-            var arguments = new CommandArgumentBuilder().BuildArguments(
-                [new OptionPart(kustomize.Name, kustomize.GetValue, optionAttribute)], target);
-            await Assert.That(arguments).IsEquivalentTo([$"--kustomize={value}"],
+            await Assert.That(RenderRolloutOption(target, "Kustomize")).IsEquivalentTo([$"--kustomize={value}"],
                 TUnit.Assertions.Enums.CollectionOrdering.Matching);
             await Assert.That(RenderResourceOperands(target)).IsEquivalentTo(["deployments/web"],
                 TUnit.Assertions.Enums.CollectionOrdering.Matching);
@@ -343,6 +444,17 @@ public partial class RequiredConstructorValidationTests
         var file = Activator.CreateInstance(options)!;
         options.GetProperty("Filename")!.SetValue(file, valueArray);
         await Assert.That(((IValidatableObject) file).Validate(new(file))).IsEmpty();
+    }
+
+    private static IReadOnlyList<string> RenderRolloutOption(object instance, string propertyName)
+    {
+        var property = instance.GetType().GetProperty(propertyName)!;
+        var attribute = property.CustomAttributes.Single(value => value.AttributeType.Name == nameof(CliOptionAttribute));
+        var option = new CliOptionAttribute((string) attribute.ConstructorArguments.Single().Value!)
+        {
+            Format = (OptionFormat) attribute.NamedArguments.Single(value => value.MemberName == nameof(CliOptionAttribute.Format)).TypedValue.Value!,
+        };
+        return new CommandArgumentBuilder().BuildArguments([new OptionPart(property.Name, property.GetValue, option)], instance);
     }
 
     private static IReadOnlyList<string> RenderResourceOperands(object instance)

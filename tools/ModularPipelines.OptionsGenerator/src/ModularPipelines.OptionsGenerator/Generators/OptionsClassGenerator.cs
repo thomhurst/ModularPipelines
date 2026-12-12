@@ -96,6 +96,11 @@ public class OptionsClassGenerator : ICodeGenerator
             usesExplicitRequiredConstructor,
             requiredPropertiesAreNonNullable: usesExplicitRequiredConstructor && !supportsAlternateInputModes);
         GenerateValidation(sb, command, positionalArguments, emittedOptions);
+        var manualUsage = command.RequiredAlternativeGroups.SingleOrDefault(static group => group.AllowManualArguments);
+        if (manualUsage is not null)
+        {
+            GenerateManualUsageCheck(sb, command, tool, manualUsage);
+        }
         GeneratorUtils.GenerateRedactingPrintMembers(sb);
         sb.AppendLine("}");
 
@@ -515,6 +520,113 @@ public class OptionsClassGenerator : ICodeGenerator
         sb.AppendLine();
     }
 
+    private static void GenerateManualUsageCheck(
+        StringBuilder sb, CliCommandDefinition command, CliToolDefinition tool, CliRequiredAlternativeGroup group)
+    {
+        var targetSwitches = group.Members.Select(static member => member.OptionSwitch).ToHashSet(StringComparer.Ordinal);
+        var switches = command.Options.Concat(tool.GetGlobalOptions())
+            .SelectMany(option => option.GetSwitchNames().Select(name => (Name: name, Option: option)))
+            .DistinctBy(static entry => entry.Name, StringComparer.Ordinal)
+            .ToArray();
+        var targetOptions = switches.Where(entry => targetSwitches.Contains(entry.Option.SwitchName))
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var otherValueOptions = switches.Where(entry => !targetSwitches.Contains(entry.Option.SwitchName)
+                && !entry.Option.IsFlag && entry.Option.ValueArity == CliOptionValueArity.Required)
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var shortFlags = switches.Where(static entry => entry.Name.Length == 2 && entry.Name[0] == '-'
+                && (entry.Option.IsFlag || entry.Option.ValueArity == CliOptionValueArity.Optional))
+            .Select(static entry => GeneratorUtils.FormatStringLiteral(entry.Name));
+        var targetPattern = string.Join(" or ", targetOptions.DefaultIfEmpty("null"));
+        var valuePattern = string.Join(" or ", otherValueOptions.DefaultIfEmpty("null"));
+        var shortFlagPattern = string.Join(" or ", shortFlags.DefaultIfEmpty("null"));
+
+        sb.AppendLine($$"""
+                private bool HasManualUsageInput()
+                {
+                    // Recognize target tokens without trying to validate the full CLI syntax.
+                    var optionsEnded = false;
+                    using var tokens = GetManualUsageTokens().GetEnumerator();
+                    while (tokens.MoveNext())
+                    {
+                        var argument = tokens.Current;
+                        if (argument == "--")
+                        {
+                            optionsEnded = true;
+                            continue;
+                        }
+
+                        if (string.IsNullOrWhiteSpace(argument))
+                        {
+                            continue;
+                        }
+
+                        if (optionsEnded || argument[0] != '-')
+                        {
+                            return true;
+                        }
+
+                        // A short flag can precede another switch in the same token.
+                        var isShortSwitch = argument.Length >= 2 && argument[1] != '-';
+                        var valueSeparator = argument.IndexOf('=');
+                        var valueStart = isShortSwitch ? 2
+                            : valueSeparator >= 0 ? valueSeparator : argument.Length;
+                        var switchName = argument[..valueStart];
+                        while (isShortSwitch && valueStart < argument.Length && argument[valueStart] != '='
+                            && switchName is ({{shortFlagPattern}}))
+                        {
+                            switchName = "-" + argument[valueStart];
+                            valueStart++;
+                        }
+
+                        if (switchName is {{targetPattern}})
+                        {
+                            var value = valueStart == argument.Length
+                                ? (tokens.MoveNext() ? tokens.Current : null)
+                                : argument[(argument[valueStart] == '=' ? valueStart + 1 : valueStart)..];
+                            if (!string.IsNullOrWhiteSpace(value) && value != "--")
+                            {
+                                return true;
+                            }
+                        }
+                        else if (valueStart == argument.Length && switchName is {{valuePattern}})
+                        {
+                            _ = tokens.MoveNext();
+                        }
+                    }
+
+                    return false;
+                }
+
+                private IEnumerable<string> GetManualUsageTokens()
+                {
+                    if (AdditionalArguments is null)
+                    {
+                        return Arguments ?? [];
+                    }
+
+                    var additional = AdditionalArguments
+                        .Where(static argument => argument is { IsGlobalOption: false })
+                        .OrderBy(static argument => argument.Phase == CommandLinePhase.Terminal)
+                        .ThenBy(static argument => argument.Phase)
+                        .ToList();
+
+                    // An explicit manual terminator moves Arguments ahead of late operands.
+                    var manualIndex = additional.FindIndex(argument =>
+                        argument.Phase == CommandLinePhase.Terminal
+                        || (ArgumentsContainOptionTerminator && argument.Phase == CommandLinePhase.LateOperand));
+                    if (manualIndex < 0)
+                    {
+                        manualIndex = additional.Count;
+                    }
+
+                    return additional.Take(manualIndex).Select(static argument => argument.Value)
+                        .Concat(Arguments ?? [])
+                        .Concat(additional.Skip(manualIndex).Select(static argument => argument.Value));
+                }
+            """);
+        sb.AppendLine();
+    }
+
     private static void GenerateGroupValidation(
         StringBuilder sb,
         CliCommandDefinition command,
@@ -538,7 +650,14 @@ public class OptionsClassGenerator : ICodeGenerator
             // when unrelated options also supply part of another form.
             if (required)
             {
-                WriteValidationFailure(sb, $"!{GetCompleteUsageExpression(group, Presence)}", activation,
+                var completeUsage = GetCompleteUsageExpression(group, Presence);
+                var missingUsage = $"!{completeUsage}";
+                if (group.AllowManualArguments)
+                {
+                    missingUsage += " && !HasManualUsageInput()";
+                }
+
+                WriteValidationFailure(sb, missingUsage, activation,
                     "At least one complete usage alternative must be specified.", propertyNames);
             }
 
@@ -557,6 +676,14 @@ public class OptionsClassGenerator : ICodeGenerator
         // Rendered blank operands activate a branch, but cannot satisfy its required members.
         var activeGroup = activation is null ? renderedPresence : $"{activation} && {renderedPresence}";
         GenerateRequiredGroupMemberValidation(sb, group, propertyNames, activeGroup, Presence);
+        if (!group.IsChoice)
+        {
+            foreach (var member in group.Members.Where(static member => !member.IsRequired && member.ValuePattern is not null))
+            {
+                WriteValidationFailure(sb, $"{RenderedPresence(member.PropertyName)} && !{GetCompleteUsageMemberExpression(member, Presence)}",
+                    activation, $"{member.PropertyName} must have a valid value when supplied.", [member.PropertyName]);
+            }
+        }
 
         foreach (var nested in group.Groups)
         {
