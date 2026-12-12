@@ -762,6 +762,40 @@ internal static class OptionsGeneratorCommand
         Invoke-Git $tempRoot commit -m "refresh after $($change.Reason)"
     }
 
+    # The publish job imports freshly generated provenance uncommitted on top of its source
+    # checkout, while the base branch may have moved on. The diagnostic must find that
+    # checkout as the snapshot's source and list the inputs changed since then.
+    $publishBaseline = (git -C $tempRoot rev-parse HEAD).Trim()
+    $emitterPath = Join-Path $tempRoot 'tools/ModularPipelines.OptionsGenerator/Emitter.cs'
+    Set-Content -LiteralPath $emitterPath -Value 'using ModularPipelines.Generation;'
+    Invoke-Git $tempRoot add tools/ModularPipelines.OptionsGenerator/Emitter.cs
+    Invoke-Git $tempRoot commit -m 'generator change the publish run generated from'
+    $generationSource = (git -C $tempRoot rev-parse HEAD).Trim()
+    Set-Content -LiteralPath $emitterPath -Value 'using ModularPipelines.Later;'
+    Invoke-Git $tempRoot add tools/ModularPipelines.OptionsGenerator/Emitter.cs
+    Invoke-Git $tempRoot commit -m 'base branch moves on during publication'
+    Invoke-Git $tempRoot update-ref refs/heads/moved-base HEAD
+    Invoke-Git $tempRoot reset --hard $generationSource
+    & $writeScript -RepositoryRoot $tempRoot -Tool fake -PackageDirectory src/ModularPipelines.Fake -NamespacePrefix Fake -ChangeManifest $changeManifest
+    foreach ($explicitSource in @($null, $generationSource)) {
+        $publishError = $null
+        $sourceArguments = if ($explicitSource) { @{ SourceRevision = $explicitSource } } else { @{} }
+        try {
+            & $assertScript -RepositoryRoot $tempRoot -Tool fake -Package ModularPipelines.Fake -NamespacePrefix Fake `
+                -CurrentBase moved-base @sourceArguments
+        }
+        catch { $publishError = $_.Exception.Message }
+        $expectedChange = "Changed inputs since $($generationSource): tools/ModularPipelines.OptionsGenerator/Emitter.cs."
+        if ([string]::IsNullOrWhiteSpace($publishError) -or
+            -not $publishError.Contains('are stale', [StringComparison]::Ordinal) -or
+            -not $publishError.Contains($expectedChange, [StringComparison]::Ordinal)) {
+            throw "Uncommitted publish provenance (source revision '$explicitSource') did not list changed inputs: $publishError"
+        }
+    }
+    Invoke-Git $tempRoot reset --hard $publishBaseline
+    & git -C $tempRoot update-ref -d refs/heads/moved-base
+    if ($LASTEXITCODE -ne 0) { throw 'Could not delete moved-base.' }
+
     $legacyProvenance = Get-Content -LiteralPath $provenancePath -Raw | ConvertFrom-Json
     $legacyProvenance.formatVersion = 1
     $legacyProvenance | ConvertTo-Json | Set-Content -LiteralPath $provenancePath
