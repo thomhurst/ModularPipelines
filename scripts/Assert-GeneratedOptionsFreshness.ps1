@@ -5,7 +5,10 @@ param(
     [Parameter(Mandatory)][string]$Tool,
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][string]$NamespacePrefix,
-    [string]$CurrentBase = 'origin/main'
+    [string]$CurrentBase = 'origin/main',
+    # The revision the snapshot was generated from, when the caller knows it (for example
+    # the publish job's checkout). Used only to list changed inputs in the stale diagnostic.
+    [string]$SourceRevision
 )
 
 $ErrorActionPreference = 'Stop'
@@ -56,20 +59,25 @@ $currentFingerprint = Get-GeneratedOptionsSourceFingerprint `
     -Tool $Tool `
     -Revision $CurrentBase
 if ($provenance.generatorSourceSha256 -ne $currentFingerprint) {
-    # The commit that recorded this provenance, or its parent, holds the generator inputs
-    # it fingerprints. Listing what changed since then tells the reader why it is stale.
+    # Find the revision whose generator inputs this provenance fingerprints, so the error can
+    # list what changed since then. Committed provenance (a rebased generated commit) was
+    # recorded in its commit or that commit's parent. Uncommitted provenance (the publish job
+    # imports it on top of its checkout) was generated from the given source revision or HEAD.
     $relativeProvenance = [IO.Path]::GetRelativePath([IO.Path]::GetFullPath($RepositoryRoot), [IO.Path]::GetFullPath($provenancePath)).Replace('\', '/')
     $recordedIn = git -C $RepositoryRoot log -1 --format=%H HEAD -- $relativeProvenance 2>$null
-    $sourceRevision = @("$recordedIn", "$recordedIn^") | Where-Object {
-        $recordedIn -and $(try {
+    $candidates = @($SourceRevision)
+    if ($recordedIn) { $candidates += @("$recordedIn", "$recordedIn^") }
+    $candidates += git -C $RepositoryRoot rev-parse --verify --quiet HEAD 2>$null
+    $matchedRevision = $candidates | Where-Object {
+        $_ -and $(try {
                 (Get-GeneratedOptionsSourceFingerprint -RepositoryRoot $RepositoryRoot -Tool $Tool -Revision $_ -ErrorAction Stop) -eq
                     $provenance.generatorSourceSha256
             } catch { $false })
     } | Select-Object -First 1
-    $changed = if ($sourceRevision) {
+    $changed = if ($matchedRevision) {
         $paths = @(Get-GeneratedOptionsChangedSource -RepositoryRoot $RepositoryRoot -Tool $Tool `
-                -FromRevision $sourceRevision -ToRevision $CurrentBase)
-        if ($paths.Count -gt 0) { " Changed inputs since $($sourceRevision): $($paths -join ', ')." } else { '' }
+                -FromRevision $matchedRevision -ToRevision $CurrentBase)
+        if ($paths.Count -gt 0) { " Changed inputs since $($matchedRevision): $($paths -join ', ')." } else { '' }
     } else { ' The commit that produced this snapshot is not available locally, so the changed inputs cannot be listed.' }
     throw "Generated snapshots for '$Tool' are stale. Generator inputs changed after this snapshot was produced.$changed Rerun Generate CLI Options from current '$CurrentBase'; do not rebase old generated commits."
 }

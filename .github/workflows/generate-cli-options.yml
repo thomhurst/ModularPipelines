@@ -1179,7 +1179,8 @@ jobs:
             -Tool $env:GENERATION_TOOL `
             -Package $env:GENERATION_PACKAGE `
             -NamespacePrefix $env:GENERATION_PREFIX `
-            -CurrentBase $currentBase
+            -CurrentBase $currentBase `
+            -SourceRevision $env:GENERATION_SOURCE_SHA
           tools/ModularPipelines.OptionsGenerator/scripts/Stage-GeneratedChanges.ps1 `
             -RepositoryRoot $env:GITHUB_WORKSPACE `
             -ManifestPath $env:GENERATION_MANIFEST `
