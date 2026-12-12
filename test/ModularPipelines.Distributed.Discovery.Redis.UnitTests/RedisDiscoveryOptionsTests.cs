@@ -350,9 +350,9 @@ public class RedisDiscoveryOptionsTests
         var result = new RedisDiscoveryOptionsValidator().Validate(null, options);
 
         await Assert.That(result.Failed).IsTrue();
-        await Assert.That(result.Failures.Single()).StartsWith(optionName + " must ");
+        var failure = await Assert.That(result.Failures).HasSingleItem();
+        await Assert.That(failure).StartsWith(optionName + " must ");
     }
-
 
     [Test]
     public async Task HostBuildRejectsInvalidTimings()
