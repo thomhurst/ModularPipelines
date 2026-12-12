@@ -78,7 +78,9 @@ jobs:
             os: windows-latest
             autocrlf: 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # About two minutes of setup, up to 15 minutes waiting for the other runner
+    # (MasterStartTimeout and WorkerRegistrationTimeout in Program.cs), then the run itself.
+    timeout-minutes: 25
     steps:
       # Make a common cross-OS input difference explicit instead of relying on runner defaults.
       - shell: bash
