@@ -4250,7 +4250,7 @@ public class DistributedModuleExecutorTests
 
     [Test]
     [Timeout(30_000)]
-    public async Task Capability_Routing_Grace_Starts_When_Assignment_Is_Ready(
+    public async Task Capability_Routing_Does_Not_Restart_The_Registration_Window_For_A_Late_Assignment(
         CancellationToken cancellationToken)
     {
         var options = new DistributedOptions
@@ -4275,19 +4275,7 @@ public class DistributedModuleExecutorTests
         coordinator.Setup(c => c.SignalCompletionAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var typeRegistry = new ModuleTypeRegistry();
-        typeRegistry.Register(typeof(GpuOnlyModule));
-        var serializer = new ModuleResultSerializer(typeRegistry);
-        var serializedResult = serializer.Serialize(
-            CreateSuccessResult("gpu done", nameof(GpuOnlyModule)),
-            ModuleId.FromType(typeof(GpuOnlyModule)),
-
-            workerId: WorkerId.FromInstanceIndex(1));
-        coordinator.Setup(c => c.WaitForResultAsync(
-                ModuleId.FromType(typeof(GpuOnlyModule)),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(serializedResult);
-
+        // The assignment becomes ready only after the registration window that opened at master start.
         var conditionHandler = new Mock<IModuleConditionHandler>();
         conditionHandler.Setup(handler => handler.PrepareExecutionRoutingAsync(
                 It.IsAny<IModule>(),
@@ -4308,11 +4296,74 @@ public class DistributedModuleExecutorTests
 
         await executor.ExecuteAsync([module]);
 
-        await Assert.That(resultRegistry.GetResult(typeof(GpuOnlyModule))?.Status)
-            .IsEqualTo(ModuleStatus.Succeeded);
+        // The expired window fails the route on the first check instead of waiting for a later worker.
+        var result = resultRegistry.GetResult(typeof(GpuOnlyModule));
+        await Assert.That(result?.Status).IsEqualTo(ModuleStatus.Failed);
+        await Assert.That(result?.ExceptionOrDefault).IsTypeOf<DistributedRoutingException>();
+        coordinator.Verify(c => c.GetRegisteredWorkersAsync(It.IsAny<CancellationToken>()), Times.Once());
         coordinator.Verify(
-            c => c.GetRegisteredWorkersAsync(It.IsAny<CancellationToken>()),
-            Times.AtLeast(2));
+            c => c.EnqueueModuleAsync(It.IsAny<ModuleAssignment>(), It.IsAny<CancellationToken>()),
+            Times.Never());
+    }
+
+    [Test]
+    [Timeout(30_000)]
+    public async Task Capability_Routing_Shares_The_Expired_Minimum_Worker_Registration_Window(
+        CancellationToken cancellationToken)
+    {
+        var options = new DistributedOptions
+        {
+            TotalInstances = 2,
+            MinimumWorkerCount = 1,
+            WorkerRegistrationTimeout = TimeSpan.FromSeconds(1),
+        };
+        var registrationQueryCount = 0;
+        var queriesWhenStartupWaitExpired = -1;
+        var coordinator = new Mock<IDistributedMasterCoordinator>();
+        coordinator.Setup(c => c.GetRegisteredWorkersAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
+            {
+                Interlocked.Increment(ref registrationQueryCount);
+                return [];
+            });
+        coordinator.Setup(c => c.GetWorkerStatusesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        coordinator.Setup(c => c.EnqueueModuleAsync(It.IsAny<ModuleAssignment>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        coordinator.Setup(c => c.SignalCompletionAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var logger = new Mock<ILogger<DistributedModuleExecutor>>();
+        logger.Setup(log => log.Log(
+                LogLevel.Warning,
+                It.IsAny<EventId>(),
+                It.Is<It.IsAnyType>((state, _) => state!.ToString()!.Contains("Worker registration timeout")),
+                It.IsAny<Exception>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+            .Callback(() => Volatile.Write(ref queriesWhenStartupWaitExpired, Volatile.Read(ref registrationQueryCount)));
+
+        var module = new GpuOnlyModule();
+        var resultRegistry = new ModuleResultRegistry();
+        var executor = CreateExecutor(
+            CreateMockScheduler(new ModuleState(module, typeof(GpuOnlyModule))),
+            resultRegistry: resultRegistry,
+            coordinator: coordinator.Object,
+            distributedOptions: options,
+            applicationStopping: cancellationToken,
+            executorLogger: logger.Object);
+
+        await executor.ExecuteAsync([module]);
+
+        var result = resultRegistry.GetResult(typeof(GpuOnlyModule));
+        await Assert.That(result?.Status).IsEqualTo(ModuleStatus.Failed);
+        await Assert.That(result?.ExceptionOrDefault).IsTypeOf<DistributedRoutingException>();
+        await Assert.That(queriesWhenStartupWaitExpired).IsGreaterThan(0);
+
+        // After the startup wait expires, the routing check looks once and fails rather than polling
+        // through a second full WorkerRegistrationTimeout.
+        await Assert.That(registrationQueryCount - queriesWhenStartupWaitExpired).IsEqualTo(1);
+        coordinator.Verify(
+            c => c.EnqueueModuleAsync(It.IsAny<ModuleAssignment>(), It.IsAny<CancellationToken>()),
+            Times.Never());
     }
 
     [Test]
