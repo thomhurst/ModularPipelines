@@ -72,7 +72,9 @@ builder.AddDistributedMode();
 builder.ConfigureDistributedOptions(options => options with
 {
     MinimumWorkerCount = 1,
-    WorkerRegistrationTimeout = TimeSpan.FromMinutes(5),
+    // Matrix runners are scheduled independently and have started more than five minutes apart.
+    // Wait as long for a late worker as a worker waits for a late master (MasterStartTimeout).
+    WorkerRegistrationTimeout = TimeSpan.FromMinutes(15),
     ModuleResultTimeout = TimeSpan.FromMinutes(1),
 });
 builder.AddRedisDistributedCoordinator(options => options with
@@ -86,7 +88,11 @@ builder.AddRedisDistributedCoordinator(options => options with
         UseTls = true,
     },
     KeyPrefix = "modularpipelines-template-smoke",
+    // Worker heartbeats renew run keys before the master starts, so this TTL only needs to
+    // exceed the module result and master heartbeat timeouts.
     TimeToLive = TimeSpan.FromMinutes(10),
+    // Cover runner scheduling skew; the pipeline job's timeout-minutes leaves room for setup and execution.
+    MasterStartTimeout = TimeSpan.FromMinutes(15),
 });
 
 var summary = await builder.RunAsync();
