@@ -34,14 +34,9 @@ public class BuildSolutionsModule(IOptions<PipelineSettings> pipelineSettings) :
 
             results = await solutions
                 .ToAsyncProcessorBuilder()
-                .SelectAsync(async solution => await context.Tools.DotNet.BuildAsync(new DotNetBuildOptions
-                {
-                    ProjectSolution = Path.Combine(gitRoot, solution),
-                    Configuration = "Release",
-                    NoRestore = true,
-                    // Let the SDK retain project-specific suffixes for stable releases.
-                    Properties = [(packageVersion.Value.Contains('-') ? "Version" : "VersionPrefix", packageVersion.Value)],
-                }, cancellationToken: cancellationToken))
+                .SelectAsync(async solution => await context.Tools.DotNet.BuildAsync(
+                    CreateBuildOptions(Path.Combine(gitRoot, solution), packageVersion.Value, Environment.ProcessorCount),
+                    cancellationToken: cancellationToken))
                 .ProcessOneAtATime();
         }
 
@@ -58,4 +53,20 @@ public class BuildSolutionsModule(IOptions<PipelineSettings> pipelineSettings) :
         await sharing.PublishAsync(gitRoot, cancellationToken).ConfigureAwait(false);
         return results;
     }
+
+    // This build runs on the distributed coordinator beside Redis and other coordinator
+    // modules, so it must leave memory headroom (#7949). Persistent build servers (MSBuild
+    // node reuse and the shared compiler server) keep earlier solutions' metadata caches
+    // alive across the whole sequence; disabling them lets each compiler process exit after
+    // its project. Leaving one core free bounds concurrent MSBuild nodes and compilers.
+    internal static DotNetBuildOptions CreateBuildOptions(string solutionPath, string packageVersion, int processorCount) => new()
+    {
+        ProjectSolution = solutionPath,
+        Configuration = "Release",
+        NoRestore = true,
+        DisableBuildServers = true,
+        Arguments = [$"-maxcpucount:{Math.Max(1, processorCount - 1)}"],
+        // Let the SDK retain project-specific suffixes for stable releases.
+        Properties = [(packageVersion.Contains('-') ? "Version" : "VersionPrefix", packageVersion)],
+    };
 }
