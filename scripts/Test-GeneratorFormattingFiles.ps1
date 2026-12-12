@@ -46,6 +46,9 @@ try {
     Assert-Files 'manual verification includes all handwritten files' @("$source/Generator/Existing.cs", "$source/Generator/Added with space.cs") @{
         EventName = 'workflow_dispatch'
     }
+    Assert-Files 'nightly verification includes all handwritten files' @("$source/Generator/Existing.cs", "$source/Generator/Added with space.cs") @{
+        EventName = 'schedule'
+    }
     Assert-Files 'release verification includes all handwritten files' @("$source/Generator/Existing.cs", "$source/Generator/Added with space.cs") @{
         EventName = 'release'
     }
@@ -74,7 +77,7 @@ try {
         EventName = 'pull_request'; BaseSha = $renamed
     }
 
-    foreach ($eventName in @('push', 'pull_request', 'workflow_dispatch', 'release')) {
+    foreach ($eventName in @('push', 'pull_request', 'schedule', 'workflow_dispatch', 'release')) {
         $failed = $false
         try {
             & $selector -RepositoryRoot $repository -EventName $eventName -BaseSha 'missing' -HeadSha 'missing' 2>$null

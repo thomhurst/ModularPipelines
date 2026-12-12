@@ -12,7 +12,7 @@ assert.ok(expression, 'The workflow must set Publish__IsAlpha');
 
 // These boolean operators and property lookups share GitHub Actions and JavaScript semantics.
 for (const { event, expected } of [
-  { event: 'push', expected: true },
+  { event: 'schedule', expected: true },
   { event: 'pull_request', expected: true },
   { event: 'workflow_dispatch', expected: true },
   { event: 'release', expected: false },

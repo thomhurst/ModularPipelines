@@ -31,8 +31,8 @@ test('only a successful aggregate and package producer allow a release', () => {
   }
 });
 
-test('only a published release can publish: PRs, pushes and dispatches cannot', () => {
-  for (const event of ['pull_request', 'push', 'workflow_dispatch', 'release']) {
+test('only a published release can publish: PRs, nightly runs and dispatches cannot', () => {
+  for (const event of ['pull_request', 'schedule', 'workflow_dispatch', 'release']) {
     for (const ref of ['refs/heads/main', 'refs/heads/feature', 'refs/tags/v4.1.0']) {
       assert.equal(canPublish({ event, ref }), event === 'release');
     }

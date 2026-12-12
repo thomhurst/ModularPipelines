@@ -1,8 +1,11 @@
 name: .NET
 
 on:
-  push:
-    branches: ["main"]
+  # Main is validated nightly rather than on every push: PRs already pass CI on their head,
+  # and the nightly run catches breakage between merges (PRs need not be up to date) and
+  # saves main-scoped caches that every PR can restore.
+  schedule:
+    - cron: '0 3 * * *'
   # Generated refreshes also target feature branches and need the same validation gates.
   # Drafts are reviewed before CI: draft events skip every job, marking a PR
   # ready starts the run, and converting it back to draft cancels an in-flight run through
@@ -21,7 +24,7 @@ on:
         required: true
         default: true
 
-# Main pushes and releases each get their own group, so neither is ever cancelled.
+# Main runs and releases each get their own group, so neither is ever cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ (github.ref == 'refs/heads/main' || github.event_name == 'release') && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'release' }}
@@ -708,8 +711,8 @@ jobs:
     needs: [fast-fail, pipeline-host]
     outputs:
       release_artifact: release-packages-${{ github.run_attempt }}
-    # Only core-related changes need the full suite, on both PRs and main pushes.
-    # Manual dispatch and releases always run the suite; releases also prepare packages for gated publication.
+    # Only core-related PR changes need the full suite.
+    # Nightly main runs, manual dispatch and releases always run the suite; releases also prepare packages for gated publication.
     if: ${{ !cancelled() && needs.fast-fail.outputs.run_full_pipeline == 'true' }}
     environment: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release') && 'Production' || 'Pull Requests' }}
     strategy:
