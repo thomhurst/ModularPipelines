@@ -65,9 +65,11 @@ public sealed record DistributedOptions
     public IReadOnlyList<Capability> Capabilities { get; init; } = [];
 
     /// <summary>
-    /// Gets how long the master waits for workers to register: both for
-    /// <see cref="MinimumWorkerCount"/> before dispatch starts and, for each assignment the master
-    /// cannot run itself, for a worker with the required capabilities. Defaults to 5 minutes.
+    /// Gets how long the master waits for workers to register, measured once from when the master
+    /// starts: both for <see cref="MinimumWorkerCount"/> before dispatch starts and, for each assignment
+    /// the master cannot run itself, for a worker with the required capabilities. Both waits share this
+    /// window, so an assignment that becomes ready after it expires fails at once when no capable worker
+    /// is registered. Defaults to 5 minutes.
     /// </summary>
     public TimeSpan WorkerRegistrationTimeout { get; init; } = TimeSpan.FromMinutes(5);
 

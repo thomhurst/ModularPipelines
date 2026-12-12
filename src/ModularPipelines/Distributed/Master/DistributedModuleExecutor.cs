@@ -170,6 +170,7 @@ internal class DistributedModuleExecutor(
         {
             // Wait for workers to register before distributing work. Keep this inside the
             // shutdown scope so cancellation or coordinator failure still notifies workers.
+            // One registration window covers this startup wait and every later routing check.
             var options = _options.Value;
             var registrationDeadline = GetWorkerRegistrationDeadline(options.WorkerRegistrationTimeout);
             await WaitForMinimumWorkersAsync(registrationDeadline, executionCts.Token)
@@ -226,8 +227,8 @@ internal class DistributedModuleExecutor(
             var maintenanceTask = RunLeaseMaintenanceAsync(inFlightLeases, masterWorkerCts.Token);
 
             var plan = new DistributedPlan(
-                scheduler, cts, context, failureBroadcast.Request, masterCapabilities, modules, terminalResults,
-                notifyFailureBeforeCleanup, executionCts.Token);
+                scheduler, cts, context, failureBroadcast.Request, masterCapabilities, registrationDeadline, modules,
+                terminalResults, notifyFailureBeforeCleanup, executionCts.Token);
             var resultTasks = await PublishReadyModulesAsync(plan).ConfigureAwait(false);
             await IgnoreCancellationAsync(Task.WhenAll(resultTasks)).ConfigureAwait(false);
             await FinalizeExecutionAsync(
@@ -1197,7 +1198,7 @@ internal class DistributedModuleExecutor(
             }
 
             // Check the route before publishing, so an unroutable module never sits in the queue.
-            await EnsureAssignmentHasExecutionRouteAsync(assignment, plan.MasterCapabilities, pipelineToken)
+            await EnsureAssignmentHasExecutionRouteAsync(assignment, plan, pipelineToken)
                 .ConfigureAwait(false);
             if (_logger.IsEnabled(LogLevel.Debug))
             {
@@ -1375,15 +1376,16 @@ internal class DistributedModuleExecutor(
 
     private async Task EnsureAssignmentHasExecutionRouteAsync(
         ModuleAssignment assignment,
-        IReadOnlySet<Capability> masterCapabilities,
+        DistributedPlan plan,
         CancellationToken cancellationToken)
     {
-        if (assignment.RequiredCapabilities.IsSatisfiedBy(masterCapabilities))
+        if (assignment.RequiredCapabilities.IsSatisfiedBy(plan.MasterCapabilities))
         {
             return;
         }
 
-        var registrationDeadline = GetWorkerRegistrationDeadline(_options.Value.WorkerRegistrationTimeout);
+        // Share the startup deadline: a routing check never opens a second registration window.
+        var registrationDeadline = plan.WorkerRegistrationDeadline;
         var expectedWorkers = Math.Max(0, _options.Value.TotalInstances - 1);
         IReadOnlyList<WorkerRegistration> workers;
         do
@@ -1707,6 +1709,7 @@ internal class DistributedModuleExecutor(
         IExecutionBackendContext Context,
         Action RequestFailureCancellation,
         IReadOnlySet<Capability> MasterCapabilities,
+        DateTimeOffset WorkerRegistrationDeadline,
         IReadOnlyList<IModule> Modules,
         TerminalResultPublisher TerminalResults,
         bool NotifyFailureBeforeCleanup,

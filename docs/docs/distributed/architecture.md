@@ -29,7 +29,8 @@ and advanced users.
    starts immediately by default; `DistributedOptions.MinimumWorkerCount` can opt into a
    startup barrier. An assignment the master cannot run itself is published only once a
    matching live worker has registered. If none matches, the master reports a routing error
-   when all expected live workers are present or `WorkerRegistrationTimeout` expires.
+   when all expected live workers are present or the `WorkerRegistrationTimeout` window, which
+   opens when the master starts and also bounds the startup barrier, expires.
 
 ### Worker Startup
 
