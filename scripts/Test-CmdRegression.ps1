@@ -19,7 +19,7 @@ exit 0
 
 function Invoke-Case {
     param([string]$Name, [int]$Expected, [int]$Phases, [string]$FailPhase = '', [int]$FailCode = 0,
-        [string]$ProbeCommand = 'exit 0', [int]$ProbeTimeout = 10, [switch]$MissingProbe, [switch]$ThrowGuard)
+        [string]$ProbeCommand = 'exit 0', [int]$ProbeTimeout = 10, [switch]$MissingProbe, [switch]$ThrowGuard, [switch]$ExpectFollowUp)
 
     $directory = Join-Path $testRoot $Name
     $null = New-Item -ItemType Directory $directory
@@ -52,10 +52,18 @@ function Invoke-Case {
         $calls = @(Get-Content (Join-Path $directory 'calls.jsonl') | ConvertFrom-Json)
         if ($calls.Count -ne $Phases) { throw "$Name ran $($calls.Count) phases; expected $Phases." }
         if ($text -notmatch 'Windows startup snapshot:') { throw "$Name lost the in-process diagnostics." }
+        $followUp = $text -match '"Probe":"repeat-after-delay"'
+        if ($followUp -ne $ExpectFollowUp) { throw "$Name follow-up probes: expected $ExpectFollowUp, got $followUp." }
+        if ($ExpectFollowUp -and $IsWindows -and $text -notmatch '"Probe":"native-shell"') { throw "$Name lost the native shell probe." }
+        if ($IsWindows -and $text -notmatch '"WindowStation":"[^"]+"') { throw "$Name lost the Windows session state." }
+        if ($IsWindows -and $ExpectFollowUp -and $text -notmatch 'Windows events \(recent, System\): \d+ record') {
+            throw "$Name lost the unfiltered event summary."
+        }
         if ($ThrowGuard) {
             if ($text -notmatch 'GuardFixtureFailure') { throw "$Name lost the original guard error." }
             $snapshot = Get-Content -LiteralPath (Join-Path $directory "$FailPhase-startup.log") -Raw
-            if ($snapshot -notmatch 'Windows startup snapshot:' -or $snapshot -notmatch '"ExitCode":23') {
+            if ($snapshot -notmatch 'Windows startup snapshot:' -or $snapshot -notmatch '"ExitCode":23' -or
+                $snapshot -notmatch '"Probe":"repeat-after-delay"') {
                 throw "$Name lost the startup snapshot or failed probe artifact."
             }
         }
@@ -70,9 +78,19 @@ try {
     $record | Add-Member ScriptMethod ToXml {
         '<Event><EventData><Data Name="AppName">pwsh.exe</Data><Data Name="ModuleName">user32.dll</Data><Data Name="ExceptionCode">c0000142</Data><Data Name="AppPath">SECRET-PATH</Data><Data Name="CommandLine">SECRET-ARGUMENT</Data><Data Name="Message">SECRET-MESSAGE</Data></EventData></Event>'
     }
+    $record | Add-Member NoteProperty Level 2
     $eventJson = ConvertTo-WindowsStartupEvent -Record $record -LogName Application | ConvertTo-Json -Depth 4
-    if ($eventJson -match 'SECRET' -or $eventJson -notmatch 'user32.dll' -or $eventJson -notmatch 'c0000142') {
+    if ($eventJson -match 'SECRET' -or $eventJson -notmatch 'user32.dll' -or $eventJson -notmatch 'c0000142' -or
+        $eventJson -notmatch '"Level": 2') {
         throw 'Event allowlist lost diagnostic fields or exposed unfiltered data.'
+    }
+    # The session-state interop must compile on every runner, although only Windows can call it.
+    Initialize-WindowsSessionType
+    if ($IsWindows) {
+        $state = Get-WindowsSessionState
+        if (-not $state.WindowStation -or -not $state.Desktop -or $null -eq $state.SessionUserObjects) {
+            throw "Windows session state is incomplete: $($state | ConvertTo-Json -Compress)"
+        }
     }
     $calls = @(Invoke-Case -Name success -Expected 0 -Phases 3)
     $project = 'test/ModularPipelines.Cmd.UnitTests/ModularPipelines.Cmd.UnitTests.csproj'
@@ -94,15 +112,15 @@ try {
     $null = Invoke-Case -Name restore-timeout -Expected 124 -Phases 1 -FailPhase restore -FailCode 124
     $null = Invoke-Case -Name memory-limit -Expected 137 -Phases 2 -FailPhase build -FailCode 137
     $null = Invoke-Case -Name test-failure -Expected 42 -Phases 3 -FailPhase run -FailCode 42
-    $null = Invoke-Case -Name probe-failure -Expected 23 -Phases 1 -ProbeCommand 'exit 23'
-    $null = Invoke-Case -Name preserve-phase-failure -Expected 7 -Phases 1 -FailPhase restore -FailCode 7 -ProbeCommand 'exit 23'
-    $null = Invoke-Case -Name guard-error -Expected 1 -Phases 1 -FailPhase restore -ThrowGuard -ProbeCommand 'exit 23'
-    $null = Invoke-Case -Name missing-probe -Expected 126 -Phases 1 -MissingProbe
-    $null = Invoke-Case -Name probe-timeout -Expected 124 -Phases 1 -ProbeCommand 'Start-Sleep -Seconds 20' -ProbeTimeout 1
+    $null = Invoke-Case -Name probe-failure -Expected 23 -Phases 1 -ProbeCommand 'exit 23' -ExpectFollowUp
+    $null = Invoke-Case -Name preserve-phase-failure -Expected 7 -Phases 1 -FailPhase restore -FailCode 7 -ProbeCommand 'exit 23' -ExpectFollowUp
+    $null = Invoke-Case -Name guard-error -Expected 1 -Phases 1 -FailPhase restore -ThrowGuard -ProbeCommand 'exit 23' -ExpectFollowUp
+    $null = Invoke-Case -Name missing-probe -Expected 126 -Phases 1 -MissingProbe -ExpectFollowUp
+    $null = Invoke-Case -Name probe-timeout -Expected 124 -Phases 1 -ProbeCommand 'Start-Sleep -Seconds 20' -ProbeTimeout 1 -ExpectFollowUp
     if ($IsWindows) {
-        $null = Invoke-Case -Name dll-init-failure -Expected -1073741502 -Phases 1 -ProbeCommand 'exit -1073741502'
+        $null = Invoke-Case -Name dll-init-failure -Expected -1073741502 -Phases 1 -ProbeCommand 'exit -1073741502' -ExpectFollowUp
     }
-    Write-Output 'OK: phase budgets and arguments, phase failures, probe failure, missing executable, probe timeout and event sanitization.'
+    Write-Output 'OK: phase budgets and arguments, phase failures, probe failure and follow-up probes, missing executable, probe timeout, session-state interop and event sanitization.'
 }
 finally {
     # Only remove the exact randomly-created test directory under the OS temp root.
