@@ -182,6 +182,36 @@ public class HttpResilienceTests
     }
 
     [Test]
+    [Arguments(null)]
+    [Arguments("network")]
+    public async Task RetryWarningPreservesLargeDelay(string? failure)
+    {
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var logger = new Mock<ILogger>();
+        logger.Setup(x => x.Log(LogLevel.Warning, It.IsAny<EventId>(), It.IsAny<It.IsAnyType>(),
+                It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()))
+            .Callback(() => cancellation.Cancel());
+
+        var delay = TimeSpan.FromDays(30);
+        var inner = new RetryHandler(failure);
+        using var invoker = CreateInvoker(inner, new HttpResilienceOptions
+        {
+            InitialDelay = delay,
+            MaxDelay = delay,
+            UseExponentialBackoff = false,
+            JitterFactor = 0,
+        }, logger.Object);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/retry");
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => invoker.SendAsync(request, cancellation.Token));
+
+        await Assert.That(inner.CallCount).IsEqualTo(1);
+        var warning = logger.Invocations.Single(invocation => Equals(invocation.Arguments[0], LogLevel.Warning));
+        var state = (IReadOnlyList<KeyValuePair<string, object?>>) warning.Arguments[2]!;
+        await Assert.That(state.Single(field => field.Key == "Delay").Value).IsEqualTo((object) delay.TotalMilliseconds);
+    }
+
+    [Test]
     [Arguments("stream", false)]
     [Arguments("stream", true)]
     [Arguments("unknown", false)]
@@ -466,6 +496,30 @@ public class HttpResilienceTests
         await Assert.That(await content.ReadAsStringAsync()).IsEqualTo("payload");
     }
 
+    [Test]
+    [Arguments(1, HttpStatusCode.OK)]
+    [Arguments(2, HttpStatusCode.BadGateway)]
+    public async Task RetryDisposesDiscardedResponseAndLeavesFinalResponseCallerOwned(int rejectedAttempts, HttpStatusCode finalStatus)
+    {
+        var inner = new DisposalTrackingHandler(rejectedAttempts);
+        using var invoker = CreateInvoker(inner);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/retry");
+
+        DisposalTrackingResponse response;
+        using (var finalResponse = await invoker.SendAsync(request, CancellationToken.None))
+        {
+            response = (DisposalTrackingResponse) finalResponse;
+            await Assert.That(inner.Responses.Count).IsEqualTo(2);
+            await Assert.That(inner.Responses[0].DisposeCount).IsEqualTo(1);
+            await Assert.That(response).IsSameReferenceAs(inner.Responses[1]);
+            await Assert.That(response.StatusCode).IsEqualTo(finalStatus);
+            await Assert.That(response.DisposeCount).IsEqualTo(0);
+            await Assert.That(await response.Content.ReadAsStringAsync()).IsEqualTo("response body");
+        }
+
+        await Assert.That(response.DisposeCount).IsEqualTo(1);
+    }
+
     private static async Task AssertClonesDisposed(DisposalTrackingHandler inner, HttpRequestMessage original)
     {
         foreach (var request in inner.Requests)
@@ -485,6 +539,7 @@ public class HttpResilienceTests
     {
         public List<HttpRequestMessage> Requests { get; } = [];
         public List<DisposalTrackingContent> Contents { get; } = [];
+        public List<DisposalTrackingResponse> Responses { get; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -503,11 +558,28 @@ public class HttpResilienceTests
                 throw new HttpRequestException("Terminal send failure.");
             }
 
-            return new HttpResponseMessage(Requests.Count <= rejectedAttempts ? HttpStatusCode.BadGateway : HttpStatusCode.OK)
+            var response = new DisposalTrackingResponse(Requests.Count <= rejectedAttempts ? HttpStatusCode.BadGateway : HttpStatusCode.OK)
             {
                 RequestMessage = responseRequest ?? request,
                 Content = shareResponseContent ? request.Content : new StringContent("response body"),
             };
+            Responses.Add(response);
+            return response;
+        }
+    }
+
+    private sealed class DisposalTrackingResponse(HttpStatusCode statusCode) : HttpResponseMessage(statusCode)
+    {
+        public int DisposeCount { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                DisposeCount++;
+            }
+
+            base.Dispose(disposing);
         }
     }
 
@@ -523,21 +595,21 @@ public class HttpResilienceTests
     }
 
     private static HttpMessageInvoker CreateInvoker(HttpMessageHandler inner, int maxRetries = 1)
+        => CreateInvoker(inner, new HttpResilienceOptions
+        {
+            MaxRetryAttempts = maxRetries,
+            InitialDelay = TimeSpan.Zero,
+            JitterFactor = 0,
+        }, Mock.Of<ILogger>());
+
+    private static HttpMessageInvoker CreateInvoker(HttpMessageHandler inner, HttpResilienceOptions options, ILogger logger)
     {
-        var logger = new Mock<IModuleLoggerAccessor>();
-        logger.Setup(x => x.Logger).Returns(Mock.Of<ILogger>());
-        return new HttpMessageInvoker(new ResilienceHttpHandler(logger.Object,
+        var accessor = new Mock<IModuleLoggerAccessor>();
+        accessor.Setup(x => x.Logger).Returns(logger);
+        return new HttpMessageInvoker(new ResilienceHttpHandler(accessor.Object,
             Microsoft.Extensions.Options.Options.Create(new PipelineOptions
             {
-                Http = new PipelineHttpOptions
-                {
-                    Resilience = new HttpResilienceOptions
-                    {
-                        MaxRetryAttempts = maxRetries,
-                        InitialDelay = TimeSpan.Zero,
-                        JitterFactor = 0,
-                    },
-                },
+                Http = new PipelineHttpOptions { Resilience = options },
             }))
         {
             InnerHandler = inner,
