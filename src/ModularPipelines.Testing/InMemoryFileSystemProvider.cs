@@ -897,6 +897,12 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             expression = searchPattern[(separatorIndex + 1)..];
         }
 
+        // Directory enumeration treats *.* as matching every name, including names without a dot.
+        if (expression == "*.*")
+        {
+            expression = "*";
+        }
+
         if (!_directories.ContainsKey(root))
         {
             throw new DirectoryNotFoundException(root);

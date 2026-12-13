@@ -1,4 +1,5 @@
 using System.Text;
+using ModularPipelines.FileSystem;
 
 namespace ModularPipelines.Testing.UnitTests;
 
@@ -680,6 +681,42 @@ public class InMemoryFileSystemProviderTests
 
         await Assert.That(provider.EnumerateFiles(root, "*.txt", SearchOption.AllDirectories))
             .Contains(path);
+    }
+
+    [Test]
+    [Arguments("*.*", SearchOption.TopDirectoryOnly)]
+    [Arguments("*.*", SearchOption.AllDirectories)]
+    [Arguments("assets/*.*", SearchOption.TopDirectoryOnly)]
+    [Arguments("assets/*.*", SearchOption.AllDirectories)]
+    [Arguments("*.txt", SearchOption.TopDirectoryOnly)]
+    [Arguments("*.txt", SearchOption.AllDirectories)]
+    public async Task WildcardEnumerationMatchesPhysicalProvider(string pattern, SearchOption searchOption)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var physical = SystemFileSystemProvider.Instance;
+            var memory = new InMemoryFileSystemProvider();
+            foreach (var provider in new IFileSystemProvider[] { physical, memory })
+            {
+                foreach (var directory in new[] { root.FullName, Path.Combine(root.FullName, "assets") })
+                {
+                    provider.CreateDirectory(Path.Combine(directory, "assets"));
+                    provider.CreateDirectory(Path.Combine(directory, "archive.txt"));
+                    await provider.WriteAllTextAsync(Path.Combine(directory, "LICENSE"), "");
+                    await provider.WriteAllTextAsync(Path.Combine(directory, "notes.txt"), "");
+                }
+            }
+
+            await Assert.That(memory.EnumerateFiles(root.FullName, pattern, searchOption))
+                .IsEquivalentTo(physical.EnumerateFiles(root.FullName, pattern, searchOption));
+            await Assert.That(memory.EnumerateDirectories(root.FullName, pattern, searchOption))
+                .IsEquivalentTo(physical.EnumerateDirectories(root.FullName, pattern, searchOption));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     [Test]
