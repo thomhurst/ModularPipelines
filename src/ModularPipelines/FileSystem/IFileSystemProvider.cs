@@ -111,6 +111,7 @@ public interface IFileSystemProvider
     async Task WriteAllBytesAsync(string path, byte[] contents, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(contents);
         var stream = Create(path);
         await using (stream.ConfigureAwait(false))
         {
