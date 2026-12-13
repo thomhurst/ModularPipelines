@@ -414,6 +414,7 @@ public interface IFileSystemProvider
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(contents);
         var stream = append ? Open(path, FileMode.Append, FileAccess.Write) : Create(path);
         await using (stream.ConfigureAwait(false))
         {
