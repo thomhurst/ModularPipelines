@@ -284,13 +284,19 @@ internal class ModuleExecutionPipeline(
             executionContext.RecordEndTime();
         }
 
+        // A sibling can cancel the pipeline during OnFailed. Capture cancellation exceptions
+        // now, while timeouts still use the pipeline state after the hook.
+        ModuleStatus? cancellationStatus = exception is OperationCanceledException
+            ? ClassifyExecutionException(config, executionContext, exception)
+            : null;
+
         // Report each failure before recovery or failure-policy handling.
         await _directHookInvoker.InvokeFailedAsync(
                 module, moduleContext, exception, executionContext.ModuleCancellationTokenSource.Token)
             .ConfigureAwait(false);
         return await HandleException(
                 module, config, executionContext, moduleContext, exception, moduleContext.Logger,
-                invokeAfterHook, completeModule, replacementFailure)
+                cancellationStatus, invokeAfterHook, completeModule, replacementFailure)
             .ConfigureAwait(false);
     }
 
@@ -920,13 +926,14 @@ internal class ModuleExecutionPipeline(
         IModuleContext moduleContext,
         Exception exception,
         ILogger logger,
+        ModuleStatus? cancellationStatus,
         bool invokeAfterHook,
         bool completeModule = true,
         ModuleResult<T>.Failure? replacementFailure = null)
     {
         executionContext.Exception = exception;
 
-        executionContext.Status = ClassifyExecutionException(config, executionContext, exception);
+        executionContext.Status = cancellationStatus ?? ClassifyExecutionException(config, executionContext, exception);
 
         // Expected cancellations (for example FailFast stopping in-flight siblings) are not failures:
         // logging them as errors would surface spurious build-system error annotations. A module's
@@ -960,15 +967,20 @@ internal class ModuleExecutionPipeline(
             && (executionContext.Status != ModuleStatus.Canceled
                 || exception is ModuleTimeoutException))
         {
-            if (await config.IgnoreFailuresCondition(
-                        moduleContext,
-                        exception,
-                        executionContext.ModuleCancellationTokenSource.Token)
-                    .ConfigureAwait(false))
+            var moduleToken = executionContext.ModuleCancellationTokenSource.Token;
+            try
             {
-                logger.LogDebug("Ignoring failures in this module and continuing...");
-                // Keep the failure variant so the after hook can still recover its value.
-                executionContext.Status = ModuleStatus.FailureIgnored;
+                if (await config.IgnoreFailuresCondition(moduleContext, exception, moduleToken).ConfigureAwait(false))
+                {
+                    logger.LogDebug("Ignoring failures in this module and continuing...");
+                    // Keep the failure variant so the after hook can still recover its value.
+                    executionContext.Status = ModuleStatus.FailureIgnored;
+                }
+            }
+            catch (OperationCanceledException cancellation) when (
+                moduleToken.IsCancellationRequested && cancellation.CancellationToken == moduleToken)
+            {
+                // A canceled predicate made no ignore decision. Recover or publish the original failure.
             }
         }
 
