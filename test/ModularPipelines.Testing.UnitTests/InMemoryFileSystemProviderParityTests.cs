@@ -130,6 +130,23 @@ public class InMemoryFileSystemProviderParityTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
+    public async Task NullSearchPatternThrowsAtCallTime(bool directories)
+    {
+        IFileSystemProvider[] providers = [SystemFileSystemProvider.Instance, new InMemoryFileSystemProvider()];
+        foreach (var provider in providers)
+        {
+            var root = provider.GetTempPath();
+            var exception = await Assert.That(() => directories
+                ? provider.EnumerateDirectories(root, null!, SearchOption.TopDirectoryOnly)
+                : provider.EnumerateFiles(root, null!, SearchOption.TopDirectoryOnly)).Throws<ArgumentNullException>();
+
+            await Assert.That(exception!.ParamName).IsEqualTo("searchPattern");
+        }
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task SearchPatternsMustBeRelative(bool directories)
     {
         var temp = Directory.CreateTempSubdirectory();

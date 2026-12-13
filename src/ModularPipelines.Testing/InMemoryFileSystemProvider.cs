@@ -906,6 +906,8 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             throw new ArgumentOutOfRangeException(nameof(searchOption), searchOption, "Unsupported search option.");
         }
 
+        ArgumentNullException.ThrowIfNull(searchPattern);
+
         if (Path.IsPathRooted(searchPattern))
         {
             throw new ArgumentException("Search patterns must be relative.", nameof(searchPattern));
