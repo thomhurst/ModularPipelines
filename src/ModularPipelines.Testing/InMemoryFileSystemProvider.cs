@@ -10,6 +10,9 @@ namespace ModularPipelines.Testing;
 /// </summary>
 public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 {
+    // FileSystemInfo reports file time zero for a missing entry.
+    private static readonly DateTime MissingTimestampUtc = DateTime.FromFileTimeUtc(0);
+
     private readonly ConcurrentDictionary<string, byte[]> _files;
     private readonly ConcurrentDictionary<string, byte> _directories;
     private readonly ConcurrentDictionary<string, EntryMetadata> _metadata;
@@ -369,6 +372,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             }
 
             SetFile(destination, GetFile(source));
+            _metadata[destination].LastWriteTimeUtc = _metadata[source].LastWriteTimeUtc;
         }
     }
 
@@ -618,21 +622,21 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
     }
 
     /// <inheritdoc />
-    public DateTime GetCreationTimeUtc(string path) => GetMetadata(path).CreationTimeUtc;
+    public DateTime GetCreationTimeUtc(string path) => FindMetadata(path)?.CreationTimeUtc ?? MissingTimestampUtc;
 
     /// <inheritdoc />
     public void SetCreationTimeUtc(string path, DateTime creationTimeUtc) =>
         GetMetadata(path).CreationTimeUtc = creationTimeUtc.ToUniversalTime();
 
     /// <inheritdoc />
-    public DateTime GetLastWriteTimeUtc(string path) => GetMetadata(path).LastWriteTimeUtc;
+    public DateTime GetLastWriteTimeUtc(string path) => FindMetadata(path)?.LastWriteTimeUtc ?? MissingTimestampUtc;
 
     /// <inheritdoc />
     public void SetLastWriteTimeUtc(string path, DateTime lastWriteTimeUtc) =>
         GetMetadata(path).LastWriteTimeUtc = lastWriteTimeUtc.ToUniversalTime();
 
     /// <inheritdoc />
-    public DateTime GetLastAccessTimeUtc(string path) => GetMetadata(path).LastAccessTimeUtc;
+    public DateTime GetLastAccessTimeUtc(string path) => FindMetadata(path)?.LastAccessTimeUtc ?? MissingTimestampUtc;
 
     /// <inheritdoc />
     public void SetLastAccessTimeUtc(string path, DateTime lastAccessTimeUtc) =>
@@ -684,7 +688,11 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         }
     }
 
-    private EntryMetadata GetMetadata(string path)
+    private EntryMetadata GetMetadata(string path) =>
+        FindMetadata(path) ?? throw new FileNotFoundException(
+            "The in-memory file or directory does not exist.", Path.GetFullPath(path));
+
+    private EntryMetadata? FindMetadata(string path)
     {
         lock (_sync)
         {
@@ -704,7 +712,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
                     static _ => new EntryMetadata(FileAttributes.Normal, DateTime.UtcNow));
             }
 
-            throw new FileNotFoundException("The in-memory file or directory does not exist.", file);
+            return null;
         }
     }
 
