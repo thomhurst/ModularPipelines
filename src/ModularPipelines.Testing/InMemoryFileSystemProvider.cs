@@ -764,7 +764,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             : new FileNotFoundException("The in-memory file does not exist.", normalizedPath);
     }
 
-    private void SetFile(string path, byte[] contents, bool allowOpenFile = false)
+    private void SetFile(string path, ReadOnlySpan<byte> contents, bool allowOpenFile = false)
     {
         lock (_sync)
         {
@@ -995,7 +995,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
     private sealed class CommittingMemoryStream : MemoryStream
     {
-        private readonly Action<byte[]> _commit;
+        private readonly Action<ReadOnlySpan<byte>> _commit;
         private readonly bool _append;
         private readonly bool _readable;
         private readonly bool _writable;
@@ -1009,7 +1009,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             byte[] contents,
             FileAccess access,
             bool append,
-            Action<byte[]> commit,
+            Action<ReadOnlySpan<byte>> commit,
             Action release)
             : base(Math.Max(contents.Length, 256))
         {
@@ -1081,7 +1081,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
                 SeekOrigin.Begin => offset,
                 SeekOrigin.Current => Position + offset,
                 SeekOrigin.End => Length + offset,
-                _ => throw new ArgumentOutOfRangeException(nameof(loc)),
+                _ => throw new ArgumentException("Invalid seek origin.", nameof(loc)),
             };
             EnsureValidPosition(position);
             return base.Seek(offset, loc);
@@ -1148,14 +1148,25 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             _dirty |= value != previousLength;
         }
 
+        // MemoryStream.FlushAsync checks cancellation and dispatches to Flush.
+        public override void Flush()
+        {
+            ObjectDisposedException.ThrowIf(_released, this);
+            if (_dirty)
+            {
+                // SetFile copies the bytes, so it can snapshot the buffer directly.
+                _commit(GetBuffer().AsSpan(0, (int) Length));
+                _dirty = false;
+            }
+        }
+
         protected override void Dispose(bool disposing)
         {
             try
             {
-                if (disposing && _dirty)
+                if (disposing && !_released)
                 {
-                    _dirty = false;
-                    _commit(ToArray());
+                    Flush();
                 }
             }
             finally
@@ -1172,6 +1183,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
         private void EnsureWritable()
         {
+            ObjectDisposedException.ThrowIf(_released, this);
             if (!_writable)
             {
                 throw new NotSupportedException("The in-memory stream does not support writing.");
