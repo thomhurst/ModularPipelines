@@ -67,10 +67,29 @@ paths. A file artifact requires a `FilePath` destination; a published directory
 requires a `FolderPath` destination. A mismatch throws before writing the download.
 A ZIP file published with `PublishFileAsync` is still a file artifact.
 
-Typed operations use the path's already-resolved absolute location and its own
-filesystem provider, including custom providers. Constructing `new FilePath(...)`
-or `new FolderPath(...)` directly uses the process working directory and system
-filesystem. Existing string overloads keep their system-filesystem behavior.
+When you call `new FilePath(...)` or `new FolderPath(...)` inside an active module,
+the path captures the module's filesystem provider. Outside an active module, the
+constructors use the system filesystem. In both cases, they resolve relative paths
+against the process's current directory. Use `context.Files` to resolve them
+against the pipeline working directory.
+
+Typed artifact overloads use the absolute path and provider captured at construction.
+String overloads always use the system filesystem. For example, in a module with
+an in-memory provider, passing `report` uploads the file you just wrote:
+
+```csharp
+var report = new FilePath("report.txt");
+await report.WriteAsync("Build passed", cancellationToken);
+await context.Artifacts.PublishFileAsync("report", report, cancellationToken);
+```
+
+Replacing the last line with the following call reads from disk at the same
+absolute path. The upload fails if the file exists only in memory.
+
+```csharp
+await context.Artifacts.PublishFileAsync("report", report.Path, cancellationToken);
+```
+
 Custom providers declare their relative-path separator through
 `IFileSystemProvider.DirectorySeparatorChar`, which defaults to the host separator.
 A provider using backslash separators on Unix must override it. Artifact ZIPs normalize
