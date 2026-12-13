@@ -53,7 +53,12 @@ public class FilePath : IEquatable<FilePath>
         _provider = provider;
     }
 
-    /// <inheritdoc cref="System.IO.File.ReadAllTextAsync(string,System.Text.Encoding,System.Threading.CancellationToken)"/>>
+    /// <summary>
+    /// Asynchronously reads the entire file as text. The reader detects the encoding
+    /// from a byte order mark and uses UTF-8 if none is present.
+    /// </summary>
+    /// <param name="cancellationToken">A token used to cancel the read.</param>
+    /// <returns>A task whose result is the file contents as a string.</returns>
     public Task<string> ReadAsync(CancellationToken cancellationToken = default)
     {
         LogFileOperation("Reading File: {Path}", this);
@@ -187,23 +192,26 @@ public class FilePath : IEquatable<FilePath>
     }
 #pragma warning restore RS0026
 
-    /// <inheritdoc cref="FileSystemInfo.Exists"/>>
+    /// <inheritdoc cref="FileSystemInfo.Exists"/>
     public bool Exists => _provider.FileExists(Path);
 
     public bool Hidden => (Attributes & FileAttributes.Hidden) == FileAttributes.Hidden;
 
-    /// <inheritdoc cref="FileSystemInfo.Name"/>>
+    /// <inheritdoc cref="FileSystemInfo.Name"/>
     public string Name => System.IO.Path.GetFileName(Path);
 
-    /// <inheritdoc cref="System.IO.Path.GetFileNameWithoutExtension(System.ReadOnlySpan{char})"/>>
+    /// <summary>
+    /// Gets the file name without the directory or the final extension.
+    /// For example, <c>archive.tar.gz</c> yields <c>archive.tar</c>.
+    /// </summary>
     public string NameWithoutExtension => System.IO.Path.GetFileNameWithoutExtension(this);
 
-    /// <inheritdoc cref="FileInfo.Directory"/>>
+    /// <inheritdoc cref="FileInfo.Directory"/>
     public FolderPath? Folder => System.IO.Path.GetDirectoryName(Path) is { } directory
         ? new FolderPath(directory, _provider)
         : null;
 
-    /// <inheritdoc cref="FileSystemInfo.FullName"/>>
+    /// <inheritdoc cref="FileSystemInfo.FullName"/>
     public string Path => _fileInfo.FullName;
 
     /// <summary>
@@ -239,14 +247,14 @@ public class FilePath : IEquatable<FilePath>
         return this;
     }
 
-    /// <inheritdoc cref="FileSystemInfo.Attributes"/>>
+    /// <inheritdoc cref="FileSystemInfo.Attributes"/>
     public FileAttributes Attributes
     {
         get => _provider.GetAttributes(Path);
         set => _provider.SetAttributes(Path, value);
     }
 
-    /// <inheritdoc cref="FileInfo.IsReadOnly"/>>
+    /// <inheritdoc cref="FileInfo.IsReadOnly"/>
     public bool IsReadOnly => (Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly;
 
     /// <summary>Gets the creation time, normalized to UTC.</summary>
@@ -255,13 +263,13 @@ public class FilePath : IEquatable<FilePath>
     /// <summary>Gets the last write time, normalized to UTC.</summary>
     public DateTimeOffset LastWriteTime => new(DateTime.SpecifyKind(_provider.GetLastWriteTimeUtc(Path), DateTimeKind.Utc));
 
-    /// <inheritdoc cref="FileSystemInfo.Extension"/>>
+    /// <inheritdoc cref="FileSystemInfo.Extension"/>
     public string Extension => System.IO.Path.GetExtension(Path);
 
-    /// <inheritdoc cref="System.IO.FileInfo.Length"/>>
+    /// <inheritdoc cref="System.IO.FileInfo.Length"/>
     public long Length => _provider.GetFileLength(Path);
 
-    /// <inheritdoc cref="FileInfo.Delete"/>>
+    /// <inheritdoc cref="FileInfo.Delete"/>
     public void Delete()
     {
         LogFileOperation("Deleting File: {Path}", this);
