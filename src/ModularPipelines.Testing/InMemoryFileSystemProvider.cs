@@ -149,12 +149,6 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         {
             var normalized = NormalizeFilePath(path);
             var initial = GetFile(normalized);
-            if (_exclusiveOpenFiles.Contains(normalized))
-            {
-                throw new IOException(
-                    $"The in-memory file '{normalized}' is already open.");
-            }
-
             _openReaders.TryGetValue(normalized, out var readerCount);
             _openReaders[normalized] = readerCount + 1;
             try
@@ -223,7 +217,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         }
     }
 
-    private static void ValidateOpenArguments(
+    private void ValidateOpenArguments(
         FileMode mode,
         FileAccess access,
         bool exists,
@@ -244,7 +238,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
         if (mode is FileMode.Open or FileMode.Truncate && !exists)
         {
-            throw new FileNotFoundException("The in-memory file does not exist.", normalizedPath);
+            throw MissingFileException(normalizedPath);
         }
 
         if (mode == FileMode.CreateNew && exists)
@@ -645,7 +639,16 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         GetMetadata(path).LastAccessTimeUtc = lastAccessTimeUtc.ToUniversalTime();
 
     /// <inheritdoc />
-    public long GetFileLength(string path) => GetFile(path).LongLength;
+    public long GetFileLength(string path)
+    {
+        lock (_sync)
+        {
+            var normalized = NormalizeFilePath(path);
+            return _files.TryGetValue(normalized, out var contents)
+                ? contents.LongLength
+                : throw new FileNotFoundException("The in-memory file does not exist.", normalized);
+        }
+    }
 
     /// <inheritdoc />
     public string GetTempPath() =>
@@ -743,10 +746,16 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
             return _files.TryGetValue(normalized, out var contents)
                 ? contents
-                : throw new FileNotFoundException(
-                    "The in-memory file does not exist.",
-                    normalized);
+                : throw MissingFileException(normalized);
         }
+    }
+
+    private IOException MissingFileException(string normalizedPath)
+    {
+        var parent = Path.GetDirectoryName(normalizedPath);
+        return parent is not null && !_directories.ContainsKey(parent)
+            ? new DirectoryNotFoundException(parent)
+            : new FileNotFoundException("The in-memory file does not exist.", normalizedPath);
     }
 
     private void SetFile(string path, byte[] contents, bool allowOpenFile = false)
@@ -921,6 +930,11 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         if (!_directories.ContainsKey(root))
         {
             throw new DirectoryNotFoundException(root);
+        }
+
+        if (expression is "" or ".")
+        {
+            expression = "*";
         }
 
         return [.. entries
