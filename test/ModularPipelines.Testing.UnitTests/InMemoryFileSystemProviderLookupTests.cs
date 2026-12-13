@@ -1,3 +1,4 @@
+using System.Text;
 using ModularPipelines.FileSystem;
 
 namespace ModularPipelines.Testing.UnitTests;
@@ -168,6 +169,77 @@ public class InMemoryFileSystemProviderLookupTests
             {
                 await Assert.That(provider.EnumerateFiles(root, name, SearchOption.TopDirectoryOnly))
                     .IsEquivalentTo([Path.Combine(root, name)]);
+            }
+        });
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public Task MissingAttributesReturnMinusOne(bool missingParent) =>
+        WithBothProviders(async (provider, root) =>
+        {
+            var parent = missingParent ? Path.Combine(root, "absent") : root;
+            var path = Path.Combine(parent, "file");
+            await Assert.That(provider.GetAttributes(path)).IsEqualTo((FileAttributes) (-1));
+            await Assert.That(provider.DirectoryExists(parent)).IsEqualTo(!missingParent);
+            await Assert.That(provider.DirectoryExists(path)).IsFalse();
+            await Assert.That(provider.FileExists(path)).IsFalse();
+        });
+
+    [Test]
+    public Task DeleteFileRequiresAnExistingParentOnly() =>
+        WithBothProviders(async (provider, root) =>
+        {
+            var path = Path.Combine(root, "file");
+            var nested = Path.Combine(path, "child");
+            await Assert.That(() => provider.DeleteFile(nested)).Throws<DirectoryNotFoundException>();
+            await Assert.That(provider.DirectoryExists(path)).IsFalse();
+
+            provider.DeleteFile(path);
+            await Assert.That(provider.DirectoryExists(path)).IsFalse();
+            await Assert.That(provider.FileExists(path)).IsFalse();
+
+            await provider.WriteAllTextAsync(path, "original");
+            provider.DeleteFile(path);
+            await Assert.That(provider.FileExists(path)).IsFalse();
+        });
+
+    [Test]
+    [MatrixDataSource]
+    public Task TextWritesMatchDisk(
+        [Matrix(false, true)] bool append,
+        [Matrix(false, true)] bool exists,
+        [Matrix(null, "", "café")] string? contents,
+        [Matrix(false, true)] bool cancelled) =>
+        WithBothProviders(async (provider, root) =>
+        {
+            var path = Path.Combine(root, "text");
+            if (exists)
+            {
+                await provider.WriteAllTextAsync(path, "abc");
+            }
+
+            var token = new CancellationToken(cancelled);
+            Task WriteAsync() => append
+                ? provider.AppendAllTextAsync(path, contents!, token)
+                : provider.WriteAllTextAsync(path, contents!, token);
+
+            if (cancelled)
+            {
+                await Assert.That(WriteAsync).Throws<OperationCanceledException>();
+            }
+            else
+            {
+                await WriteAsync();
+            }
+
+            await Assert.That(provider.FileExists(path)).IsEqualTo(exists || !cancelled);
+            if (exists || !cancelled)
+            {
+                var prefix = exists && (append || cancelled) ? "abc" : "";
+                var expected = prefix + (cancelled ? "" : contents);
+                var bytes = await provider.ReadAllBytesAsync(path);
+                await Assert.That(bytes.SequenceEqual(Encoding.UTF8.GetBytes(expected))).IsTrue();
             }
         });
 

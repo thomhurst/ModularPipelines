@@ -85,7 +85,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         string path,
         string contents,
         CancellationToken cancellationToken = default) =>
-        WriteAllBytesAsync(path, Encoding.UTF8.GetBytes(contents), cancellationToken);
+        WriteAllBytesAsync(path, Encoding.UTF8.GetBytes(contents ?? string.Empty), cancellationToken);
 
     /// <inheritdoc />
     public Task WriteAllBytesAsync(
@@ -123,6 +123,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         {
             var normalized = NormalizeFilePath(path);
             var existing = _files.TryGetValue(normalized, out var bytes) ? bytes : [];
+            contents ??= string.Empty;
             var appended = new byte[existing.Length + Encoding.UTF8.GetByteCount(contents)];
             existing.CopyTo(appended, 0);
             Encoding.UTF8.GetBytes(contents, appended.AsSpan(existing.Length));
@@ -347,6 +348,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
                     $"The in-memory file '{normalized}' is already open.");
             }
 
+            ValidateFileParent(normalized);
             _files.TryRemove(normalized, out _);
             _metadata.TryRemove(normalized, out _);
         }
@@ -606,7 +608,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         EnumerateEntries(_directories.Keys, path, searchPattern, searchOption);
 
     /// <inheritdoc />
-    public FileAttributes GetAttributes(string path) => GetMetadata(path).Attributes;
+    public FileAttributes GetAttributes(string path) => FindMetadata(path)?.Attributes ?? (FileAttributes) (-1);
 
     /// <inheritdoc />
     public void SetAttributes(string path, FileAttributes attributes)
@@ -803,6 +805,11 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
                 $"The in-memory path '{directoryForm}' is a directory or directory-form path.");
         }
 
+        ValidateFileParent(normalizedPath);
+    }
+
+    private void ValidateFileParent(string normalizedPath)
+    {
         var parent = Path.GetDirectoryName(normalizedPath);
         if (string.IsNullOrEmpty(parent) || !_directories.ContainsKey(parent))
         {

@@ -69,7 +69,7 @@ public class InMemoryFileSystemProviderOpenArgumentTests
         }
         else
         {
-            await Assert.That(() => provider.GetAttributes(path)).Throws<FileNotFoundException>();
+            await Assert.That(provider.GetAttributes(path)).IsEqualTo((FileAttributes) (-1));
         }
 
         // An exclusive open also verifies that the rejected call did not reserve a handle.
