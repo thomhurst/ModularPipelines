@@ -296,7 +296,10 @@ public interface IFileSystemProvider
     /// <param name="path">The directory path.</param>
     /// <param name="searchPattern">A file-name pattern supporting <c>*</c> and <c>?</c> wildcards.</param>
     /// <param name="searchOption">Whether subdirectories are searched.</param>
-    /// <returns>The full paths of matching files.</returns>
+    /// <returns>
+    /// Paths of matching files. If <paramref name="path"/> is relative, the results may also be relative.
+    /// Supply an absolute directory path to get fully qualified paths.
+    /// </returns>
     IEnumerable<string> EnumerateFiles(string path, string searchPattern, SearchOption searchOption);
 
     /// <summary>
@@ -305,7 +308,10 @@ public interface IFileSystemProvider
     /// <param name="path">The directory path.</param>
     /// <param name="searchPattern">A directory-name pattern supporting <c>*</c> and <c>?</c> wildcards.</param>
     /// <param name="searchOption">Whether subdirectories are searched.</param>
-    /// <returns>The full paths of matching directories.</returns>
+    /// <returns>
+    /// Paths of matching directories. If <paramref name="path"/> is relative, the results may also be relative.
+    /// Supply an absolute directory path to get fully qualified paths.
+    /// </returns>
     IEnumerable<string> EnumerateDirectories(string path, string searchPattern, SearchOption searchOption);
 
     /// <summary>
