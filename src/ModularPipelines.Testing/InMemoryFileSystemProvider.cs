@@ -102,6 +102,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         IEnumerable<string> contents,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(contents);
         cancellationToken.ThrowIfCancellationRequested();
         var stream = Open(path, FileMode.Create, FileAccess.Write);
         await using var streamLifetime = stream.ConfigureAwait(false);
@@ -134,6 +135,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         IEnumerable<string> contents,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(contents);
         cancellationToken.ThrowIfCancellationRequested();
         var stream = Open(path, FileMode.Append, FileAccess.Write);
         await using var streamLifetime = stream.ConfigureAwait(false);
@@ -895,6 +897,11 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             throw new ArgumentOutOfRangeException(nameof(searchOption), searchOption, "Unsupported search option.");
         }
 
+        if (Path.IsPathRooted(searchPattern))
+        {
+            throw new ArgumentException("Search patterns must be relative.", nameof(searchPattern));
+        }
+
         var root = NormalizeDirectoryPath(path);
         var separatorIndex = searchPattern.LastIndexOfAny(
             [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]);
@@ -972,7 +979,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         private readonly bool _writable;
         private readonly long _appendStart;
         private readonly bool _initializing = true;
-        private bool _committed;
+        private bool _dirty;
         private readonly Action _release;
         private bool _released;
 
@@ -1062,14 +1069,17 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         {
             EnsureWritable();
             base.Write(buffer, offset, count);
+            _dirty |= count != 0;
         }
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             EnsureWritable();
             base.Write(buffer);
+            _dirty |= !buffer.IsEmpty;
         }
 
+        // MemoryStream routes both async overloads through the synchronous Write overrides.
         public override ValueTask WriteAsync(
             ReadOnlyMemory<byte> buffer,
             CancellationToken cancellationToken = default)
@@ -1092,22 +1102,25 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         {
             EnsureWritable();
             base.WriteByte(value);
+            _dirty = true;
         }
 
         public override void SetLength(long value)
         {
             EnsureWritable();
             EnsureValidPosition(value);
+            var previousLength = Length;
             base.SetLength(value);
+            _dirty |= value != previousLength;
         }
 
         protected override void Dispose(bool disposing)
         {
             try
             {
-                if (disposing && _writable && !_committed)
+                if (disposing && _dirty)
                 {
-                    _committed = true;
+                    _dirty = false;
                     _commit(ToArray());
                 }
             }
