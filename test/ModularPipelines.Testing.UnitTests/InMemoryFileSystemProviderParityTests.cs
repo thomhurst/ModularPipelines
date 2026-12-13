@@ -302,4 +302,93 @@ public class InMemoryFileSystemProviderParityTests
             temp.Delete(recursive: true);
         }
     }
+
+    [Test]
+    public Task NullByteWritePreservesExistingFile() =>
+        ForEachProvider(async (provider, path) =>
+        {
+            await provider.WriteAllBytesAsync(path, [1, 2, 3]);
+
+            await Assert.That(() => provider.WriteAllBytesAsync(path, null!)).ThrowsExactly<ArgumentNullException>();
+            await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(new byte[] { 1, 2, 3 });
+        });
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public Task FlushPublishesLengthWithoutReleasingWriter(bool useAsync) =>
+        ForEachProvider(async (provider, path) =>
+        {
+            using (var stream = provider.Create(path))
+            {
+                async Task CheckFlush(long expectedLength)
+                {
+                    if (useAsync)
+                    {
+                        await stream.FlushAsync();
+                    }
+                    else
+                    {
+                        stream.Flush();
+                    }
+
+                    await Assert.That(provider.GetFileLength(path)).IsEqualTo(expectedLength);
+                    await Assert.That(() => provider.OpenRead(path).Dispose()).Throws<IOException>();
+                }
+
+                stream.WriteByte(1);
+                await CheckFlush(1);
+                stream.WriteByte(2);
+                await CheckFlush(2);
+                stream.SetLength(1);
+                await CheckFlush(1);
+                stream.WriteByte(3);
+            }
+
+            await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(new byte[] { 1, 3 });
+        });
+
+    [Test]
+    public Task DisposedReaderRejectsWritesWithObjectDisposedException() =>
+        ForEachProvider(async (provider, path) =>
+        {
+            await provider.WriteAllBytesAsync(path, [1]);
+            using var reader = provider.OpenRead(path);
+            await Assert.That(() => reader.WriteByte(2)).ThrowsExactly<NotSupportedException>();
+
+            reader.Dispose();
+            await Assert.That(() => reader.WriteByte(2)).ThrowsExactly<ObjectDisposedException>();
+        });
+
+    [Test]
+    public Task InvalidSeekOriginPreservesPositionAndContents() =>
+        ForEachProvider(async (provider, path) =>
+        {
+            using (var stream = provider.Create(path))
+            {
+                stream.WriteByte(1);
+                await Assert.That(() => stream.Seek(0, (SeekOrigin) 99)).ThrowsExactly<ArgumentException>();
+                await Assert.That(stream.Position).IsEqualTo(1L);
+                stream.WriteByte(2);
+            }
+
+            await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(new byte[] { 1, 2 });
+        });
+
+    private static async Task ForEachProvider(Func<IFileSystemProvider, string, Task> check)
+    {
+        IFileSystemProvider[] providers = [SystemFileSystemProvider.Instance, new InMemoryFileSystemProvider()];
+        foreach (var provider in providers)
+        {
+            var path = Path.Combine(provider.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                await check(provider, path);
+            }
+            finally
+            {
+                provider.DeleteFile(path);
+            }
+        }
+    }
 }
