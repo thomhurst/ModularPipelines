@@ -953,15 +953,20 @@ internal class ModuleExecutionPipeline(
             && (executionContext.Status != ModuleStatus.Canceled
                 || exception is ModuleTimeoutException))
         {
-            if (await config.IgnoreFailuresCondition(
-                        moduleContext,
-                        exception,
-                        executionContext.ModuleCancellationTokenSource.Token)
-                    .ConfigureAwait(false))
+            var moduleToken = executionContext.ModuleCancellationTokenSource.Token;
+            try
             {
-                logger.LogDebug("Ignoring failures in this module and continuing...");
-                // Keep the failure variant so the after hook can still recover its value.
-                executionContext.Status = ModuleStatus.FailureIgnored;
+                if (await config.IgnoreFailuresCondition(moduleContext, exception, moduleToken).ConfigureAwait(false))
+                {
+                    logger.LogDebug("Ignoring failures in this module and continuing...");
+                    // Keep the failure variant so the after hook can still recover its value.
+                    executionContext.Status = ModuleStatus.FailureIgnored;
+                }
+            }
+            catch (OperationCanceledException cancellation) when (
+                moduleToken.IsCancellationRequested && cancellation.CancellationToken == moduleToken)
+            {
+                // A canceled predicate made no ignore decision. Recover or publish the original failure.
             }
         }
 

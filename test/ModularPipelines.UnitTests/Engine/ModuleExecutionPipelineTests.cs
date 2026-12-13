@@ -187,6 +187,19 @@ public class ModuleExecutionPipelineTests
             .WithTimeout(TimeSpan.FromMilliseconds(5));
     }
 
+    private sealed class CancelablePredicateModule : CancellationModule
+    {
+        public Exception? OriginalFailure { get; private set; }
+
+        protected override void Configure(ModuleConfigurationBuilder module) => module
+            .WithIgnoreFailuresWhen((_, exception, token) =>
+            {
+                OriginalFailure = exception;
+                token.ThrowIfCancellationRequested();
+                return ValueTask.FromResult(true);
+            });
+    }
+
     private sealed class IgnoredCancellationModule : CancellationModule
     {
         protected override void Configure(ModuleConfigurationBuilder module) => module
@@ -307,6 +320,32 @@ public class ModuleExecutionPipelineTests
             It.IsAny<It.IsAnyType>(),
             It.Is<Exception>(ex => ex is OperationCanceledException),
             It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_PreservesFailureThroughRecoveryWhenIgnorePredicateObservesCancellation()
+    {
+        var module = new CancelablePredicateModule();
+        var executionContext = new ModuleExecutionContext<int>(module, module.GetType());
+        ModuleResult<int>? afterResult = null;
+
+        await Assert.That(async () => await ExecuteAfterPipelineCancellation(
+                module, executionContext, cancelPipelineInFailureHook: true, onAfter: result => afterResult = result))
+            .Throws<ModuleFailedException>();
+
+        var failure = await Assert.That(afterResult).IsTypeOf<ModuleResult<int>.Failure>();
+        await Assert.That(failure!.Exception).IsSameReferenceAs(module.OriginalFailure);
+        await Assert.That(executionContext.TypedExecutionTask.IsCompletedSuccessfully).IsTrue();
+        await Assert.That(await executionContext.TypedExecutionTask).IsSameReferenceAs(failure);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_HonorsIgnoreDecisionWhenPipelineCancelsInFailureHook()
+    {
+        var result = await ExecuteAfterPipelineCancellation(
+            new IgnoredCancellationModule(), cancelPipelineInFailureHook: true);
+
+        await Assert.That(result.Status).IsEqualTo(ModuleStatus.FailureIgnored);
     }
 
     [Test]
@@ -627,7 +666,8 @@ public class ModuleExecutionPipelineTests
         Module<int> module,
         ModuleExecutionContext<int>? executionContext = null,
         bool cancelPipelineInFailureHook = false,
-        Mock<IInternalModuleLogger>? logger = null)
+        Mock<IInternalModuleLogger>? logger = null,
+        Action<ModuleResult<int>>? onAfter = null)
     {
         executionContext ??= new ModuleExecutionContext<int>(module, module.GetType());
 
@@ -671,6 +711,8 @@ public class ModuleExecutionPipelineTests
                 moduleContext.Object,
                 It.IsAny<ModuleResult<int>>(),
                 It.IsAny<CancellationToken>()))
+            .Callback<Module<int>, IModuleContext, ModuleResult<int>, CancellationToken>(
+                (_, _, result, _) => onAfter?.Invoke(result))
             .ReturnsAsync((ModuleResult<int>?) null);
 
         var moduleConditionHandler = new Mock<IModuleConditionHandler>();
