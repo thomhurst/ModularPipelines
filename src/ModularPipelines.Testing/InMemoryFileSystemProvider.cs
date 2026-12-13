@@ -59,6 +59,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         string path,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var stream = OpenRead(path);
         using var reader = new StreamReader(
             stream,
@@ -92,6 +93,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         byte[] contents,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(contents);
         cancellationToken.ThrowIfCancellationRequested();
         SetFile(path, contents);
         return Task.CompletedTask;
