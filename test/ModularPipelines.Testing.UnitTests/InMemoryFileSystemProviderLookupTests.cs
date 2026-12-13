@@ -14,11 +14,11 @@ public class InMemoryFileSystemProviderLookupTests
             var path = Path.Combine(parent, "file");
             if (missingParent)
             {
-                await AssertMissingReads<DirectoryNotFoundException>(provider, path);
+                await AssertReadFailure<DirectoryNotFoundException>(provider, path);
             }
             else
             {
-                await AssertMissingReads<FileNotFoundException>(provider, path);
+                await AssertReadFailure<FileNotFoundException>(provider, path);
             }
 
             await Assert.That(provider.DirectoryExists(parent)).IsEqualTo(!missingParent);
@@ -28,8 +28,23 @@ public class InMemoryFileSystemProviderLookupTests
             await Assert.That(retry.Length).IsEqualTo(0L);
         });
 
-    private static async Task AssertMissingReads<TException>(IFileSystemProvider provider, string path)
-        where TException : IOException
+    [Test]
+    public Task DirectoryReadsFailWithoutReservingThePath() =>
+        WithBothProviders(async (provider, root) =>
+        {
+            var path = Path.Combine(root, "child");
+            provider.CreateDirectory(path);
+            await AssertReadFailure<UnauthorizedAccessException>(provider, path);
+
+            await Assert.That(provider.DirectoryExists(path)).IsTrue();
+            await Assert.That(provider.FileExists(path)).IsFalse();
+            provider.DeleteDirectory(path, recursive: false);
+            using var retry = provider.Open(path, FileMode.CreateNew, FileAccess.ReadWrite);
+            await Assert.That(retry.Length).IsEqualTo(0L);
+        });
+
+    private static async Task AssertReadFailure<TException>(IFileSystemProvider provider, string path)
+        where TException : Exception
     {
         await Assert.That(() => provider.OpenRead(path)).Throws<TException>();
         await Assert.That(() => provider.Open(path, FileMode.Open, FileAccess.Read)).Throws<TException>();
@@ -87,6 +102,73 @@ public class InMemoryFileSystemProviderLookupTests
                 .IsEquivalentTo(provider.EnumerateFiles(child, "*", depth));
             await Assert.That(provider.EnumerateFiles(root, Path.Combine("child", "*.txt"), depth))
                 .IsEquivalentTo([Path.Combine(child, "second.txt")]);
+        });
+
+    [Test]
+    [MatrixDataSource]
+    public Task QuestionMarksMatchUpToTheExtension(
+        [Matrix(false, true)] bool directories,
+        [Matrix(SearchOption.TopDirectoryOnly, SearchOption.AllDirectories)] SearchOption depth) =>
+        WithBothProviders(async (provider, root) =>
+        {
+            var child = Path.Combine(root, "child");
+            var nested = Path.Combine(child, "nested");
+            provider.CreateDirectory(nested);
+            foreach (var folder in new[] { child, nested })
+            {
+                foreach (var name in new[] { "a.txt", "ab.txt", "abc.txt", "a.bin", "abcd.txt" })
+                {
+                    var path = Path.Combine(folder, name);
+                    if (directories)
+                    {
+                        provider.CreateDirectory(path);
+                    }
+                    else
+                    {
+                        await provider.WriteAllTextAsync(path, "");
+                    }
+                }
+            }
+
+            string[] folders = depth == SearchOption.AllDirectories ? [child, nested] : [child];
+            async Task Check(string pattern, params string[] names)
+            {
+                var expected = folders.SelectMany(folder => names.Select(name => Path.Combine(folder, name))).ToArray();
+                foreach (var (start, search) in new[] { (child, pattern), (root, Path.Combine("child", pattern)) })
+                {
+                    var entries = directories
+                        ? provider.EnumerateDirectories(start, search, depth)
+                        : provider.EnumerateFiles(start, search, depth);
+                    await Assert.That(entries).IsEquivalentTo(expected);
+                }
+            }
+
+            await Check("a?.txt", "a.txt", "ab.txt");
+            await Check("a??.txt", "a.txt", "ab.txt", "abc.txt");
+            await Check("ab.txt", "ab.txt");
+            await Check("*.bin", "a.bin");
+        });
+
+    [Test]
+    public Task UnixSearchTreatsWin32WildcardTokensAsLiterals() =>
+        WithBothProviders(async (provider, root) =>
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Skip.Test("These characters are reserved on Windows.");
+            }
+
+            string[] names = ["a>.txt", "a<.txt", "a\".txt", @"a\b.txt", "ab.txt"];
+            foreach (var name in names)
+            {
+                await provider.WriteAllTextAsync(Path.Combine(root, name), "");
+            }
+
+            foreach (var name in names)
+            {
+                await Assert.That(provider.EnumerateFiles(root, name, SearchOption.TopDirectoryOnly))
+                    .IsEquivalentTo([Path.Combine(root, name)]);
+            }
         });
 
     private static async Task WithBothProviders(Func<IFileSystemProvider, string, Task> check)
