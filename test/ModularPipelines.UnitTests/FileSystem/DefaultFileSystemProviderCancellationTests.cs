@@ -6,6 +6,34 @@ namespace ModularPipelines.UnitTests.FileSystem;
 public class DefaultFileSystemProviderCancellationTests
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Null_Bytes_Do_Not_Open_Destination(bool exists)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "destination.bin");
+        byte[] original = [0, 127, 255];
+        if (exists)
+        {
+            await File.WriteAllBytesAsync(path, original);
+        }
+
+        var provider = new PrimitiveFileSystemProvider();
+        IFileSystemProvider fileSystem = provider;
+
+        var exception = await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            fileSystem.WriteAllBytesAsync(path, null!));
+
+        await Assert.That(exception?.ParamName).IsEqualTo("contents");
+        await Assert.That(provider.OpenCount).IsEqualTo(0);
+        await Assert.That(File.Exists(path)).IsEqualTo(exists);
+        if (exists)
+        {
+            await Assert.That(await File.ReadAllBytesAsync(path)).IsEquivalentTo(original);
+        }
+    }
+
+    [Test]
     [MatrixDataSource]
     public async Task Canceled_Write_Does_Not_Open_Destination(
         [Matrix("text", "bytes", "lines", "empty-text", "empty-bytes", "empty-lines", "append-text", "append-lines", "append-empty-text", "append-empty-lines")] string operation,
