@@ -327,9 +327,17 @@ getters and setters). The text, bytes, lines, append, `OpenRead`, `Create`, `Cop
 `GetFileLength`, and path-helper members have default implementations built on those
 primitives.
 
-Code under test must obtain `FilePath` and `FolderPath` instances from `context.Files`.
-Direct construction such as `new FilePath("path")` intentionally uses the physical
-`SystemFileSystemProvider`.
+During module construction and execution, `new FilePath(...)` and `new FolderPath(...)`
+capture the active module’s filesystem provider. With `ModuleTester` defaults, that
+provider is the in-memory filesystem. For relative paths, use `context.Files.GetFile`
+or `context.Files.GetFolder` to resolve them against the pipeline working directory.
+The constructors resolve relative paths against the process working directory.
+
+Outside a provider scope, the constructors use the physical `SystemFileSystemProvider`.
+A path keeps the provider it captured. For example, if you create a `FilePath` in test
+setup before the module runs and pass it to the module, writes through that path
+still go to disk. A path returned by the module keeps its in-memory provider after
+the run ends.
 
 ## Register constructor services
 
