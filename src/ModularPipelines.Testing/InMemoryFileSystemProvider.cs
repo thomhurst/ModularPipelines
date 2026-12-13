@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.IO.Enumeration;
 using System.Runtime.CompilerServices;
 using System.Text;
 using ModularPipelines.FileSystem;
@@ -238,7 +239,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
         if (mode is FileMode.Open or FileMode.Truncate && !exists)
         {
-            throw MissingFileException(normalizedPath);
+            throw FileLookupException(normalizedPath);
         }
 
         if (mode == FileMode.CreateNew && exists)
@@ -746,12 +747,17 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
 
             return _files.TryGetValue(normalized, out var contents)
                 ? contents
-                : throw MissingFileException(normalized);
+                : throw FileLookupException(normalized);
         }
     }
 
-    private IOException MissingFileException(string normalizedPath)
+    private Exception FileLookupException(string normalizedPath)
     {
+        if (_directories.ContainsKey(Path.TrimEndingDirectorySeparator(normalizedPath)))
+        {
+            return new UnauthorizedAccessException($"The in-memory path '{normalizedPath}' is a directory.");
+        }
+
         var parent = Path.GetDirectoryName(normalizedPath);
         return parent is not null && !_directories.ContainsKey(parent)
             ? new DirectoryNotFoundException(parent)
@@ -921,28 +927,28 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             expression = searchPattern[(separatorIndex + 1)..];
         }
 
-        // Directory enumeration treats *.* as matching every name, including names without a dot.
-        if (expression == "*.*")
-        {
-            expression = "*";
-        }
-
         if (!_directories.ContainsKey(root))
         {
             throw new DirectoryNotFoundException(root);
         }
 
-        if (expression is "" or ".")
+        // On Unix these Win32 wildcard tokens are legal literal filename characters.
+        if (!OperatingSystem.IsWindows())
         {
-            expression = "*";
+            expression = expression.Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("\"", "\\\"", StringComparison.Ordinal)
+                .Replace("<", "\\<", StringComparison.Ordinal)
+                .Replace(">", "\\>", StringComparison.Ordinal);
         }
+
+        expression = expression == "." ? "*" : FileSystemName.TranslateWin32Expression(expression);
 
         return [.. entries
             .Where(entry => IsDescendant(entry, root))
             .Where(entry => searchOption == SearchOption.AllDirectories
                 || !Path.GetRelativePath(root, entry)
                     .Contains(Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            .Where(entry => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(
+            .Where(entry => FileSystemName.MatchesWin32Expression(
                 expression,
                 Path.GetFileName(entry),
                 _pathComparison == StringComparison.OrdinalIgnoreCase))
