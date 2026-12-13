@@ -924,11 +924,23 @@ internal class ModuleExecutionPipeline(
         bool completeModule = true,
         ModuleResult<T>.Failure? replacementFailure = null)
     {
-        logger.LogError(exception, "Module failed after {Duration}", executionContext.Duration.ToDisplayString());
-
         executionContext.Exception = exception;
 
         executionContext.Status = ClassifyExecutionException(config, executionContext, exception);
+
+        // Expected cancellations (for example FailFast stopping in-flight siblings) are not failures:
+        // logging them as errors would surface spurious build-system error annotations.
+        if (executionContext.Status == ModuleStatus.Canceled)
+        {
+            logger.LogInformation(
+                "Module canceled after {Duration}: {Reason}",
+                executionContext.Duration.ToDisplayString(),
+                exception.Message);
+        }
+        else
+        {
+            logger.LogError(exception, "Module failed after {Duration}", executionContext.Duration.ToDisplayString());
+        }
 
         // Use the enhanced exception type for detailed timeout logging.
         if (exception is ModuleTimeoutException timeoutException)
