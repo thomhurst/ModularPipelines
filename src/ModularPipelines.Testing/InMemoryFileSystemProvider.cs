@@ -1088,15 +1088,27 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         public override void Write(byte[] buffer, int offset, int count)
         {
             EnsureWritable();
+            // MemoryStream extends past EOF even for an empty write, unlike FileStream.
+            if (count == 0)
+            {
+                ValidateBufferArguments(buffer, offset, count);
+                return;
+            }
+
             base.Write(buffer, offset, count);
-            _dirty |= count != 0;
+            _dirty = true;
         }
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             EnsureWritable();
+            if (buffer.IsEmpty)
+            {
+                return;
+            }
+
             base.Write(buffer);
-            _dirty |= !buffer.IsEmpty;
+            _dirty = true;
         }
 
         // MemoryStream routes both async overloads through the synchronous Write overrides.

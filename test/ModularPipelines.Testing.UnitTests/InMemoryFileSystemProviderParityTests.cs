@@ -7,6 +7,88 @@ public class InMemoryFileSystemProviderParityTests
     private static readonly DateTime OriginalTime = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     [Test]
+    [MatrixDataSource]
+    public async Task EmptyWritePastEndPreservesLength(
+        [Matrix(false, true)] bool writeFirst,
+        [Matrix(false, true)] bool useArray,
+        [Matrix(false, true)] bool useAsync,
+        [Matrix(false, true)] bool writeAfter)
+    {
+        IFileSystemProvider[] providers = [SystemFileSystemProvider.Instance, new InMemoryFileSystemProvider()];
+        foreach (var provider in providers)
+        {
+            var path = Path.Combine(provider.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                await provider.WriteAllBytesAsync(path, [1, 2, 3]);
+                using (var stream = provider.Open(path, FileMode.Open, FileAccess.Write))
+                {
+                    if (writeFirst)
+                    {
+                        stream.WriteByte(65);
+                    }
+
+                    stream.Position = 8;
+                    switch (useArray, useAsync)
+                    {
+                        case (true, false):
+                            stream.Write([], 0, 0);
+                            break;
+                        case (false, false):
+                            stream.Write(ReadOnlySpan<byte>.Empty);
+                            break;
+                        case (true, true):
+                            await stream.WriteAsync([], 0, 0);
+                            break;
+                        case (false, true):
+                            await stream.WriteAsync(ReadOnlyMemory<byte>.Empty);
+                            break;
+                    }
+
+                    await Assert.That(stream.Position).IsEqualTo(8L);
+                    await Assert.That(stream.Length).IsEqualTo(3L);
+                    if (writeAfter)
+                    {
+                        stream.Write([9], 0, 1);
+                    }
+                }
+
+                byte first = writeFirst ? (byte) 65 : (byte) 1;
+                byte[] expected = writeAfter ? [first, 2, 3, 0, 0, 0, 0, 0, 9] : [first, 2, 3];
+                await Assert.That(provider.GetFileLength(path)).IsEqualTo(expected.LongLength);
+                await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(expected);
+            }
+            finally
+            {
+                provider.DeleteFile(path);
+            }
+        }
+    }
+
+    [Test]
+    public async Task EmptyWritesStillValidateArgumentsAccessAndCancellation()
+    {
+        var provider = new InMemoryFileSystemProvider();
+        var path = Path.Combine(provider.GetTempPath(), "validation.bin");
+        var stream = provider.Open(path, FileMode.Create, FileAccess.Write);
+        using (stream)
+        {
+            stream.Position = 8;
+            await Assert.That(() => stream.Write(null!, 0, 0)).Throws<ArgumentNullException>();
+            await Assert.That(() => stream.Write([], 1, 0)).Throws<ArgumentOutOfRangeException>();
+            var cancelled = new CancellationToken(canceled: true);
+            await Assert.That(stream.WriteAsync([], 0, 0, cancelled).IsCanceled).IsTrue();
+            await Assert.That(stream.WriteAsync(ReadOnlyMemory<byte>.Empty, cancelled).IsCanceled).IsTrue();
+        }
+
+        await Assert.That(() => stream.Write([], 0, 0)).Throws<ObjectDisposedException>();
+        await Assert.That(() => stream.Write(ReadOnlySpan<byte>.Empty)).Throws<ObjectDisposedException>();
+        using var readOnly = provider.Open(path, FileMode.Open, FileAccess.Read);
+        await Assert.That(() => readOnly.Write([], 0, 0)).Throws<NotSupportedException>();
+        await Assert.That(() => readOnly.Write(ReadOnlySpan<byte>.Empty)).Throws<NotSupportedException>();
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task ClosingUnchangedWritableStreamPreservesFile(bool readAndSeek)
