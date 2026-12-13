@@ -105,6 +105,51 @@ public class InMemoryFileSystemProviderTimestampTests
         }
     }
 
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FreshCopyPreservesReadOnlyLikeDisk(bool readOnly)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        var source = Path.Combine(root.FullName, "source.txt");
+        var target = Path.Combine(root.FullName, "target.txt");
+        try
+        {
+            foreach (var provider in new IFileSystemProvider[] { SystemFileSystemProvider.Instance, new InMemoryFileSystemProvider() })
+            {
+                provider.CreateDirectory(root.FullName);
+                await provider.WriteAllTextAsync(source, "data");
+                provider.SetLastWriteTimeUtc(source, Timestamp);
+                if (readOnly)
+                {
+                    provider.SetAttributes(source, FileAttributes.ReadOnly);
+                }
+
+                provider.CopyFile(source, target, overwrite: false);
+
+                await Assert.That(provider.GetAttributes(target).HasFlag(FileAttributes.ReadOnly)).IsEqualTo(readOnly);
+                await Assert.That(await provider.ReadAllTextAsync(target)).IsEqualTo("data");
+                await AssertUtc(Timestamp, provider.GetLastWriteTimeUtc(target));
+
+                provider.SetAttributes(target, FileAttributes.Normal);
+                await Assert.That(provider.GetAttributes(source).HasFlag(FileAttributes.ReadOnly)).IsEqualTo(readOnly);
+                var before = provider.GetAttributes(target);
+                await Assert.That(before.HasFlag(FileAttributes.ReadOnly)).IsFalse();
+                await Assert.That(() => provider.CopyFile(source, target, overwrite: false)).Throws<IOException>();
+                await Assert.That(provider.GetAttributes(target)).IsEqualTo(before);
+            }
+        }
+        finally
+        {
+            foreach (var file in root.GetFiles())
+            {
+                file.IsReadOnly = false;
+            }
+
+            root.Delete(recursive: true);
+        }
+    }
+
     private static async Task AssertUtc(DateTime expected, DateTime actual)
     {
         await Assert.That(actual).IsEqualTo(expected);

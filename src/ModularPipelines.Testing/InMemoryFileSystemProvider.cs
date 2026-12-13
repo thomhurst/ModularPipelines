@@ -363,13 +363,20 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
                     $"The source and destination paths are the same: '{source}'.");
             }
 
-            if (!overwrite && _files.ContainsKey(destination))
+            var destinationExists = _files.ContainsKey(destination);
+            if (!overwrite && destinationExists)
             {
                 throw new IOException($"The in-memory file '{destination}' already exists.");
             }
 
             SetFile(destination, GetFile(source));
-            _metadata[destination].LastWriteTimeUtc = _metadata[source].LastWriteTimeUtc;
+            var sourceMetadata = _metadata[source];
+            var copyMetadata = _metadata[destination];
+            copyMetadata.LastWriteTimeUtc = sourceMetadata.LastWriteTimeUtc;
+            if (!destinationExists && sourceMetadata.Attributes.HasFlag(FileAttributes.ReadOnly))
+            {
+                copyMetadata.Attributes = FileAttributes.ReadOnly;
+            }
         }
     }
 
