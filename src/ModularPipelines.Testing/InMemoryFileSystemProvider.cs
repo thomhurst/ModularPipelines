@@ -93,6 +93,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(contents);
         SetFile(path, contents);
         return Task.CompletedTask;
     }

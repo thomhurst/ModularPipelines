@@ -262,6 +262,16 @@ public class InMemoryFileSystemProviderParityTests
     }
 
     [Test]
+    public Task NullByteWritePreservesExistingFile() =>
+        ForEachProvider(async (provider, path) =>
+        {
+            await provider.WriteAllBytesAsync(path, [1, 2, 3]);
+
+            await Assert.That(() => provider.WriteAllBytesAsync(path, null!)).ThrowsExactly<ArgumentNullException>();
+            await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(new byte[] { 1, 2, 3 });
+        });
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public Task FlushPublishesLengthWithoutReleasingWriter(bool useAsync) =>
