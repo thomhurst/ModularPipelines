@@ -101,6 +101,8 @@ try {
     Assert-Result (Invoke-Worker a @('renew')) 0 '' 'Owner renew'
     Assert-Result (Invoke-Worker a @('defer', '-Fingerprint', "unicode-λ`r`nline", '-DeferSeconds', '60')) 0 '' 'Shared deferral'
     Assert-Result (Invoke-Worker b @('deferred')) 0 "$lockName=unicode-λ`r`nline" 'Shared Unicode bulk/array response'
+    Assert-Result (Invoke-Worker b @('undefer')) 0 '' 'Shared undefer'
+    Assert-Result (Invoke-Worker a @('deferred')) 0 '' 'Undefer drops the shared record'
 
     # Simulate expiry and acquisition by another machine, using only test keys.
     & docker exec -e "REDISCLI_AUTH=$password" $container redis-cli DEL "modularpipelines:agent-lock:$lockName" "modularpipelines:agent-lock-meta:$lockName" | Out-Null
@@ -126,7 +128,7 @@ try {
 
     # Redis protocol errors often have a zero redis-cli exit code; they must fail closed too.
     $password = 'wrong-password'
-    foreach ($verb in 'acquire', 'status', 'renew', 'release', 'ping', 'defer', 'deferred') {
+    foreach ($verb in 'acquire', 'status', 'renew', 'release', 'ping', 'defer', 'undefer', 'deferred') {
         $arguments = @($verb)
         if ($verb -eq 'defer') { $arguments += @('-Fingerprint', 'unauthenticated') }
         $result = Invoke-Worker a $arguments
@@ -135,7 +137,7 @@ try {
     $password = $redisPassword
     & docker stop $container | Out-Null
     if ($LASTEXITCODE) { throw 'Could not stop disposable Redis.' }
-    foreach ($verb in 'acquire', 'status', 'renew', 'release', 'ping', 'defer', 'deferred') {
+    foreach ($verb in 'acquire', 'status', 'renew', 'release', 'ping', 'defer', 'undefer', 'deferred') {
         $arguments = @($verb)
         if ($verb -eq 'defer') { $arguments += @('-Fingerprint', 'offline') }
         $result = Invoke-Worker a $arguments
