@@ -7,6 +7,83 @@ public class DefaultFileSystemProviderCancellationTests
 {
     [Test]
     [MatrixDataSource]
+    public async Task Canceled_Read_Does_Not_Open_Source(
+        [Matrix("text", "bytes", "lines", "with-cancellation")] string operation,
+        [Matrix(false, true)] bool exists)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "source.txt");
+        if (exists)
+        {
+            await File.WriteAllTextAsync(path, "first");
+        }
+
+        var provider = new PrimitiveFileSystemProvider();
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            ReadAsync(provider, path, operation, new CancellationToken(canceled: true)));
+
+        await Assert.That(provider.OpenCount).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments("text")]
+    [Arguments("bytes")]
+    [Arguments("lines")]
+    public async Task Uncanceled_Read_Reports_Missing_File(string operation)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "missing.txt");
+
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            ReadAsync(new PrimitiveFileSystemProvider(), path, operation, CancellationToken.None));
+    }
+
+    [Test]
+    public async Task Uncanceled_Read_Returns_Contents_And_Opens_Lines_Lazily()
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "source.txt");
+        const string contents = "first\nsecond";
+        await File.WriteAllTextAsync(path, contents);
+        var primitive = new PrimitiveFileSystemProvider();
+        IFileSystemProvider provider = primitive;
+
+        await using var lines = provider.ReadLinesAsync(path).GetAsyncEnumerator();
+        await Assert.That(primitive.OpenCount).IsEqualTo(0);
+        await Assert.That(await lines.MoveNextAsync()).IsTrue();
+        await Assert.That(primitive.OpenCount).IsEqualTo(1);
+        await Assert.That(lines.Current).IsEqualTo("first");
+        await Assert.That(await lines.MoveNextAsync()).IsTrue();
+        await Assert.That(lines.Current).IsEqualTo("second");
+        await Assert.That(await lines.MoveNextAsync()).IsFalse();
+
+        await Assert.That(await provider.ReadAllTextAsync(path)).IsEqualTo(contents);
+        await Assert.That(await provider.ReadAllBytesAsync(path)).IsEquivalentTo(Encoding.UTF8.GetBytes(contents));
+    }
+
+    private static Task ReadAsync(
+        IFileSystemProvider provider,
+        string path,
+        string operation,
+        CancellationToken cancellationToken) =>
+        operation switch
+        {
+            "text" => provider.ReadAllTextAsync(path, cancellationToken),
+            "bytes" => provider.ReadAllBytesAsync(path, cancellationToken),
+            "lines" => ReadFirstLineAsync(provider.ReadLinesAsync(path, cancellationToken)),
+            "with-cancellation" => ReadFirstLineAsync(provider.ReadLinesAsync(path), cancellationToken),
+            _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+        };
+
+    private static async Task ReadFirstLineAsync(
+        IAsyncEnumerable<string> lines, CancellationToken cancellationToken = default)
+    {
+        await using var enumerator = lines.WithCancellation(cancellationToken).GetAsyncEnumerator();
+        await enumerator.MoveNextAsync();
+    }
+
+    [Test]
+    [MatrixDataSource]
     public async Task Canceled_Write_Does_Not_Open_Destination(
         [Matrix("text", "bytes", "lines", "empty-text", "empty-bytes", "empty-lines", "append-text", "append-lines", "append-empty-text", "append-empty-lines")] string operation,
         [Matrix(false, true)] bool exists,

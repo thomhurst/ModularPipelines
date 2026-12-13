@@ -41,6 +41,7 @@ public interface IFileSystemProvider
     /// <remarks>The default implementation reads the stream returned by <see cref="OpenRead"/>.</remarks>
     async Task<string> ReadAllTextAsync(string path, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var stream = OpenRead(path);
         await using (stream.ConfigureAwait(false))
         {
@@ -60,6 +61,7 @@ public interface IFileSystemProvider
         string path,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var stream = OpenRead(path);
         await using (stream.ConfigureAwait(false))
         {
@@ -80,6 +82,7 @@ public interface IFileSystemProvider
     /// <remarks>The default implementation copies the stream returned by <see cref="OpenRead"/>.</remarks>
     async Task<byte[]> ReadAllBytesAsync(string path, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var stream = OpenRead(path);
         await using (stream.ConfigureAwait(false))
         {
