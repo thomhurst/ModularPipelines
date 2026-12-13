@@ -257,6 +257,52 @@ public class ModuleExecutionPipelineTests
     }
 
     [Test]
+    public async Task ExecuteAsync_LogsTimeoutAtErrorWhenPipelineIsCanceledMeanwhile()
+    {
+        var module = new TimeoutExceptionModule();
+        var logger = new Mock<IInternalModuleLogger>();
+
+        var result = await ExecuteAfterPipelineCancellation(
+            module,
+            cancelPipelineInFailureHook: true,
+            logger: logger);
+
+        await Assert.That(result.Status).IsEqualTo(ModuleStatus.Canceled);
+        logger.Verify(x => x.Log(
+            LogLevel.Error,
+            It.IsAny<EventId>(),
+            It.Is<It.IsAnyType>((state, _) => state!.ToString()!
+                .StartsWith("Module failed after", StringComparison.Ordinal)),
+            It.IsAny<ModuleTimeoutException>(),
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_LogsPipelineCancellationAtInformationNotError()
+    {
+        var module = new ElapsedCancellationModule();
+        var logger = new Mock<IInternalModuleLogger>();
+
+        var result = await ExecuteAfterPipelineCancellation(module, logger: logger);
+
+        await Assert.That(result.Status).IsEqualTo(ModuleStatus.Canceled);
+        // Status lines are excluded from build-system annotations; any other error would be annotated.
+        logger.Verify(x => x.Log(
+            LogLevel.Error,
+            It.Is<EventId>(eventId => !ModuleLogEvents.IsBuildIssueSuppressed(eventId)),
+            It.IsAny<It.IsAnyType>(),
+            It.IsAny<Exception?>(),
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Never);
+        logger.Verify(x => x.Log(
+            LogLevel.Information,
+            It.IsAny<EventId>(),
+            It.Is<It.IsAnyType>((state, _) => state!.ToString()!
+                .StartsWith("Module canceled after", StringComparison.Ordinal)),
+            null,
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+    }
+
+    [Test]
     public async Task ExecuteAsync_DoesNotIgnorePipelineCancellationWithoutTimeout()
     {
         var module = new IgnoredCancellationModule();
