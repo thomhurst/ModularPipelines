@@ -257,6 +257,27 @@ public class ModuleExecutionPipelineTests
     }
 
     [Test]
+    public async Task ExecuteAsync_LogsTimeoutAtErrorWhenPipelineIsCanceledMeanwhile()
+    {
+        var module = new TimeoutExceptionModule();
+        var logger = new Mock<IInternalModuleLogger>();
+
+        var result = await ExecuteAfterPipelineCancellation(
+            module,
+            cancelPipelineInFailureHook: true,
+            logger: logger);
+
+        await Assert.That(result.Status).IsEqualTo(ModuleStatus.Canceled);
+        logger.Verify(x => x.Log(
+            LogLevel.Error,
+            It.IsAny<EventId>(),
+            It.Is<It.IsAnyType>((state, _) => state!.ToString()!
+                .StartsWith("Module failed after", StringComparison.Ordinal)),
+            It.IsAny<ModuleTimeoutException>(),
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+    }
+
+    [Test]
     public async Task ExecuteAsync_LogsPipelineCancellationAtInformationNotError()
     {
         var module = new ElapsedCancellationModule();

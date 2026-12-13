@@ -929,8 +929,10 @@ internal class ModuleExecutionPipeline(
         executionContext.Status = ClassifyExecutionException(config, executionContext, exception);
 
         // Expected cancellations (for example FailFast stopping in-flight siblings) are not failures:
-        // logging them as errors would surface spurious build-system error annotations.
-        if (executionContext.Status == ModuleStatus.Canceled)
+        // logging them as errors would surface spurious build-system error annotations. A module's
+        // own timeout stays an error even when the pipeline was canceled meanwhile.
+        if (executionContext.Status == ModuleStatus.Canceled
+            && exception is not ModuleTimeoutException)
         {
             logger.LogInformation(
                 "Module canceled after {Duration}: {Reason}",
