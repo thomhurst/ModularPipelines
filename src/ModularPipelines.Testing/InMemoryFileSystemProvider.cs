@@ -1033,6 +1033,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
             get => base.Position;
             set
             {
+                ArgumentOutOfRangeException.ThrowIfNegative(value);
                 EnsureValidPosition(value);
                 base.Position = value;
             }
@@ -1142,6 +1143,7 @@ public sealed class InMemoryFileSystemProvider : IFileSystemProvider
         public override void SetLength(long value)
         {
             EnsureWritable();
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
             EnsureValidPosition(value);
             var previousLength = Length;
             base.SetLength(value);

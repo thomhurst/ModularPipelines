@@ -7,6 +7,48 @@ public class InMemoryFileSystemProviderParityTests
     private static readonly DateTime OriginalTime = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     [Test]
+    [Arguments("", -1, false)]
+    [Arguments("", -1, true)]
+    [Arguments("abc", -1, false)]
+    [Arguments("abc", -1, true)]
+    [Arguments("abc", 0, false)]
+    [Arguments("abc", 0, true)]
+    public async Task InvalidAppendArgumentsPreserveStreamState(string initial, int value, bool setLength)
+    {
+        IFileSystemProvider[] providers = [SystemFileSystemProvider.Instance, new InMemoryFileSystemProvider()];
+        foreach (var provider in providers)
+        {
+            var path = Path.Combine(provider.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                await provider.WriteAllTextAsync(path, initial);
+                using (var stream = provider.Open(path, FileMode.Append, FileAccess.Write))
+                {
+                    Action change = setLength ? () => stream.SetLength(value) : () => stream.Position = value;
+                    if (value < 0)
+                    {
+                        await Assert.That(change).Throws<ArgumentOutOfRangeException>();
+                    }
+                    else
+                    {
+                        await Assert.That(change).Throws<IOException>();
+                    }
+
+                    await Assert.That(stream.Position).IsEqualTo((long) initial.Length);
+                    await Assert.That(stream.Length).IsEqualTo((long) initial.Length);
+                    stream.WriteByte((byte) 'x');
+                }
+
+                await Assert.That(await provider.ReadAllTextAsync(path)).IsEqualTo(initial + "x");
+            }
+            finally
+            {
+                provider.DeleteFile(path);
+            }
+        }
+    }
+
+    [Test]
     [MatrixDataSource]
     public async Task EmptyWritePastEndPreservesLength(
         [Matrix(false, true)] bool writeFirst,
