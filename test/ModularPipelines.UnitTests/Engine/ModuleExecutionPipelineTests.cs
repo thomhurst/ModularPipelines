@@ -171,11 +171,8 @@ public class ModuleExecutionPipelineTests
             .WithIgnoreFailures();
     }
 
-    private sealed class ElapsedCancellationModule : Module<int>
+    private class CancellationModule : Module<int>
     {
-        protected override void Configure(ModuleConfigurationBuilder module) => module
-            .WithTimeout(TimeSpan.FromMilliseconds(5));
-
         protected internal override Task<int> ExecuteAsync(
             IModuleContext context,
             CancellationToken cancellationToken)
@@ -184,17 +181,16 @@ public class ModuleExecutionPipelineTests
         }
     }
 
-    private sealed class IgnoredCancellationModule : Module<int>
+    private sealed class ElapsedCancellationModule : CancellationModule
+    {
+        protected override void Configure(ModuleConfigurationBuilder module) => module
+            .WithTimeout(TimeSpan.FromMilliseconds(5));
+    }
+
+    private sealed class IgnoredCancellationModule : CancellationModule
     {
         protected override void Configure(ModuleConfigurationBuilder module) => module
             .WithIgnoreFailures();
-
-        protected internal override Task<int> ExecuteAsync(
-            IModuleContext context,
-            CancellationToken cancellationToken)
-        {
-            return Task.FromException<int>(new OperationCanceledException());
-        }
     }
 
     private sealed class AlwaysRunTimeoutExceptionModule : Module<int>
@@ -296,7 +292,7 @@ public class ModuleExecutionPipelineTests
     [Test]
     public async Task ExecuteAsync_ReportsUnrelatedCancellationAsFailureWhenPipelineCancelsInFailureHook()
     {
-        var module = new ElapsedCancellationModule();
+        var module = new CancellationModule();
         var executionContext = new ModuleExecutionContext<int>(module, module.GetType());
         var logger = new Mock<IInternalModuleLogger>();
 
