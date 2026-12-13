@@ -69,7 +69,7 @@
 #   - worktrees with NO merge evidence are kept and listed; opt in to reaping old
 #     clean ones with -StaleDays <n>
 #
-# Run it once per loop iteration (cheap: ~3 gh calls in bulk, plus one association
+# Run it periodically from the shared background sweep (cheap: ~3 gh calls in bulk, plus one association
 # call per unmatched leftover — a set that shrinks to near-zero after the first run).
 #
 # Usage:  pwsh scripts/Remove-MergedWorktrees.ps1 [-Repo owner/name] [-WhatIf] [-StaleDays n] [-EvidenceRetentionDays n]
@@ -175,11 +175,10 @@ try {
 
     # Open-PR head branches/tips: never remove a worktree that is actively in review.
     $rawOpen = gh pr list @repoArgs --state open --limit 1000 --json headRefName,headRefOid 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        foreach ($p in (($rawOpen -join "`n") | ConvertFrom-Json)) {
-            if ($p.headRefName) { $openNames[$p.headRefName.Trim()] = $true }
-            if ($p.headRefOid) { $openOids[$p.headRefOid.Trim()] = $true }
-        }
+    if ($LASTEXITCODE -ne 0 -or -not $rawOpen) { Warn 'could not list open PRs -- skipping sweep this round'; exit 0 }
+    foreach ($p in (($rawOpen -join "`n") | ConvertFrom-Json)) {
+        if ($p.headRefName) { $openNames[$p.headRefName.Trim()] = $true }
+        if ($p.headRefOid) { $openOids[$p.headRefOid.Trim()] = $true }
     }
 
     # Repo slug for the per-commit association API (gh api takes no --repo flag).
