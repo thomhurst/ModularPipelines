@@ -284,13 +284,19 @@ internal class ModuleExecutionPipeline(
             executionContext.RecordEndTime();
         }
 
+        // A sibling can cancel the pipeline during OnFailed. Capture cancellation exceptions
+        // now, while timeouts still use the pipeline state after the hook.
+        ModuleStatus? cancellationStatus = exception is OperationCanceledException
+            ? ClassifyExecutionException(config, executionContext, exception)
+            : null;
+
         // Report each failure before recovery or failure-policy handling.
         await _directHookInvoker.InvokeFailedAsync(
                 module, moduleContext, exception, executionContext.ModuleCancellationTokenSource.Token)
             .ConfigureAwait(false);
         return await HandleException(
                 module, config, executionContext, moduleContext, exception, moduleContext.Logger,
-                invokeAfterHook, completeModule, replacementFailure)
+                cancellationStatus, invokeAfterHook, completeModule, replacementFailure)
             .ConfigureAwait(false);
     }
 
@@ -920,6 +926,7 @@ internal class ModuleExecutionPipeline(
         IModuleContext moduleContext,
         Exception exception,
         ILogger logger,
+        ModuleStatus? cancellationStatus,
         bool invokeAfterHook,
         bool completeModule = true,
         ModuleResult<T>.Failure? replacementFailure = null)
@@ -928,7 +935,7 @@ internal class ModuleExecutionPipeline(
 
         executionContext.Exception = exception;
 
-        executionContext.Status = ClassifyExecutionException(config, executionContext, exception);
+        executionContext.Status = cancellationStatus ?? ClassifyExecutionException(config, executionContext, exception);
 
         // Use the enhanced exception type for detailed timeout logging.
         if (exception is ModuleTimeoutException timeoutException)

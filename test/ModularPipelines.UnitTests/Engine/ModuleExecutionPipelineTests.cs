@@ -294,6 +294,26 @@ public class ModuleExecutionPipelineTests
     }
 
     [Test]
+    public async Task ExecuteAsync_ReportsUnrelatedCancellationAsFailureWhenPipelineCancelsInFailureHook()
+    {
+        var module = new ElapsedCancellationModule();
+        var executionContext = new ModuleExecutionContext<int>(module, module.GetType());
+        var logger = new Mock<IInternalModuleLogger>();
+
+        await Assert.That(async () => await ExecuteAfterPipelineCancellation(
+                module, executionContext, cancelPipelineInFailureHook: true, logger: logger))
+            .Throws<ModuleFailedException>();
+
+        await Assert.That(executionContext.Status).IsEqualTo(ModuleStatus.Failed);
+        logger.Verify(x => x.Log(
+            LogLevel.Error,
+            It.IsAny<EventId>(),
+            It.IsAny<It.IsAnyType>(),
+            It.Is<Exception>(ex => ex is OperationCanceledException),
+            It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Once);
+    }
+
+    [Test]
     public async Task ExecuteAsync_DoesNotClassifyAlwaysRunElapsedCancellationAsTimeout()
     {
         // The status comes from the cancellation source, not from how long the attempt took.
