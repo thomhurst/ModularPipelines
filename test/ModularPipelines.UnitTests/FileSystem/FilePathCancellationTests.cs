@@ -170,6 +170,7 @@ public class FilePathCancellationTests
         var provider = new Mock<IFileSystemProvider>();
         var source = new Mock<Stream>();
         var destination = new Mock<Stream>();
+        source.SetupGet(s => s.CanRead).Returns(true);
         source.Setup(s => s.CopyToAsync(It.IsAny<Stream>(), It.IsAny<int>(), cancellation.Token))
             .Returns(() =>
             {

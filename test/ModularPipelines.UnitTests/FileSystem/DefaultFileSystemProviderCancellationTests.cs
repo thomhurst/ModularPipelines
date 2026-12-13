@@ -90,6 +90,125 @@ public class DefaultFileSystemProviderCancellationTests
         }
     }
 
+    [Test]
+    [MatrixDataSource]
+    public async Task Invalid_Write_Does_Not_Open_Destination(
+        [Matrix("null-stream", "disposed", "write-only", "rewind", "null-lines", "append-null-lines")] string operation,
+        [Matrix(false, true)] bool exists)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "destination.txt");
+        byte[] original = [0, 255, 42];
+        if (exists)
+        {
+            await File.WriteAllBytesAsync(path, original);
+        }
+
+        var primitive = new PrimitiveFileSystemProvider();
+        IFileSystemProvider provider = primitive;
+        var file = new FilePath(path, provider);
+        switch (operation)
+        {
+            case "null-stream":
+                await Assert.ThrowsAsync<ArgumentNullException>(() => file.WriteAsync((Stream) null!));
+                break;
+            case "disposed":
+                var disposed = new MemoryStream();
+                disposed.Dispose();
+                await Assert.ThrowsAsync<ArgumentException>(() => file.WriteAsync(disposed));
+                break;
+            case "write-only":
+                await using (var input = File.OpenWrite(Path.Combine(temporary.Folder.Path, "input.txt")))
+                {
+                    await Assert.ThrowsAsync<ArgumentException>(() => file.WriteAsync(input));
+                }
+
+                break;
+            case "rewind":
+                using (var input = new FailingRewindStream())
+                {
+                    await Assert.ThrowsAsync<IOException>(() => file.WriteAsync(input));
+                }
+
+                break;
+            case "null-lines":
+                await Assert.ThrowsAsync<ArgumentNullException>(() => provider.WriteAllLinesAsync(path, null!));
+                break;
+            case "append-null-lines":
+                await Assert.ThrowsAsync<ArgumentNullException>(() => provider.AppendAllLinesAsync(path, null!));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+
+        await Assert.That(primitive.OpenCount).IsEqualTo(0);
+        await Assert.That(File.Exists(path)).IsEqualTo(exists);
+        if (exists)
+        {
+            var actual = await File.ReadAllBytesAsync(path);
+            await Assert.That(actual.SequenceEqual(original)).IsTrue();
+        }
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Stream_Write_Rewinds_Only_Seekable_Inputs(bool seekable)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "destination.txt");
+        var provider = new PrimitiveFileSystemProvider();
+        var file = new FilePath(path, provider);
+        using var input = new InputStream(seekable);
+        input.ReadByte();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => file.WriteAsync(input, new CancellationToken(true)));
+        await Assert.That(provider.OpenCount).IsEqualTo(0);
+        await Assert.That(input.Position).IsEqualTo(1L);
+
+        await file.WriteAsync(input);
+
+        await Assert.That(await File.ReadAllTextAsync(path)).IsEqualTo(seekable ? "abc" : "bc");
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Line_Write_Keeps_Lines_Written_Before_Enumeration_Fails(bool append)
+    {
+        await using var temporary = new TempFolder();
+        var path = Path.Combine(temporary.Folder.Path, "destination.txt");
+        await File.WriteAllTextAsync(path, "original");
+        IFileSystemProvider provider = new PrimitiveFileSystemProvider();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => append
+            ? provider.AppendAllLinesAsync(path, Lines())
+            : provider.WriteAllLinesAsync(path, Lines()));
+
+        var expected = (append ? "original" : "") + "first" + Environment.NewLine;
+        await Assert.That(await File.ReadAllTextAsync(path)).IsEqualTo(expected);
+
+        static IEnumerable<string> Lines()
+        {
+            yield return "first";
+            throw new InvalidOperationException();
+        }
+    }
+
+    private sealed class InputStream(bool seekable) : MemoryStream("abc"u8.ToArray())
+    {
+        public override bool CanSeek => seekable;
+    }
+
+    private sealed class FailingRewindStream : MemoryStream
+    {
+        public override long Position
+        {
+            get => base.Position;
+            set => throw new IOException();
+        }
+    }
+
     private static Task WriteAsync(
         IFileSystemProvider provider,
         string path,

@@ -58,6 +58,31 @@ public class FilePathProviderTests
     }
 
     [Test]
+    [MatrixDataSource]
+    public async Task Copy_Overwrites_Existing_File_And_Returns_Destination(
+        [Matrix(false, true)] bool useFolder,
+        [Matrix(false, true)] bool useAsync)
+    {
+        await using var temporary = new TempFolder();
+        var source = new FilePath(Path.Combine(temporary.Folder.Path, "source.txt"));
+        await source.WriteAsync("new");
+        var folder = new FolderPath(Path.Combine(temporary.Folder.Path, "destination")).Create();
+        var destination = new FilePath(Path.Combine(folder.Path, source.Name));
+        await destination.WriteAsync("longer original");
+
+        var copy = (useFolder, useAsync) switch
+        {
+            (false, false) => source.CopyTo(destination.Path),
+            (true, false) => source.CopyTo(folder),
+            (false, true) => await source.CopyToAsync(destination.Path),
+            (true, true) => await source.CopyToAsync(folder),
+        };
+
+        await Assert.That(copy.Path).IsEqualTo(destination.Path);
+        await Assert.That(await destination.ReadAsync()).IsEqualTo("new");
+    }
+
+    [Test]
     public async Task MoveTo_ReturnsFileWithSameProvider()
     {
         var mockProvider = new Mock<IFileSystemProvider>();

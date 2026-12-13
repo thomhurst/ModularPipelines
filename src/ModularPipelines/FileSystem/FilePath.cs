@@ -151,16 +151,21 @@ public class FilePath : IEquatable<FilePath>
     public async Task WriteAsync(Stream contents, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        LogFileOperation("Writing to File: {Path}", this);
+        ArgumentNullException.ThrowIfNull(contents);
+        if (!contents.CanRead)
+        {
+            throw new ArgumentException("The source stream must be readable.", nameof(contents));
+        }
 
+        if (contents.CanSeek)
+        {
+            contents.Position = 0;
+        }
+
+        LogFileOperation("Writing to File: {Path}", this);
         var fileStream = _provider.Create(Path);
         await using (fileStream.ConfigureAwait(false))
         {
-            if (contents.CanSeek)
-            {
-                contents.Position = 0;
-            }
-
             await contents.CopyToAsync(fileStream, cancellationToken).ConfigureAwait(false);
         }
     }
@@ -345,8 +350,9 @@ public class FilePath : IEquatable<FilePath>
     }
 #pragma warning restore RS0026
 
-    /// <inheritdoc cref="FileInfo.CopyTo(string)"/>
-    /// <remarks>Relative destinations use the process's current directory, not the pipeline working directory.</remarks>
+    /// <summary>Copies the file to the destination path, overwriting any existing file.</summary>
+    /// <param name="path">The destination path. Relative paths use the process's current directory.</param>
+    /// <returns>A new <see cref="FilePath"/> for the copy using the same file-system provider.</returns>
     public FilePath CopyTo(string path)
     {
         LogFileOperationWithDestination("Copying File: {Source} > {Destination}", this, path);
@@ -355,7 +361,7 @@ public class FilePath : IEquatable<FilePath>
         return new FilePath(path, _provider);
     }
 
-    /// <summary>Copies the file to a folder using the same file-system provider.</summary>
+    /// <summary>Copies the file to a folder, overwriting any file with the same name.</summary>
     /// <param name="folder">The destination folder, bound to the same provider instance as this file.</param>
     /// <returns>A new FilePath instance representing the copied file.</returns>
     /// <exception cref="ArgumentException">The folder uses a different file-system provider instance.</exception>
@@ -369,7 +375,7 @@ public class FilePath : IEquatable<FilePath>
     }
 
     /// <summary>
-    /// Asynchronously copies the file to a new path using stream-based copying.
+    /// Asynchronously copies the file to the destination path, overwriting any existing file.
     /// </summary>
     /// <param name="path">The destination path. Relative paths use the process's current directory.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -399,7 +405,7 @@ public class FilePath : IEquatable<FilePath>
     }
 
     /// <summary>
-    /// Asynchronously copies the file to a folder using stream-based copying.
+    /// Asynchronously copies the file to a folder, overwriting any file with the same name.
     /// </summary>
     /// <param name="folder">The destination folder, bound to the same provider instance as this file.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
