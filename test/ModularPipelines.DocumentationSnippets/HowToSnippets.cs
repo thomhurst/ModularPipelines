@@ -33,7 +33,7 @@ public class FindAFileModule : Module<FilePath>
         IModuleContext context, CancellationToken cancellationToken)
     {
         var file = context.Files
-            .Glob("C:\\**\\MyJsonFile.json")
+            .Glob("**/MyJsonFile.json")
             .Single();
         return Task.FromResult(file);
     }

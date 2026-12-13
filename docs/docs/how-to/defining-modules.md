@@ -10,6 +10,11 @@ For synchronous work, use `SyncModule<T>` or `SyncModule` respectively.
 
 `T` is the type of object that your Module will return, and that object can be seen by other Modules (if they depend on it).
 
+`context.Files.Glob` matches paths relative to the pipeline working directory.
+Here, `**/MyJsonFile.json` matches the file in that directory or any subdirectory,
+such as `config/MyJsonFile.json`. The example assumes exactly one match.
+`.Single()` throws if there are no matches or more than one.
+
 ```csharp
 public class FindAFileModule : Module<FilePath>
 {
@@ -17,7 +22,7 @@ public class FindAFileModule : Module<FilePath>
         IModuleContext context, CancellationToken cancellationToken)
     {
         var file = context.Files
-            .Glob("C:\\**\\MyJsonFile.json")
+            .Glob("**/MyJsonFile.json")
             .Single();
         return Task.FromResult(file);
     }
