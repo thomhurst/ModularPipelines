@@ -39,7 +39,7 @@ public class InMemoryFileSystemProviderMoveTests
         await Assert.That(provider.GetCreationTimeUtc(destination)).IsEqualTo(timestamp);
         await Assert.That(provider.GetLastWriteTimeUtc(destination)).IsEqualTo(timestamp.AddDays(1));
         await Assert.That(provider.GetLastAccessTimeUtc(destination)).IsEqualTo(timestamp.AddDays(2));
-        await Assert.That(() => provider.GetAttributes(source)).Throws<FileNotFoundException>();
+        await Assert.That(provider.GetAttributes(source)).IsEqualTo((FileAttributes) (-1));
     }
 
     [Test]

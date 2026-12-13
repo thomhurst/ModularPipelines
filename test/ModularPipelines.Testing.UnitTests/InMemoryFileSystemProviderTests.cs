@@ -100,7 +100,8 @@ public class InMemoryFileSystemProviderTests
             await Assert.That(provider.GetLastWriteTimeUtc(moved)).IsEqualTo(timestamp.AddDays(1));
             await Assert.That(provider.GetLastAccessTimeUtc(moved)).IsEqualTo(timestamp.AddDays(2));
             await Assert.That(provider.GetFileLength(moved)).IsEqualTo(8);
-            await Assert.That(() => provider.GetAttributes(file)).Throws<FileNotFoundException>();
+            await Assert.That(provider.FileExists(file)).IsFalse();
+            await Assert.That(provider.GetAttributes(file)).IsEqualTo((FileAttributes) (-1));
         }
 
         await provider.WriteAllTextAsync(moved, "rewritten");

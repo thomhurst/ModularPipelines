@@ -658,6 +658,12 @@ internal class ArtifactContextImpl(
     {
         // File.GetAttributes throws for missing paths, unlike FileSystemInfo.Attributes.
         var attributes = provider is SystemFileSystemProvider ? File.GetAttributes(path) : provider.GetAttributes(path);
+        // Providers using FileSystemInfo semantics report missing paths with every flag set.
+        if ((int) attributes == -1)
+        {
+            throw new FileNotFoundException("The artifact path does not exist.", path);
+        }
+
         if ((attributes & FileAttributes.ReparsePoint) != 0)
         {
             throw new IOException($"Artifact operations through linked path '{path}' are not allowed.");

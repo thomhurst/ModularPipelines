@@ -195,9 +195,10 @@ public interface IFileSystemProvider
     Stream Open(string path, FileMode mode, FileAccess access);
 
     /// <summary>
-    /// Deletes a file. Deleting a file that does not exist does nothing.
+    /// Deletes a file. If the parent directory exists, deleting a missing file does nothing.
     /// </summary>
     /// <param name="path">The file path.</param>
+    /// <exception cref="DirectoryNotFoundException">The parent directory does not exist.</exception>
     void DeleteFile(string path);
 
     /// <summary>
@@ -311,7 +312,7 @@ public interface IFileSystemProvider
     /// Gets the attributes of a file or directory.
     /// </summary>
     /// <param name="path">The file or directory path.</param>
-    /// <returns>The entry's attributes.</returns>
+    /// <returns>The entry's attributes, or <c>(FileAttributes)(-1)</c> if the entry does not exist.</returns>
     FileAttributes GetAttributes(string path);
 
     /// <summary>
