@@ -9,6 +9,7 @@ param(
     [Parameter(ParameterSetName = 'Git')][string]$RepositoryRoot = (Split-Path $PSScriptRoot -Parent),
     [Parameter(Mandatory, ParameterSetName = 'Paths')][AllowEmptyCollection()][string[]]$ChangedPath,
     [ValidateSet('true', 'false')][string]$IsGeneratedIntegration = 'false',
+    [string]$ImpactPath,
     [string]$GitHubOutput
 )
 
@@ -49,6 +50,10 @@ $corePaths = @(
     'ModularPipelines.slnx',
     'ModularPipelines.Tests.slnf',
     # Changes to the suite itself must exercise the suite.
+    'tunit.impact.json',
+    'scripts/Read-TestImpact.ps1',
+    'scripts/New-ImpactSolution.ps1',
+    'scripts/Test-TestImpact.ps1',
     'BuildSolutions.txt',
     'PackProjects.txt',
     'src/ModularPipelines.Build/*',
@@ -108,7 +113,19 @@ $sharedSupplementalPaths = @(
 # Manual and nightly runs validate everything, and so does a release before it publishes.
 $runFullPipeline = $EventName -in @('schedule', 'workflow_dispatch', 'release')
 $runAllValidation = $runFullPipeline
-if (-not $runFullPipeline -and $PSCmdlet.ParameterSetName -eq 'Git') {
+$impact = $null
+$impactTests = '*'
+if ($ImpactPath -and $EventName -eq 'pull_request' -and $IsGeneratedIntegration -eq 'false') {
+    $impact = @(& "$PSScriptRoot/Read-TestImpact.ps1" -Path $ImpactPath -RepositoryRoot $RepositoryRoot)
+    $tests = @($impact | Where-Object isTest | ForEach-Object { [IO.Path]::GetFileName($_.project) })
+    # A broad selection belongs on the shared runners, never a job per project.
+    if ($tests.Count -gt 20 -or $tests -contains 'ModularPipelines.Cmd.UnitTests.csproj' -or
+        $impact.project -like '*/ModularPipelines.TrimAotSmoke.csproj') {
+        $runFullPipeline = $true
+    }
+    $impactTests = if ($tests.Count) { $tests -join ',' } else { '-' }
+}
+if (-not $runAllValidation -and $PSCmdlet.ParameterSetName -eq 'Git') {
     if ($EventName -eq 'push' -and ([string]::IsNullOrWhiteSpace($BaseSha) -or $BaseSha -match '^0+$')) {
         # Initial pushes have no comparison commit; retain full validation.
         $runFullPipeline = $true
@@ -149,12 +166,15 @@ if ($IsGeneratedIntegration -eq 'true' -and ($EventName -ne 'pull_request' -or $
 $integrations = & (Join-Path $PSScriptRoot 'Resolve-ChangedIntegrationValidation.ps1') `
     -ChangedPath @($ChangedPath | Where-Object { $_ }) `
     -RepositoryRoot $RepositoryRoot `
+    -Impact $impact -FullPipeline $runFullPipeline `
     -IsGeneratedIntegration ($IsGeneratedIntegration -eq 'true')
 $runFullPipeline = $runFullPipeline -or $integrations.RequiresFullPipeline
 
 $supplementalRoutes = [ordered]@{}
 foreach ($route in $supplementalPaths.Keys) {
-    $required = $runAllValidation
+    $required = $runAllValidation -or
+        ($route -eq 'run_distributed_template' -and $impact.project -like '*/ModularPipelines.Distributed.SmokeTests.csproj') -or
+        ($route -eq 'run_go_validation' -and $impact.project -like '*/ModularPipelines.Go.UnitTests.csproj')
     foreach ($path in $ChangedPath) {
         foreach ($pattern in ($supplementalPaths[$route] + $sharedSupplementalPaths)) {
             if ($path.Replace('\', '/') -like $pattern) {
@@ -167,6 +187,7 @@ foreach ($route in $supplementalPaths.Keys) {
 }
 
 if ($GitHubOutput) {
+    "impact_tests=$impactTests" | Add-Content -LiteralPath $GitHubOutput -Encoding utf8
     "run_full_pipeline=$($runFullPipeline.ToString().ToLowerInvariant())" |
         Add-Content -LiteralPath $GitHubOutput -Encoding utf8
     "run_integration_validation=$($integrations.Required.ToString().ToLowerInvariant())" |

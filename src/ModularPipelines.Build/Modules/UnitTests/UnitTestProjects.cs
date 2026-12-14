@@ -1,3 +1,5 @@
+using ModularPipelines.Build.Settings;
+
 namespace ModularPipelines.Build.Modules.UnitTests;
 
 /// <summary>
@@ -6,6 +8,27 @@ namespace ModularPipelines.Build.Modules.UnitTests;
 /// </summary>
 public static class UnitTestProjects
 {
+    internal static Type[] SelectModules(string? selection)
+    {
+        if (string.IsNullOrWhiteSpace(selection) || selection == "*")
+        {
+            return ModuleTypes;
+        }
+
+        var projects = selection.Split(',').ToHashSet(StringComparer.Ordinal);
+        var settings = Microsoft.Extensions.Options.Options.Create(new PipelineSettings());
+        // Register the same graph on every worker. Skipping registered modules would
+        // cascade to RunAllUnitTestsModule. Generated suites depend on core locally.
+        return
+        [
+            .. ModuleTypes.Where(type =>
+            {
+                var module = (RunUnitTestModule) Activator.CreateInstance(type, settings)!;
+                return module is RunCoreUnitTestsModule || projects.Contains(module.ProjectFileName);
+            }),
+        ];
+    }
+
     public static Type[] ModuleTypes { get; } =
     [
         typeof(RunCoreUnitTestsModule),

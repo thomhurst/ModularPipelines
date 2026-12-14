@@ -56,7 +56,7 @@ if (await versionOutput.TryWriteAsync(builder).ConfigureAwait(false))
 
 builder
     .AddModule<BuildSolutionsModule>()
-    .AddModules(UnitTestProjects.ModuleTypes)
+    .AddModules(UnitTestProjects.SelectModules(Environment.GetEnvironmentVariable("MODULARPIPELINES_IMPACT_TESTS")))
     .AddModule<RunAllUnitTestsModule>()
     .AddModule<NugetVersionGeneratorModule>()
     .AddModule<FindProjectsModule>()

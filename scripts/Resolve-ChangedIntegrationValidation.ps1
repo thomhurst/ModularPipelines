@@ -3,6 +3,8 @@
 param(
     [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$ChangedPath,
     [string]$RepositoryRoot = (Split-Path $PSScriptRoot -Parent),
+    [object[]]$Impact,
+    [bool]$FullPipeline,
     [bool]$IsGeneratedIntegration = $false
 )
 
@@ -57,7 +59,38 @@ if (-not $IsGeneratedIntegration) {
         [pscustomobject]@{ package = $package; project = $project; test_project = $testProject }
     })
 
-    if ($packages.Count -gt 0) {
+    if ($Impact -and !$removedPackages.Count) {
+        # Impact includes transitive consumers and runtime-only links. Keep direct
+        # solution builds, even for changes to solution membership alone.
+        $dedicated = @(
+            'ModularPipelines.TestsForTests', 'ModularPipelines.Build.UnitTests',
+            'ModularPipelines.Consumer.UnitTests', 'ModularPipelines.OptionsGenerator.Tests',
+            'ModularPipelines.Distributed.SmokeTests', 'ModularPipelines.Go.UnitTests',
+            'ModularPipelines.Distributed.Redis.UnitTests', 'ModularPipelines.Distributed.Discovery.Redis.UnitTests'
+        )
+        $selected = @($Impact | Where-Object isTest | ForEach-Object { $_.project })
+        foreach ($entry in $projects) {
+            if ($FullPipeline -or $entry.test_project -notin $selected -or
+                [IO.Path]::GetFileNameWithoutExtension($entry.test_project) -in $dedicated) {
+                $entry.test_project = ''
+            }
+        }
+        if (!$FullPipeline) {
+            foreach ($entry in $Impact) {
+                $path = $entry.project
+                $name = [IO.Path]::GetFileNameWithoutExtension($path)
+                if ($path -in $projects.project -or $path -in $projects.test_project -or
+                    $path -like 'src/ModularPipelines.Templates/templates/*' -or $name -in $dedicated) { continue }
+                if (!$entry.isTest -and !$packages.Count) { continue }
+                $projects += [pscustomobject]@{
+                    package = $name
+                    project = $path
+                    test_project = if ($entry.isTest) { $path } else { '' }
+                }
+            }
+        }
+    }
+    elseif ($packages.Count -gt 0) {
         # Follow reverse references transitively, including consumers in examples and tools.
         # Inspect references instead of evaluating MSBuild during route classification.
         $affectedNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
