@@ -10,7 +10,7 @@ function Get-ImpactRoutes([string[]]$Projects, [string[]]$Paths, [string]$Event 
         @{
             version = 1
             project = $project
-            isTest = $name -like '*.UnitTests' -or $name -like '*.TestsForTests'
+            isTest = $name -like '*.UnitTests'
             buildOnly = $false
         }
     })
@@ -39,6 +39,10 @@ try {
         $distributed -notin $routes.matrix.test_project -or $routes.impact_tests -notlike '*ModularPipelines.Build.UnitTests.csproj*') {
         throw 'Expected direct and transitive test execution once each, with dedicated fixtures and tooling kept separate.'
     }
+    $routes = Get-ImpactRoutes @($fixture, 'test/ModularPipelines.DotNet.UnitTests/ModularPipelines.DotNet.UnitTests.csproj') @($fixture)
+    if ($routes.impact_tests -ne 'ModularPipelines.DotNet.UnitTests.csproj') {
+        throw 'Only runnable consumers should enter the test selection.'
+    }
     $routes = Get-ImpactRoutes @($build) @('src/ModularPipelines.Python/ModularPipelines.Python.slnx')
     if ($routes.matrix.Count -ne 1 -or $routes.matrix[0].test_project -or !$routes.matrix[0].build_target) {
         throw 'A solution build must not schedule a suite outside the Impact plan.'
@@ -49,11 +53,7 @@ try {
         throw 'The distributed pipeline must own selected suites when the full build runs.'
     }
     foreach ($event in 'schedule', 'release', 'workflow_dispatch') {
-        $routes = Get-ImpactRoutes @($build) @('src/ModularPipelines.Python/ModularPipelines.Python.slnx')
-    if ($routes.matrix.Count -ne 1 -or $routes.matrix[0].test_project -or !$routes.matrix[0].build_target) {
-        throw 'A solution build must not schedule a suite outside the Impact plan.'
-    }
-    $routes = Get-ImpactRoutes @($python) @() $event
+        $routes = Get-ImpactRoutes @($python) @() $event
         if ($routes.impact_tests -ne '*' -or $routes.run_full_pipeline -ne 'true') {
             throw "Impact narrowed a $event run."
         }

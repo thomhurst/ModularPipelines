@@ -171,15 +171,6 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
-      # Only main publishes discovery data. Impact rechecks project fingerprints
-      # and includes unindexed candidates if these manifests are absent or stale.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        if: github.event_name == 'pull_request' && steps.generated_integration.outputs.is_generated_integration != 'true'
-        with:
-          path: .git/tunit-impact/**/manifest.bin
-          key: impact-linux-${{ hashFiles('Directory.Packages.props', 'global.json') }}-${{ github.sha }}
-          restore-keys: |
-            impact-linux-${{ hashFiles('Directory.Packages.props', 'global.json') }}-
       - name: Plan affected projects with TUnit Impact
         if: github.event_name == 'pull_request' && steps.generated_integration.outputs.is_generated_integration != 'true'
         timeout-minutes: 12
@@ -478,27 +469,6 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
-      # Ordinary AlwaysRun properties make these suites candidates on every
-      # cold checkout (thomhurst/TUnit#8053). Never share observations or graphs.
-      - name: Refresh discovery manifests for Impact
-        id: discovery
-        if: github.event_name == 'schedule'
-        continue-on-error: true
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          pwsh -File scripts/New-ImpactSolution.ps1 -Path "$RUNNER_TEMP/impact.slnx"
-          dotnet restore "$RUNNER_TEMP/impact.slnx" -p:Configuration=Release -m:2
-          dotnet build test/ModularPipelines.TestsForTests -c Release --no-restore
-          for suite in ModularPipelines.UnitTests ModularPipelines.Distributed.UnitTests ModularPipelines.Distributed.Redis.UnitTests; do
-            dotnet test/ModularPipelines.TestsForTests/bin/Release/net11.0/ModularPipelines.TestsForTests.dll \
-              impact --action index --base HEAD --configuration Release --project "test/$suite/$suite.csproj"
-          done
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        if: steps.discovery.outcome == 'success'
-        with:
-          path: .git/tunit-impact/**/manifest.bin
-          key: impact-linux-${{ hashFiles('Directory.Packages.props', 'global.json') }}-${{ github.sha }}
       - name: Test semantic formatting with F# references
         shell: pwsh
         run: ./scripts/Test-FSharpFormatting.ps1 -ArtifactsPath $env:RUNNER_TEMP
