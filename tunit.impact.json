@@ -1,0 +1,39 @@
+{
+  "$schema": "https://tunit.dev/tunit.impact.v1.schema.json",
+  "components": {
+    "documentation": {
+      "files": ["**/*.md", "test/ModularPipelines.DocumentationSnippets*/**"],
+      "tests": ["test/ModularPipelines.UnitTests/ModularPipelines.UnitTests.csproj"]
+    },
+    "package-manifest": {
+      "files": ["PackProjects.txt", "src/**/*.csproj", "tools/**/*.csproj"],
+      "tests": ["test/ModularPipelines.UnitTests/ModularPipelines.UnitTests.csproj"]
+    },
+    "build-registration": {
+      "files": ["BuildSolutions.txt", "PackProjects.txt", "test/**/*.csproj", "test/coverage-linux-x64.config"],
+      "tests": ["test/ModularPipelines.Build.UnitTests/ModularPipelines.Build.UnitTests.csproj"]
+    },
+    "dotnet-results": {
+      "files": ["test/ModularPipelines.TestsForTests/**", "test/ModularPipelines.DotNet.UnitTests/Data/**"],
+      "tests": ["test/ModularPipelines.DotNet.UnitTests/ModularPipelines.DotNet.UnitTests.csproj"]
+    },
+    "distributed-workflow": {
+      "files": ["test/ModularPipelines.Distributed.SmokeTests/**", ".github/workflows/distributed-template-smoke.yml"],
+      "tests": [
+        "test/ModularPipelines.GitHub.UnitTests/ModularPipelines.GitHub.UnitTests.csproj",
+        "test/ModularPipelines.Distributed.Redis.UnitTests/ModularPipelines.Distributed.Redis.UnitTests.csproj",
+        "test/ModularPipelines.Distributed.UnitTests/ModularPipelines.Distributed.UnitTests.csproj"
+      ]
+    },
+    "template": {
+      "projects": [
+        "src/ModularPipelines/ModularPipelines.csproj",
+        "src/ModularPipelines.DotNet/ModularPipelines.DotNet.csproj",
+        "src/ModularPipelines.Testing/ModularPipelines.Testing.csproj",
+        "src/ModularPipelines.Templates/ModularPipelines.Templates.csproj"
+      ],
+      "files": ["src/ModularPipelines.Templates/**", "scripts/Test-DocumentationFsi.ps1", "test/ModularPipelines.DocumentationSnippets.FSharp/**", "docs/docs/examples/fsharp-interactive.md"],
+      "tests": ["src/ModularPipelines.Templates/templates/modularpipeline/Tests/TemplatePipeline.Tests.csproj"]
+    }
+  }
+}
