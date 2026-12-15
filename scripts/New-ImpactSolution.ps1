@@ -24,13 +24,13 @@ param([Parameter(Mandatory)][string]$Path)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$projects = git -C $root ls-files -- '*.csproj' '*.vbproj' '*.fsproj' `
+$paths = git -C $root ls-files -z -- '*.csproj' '*.vbproj' '*.fsproj' `
     ':!src/ModularPipelines.Templates/templates/**' ':!**/*.Vsix.csproj'
-if ($LASTEXITCODE -ne 0 -or !$projects) { throw 'Could not enumerate projects for Impact restore.' }
+if ($LASTEXITCODE -ne 0 -or !$paths) { throw 'Could not enumerate projects for Impact restore.' }
 $outputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 $outputDirectory = Split-Path -LiteralPath $outputPath
 $solution = [xml]'<Solution />'
-foreach ($project in $projects) {
+foreach ($project in $paths.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
     $element = $solution.CreateElement('Project')
     $element.SetAttribute('Path', [IO.Path]::GetRelativePath($outputDirectory, (Join-Path $root $project)))
     $null = $solution.DocumentElement.AppendChild($element)
