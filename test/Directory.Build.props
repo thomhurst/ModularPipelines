@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests')) or '$(MSBuildProjectName)' == 'ModularPipelines.TestsForTests'">
+    <PackageReference Include="TUnit.Impact" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
   </ItemGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'ModularPipelines.UnitTests'">

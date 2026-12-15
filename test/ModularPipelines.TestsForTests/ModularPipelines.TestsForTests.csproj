@@ -3,6 +3,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- The parent harness asserts this child process's intentional failures. -->
+    <TUnitImpactBuildOnly>true</TUnitImpactBuildOnly>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>

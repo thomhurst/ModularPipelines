@@ -6,6 +6,23 @@ namespace ModularPipelines.Build.UnitTests;
 public class UnitTestProjectCoverageTests
 {
     [Test]
+    public async Task Impact_Registers_Selected_Suites_And_Core_Prerequisite()
+    {
+        var selected = UnitTestProjects.SelectModules("ModularPipelines.Python.UnitTests.csproj,ModularPipelines.Distributed.Redis.UnitTests.csproj");
+
+        await Assert.That(selected).IsEquivalentTo(new[] { typeof(RunCoreUnitTestsModule), typeof(RunPythonUnitTestsModule), typeof(RunDistributedRedisUnitTestsModule) });
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments("*")]
+    public async Task Missing_Or_Full_Plan_Registers_All_Suites(string? plan)
+    {
+        await Assert.That(UnitTestProjects.SelectModules(plan)).IsSameReferenceAs(UnitTestProjects.ModuleTypes);
+    }
+
+    [Test]
     public async Task Pipeline_Registers_Every_Unit_Test_Project_Exactly_Once()
     {
         var repositoryRoot = FindRepositoryRoot();

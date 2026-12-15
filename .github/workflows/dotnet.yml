@@ -130,6 +130,7 @@ jobs:
       matrix: ${{ steps.distribution.outputs.matrix }}
       worker_matrix: ${{ steps.distribution.outputs.worker_matrix }}
       run_identifier: ${{ steps.distribution.outputs.run_identifier }}
+      impact_tests: ${{ steps.full_pipeline.outputs.impact_tests }}
       run_full_pipeline: ${{ steps.full_pipeline.outputs.run_full_pipeline }}
       run_integration_validation: ${{ steps.full_pipeline.outputs.run_integration_validation }}
       run_distributed_template: ${{ steps.full_pipeline.outputs.run_distributed_template }}
@@ -158,6 +159,33 @@ jobs:
       - name: Detect generated integration pull request
         id: generated_integration
         uses: ./.github/actions/detect-generated-integration
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.generated_integration.outputs.is_generated_integration != 'true'
+        with:
+          global-json-file: global.json
+      - name: Cache NuGet
+        if: steps.generated_integration.outputs.is_generated_integration != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Plan affected projects with TUnit Impact
+        if: github.event_name == 'pull_request' && steps.generated_integration.outputs.is_generated_integration != 'true'
+        timeout-minutes: 12
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Evaluate package imports before planning. The unexpanded template uses
+          # placeholder package versions and is restored by its own smoke test.
+          pwsh -File scripts/New-ImpactSolution.ps1 -Path "$RUNNER_TEMP/impact.slnx"
+          dotnet restore "$RUNNER_TEMP/impact.slnx" -p:Configuration=Release -m:2
+          dotnet build test/ModularPipelines.TestsForTests -c Release --no-restore
+          dotnet test/ModularPipelines.TestsForTests/bin/Release/net11.0/ModularPipelines.TestsForTests.dll \
+            impact --action list --configuration Release --base "$BASE_SHA" --workers 2 --json > "$RUNNER_TEMP/impact.json"
+          echo "IMPACT_PATH=$RUNNER_TEMP/impact.json" >> "$GITHUB_ENV"
       - name: Detect validation routes
         id: full_pipeline
         shell: pwsh
@@ -172,6 +200,7 @@ jobs:
             -BaseSha $env:BASE_SHA `
             -HeadSha $env:HEAD_SHA `
             -IsGeneratedIntegration $env:IS_GENERATED_INTEGRATION `
+            -ImpactPath $env:IMPACT_PATH `
             -GitHubOutput $env:GITHUB_OUTPUT
       - name: Resolve distributed matrix
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
@@ -210,6 +239,7 @@ jobs:
           ./scripts/Test-DistributedBuildSummary.ps1
           ./scripts/Test-FullPipelineValidation.ps1
           ./scripts/Test-ChangedIntegrationValidation.ps1
+          ./scripts/Test-TestImpact.ps1
           ./scripts/Test-RequiredPipelineContext.ps1
           ./scripts/Test-PublishRelease.ps1
           ./scripts/Test-CmdRegression.ps1
@@ -245,18 +275,6 @@ jobs:
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         shell: pwsh
         run: ./scripts/Test-GeneratorFormattingFiles.ps1
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        with:
-          global-json-file: global.json
-      - name: Cache NuGet
-        if: steps.generated_integration.outputs.is_generated_integration != 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/global.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
       - name: Test public API baseline checks
         if: steps.generated_integration.outputs.is_generated_integration != 'true'
         shell: pwsh
@@ -422,7 +440,7 @@ jobs:
     needs: fast-fail
     if: needs.fast-fail.outputs.is_generated_integration == 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: ${{ github.event_name == 'schedule' && 35 || 25 }}
     permissions:
       contents: read
     services:
@@ -455,6 +473,7 @@ jobs:
         shell: pwsh
         run: ./scripts/Test-FSharpFormatting.ps1 -ArtifactsPath $env:RUNNER_TEMP
       - name: Validate pipeline template
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'TemplatePipeline.Tests.csproj')
         shell: bash
         run: |
           release_package_version=0.0.0-local
@@ -568,17 +587,22 @@ jobs:
           test -f "$RUNNER_TEMP/relocated-template-run/artifacts/publish/Example.dll"
           test ! -d "$RUNNER_TEMP/published-caller/artifacts"
       - name: Validate F# Interactive documentation
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'TemplatePipeline.Tests.csproj')
         shell: pwsh
         run: ./scripts/Test-DocumentationFsi.ps1 -PackageDirectory "$env:RUNNER_TEMP/template-pack" -PackageVersion '0.0.0-local'
       - name: Run real Redis contract and integration tests
+        id: redis_tests
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Distributed.Redis.UnitTests.csproj') || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Distributed.Discovery.Redis.UnitTests.csproj')
         shell: bash
         env:
+          IMPACT_TESTS: ${{ needs.fast-fail.outputs.impact_tests }}
           MODULAR_PIPELINES_REDIS_TEST_CONNECTION_STRING: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
         run: |
           # Keep subsecond lease checks from competing with hundreds of unrelated tests.
           status=0
           for PACKAGE in ModularPipelines.Distributed.Redis ModularPipelines.Distributed.Discovery.Redis
           do
+            if [[ "$IMPACT_TESTS" != '*' && ",$IMPACT_TESTS," != *",$PACKAGE.UnitTests.csproj,"* ]]; then continue; fi
             dotnet run --project "test/$PACKAGE.UnitTests/$PACKAGE.UnitTests.csproj" \
               --configuration Release --framework net11.0 -- \
               --maximum-parallel-tests 4 \
@@ -587,7 +611,7 @@ jobs:
           done
           exit $status
       - name: Upload Redis test results
-        if: always()
+        if: always() && (steps.redis_tests.outcome == 'success' || steps.redis_tests.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: redis-test-results-${{ github.run_attempt }}
@@ -595,10 +619,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Test consumer JSON source generation
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Consumer.UnitTests.csproj')
         run: dotnet run --project test/ModularPipelines.Consumer.UnitTests/ModularPipelines.Consumer.UnitTests.csproj --configuration Release --framework net11.0
       - name: Test build pipeline modules
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Build.UnitTests.csproj')
         run: dotnet run --project test/ModularPipelines.Build.UnitTests/ModularPipelines.Build.UnitTests.csproj --configuration Release --framework net11.0
       - name: Run OptionsGenerator unit tests
+        if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.OptionsGenerator.Tests.csproj')
         id: options_generator_tests
         run: |
           dotnet restore tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx
@@ -615,24 +642,6 @@ jobs:
             --results-directory "$RUNNER_TEMP/options-generator-test-results" \
             --report-trx \
             --report-trx-filename test-results.trx
-      - name: Build and test changed Python integration
-        shell: pwsh
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:BASE_SHA) -or $env:BASE_SHA -match '^0+$') {
-            $env:BASE_SHA = git rev-parse "$($env:HEAD_SHA)^"
-            if ($LASTEXITCODE -ne 0) { throw 'Unable to determine Python comparison base.' }
-          }
-          $changedPaths = @(git diff --name-only $env:BASE_SHA $env:HEAD_SHA -- src/ModularPipelines.Python test/ModularPipelines.Python.UnitTests)
-          if ($LASTEXITCODE -ne 0) { throw 'Unable to determine changed Python paths.' }
-          if ($changedPaths.Count -eq 0) { exit 0 }
-          dotnet build src/ModularPipelines.Python/ModularPipelines.Python.slnx -c Release /m:1 -p:UseSharedCompilation=false
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project test/ModularPipelines.Python.UnitTests/ModularPipelines.Python.UnitTests.csproj --framework net11.0 -c Release --no-build
-          exit $LASTEXITCODE
-
       - name: Verify generator formatting
         timeout-minutes: 12
         shell: pwsh
@@ -648,6 +657,8 @@ jobs:
             exit 0
           }
 
+          dotnet restore tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./scripts/Invoke-AgentDotNet.ps1 -TimeoutSeconds 600 -DotNetArguments (@(
             'format',
             'tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx',
@@ -740,6 +751,7 @@ jobs:
       contents: read
     timeout-minutes: 90
     env: &pipeline-env
+      MODULARPIPELINES_IMPACT_TESTS: ${{ needs.fast-fail.outputs.impact_tests }}
       # Tear down MSBuild worker/compiler nodes after each build instead of keeping them
       # resident. BuildSolutionsModule builds several solutions in sequence; with node reuse
       # the persistent nodes accumulate memory across those builds, which contributed to the
@@ -1171,7 +1183,9 @@ jobs:
         run: |
           dotnet build "$BUILD_TARGET" -c Release /m:1 -p:UseSharedCompilation=false
           if [[ -n "$TEST_PROJECT" ]]; then
-            dotnet build "$TEST_PROJECT" -c Release /m:1 -p:UseSharedCompilation=false
+            if [[ "$BUILD_TARGET" != "$TEST_PROJECT" ]]; then
+              dotnet build "$TEST_PROJECT" -c Release /m:1 -p:UseSharedCompilation=false
+            fi
             dotnet run --project "$TEST_PROJECT" -c Release --framework net11.0 --no-build
           fi
 
