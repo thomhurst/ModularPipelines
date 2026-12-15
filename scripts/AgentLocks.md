@@ -68,8 +68,8 @@ volume. It provides exclusion only among callers using that Docker daemon. It do
 **not** coordinate separate machines or Docker contexts. Never combine local workers
 with shared workers for the same repository. An endpoint without
 `MODULARPIPELINES_AGENT_REDIS_MODE=shared` is rejected rather than silently ignored.
-Read-only status does not create or start local infrastructure. Other verbs retain
-the existing container initialization behavior. Do not stop a shared lock container
+The container stops itself after ten minutes with no caller and no held lock, and
+every verb, including status, starts it again. Do not stop a shared lock container
 as part of worktree cleanup.
 
 ## Migration

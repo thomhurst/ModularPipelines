@@ -21,13 +21,13 @@ function docker {
     switch ($args[0]) {
         inspect {
             if ($Scenario -eq 'Missing') { $global:LASTEXITCODE = 1; return }
-            if ($Scenario -eq 'Stopped') { return 'false' }
-            return 'true'
+            if ($Scenario -eq 'Stopped') { return 'false sh' }
+            return 'true sh'
         }
         { $_ -in 'run', 'start' } { return 'fake-container' }
         exec {
             if ($args -contains 'PING') { return 'PONG' }
-            if ($Scenario -in 'Missing', 'Stopped', 'Unavailable') {
+            if ($Scenario -eq 'Unavailable') {
                 $global:LASTEXITCODE = 1
                 return
             }
@@ -46,17 +46,23 @@ exit $LASTEXITCODE
         $output = @(& pwsh -NoProfile -File $runner -AgentLocks $agentLocks -Scenario $scenario -Calls $calls 2>&1)
         $exitCode = $LASTEXITCODE
         $operations = Get-Content -LiteralPath $calls
-        if ($operations -match '^(run|start|pull) ') {
-            throw "Status initialized infrastructure for $scenario."
+        # Redis stops itself when idle, so status wakes or creates it and leaves a running one alone.
+        $expectedStart = @{ Missing = 'run'; Stopped = 'start' }[$scenario]
+        $actualStart = @($operations | Where-Object { $_ -match '^(run|start) ' } | ForEach-Object { ($_ -split ' ')[0] }) -join ','
+        if ($actualStart -cne [string]$expectedStart) {
+            throw "Status ran '$actualStart' instead of '$expectedStart' for $scenario."
         }
 
-        if ($scenario -in 'Free', 'Held') {
-            if ($exitCode -ne 0 -or ($output -join "`n").Trim() -cne $scenario.ToUpperInvariant()) {
-                throw "Status returned an incorrect ownership state for $scenario."
+        if ($scenario -eq 'Unavailable') {
+            if ($exitCode -ne 1 -or $output -contains 'FREE') {
+                throw "Status did not fail closed for $scenario (exit $exitCode)."
             }
         }
-        elseif ($exitCode -ne 1 -or $output -contains 'FREE') {
-            throw "Status did not fail closed for $scenario (exit $exitCode)."
+        else {
+            $expected = if ($scenario -eq 'Held') { 'HELD' } else { 'FREE' }
+            if ($exitCode -ne 0 -or ($output -join "`n").Trim() -cne $expected) {
+                throw "Status returned an incorrect ownership state for $scenario."
+            }
         }
     }
 }
@@ -76,4 +82,4 @@ finally {
     }
 }
 
-Write-Output 'OK read-only AgentLocks status passed.'
+Write-Output 'OK AgentLocks status passed.'
