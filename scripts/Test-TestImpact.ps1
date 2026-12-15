@@ -27,7 +27,31 @@ function Get-ImpactRoutes([string[]]$Projects, [string[]]$Paths, [string]$Event 
     return $routes
 }
 
+$restoreRepo = [IO.Directory]::CreateTempSubdirectory()
 try {
+    git init -q $restoreRepo.FullName
+    if ($LASTEXITCODE) { throw 'Could not initialize the Impact fixture.' }
+    $scripts = New-Item -ItemType Directory -Path "$restoreRepo/scripts"
+    Copy-Item "$PSScriptRoot/New-ImpactSolution.ps1" $scripts
+    Push-Location $restoreRepo.FullName
+    try {
+        Set-Content .gitignore 'Ignored.csproj'
+        'Café.Tests.csproj', 'Old.vbproj' | ForEach-Object { Set-Content $_ '<Project />' }
+        git add -- Café.Tests.csproj Old.vbproj
+        if ($LASTEXITCODE) { throw 'Could not stage the Impact fixture.' }
+        Rename-Item Old.vbproj 'New Name.vbproj'
+        Set-Content Ignored.csproj '<Project />'
+        & ./scripts/New-ImpactSolution.ps1 -Path impact.slnx
+        $projects = ([xml](Get-Content impact.slnx -Raw)).Solution.Project
+        $names = $projects | ForEach-Object { $_.Path.Normalize() } | Sort-Object
+        if (($names -join ',') -ne 'Café.Tests.csproj,New Name.vbproj') {
+            throw "Incorrect Impact restore inventory: $names"
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
     $python = 'test/ModularPipelines.Python.UnitTests/ModularPipelines.Python.UnitTests.csproj'
     $distributed = 'test/ModularPipelines.Distributed.UnitTests/ModularPipelines.Distributed.UnitTests.csproj'
     $fixture = 'test/ModularPipelines.TestsForTests/ModularPipelines.TestsForTests.csproj'
@@ -75,6 +99,7 @@ try {
     }
 }
 finally {
+    $restoreRepo.Delete($true)
     Remove-Item $plan, $output
 }
 Write-Host 'Impact routing tests passed.'

@@ -24,15 +24,20 @@ param([Parameter(Mandatory)][string]$Path)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$paths = git -C $root ls-files -z -- '*.csproj' '*.vbproj' '*.fsproj' `
-    ':!src/ModularPipelines.Templates/templates/**' ':!**/*.Vsix.csproj'
+# Match Impact's working tree, including new projects and excluding unstaged deletions.
+$paths = git -C $root ls-files -z --cached --others --exclude-standard --deduplicate -- `
+    ':(icase)*.csproj' ':(icase)*.vbproj' ':(icase)*.fsproj' `
+    ':!src/ModularPipelines.Templates/templates/**' ':(exclude,icase)**/*.Vsix.csproj'
 if ($LASTEXITCODE -ne 0 -or !$paths) { throw 'Could not enumerate projects for Impact restore.' }
 $outputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 $outputDirectory = Split-Path -LiteralPath $outputPath
 $solution = [xml]'<Solution />'
 foreach ($project in $paths.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
+    $file = Join-Path $root $project
+    if (![IO.File]::Exists($file)) { continue }
     $element = $solution.CreateElement('Project')
-    $element.SetAttribute('Path', [IO.Path]::GetRelativePath($outputDirectory, (Join-Path $root $project)))
+    $element.SetAttribute('Path', [IO.Path]::GetRelativePath($outputDirectory, $file))
     $null = $solution.DocumentElement.AppendChild($element)
 }
+if (!$solution.DocumentElement.HasChildNodes) { throw 'No projects found for Impact restore.' }
 $solution.Save($outputPath)
