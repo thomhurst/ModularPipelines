@@ -22,6 +22,9 @@ jobs:
     # The caller routes changes and skips drafts before invoking this workflow.
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # TUnit publishes its HTML report to the pull request
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,6 +37,8 @@ jobs:
       - name: Build Go solution
         run: dotnet build src/ModularPipelines.Go/ModularPipelines.Go.slnx -c Release
       - name: Run Go tests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dotnet run --project test/ModularPipelines.Go.UnitTests/ModularPipelines.Go.UnitTests.csproj -c Release --framework net11.0 --no-build
       - name: Verify Go formatting
         run: >-
