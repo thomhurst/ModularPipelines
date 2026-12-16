@@ -443,6 +443,7 @@ jobs:
     timeout-minutes: ${{ github.event_name == 'schedule' && 35 || 25 }}
     permissions:
       contents: read
+      pull-requests: write # TUnit publishes its HTML report to the pull request
     services:
       redis:
         # Hash field expiry in the coordinator requires Redis 7.4 or later.
@@ -595,6 +596,7 @@ jobs:
         if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Distributed.Redis.UnitTests.csproj') || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Distributed.Discovery.Redis.UnitTests.csproj')
         shell: bash
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMPACT_TESTS: ${{ needs.fast-fail.outputs.impact_tests }}
           MODULAR_PIPELINES_REDIS_TEST_CONNECTION_STRING: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
         run: |
@@ -620,13 +622,19 @@ jobs:
           retention-days: 7
       - name: Test consumer JSON source generation
         if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Consumer.UnitTests.csproj')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dotnet run --project test/ModularPipelines.Consumer.UnitTests/ModularPipelines.Consumer.UnitTests.csproj --configuration Release --framework net11.0
       - name: Test build pipeline modules
         if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.Build.UnitTests.csproj')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dotnet run --project test/ModularPipelines.Build.UnitTests/ModularPipelines.Build.UnitTests.csproj --configuration Release --framework net11.0
       - name: Run OptionsGenerator unit tests
         if: needs.fast-fail.outputs.impact_tests == '*' || contains(needs.fast-fail.outputs.impact_tests, 'ModularPipelines.OptionsGenerator.Tests.csproj')
         id: options_generator_tests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           dotnet restore tools/ModularPipelines.OptionsGenerator/ModularPipelines.OptionsGenerator.slnx
           dotnet run \
@@ -1079,6 +1087,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      pull-requests: write # TUnit publishes its HTML report to the pull request
     env:
       MSBUILDDISABLENODEREUSE: "1"
       DOTNET_gcServer: "0"
@@ -1118,6 +1127,7 @@ jobs:
       - name: Build and test changed integration
         shell: bash
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INTEGRATION_PACKAGE: ${{ needs.fast-fail.outputs.integration_package }}
           INTEGRATION_PROJECT: ${{ needs.fast-fail.outputs.integration_project }}
           TEST_PROJECT: ${{ needs.fast-fail.outputs.integration_test_project }}
@@ -1142,6 +1152,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      pull-requests: write # TUnit publishes its HTML report to the pull request
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.fast-fail.outputs.integration_matrix) }}
@@ -1178,6 +1189,7 @@ jobs:
       - name: Build and test changed integration
         shell: bash
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_TARGET: ${{ matrix.build_target }}
           TEST_PROJECT: ${{ matrix.test_project }}
         run: |
@@ -1253,6 +1265,7 @@ jobs:
     if: needs.fast-fail.outputs.run_go_validation == 'true'
     permissions:
       contents: read
+      pull-requests: write # TUnit publishes its HTML report to the pull request
     uses: ./.github/workflows/go-validation.yml
 
   docs-deploy:
