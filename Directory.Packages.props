@@ -83,7 +83,7 @@
     <PackageVersion Include="TUnit.Assertions" Version="1.95.9" />
     <PackageVersion Include="TUnit.Core" Version="1.95.9" />
     <PackageVersion Include="MEL.Spectre" Version="0.7.0" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="AngleSharp" Version="1.11.2" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
