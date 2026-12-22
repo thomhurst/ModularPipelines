@@ -13,8 +13,8 @@
     <PackageVersion Include="Azure.ResourceManager.AppService" Version="1.4.1" />
     <PackageVersion Include="Azure.ResourceManager.Authorization" Version="1.1.7" />
     <PackageVersion Include="Azure.ResourceManager.Compute" Version="1.19.1" />
-    <PackageVersion Include="Azure.ResourceManager.ContainerRegistry" Version="1.4.0" />
-    <PackageVersion Include="Azure.ResourceManager.CosmosDB" Version="1.5.0" />
+    <PackageVersion Include="Azure.ResourceManager.ContainerRegistry" Version="1.5.0" />
+    <PackageVersion Include="Azure.ResourceManager.CosmosDB" Version="1.6.0" />
     <PackageVersion Include="Azure.ResourceManager.DataLakeStore" Version="1.1.2" />
     <PackageVersion Include="Azure.ResourceManager.KeyVault" Version="1.5.0" />
     <PackageVersion Include="Azure.ResourceManager.ManagedServiceIdentities" Version="1.4.1" />
