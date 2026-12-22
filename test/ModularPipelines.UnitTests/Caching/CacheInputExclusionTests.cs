@@ -109,6 +109,115 @@ public class CacheInputExclusionTests
     }
 
     [Test]
+    [Arguments("!ignored/**")]
+    [Arguments("!./ignored/**")]
+    [Arguments("!././/ignored/**")]
+    [Arguments("!./ignored")]
+    public async Task Exclusions_Ignore_Leading_Current_Directory_Segments(string exclusion)
+    {
+        using var directory = new TemporaryDirectory();
+        directory.Write("a.cs", "ignored/a.cs", "ignored/nested/b.cs");
+
+        await Assert.That(directory.Resolve("**/*.cs", exclusion)).IsEquivalentTo(["a.cs"]);
+    }
+
+    [Test]
+    public async Task Inputs_Ignore_Leading_Current_Directory_Segments()
+    {
+        using var directory = new TemporaryDirectory();
+        directory.Write("!a.cs", "src/b.cs");
+
+        await Assert.That(directory.Resolve("./!*.cs", "./src/**/*.cs")).IsEquivalentTo(["!a.cs", "src/b.cs"]);
+    }
+
+    [Test]
+    public async Task Tree_Exclusion_Keeps_File_With_Backslash_In_Its_Name()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("A backslash is a directory separator on Windows.");
+            return;
+        }
+
+        using var directory = new TemporaryDirectory();
+        directory.Write("bin\\a.cs", "bin/b.cs");
+
+        var files = ModuleCacheFileResolver.ResolveInputFiles(directory.Root, ["**/*.cs", "!bin/**"], maximumFiles: 100);
+
+        await Assert.That(files).IsEquivalentTo([Path.Combine(directory.Root, "bin\\a.cs")]);
+    }
+
+    [Test]
+    public async Task Wildcard_Scan_Opens_Only_The_Directory_Before_The_Wildcard()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Skip.Test("Uses Unix file modes to make a directory unreadable.");
+            return;
+        }
+
+        using var directory = new TemporaryDirectory();
+        directory.Write("src/a.cs", "other/nested/b.cs");
+        var other = Path.Combine(directory.Root, "other");
+        var mode = System.IO.File.GetUnixFileMode(other);
+        System.IO.File.SetUnixFileMode(other, UnixFileMode.None);
+
+        try
+        {
+            using (Assert.Multiple())
+            {
+                await Assert.That(directory.Resolve("src/**/*.cs")).IsEquivalentTo(["src/a.cs"]);
+
+                // An unreadable input must not be treated as missing.
+                Assert.Throws<UnauthorizedAccessException>(() => directory.Resolve("other/nested/*.cs"));
+            }
+        }
+        finally
+        {
+            System.IO.File.SetUnixFileMode(other, mode);
+        }
+    }
+
+    [Test]
+    public async Task Overlapping_Wildcard_Scans_Return_Each_File_Once()
+    {
+        using var directory = new TemporaryDirectory();
+        directory.Write("src/a.cs", "src/nested/b.cs", "src2/c.cs", "test/d.cs", "other/e.cs");
+
+        var files = directory.Resolve(
+            "src/nested/*.cs", "src/**/*.cs", "src/**/b.cs", "src2/*.cs", "test/*.cs", "missing/*.cs", "src/a.cs/*.cs");
+
+        await Assert.That(files).IsEquivalentTo(["src/a.cs", "src/nested/b.cs", "src2/c.cs", "test/d.cs"]);
+    }
+
+    [Test]
+    public async Task Wildcard_Scan_Beneath_An_Excluded_Directory_Returns_Nothing()
+    {
+        using var directory = new TemporaryDirectory();
+        directory.Write("src/a.cs", "node_modules/pkg/nested/b.cs");
+
+        await Assert.That(directory.Resolve("src/*.cs", "node_modules/pkg/**/*.cs", "!node_modules/**"))
+            .IsEquivalentTo(["src/a.cs"]);
+    }
+
+    [Test]
+    public async Task Artifact_Wildcard_Scan_Does_Not_Follow_A_Linked_Search_Root()
+    {
+        using var directory = new TemporaryDirectory();
+        using var external = new TemporaryDirectory();
+        external.Write("nested/a.cs");
+        SymbolicLinkTestHelper.CreateOrSkip(() => Directory.CreateSymbolicLink(
+            Path.Combine(directory.Root, "linked"),
+            external.Root));
+
+        using (Assert.Multiple())
+        {
+            await Assert.That(ModuleCacheFileResolver.ResolveFiles(directory.Root, ["linked/**/*.cs"], maximumFiles: 100)).IsEmpty();
+            await Assert.That(ModuleCacheFileResolver.ResolveDirectories(directory.Root, ["linked/**"], maximumDirectories: 100)).IsEmpty();
+        }
+    }
+
+    [Test]
     public async Task Links_Are_Rejected_Only_Outside_Exclusions()
     {
         using var directory = new TemporaryDirectory();

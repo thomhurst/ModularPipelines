@@ -41,6 +41,7 @@ public sealed record BuildOutput(string OutputPath);
 ```
 
 Patterns are relative to `ModuleCacheOptions.WorkingDirectory`. They support `*`, `?`, and recursive `**` wildcards.
+A wildcard pattern scans only the directory before its first wildcard: `src/**/*.cs` does not open directories beside `src`.
 
 ### Exclude files and directories
 
@@ -51,7 +52,7 @@ Prefix a pattern with `!` to exclude paths from a broad glob:
 ```
 
 - Exclusions always win, regardless of the order in which patterns are declared.
-- A pattern ending in `/**` skips the whole directory without opening it, so another module can safely recreate
+- A pattern ending in `/**` or `/` skips the whole directory without opening it, so another module can safely recreate
   that directory at the same time. A path without wildcards, such as `!artifacts`, does the same.
 - Any other exclusion glob matches files only: `!**/*.g.cs` excludes generated files, but `!**/bin` does not
   exclude the contents of `bin` directories. Use `!**/bin/**`.

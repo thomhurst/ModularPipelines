@@ -28,7 +28,8 @@ internal sealed class ModuleCacheExclusions(
             return true;
         }
 
-        var relativePath = Path.GetRelativePath(root, path).Replace('\\', '/');
+        // On Unix a backslash is part of a file name, so "bin\a.cs" is not inside "bin".
+        var relativePath = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
         if (relativePath == ".")
         {
             // Globs match entries beneath the root, never the root itself.
