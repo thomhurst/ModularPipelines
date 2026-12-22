@@ -341,12 +341,11 @@ internal sealed class ModuleCacheResultRepository : IModuleCacheResultRepository
         CancellationToken cancellationToken)
     {
         var configuration = ((IModule) module).Configuration;
-        var inputFiles = ModuleCacheFileResolver.ResolveFiles(
+        var inputFiles = ModuleCacheFileResolver.ResolveInputFiles(
             _options.WorkingDirectory,
             configuration.CacheInputPatterns,
             _options.MaxInputFiles,
-            _options.CacheDirectory,
-            rejectLinkedPaths: true);
+            _options.CacheDirectory);
         var hashes = await _fileHasher.HashAsync(
                 inputFiles,
                 _options.WorkingDirectory,

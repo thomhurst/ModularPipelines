@@ -7,17 +7,63 @@ internal static class ModuleCacheFileResolver
     private static readonly ConcurrentDictionary<string, StringComparer> PathComparers =
         new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Resolves cache input files. Patterns prefixed with <c>!</c> exclude paths, whatever their position,
+    /// and excluded directories are never opened.
+    /// </summary>
+    public static IReadOnlyList<string> ResolveInputFiles(
+        string workingDirectory,
+        IEnumerable<string> patterns,
+        int maximumFiles,
+        string? excludedDirectory = null)
+    {
+        var inclusions = new List<string>();
+        var exclusions = new List<string>();
+        foreach (var pattern in patterns)
+        {
+            CacheInputPattern.ThrowIfInvalid(pattern);
+            if (CacheInputPattern.TryGetExclusion(pattern, out var exclusion))
+            {
+                exclusions.Add(exclusion);
+            }
+            else
+            {
+                inclusions.Add(pattern);
+            }
+        }
+
+        if (exclusions.Count == 0)
+        {
+            return ResolveFiles(workingDirectory, inclusions, maximumFiles, excludedDirectory, rejectLinkedPaths: true);
+        }
+
+        if (inclusions.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Cache inputs declare only exclusion patterns. Declare at least one pattern without a '!' prefix.");
+        }
+
+        return ResolveFiles(
+            workingDirectory,
+            inclusions,
+            maximumFiles,
+            excludedDirectory,
+            rejectLinkedPaths: true,
+            CreateExclusions(workingDirectory, exclusions));
+    }
+
     public static IReadOnlyList<string> ResolveFiles(
         string workingDirectory,
         IEnumerable<string> patterns,
         int maximumFiles,
         string? excludedDirectory = null,
-        bool rejectLinkedPaths = false)
+        bool rejectLinkedPaths = false,
+        ModuleCacheExclusions? exclusions = null)
     {
         var patternArray = patterns.ToArray();
         if (rejectLinkedPaths)
         {
-            RejectLinkedPaths(workingDirectory, patternArray);
+            RejectLinkedPaths(workingDirectory, patternArray, exclusions);
         }
 
         return ResolvePaths(
@@ -27,10 +73,11 @@ internal static class ModuleCacheFileResolver
             nameof(maximumFiles),
             "The maximum input file count must be positive.",
             excludedDirectory,
-            ResolveExactFilePattern,
-            static root => EnumerateWithoutFollowingDirectoryLinks(root, includeDirectories: false),
+            path => ResolveExactFilePattern(path, exclusions),
+            (root, shouldVisit) => EnumerateWithoutFollowingDirectoryLinks(root, includeDirectories: false, exclusions, shouldVisit),
             maximum => $"Cache input expansion exceeded the configured limit of {maximum:N0} files. "
-                       + "Narrow the input globs or increase ModuleCacheOptions.MaxInputFiles.");
+                       + "Narrow the input globs or increase ModuleCacheOptions.MaxInputFiles.",
+            exclusions: exclusions);
     }
 
     public static IReadOnlyList<string> ResolveDirectories(
@@ -47,7 +94,7 @@ internal static class ModuleCacheFileResolver
             "The maximum directory count must be positive.",
             excludedDirectory,
             ResolveExactDirectoryPattern,
-            static root => EnumerateWithoutFollowingDirectoryLinks(root, includeDirectories: true),
+            static (root, shouldVisit) => EnumerateWithoutFollowingDirectoryLinks(root, includeDirectories: true, shouldVisit: shouldVisit),
             maximum => $"Cache artifact expansion exceeded the configured limit of {maximum:N0} directories.");
     }
 
@@ -135,9 +182,10 @@ internal static class ModuleCacheFileResolver
         string invalidMaximumMessage,
         string? excludedDirectory,
         Func<string, IEnumerable<string>> resolveExactPattern,
-        Func<string, IEnumerable<string>> enumeratePaths,
+        Func<string, Func<string, bool>, IEnumerable<string>> enumeratePaths,
         Func<int, string> expansionLimitMessage,
-        bool allowFinalLinkedComponent = false)
+        bool allowFinalLinkedComponent = false,
+        ModuleCacheExclusions? exclusions = null)
     {
         if (maximumPaths <= 0)
         {
@@ -156,21 +204,31 @@ internal static class ModuleCacheFileResolver
         var pathComparer = GetPathComparer(root);
         var paths = new HashSet<string>(pathComparer);
         var globs = new List<ModuleCacheGlob>();
+        var searchRoots = new List<string>();
 
         foreach (var rawPattern in patterns)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(rawPattern);
             var pattern = NormalizePattern(root, rawPattern);
 
-            if (pattern.IndexOfAny(['*', '?']) >= 0)
+            var wildcardIndex = pattern.IndexOfAny(['*', '?']);
+            if (wildcardIndex >= 0)
             {
                 globs.Add(new ModuleCacheGlob(
                     pattern,
                     pathComparer == StringComparer.OrdinalIgnoreCase));
+                searchRoots.Add(GetGlobSearchRoot(root, pattern, wildcardIndex));
                 continue;
             }
 
             var path = GetContainedPath(root, pattern);
+
+            // Check before walking the path: another module may be deleting an excluded directory.
+            if (exclusions?.IsExcluded(path) == true)
+            {
+                continue;
+            }
+
             if (HasLinkedDirectoryComponent(root, path, allowFinalLinkedComponent))
             {
                 continue;
@@ -186,7 +244,9 @@ internal static class ModuleCacheFileResolver
 
         if (globs.Count > 0)
         {
-            foreach (var path in enumeratePaths(root))
+            // Walk down from the root, rather than starting at each search root, so that paths keep
+            // their on-disk casing, links are not followed and overlapping globs share one scan.
+            foreach (var path in enumeratePaths(root, CanContainMatches))
             {
                 var relativePath = NormalizeSeparators(Path.GetRelativePath(root, path));
                 if (globs.Any(glob => glob.IsMatch(relativePath)))
@@ -197,9 +257,34 @@ internal static class ModuleCacheFileResolver
         }
 
         return [.. paths.Order(pathComparer)];
+
+        // True beneath a search root, and for the directories that lead to one.
+        bool CanContainMatches(string path) => searchRoots.Any(searchRoot =>
+            IsWithin(searchRoot, path, pathComparer) || IsWithin(path, searchRoot, pathComparer));
     }
 
-    private static IEnumerable<string> ResolveExactFilePattern(string path)
+    private static ModuleCacheExclusions CreateExclusions(string workingDirectory, IEnumerable<string> patterns)
+    {
+        var root = Path.GetFullPath(workingDirectory);
+        var paths = new List<string>();
+        var globs = new List<string>();
+        foreach (var rawPattern in patterns)
+        {
+            var pattern = NormalizePattern(root, rawPattern);
+            if (pattern.IndexOfAny(['*', '?']) >= 0)
+            {
+                globs.Add(pattern);
+            }
+            else
+            {
+                paths.Add(Path.TrimEndingDirectorySeparator(GetContainedPath(root, pattern)));
+            }
+        }
+
+        return new ModuleCacheExclusions(root, paths, globs, GetPathComparer(root));
+    }
+
+    private static IEnumerable<string> ResolveExactFilePattern(string path, ModuleCacheExclusions? exclusions)
     {
         if (new DirectoryInfo(path).LinkTarget is not null)
         {
@@ -212,7 +297,7 @@ internal static class ModuleCacheFileResolver
         }
 
         return Directory.Exists(path)
-            ? EnumerateWithoutFollowingDirectoryLinks(path, includeDirectories: false)
+            ? EnumerateWithoutFollowingDirectoryLinks(path, includeDirectories: false, exclusions)
             : [];
     }
 
@@ -252,7 +337,9 @@ internal static class ModuleCacheFileResolver
 
     private static IEnumerable<string> EnumerateWithoutFollowingDirectoryLinks(
         string root,
-        bool includeDirectories)
+        bool includeDirectories,
+        ModuleCacheExclusions? exclusions = null,
+        Func<string, bool>? shouldVisit = null)
     {
         var pendingDirectories = new Stack<string>();
         pendingDirectories.Push(root);
@@ -261,6 +348,12 @@ internal static class ModuleCacheFileResolver
         {
             foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
             {
+                // Check before reading attributes: another module may be deleting a skipped entry.
+                if (shouldVisit?.Invoke(entry) == false || exclusions?.IsExcluded(entry) == true)
+                {
+                    continue;
+                }
+
                 var attributes = File.GetAttributes(entry);
                 var isDirectory = (attributes & FileAttributes.Directory) != 0;
                 if (!isDirectory)
@@ -288,7 +381,9 @@ internal static class ModuleCacheFileResolver
         }
     }
 
-    private static IEnumerable<string> EnumerateDirectoryLinksWithoutFollowing(string root)
+    private static IEnumerable<string> EnumerateDirectoryLinksWithoutFollowing(
+        string root,
+        Func<string, bool>? shouldVisit = null)
     {
         var pendingDirectories = new Stack<string>();
         pendingDirectories.Push(root);
@@ -297,6 +392,11 @@ internal static class ModuleCacheFileResolver
         {
             foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
             {
+                if (shouldVisit?.Invoke(entry) == false)
+                {
+                    continue;
+                }
+
                 var attributes = File.GetAttributes(entry);
                 if ((attributes & FileAttributes.Directory) == 0)
                 {
@@ -314,7 +414,10 @@ internal static class ModuleCacheFileResolver
         }
     }
 
-    private static void RejectLinkedPaths(string workingDirectory, IEnumerable<string> patterns)
+    private static void RejectLinkedPaths(
+        string workingDirectory,
+        IEnumerable<string> patterns,
+        ModuleCacheExclusions? exclusions)
     {
         var root = Path.GetFullPath(workingDirectory);
         foreach (var rawPattern in patterns)
@@ -325,12 +428,17 @@ internal static class ModuleCacheFileResolver
             var searchRoot = wildcardIndex < 0
                 ? GetContainedPath(root, pattern)
                 : GetGlobSearchRoot(root, pattern, wildcardIndex);
+            if (exclusions?.IsExcluded(searchRoot) == true)
+            {
+                continue;
+            }
+
             var linkedPath = wildcardIndex < 0
                 ? GetLinkedComponent(root, searchRoot)
                   ?? (Directory.Exists(searchRoot)
-                      ? EnumerateLinksWithoutFollowing(searchRoot).FirstOrDefault()
+                      ? EnumerateLinksWithoutFollowing(searchRoot, exclusions).FirstOrDefault()
                       : null)
-                : GetLinkedPathMatchingGlob(root, searchRoot, pattern);
+                : GetLinkedPathMatchingGlob(root, searchRoot, pattern, exclusions);
             if (linkedPath is not null)
             {
                 throw new InvalidOperationException(
@@ -344,7 +452,8 @@ internal static class ModuleCacheFileResolver
     private static string? GetLinkedPathMatchingGlob(
         string root,
         string searchRoot,
-        string pattern)
+        string pattern,
+        ModuleCacheExclusions? exclusions)
     {
         var glob = new ModuleCacheGlob(
             pattern,
@@ -352,7 +461,7 @@ internal static class ModuleCacheFileResolver
         var linkedComponent = GetLinkedComponent(root, searchRoot);
         if (linkedComponent is not null)
         {
-            return LinkedPathMatchesGlob(root, linkedComponent, glob)
+            return LinkedPathMatchesGlob(root, linkedComponent, glob, exclusions)
                 ? linkedComponent
                 : null;
         }
@@ -362,11 +471,15 @@ internal static class ModuleCacheFileResolver
             return null;
         }
 
-        return EnumerateLinksWithoutFollowing(searchRoot)
-            .FirstOrDefault(linkedPath => LinkedPathMatchesGlob(root, linkedPath, glob));
+        return EnumerateLinksWithoutFollowing(searchRoot, exclusions)
+            .FirstOrDefault(linkedPath => LinkedPathMatchesGlob(root, linkedPath, glob, exclusions));
     }
 
-    private static bool LinkedPathMatchesGlob(string root, string linkedPath, ModuleCacheGlob glob)
+    private static bool LinkedPathMatchesGlob(
+        string root,
+        string linkedPath,
+        ModuleCacheGlob glob,
+        ModuleCacheExclusions? exclusions)
     {
         var relativePath = NormalizeSeparators(Path.GetRelativePath(root, linkedPath));
         if (!IsDirectoryLink(linkedPath))
@@ -377,7 +490,8 @@ internal static class ModuleCacheFileResolver
         return Directory.Exists(linkedPath)
                && EnumerateWithoutFollowingDirectoryLinks(
                        linkedPath,
-                       includeDirectories: false)
+                       includeDirectories: false,
+                       exclusions)
                    .Select(path => NormalizeSeparators(Path.GetRelativePath(root, path)))
                    .Any(glob.IsMatch);
     }
@@ -411,7 +525,9 @@ internal static class ModuleCacheFileResolver
         return null;
     }
 
-    private static IEnumerable<string> EnumerateLinksWithoutFollowing(string root)
+    private static IEnumerable<string> EnumerateLinksWithoutFollowing(
+        string root,
+        ModuleCacheExclusions? exclusions)
     {
         var pendingDirectories = new Stack<string>();
         pendingDirectories.Push(root);
@@ -420,6 +536,11 @@ internal static class ModuleCacheFileResolver
         {
             foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
             {
+                if (exclusions?.IsExcluded(entry) == true)
+                {
+                    continue;
+                }
+
                 var attributes = File.GetAttributes(entry);
                 if ((attributes & FileAttributes.ReparsePoint) != 0)
                 {
@@ -482,6 +603,12 @@ internal static class ModuleCacheFileResolver
             normalized = NormalizeSeparators(Path.GetRelativePath(root, pattern));
         }
 
+        // Globs match relative paths, which never start with "./".
+        while (normalized.StartsWith("./", StringComparison.Ordinal))
+        {
+            normalized = normalized[2..].TrimStart('/');
+        }
+
         if (normalized == ".." || normalized.StartsWith("../", StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
@@ -539,7 +666,7 @@ internal static class ModuleCacheFileResolver
         }
     }
 
-    private static bool IsWithin(string root, string path, StringComparer pathComparer)
+    internal static bool IsWithin(string root, string path, StringComparer pathComparer)
     {
         if (pathComparer.Equals(root, path))
         {

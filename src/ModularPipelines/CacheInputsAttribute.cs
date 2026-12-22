@@ -1,3 +1,5 @@
+using ModularPipelines.Caching;
+
 namespace ModularPipelines;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace ModularPipelines;
 /// <remarks>
 /// Patterns are evaluated relative to <see cref="Caching.ModuleCacheOptions.WorkingDirectory"/>.
 /// Standard <c>*</c>, <c>?</c>, and recursive <c>**</c> glob wildcards are supported.
+/// A <c>!</c> prefix excludes paths, for example <c>!**/node_modules/**</c>. Exclusions apply to all of the
+/// module's inputs regardless of declaration order, and excluded directories are not scanned.
 /// Cache fingerprints also include direct dependency results. A dependency's result must change
 /// whenever upstream state relevant to a cached dependent changes.
 /// </remarks>
@@ -20,16 +24,10 @@ public sealed class CacheInputsAttribute : Attribute
     /// <summary>
     /// Initialises a new instance of the <see cref="CacheInputsAttribute"/> class.
     /// </summary>
-    /// <param name="patterns">One or more input file paths or glob patterns.</param>
+    /// <param name="patterns">One or more input file paths or glob patterns. Prefix a pattern with <c>!</c> to exclude it.</param>
     public CacheInputsAttribute(params string[] patterns)
     {
-        ArgumentNullException.ThrowIfNull(patterns);
-
-        if (patterns.Length == 0 || patterns.Any(string.IsNullOrWhiteSpace))
-        {
-            throw new ArgumentException("At least one non-empty cache input pattern is required.", nameof(patterns));
-        }
-
+        CacheInputPattern.ThrowIfInvalid(patterns);
         Patterns = [.. patterns];
     }
 }
