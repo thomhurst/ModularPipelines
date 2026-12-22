@@ -76,7 +76,8 @@ internal static class ModuleCacheFileResolver
             path => ResolveExactFilePattern(path, exclusions),
             root => EnumerateWithoutFollowingDirectoryLinks(root, includeDirectories: false, exclusions),
             maximum => $"Cache input expansion exceeded the configured limit of {maximum:N0} files. "
-                       + "Narrow the input globs or increase ModuleCacheOptions.MaxInputFiles.");
+                       + "Narrow the input globs or increase ModuleCacheOptions.MaxInputFiles.",
+            exclusions: exclusions);
     }
 
     public static IReadOnlyList<string> ResolveDirectories(
@@ -183,7 +184,8 @@ internal static class ModuleCacheFileResolver
         Func<string, IEnumerable<string>> resolveExactPattern,
         Func<string, IEnumerable<string>> enumeratePaths,
         Func<int, string> expansionLimitMessage,
-        bool allowFinalLinkedComponent = false)
+        bool allowFinalLinkedComponent = false,
+        ModuleCacheExclusions? exclusions = null)
     {
         if (maximumPaths <= 0)
         {
@@ -217,6 +219,13 @@ internal static class ModuleCacheFileResolver
             }
 
             var path = GetContainedPath(root, pattern);
+
+            // Check before walking the path: another module may be deleting an excluded directory.
+            if (exclusions?.IsExcluded(path) == true)
+            {
+                continue;
+            }
+
             if (HasLinkedDirectoryComponent(root, path, allowFinalLinkedComponent))
             {
                 continue;
@@ -268,11 +277,6 @@ internal static class ModuleCacheFileResolver
 
     private static IEnumerable<string> ResolveExactFilePattern(string path, ModuleCacheExclusions? exclusions)
     {
-        if (exclusions?.IsExcluded(path) == true)
-        {
-            return [];
-        }
-
         if (new DirectoryInfo(path).LinkTarget is not null)
         {
             return [];
