@@ -1,5 +1,6 @@
 using Kevlar;
 using ModularPipelines.Attributes;
+using ModularPipelines.Caching;
 using ModularPipelines.Configuration;
 using ModularPipelines.Context;
 using ModularPipelines.Engine;
@@ -41,6 +42,7 @@ public sealed class ModuleConfigurationBuilder
     private readonly List<Func<IModuleContext, CancellationToken, ValueTask<SkipDecision>>> _skipConditions = [];
     private readonly List<Func<IModuleContext, CancellationToken, ValueTask<SkipDecision?>>> _planningSkipConditions = [];
     private readonly List<Func<IModuleContext, CancellationToken, ValueTask<SkipDecision>>> _synchronousPlanningSkipConditions = [];
+    private readonly List<string> _cacheInputPatterns = [];
     private readonly List<string> _cacheKeyParts = [];
     private readonly HashSet<string> _cacheEnvironmentVariables = [with(StringComparer.Ordinal)];
     private string? _cacheAssemblyVersionKey;
@@ -262,6 +264,24 @@ public sealed class ModuleConfigurationBuilder
     #endregion
 
     #region Caching
+
+    /// <summary>
+    /// Adds files whose contents determine whether this module's cached result is reusable.
+    /// </summary>
+    /// <param name="patterns">
+    /// One or more input file paths or glob patterns. Prefix a pattern with <c>!</c> to exclude it.
+    /// </param>
+    /// <returns>This builder instance for method chaining.</returns>
+    /// <remarks>
+    /// Patterns follow the rules of <see cref="CacheInputsAttribute"/> and combine with those the attribute
+    /// declares. Exclusions from either source apply to all of the module's inputs.
+    /// </remarks>
+    public ModuleConfigurationBuilder WithCacheInputs(params string[] patterns)
+    {
+        CacheInputPattern.ThrowIfInvalid(patterns);
+        _cacheInputPatterns.AddRange(patterns);
+        return this;
+    }
 
     /// <summary>
     /// Adds an explicit value to this module's cache fingerprint.
@@ -700,6 +720,7 @@ public sealed class ModuleConfigurationBuilder
             ExecutionHint = _executionHint,
             Tags = new HashSet<string>(_tags, StringComparer.OrdinalIgnoreCase),
             Category = _category,
+            CacheInputPatterns = [.. _cacheInputPatterns],
             CacheKeyParts = [.. _cacheKeyParts],
             CacheEnvironmentVariables = [.. _cacheEnvironmentVariables],
             CacheAssemblyVersionKey = _cacheAssemblyVersionKey,

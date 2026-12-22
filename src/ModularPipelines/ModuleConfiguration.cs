@@ -120,6 +120,7 @@ public sealed class ModuleConfiguration
 
     /// <summary>
     /// Gets file paths and glob patterns included in the module cache fingerprint.
+    /// Patterns prefixed with <c>!</c> are exclusions.
     /// </summary>
     public IReadOnlyList<string> CacheInputPatterns { get; internal init; } = [];
 

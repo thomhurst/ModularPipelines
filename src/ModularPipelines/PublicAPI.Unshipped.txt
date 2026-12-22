@@ -2326,6 +2326,7 @@ ModularPipelines.ModuleConfigurationBuilder.DependsOnOptional<TModule>() -> Modu
 ModularPipelines.ModuleConfigurationBuilder.WithAlwaysRun() -> ModularPipelines.ModuleConfigurationBuilder!
 ModularPipelines.ModuleConfigurationBuilder.WithCacheAssemblyVersionKey(string! value) -> ModularPipelines.ModuleConfigurationBuilder!
 ModularPipelines.ModuleConfigurationBuilder.WithCacheEnvironmentVariable(string! variableName) -> ModularPipelines.ModuleConfigurationBuilder!
+ModularPipelines.ModuleConfigurationBuilder.WithCacheInputs(params string![]! patterns) -> ModularPipelines.ModuleConfigurationBuilder!
 ModularPipelines.ModuleConfigurationBuilder.WithCacheKeyPart(string! value) -> ModularPipelines.ModuleConfigurationBuilder!
 ModularPipelines.ModuleConfigurationBuilder.WithCategory(string! category) -> ModularPipelines.ModuleConfigurationBuilder!
 ModularPipelines.ModuleConfigurationBuilder.WithExecutionHint(ModularPipelines.ExecutionHint executionHint) -> ModularPipelines.ModuleConfigurationBuilder!

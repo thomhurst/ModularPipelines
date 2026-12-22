@@ -42,6 +42,47 @@ public sealed record BuildOutput(string OutputPath);
 
 Patterns are relative to `ModuleCacheOptions.WorkingDirectory`. They support `*`, `?`, and recursive `**` wildcards.
 
+### Exclude files and directories
+
+Prefix a pattern with `!` to exclude paths from a broad glob:
+
+```csharp
+[CacheInputs("**/*.cs", "**/*.csproj", "!**/node_modules/**", "!**/bin/**", "!**/obj/**", "!artifacts/**")]
+```
+
+- Exclusions always win, regardless of the order in which patterns are declared.
+- A pattern ending in `/**` skips the whole directory without opening it, so another module can safely recreate
+  that directory at the same time. A path without wildcards, such as `!artifacts`, does the same.
+- Any other exclusion glob matches files only: `!**/*.g.cs` excludes generated files, but `!**/bin` does not
+  exclude the contents of `bin` directories. Use `!**/bin/**`.
+- Declare at least one pattern without `!`. Otherwise the fingerprint fails and the module runs uncached.
+- To include a file whose name starts with `!`, write `./!name`.
+
+Changing an exclusion pattern invalidates the module's existing cache entries.
+
+### Share inputs between modules
+
+Use `WithCacheInputs` to compute patterns, or to share one list between modules:
+
+```csharp
+public static class CacheInputSets
+{
+    public static readonly string[] Ignored =
+        ["!**/node_modules/**", "!**/bin/**", "!**/obj/**", "!artifacts/**"];
+}
+
+public sealed class CheckMarkdownModule : Module
+{
+    protected override void Configure(ModuleConfigurationBuilder module) => module
+        .WithCacheInputs("**/*.md")
+        .WithCacheInputs(CacheInputSets.Ignored);
+
+    // Check the Markdown files in ExecuteAsync.
+}
+```
+
+Patterns from `WithCacheInputs` and `[CacheInputs]` combine, and exclusions from either apply to all of them.
+
 The fingerprint contains:
 
 - the module type and its assembly module version ID (MVID), unless explicitly overridden;
