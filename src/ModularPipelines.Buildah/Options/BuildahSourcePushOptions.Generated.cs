@@ -29,6 +29,12 @@ public record BuildahSourcePushOptions : BuildahOptions
     public string? Creds { get; set; }
 
     /// <summary>
+    /// after copying the artifact, write the digest of the resulting image to the file
+    /// </summary>
+    [CliOption("--digestfile", Format = OptionFormat.EqualsSeparated)]
+    public string? Digestfile { get; set; }
+
+    /// <summary>
     /// don't output push progress information
     /// </summary>
     [CliFlag("--quiet", ShortForm = "-q")]

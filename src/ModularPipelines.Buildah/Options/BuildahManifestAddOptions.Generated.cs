@@ -14,7 +14,7 @@ using ModularPipelines.Buildah.Options;
 namespace ModularPipelines.Buildah.Options;
 
 /// <summary>
-/// Adds an image to a manifest list or image index.
+/// Adds an image or artifact to a manifest list or image index.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
@@ -28,7 +28,7 @@ public record BuildahManifestAddOptions : BuildahOptions
     public bool? All { get; set; }
 
     /// <summary>
-    /// set an annotation for the specified image
+    /// set an annotation for the specified image or artifact
     /// </summary>
     [CliOption("--annotation", Format = OptionFormat.EqualsSeparated)]
     public string? Annotation { get; set; }
@@ -38,6 +38,54 @@ public record BuildahManifestAddOptions : BuildahOptions
     /// </summary>
     [CliOption("--arch", Format = OptionFormat.EqualsSeparated)]
     public string? Arch { get; set; }
+
+    /// <summary>
+    /// treat the argument as a filename and add it as an artifact
+    /// </summary>
+    [CliFlag("--artifact")]
+    public bool? Artifact { get; set; }
+
+    /// <summary>
+    /// artifact annotation
+    /// </summary>
+    [CliOption("--artifact-annotation", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? ArtifactAnnotation { get; set; }
+
+    /// <summary>
+    /// artifact config file
+    /// </summary>
+    [CliOption("--artifact-config", Format = OptionFormat.EqualsSeparated)]
+    public string? ArtifactConfig { get; set; }
+
+    /// <summary>
+    /// artifact config media type (default "application/vnd.oci.empty.v1+json")
+    /// </summary>
+    [CliOption("--artifact-config-type", Format = OptionFormat.EqualsSeparated)]
+    public string? ArtifactConfigType { get; set; }
+
+    /// <summary>
+    /// refrain from setting "org.opencontainers.image.title" annotations on "layers"
+    /// </summary>
+    [CliFlag("--artifact-exclude-titles")]
+    public bool? ArtifactExcludeTitles { get; set; }
+
+    /// <summary>
+    /// artifact layer media type
+    /// </summary>
+    [CliOption("--artifact-layer-type", Format = OptionFormat.EqualsSeparated)]
+    public string? ArtifactLayerType { get; set; }
+
+    /// <summary>
+    /// artifact subject reference
+    /// </summary>
+    [CliOption("--artifact-subject", Format = OptionFormat.EqualsSeparated)]
+    public string? ArtifactSubject { get; set; }
+
+    /// <summary>
+    /// artifact manifest media type
+    /// </summary>
+    [CliOption("--artifact-type", Format = OptionFormat.EqualsSeparated)]
+    public string? ArtifactType { get; set; }
 
     /// <summary>
     /// path of the authentication file. Use REGISTRY_AUTH_FILE environment variable to override

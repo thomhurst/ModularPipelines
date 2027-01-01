@@ -120,7 +120,7 @@ public record BuildahFromOptions : BuildahOptions
     public IEnumerable<string>? DecryptionKey { get; set; }
 
     /// <summary>
-    /// additional devices to be used within containers (default [])
+    /// additional devices to provide
     /// </summary>
     [CliOption("--device", Format = OptionFormat.EqualsSeparated)]
     public IEnumerable<string>? Device { get; set; }
@@ -216,7 +216,7 @@ public record BuildahFromOptions : BuildahOptions
     public string? Platform { get; set; }
 
     /// <summary>
-    /// pull the image from the registry if newer or not present in store, if false, only pull the image if not present, if always, pull the image even if the named image is present in store, if never, only use the image present in store if available (default "true")
+    /// pull images from the registry values: always: pull images even if the named images are present in store, missing: pull images if the named images are not present in store, never: only use images present in store if available, newer: only pull images when newer images exist on the registry than those in the store. (default "missing")
     /// </summary>
     [CliOption("--pull", Format = OptionFormat.EqualsSeparated, ValueArity = CliOptionValueArity.Optional)]
     public CliOptionValue? Pull { get; set; }
@@ -234,7 +234,7 @@ public record BuildahFromOptions : BuildahOptions
     public int? Retry { get; set; }
 
     /// <summary>
-    /// delay between retries in case of push/pull failures (default "2s")
+    /// delay between retries in case of push/pull failures
     /// </summary>
     [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
     public string? RetryDelay { get; set; }

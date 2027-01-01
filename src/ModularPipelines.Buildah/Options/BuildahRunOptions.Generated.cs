@@ -51,6 +51,12 @@ public record BuildahRunOptions : BuildahOptions
     public string? Contextdir { get; set; }
 
     /// <summary>
+    /// additional devices to provide
+    /// </summary>
+    [CliOption("--device", Format = OptionFormat.EqualsSeparated)]
+    public IEnumerable<string>? Device { get; set; }
+
+    /// <summary>
     /// add environment variable to be set temporarily when running command (default [])
     /// </summary>
     [CliOption("--env", ShortForm = "-e", Format = OptionFormat.EqualsSeparated)]
