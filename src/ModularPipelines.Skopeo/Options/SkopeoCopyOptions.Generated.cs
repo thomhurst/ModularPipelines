@@ -58,7 +58,7 @@ public record SkopeoCopyOptions : SkopeoOptions
     public bool? All { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--authfile", Format = OptionFormat.EqualsSeparated)]
     public string? Authfile { get; set; }
@@ -70,7 +70,7 @@ public record SkopeoCopyOptions : SkopeoOptions
     public IEnumerable<string>? DecryptionKey { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--dest-authfile", Format = OptionFormat.EqualsSeparated)]
     public string? DestAuthfile { get; set; }
@@ -117,6 +117,12 @@ public record SkopeoCopyOptions : SkopeoOptions
     /// </summary>
     [CliFlag("--dest-decompress")]
     public bool? DestDecompress { get; set; }
+
+    /// <summary>
+    /// Force exclusive use of the compression algorithm set in --dest-compress-format
+    /// </summary>
+    [CliFlag("--dest-force-compress-format")]
+    public bool? DestForceCompressFormat { get; set; }
 
     /// <summary>
     /// Access the registry anonymously
@@ -193,6 +199,12 @@ public record SkopeoCopyOptions : SkopeoOptions
     public SkopeoCopyFormat? Format { get; set; }
 
     /// <summary>
+    /// Maximum number of image layers to be copied (pulled/pushed) simultaneously. Not setting this field will fall back to containers/image defaults.
+    /// </summary>
+    [CliOption("--image-parallel-copies", Format = OptionFormat.EqualsSeparated)]
+    public ulong? ImageParallelCopies { get; set; }
+
+    /// <summary>
     /// How to handle multi-architecture images (system, all, or index-only)
     /// </summary>
     [CliOption("--multi-arch", Format = OptionFormat.EqualsSeparated)]
@@ -211,10 +223,16 @@ public record SkopeoCopyOptions : SkopeoOptions
     public bool? Quiet { get; set; }
 
     /// <summary>
-    /// Do not copy signatures from SOURCE-IMAGE
+    /// Do not copy signatures from source
     /// </summary>
     [CliFlag("--remove-signatures")]
     public bool? RemoveSignatures { get; set; }
+
+    /// <summary>
+    /// Fixed delay between retries. If not set, retry uses an exponential backoff delay.
+    /// </summary>
+    [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
+    public string? RetryDelay { get; set; }
 
     /// <summary>
     /// the number of times to possibly retry
@@ -242,6 +260,12 @@ public record SkopeoCopyOptions : SkopeoOptions
     public string? SignBySigstorePrivateKey { get; set; }
 
     /// <summary>
+    /// Sign the image using a Sequoia-PGP key with the specified FINGERPRINT
+    /// </summary>
+    [CliOption("--sign-by-sq-fingerprint", Format = OptionFormat.EqualsSeparated)]
+    public string? SignBySqFingerprint { get; set; }
+
+    /// <summary>
     /// Identity of signed image, must be a fully specified docker reference. Defaults to the target docker reference.
     /// </summary>
     [CliOption("--sign-identity", Format = OptionFormat.EqualsSeparated)]
@@ -254,7 +278,7 @@ public record SkopeoCopyOptions : SkopeoOptions
     public string? SignPassphraseFile { get; set; }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--src-authfile", Format = OptionFormat.EqualsSeparated)]
     public string? SrcAuthfile { get; set; }

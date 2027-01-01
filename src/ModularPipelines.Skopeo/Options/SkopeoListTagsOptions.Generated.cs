@@ -40,7 +40,7 @@ public record SkopeoListTagsOptions : SkopeoOptions
     }
 
     /// <summary>
-    /// path of the authentication file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
+    /// path of the registry credentials file. Default is ${XDG_RUNTIME_DIR}/containers/auth.json
     /// </summary>
     [CliOption("--authfile", Format = OptionFormat.EqualsSeparated)]
     public string? Authfile { get; set; }
@@ -77,6 +77,12 @@ public record SkopeoListTagsOptions : SkopeoOptions
     [SecretValue]
     [CliOption("--registry-token", Format = OptionFormat.EqualsSeparated)]
     public string? RegistryToken { get; set; }
+
+    /// <summary>
+    /// Fixed delay between retries. If not set, retry uses an exponential backoff delay.
+    /// </summary>
+    [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
+    public string? RetryDelay { get; set; }
 
     /// <summary>
     /// the number of times to possibly retry

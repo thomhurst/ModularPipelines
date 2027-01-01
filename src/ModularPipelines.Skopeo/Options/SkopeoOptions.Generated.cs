@@ -77,6 +77,12 @@ public abstract record SkopeoOptions : CommandLineToolOptions
     [CliOption("--tmpdir", Format = OptionFormat.EqualsSeparated)]
     public virtual string? Tmpdir { get; set; }
 
+    /// <summary>
+    /// prefix to add to the user agent string
+    /// </summary>
+    [CliOption("--user-agent-prefix", Format = OptionFormat.EqualsSeparated)]
+    public virtual string? UserAgentPrefix { get; set; }
+
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
     /// <returns>True because a redaction marker was appended.</returns>
