@@ -49,13 +49,13 @@ public record BrewFetchOptions : BrewOptions
     }
 
     /// <summary>
-    /// Download for the given operating system. (Pass all to download for all operating systems.)
+    /// Download for macos, linux, a macOS release name (e.g. tahoe) or all operating systems.
     /// </summary>
     [CliOption("--os", Format = OptionFormat.EqualsSeparated)]
     public string? Os { get; set; }
 
     /// <summary>
-    /// Download for the given CPU architecture. (Pass all to download for all architectures.)
+    /// Download for the given CPU architecture. Use arm for ARM64, intel for x86-64 or all for both.
     /// </summary>
     [CliOption("--arch", Format = OptionFormat.EqualsSeparated)]
     public string? Arch { get; set; }
@@ -67,7 +67,7 @@ public record BrewFetchOptions : BrewOptions
     public bool? AllPlatforms { get; set; }
 
     /// <summary>
-    /// Download a bottle for given tag.
+    /// Download a bottle for the given tag (e.g. arm64_tahoe).
     /// </summary>
     [CliOption("--bottle-tag", Format = OptionFormat.EqualsSeparated)]
     public string? BottleTag { get; set; }

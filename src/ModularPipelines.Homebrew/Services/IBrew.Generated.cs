@@ -896,7 +896,7 @@ public partial interface IBrew
     public Task<CommandResult> TapInfoAsync(BrewTapInfoOptions? options = null, CommandExecutionOptions? executionOptions = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Generate the template files for a new tap.
+    /// Generate a new tap with GitHub Actions workflows for testing formulae and casks.
     /// </summary>
     /// <param name="options">The command options.</param>
     /// <param name="executionOptions">The execution configuration options.</param>

@@ -81,6 +81,12 @@ public record BrewBumpOptions : BrewOptions
     public bool? OpenPr { get; set; }
 
     /// <summary>
+    /// With --formula or --cask, write one JSON file per proposed pull request in directory for later publication.
+    /// </summary>
+    [CliOption("--write-pr-to", Format = OptionFormat.EqualsSeparated)]
+    public string? WritePrTo { get; set; }
+
+    /// <summary>
     /// Letter or word that the list of package results should alphabetically follow.
     /// </summary>
     [CliOption("--start-with", Format = OptionFormat.EqualsSeparated)]
