@@ -95,7 +95,7 @@ public record BuildahPullOptions : BuildahOptions
     public int? Retry { get; set; }
 
     /// <summary>
-    /// delay between retries in case of pull failures (default "2s")
+    /// delay between retries in case of pull failures
     /// </summary>
     [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
     public string? RetryDelay { get; set; }

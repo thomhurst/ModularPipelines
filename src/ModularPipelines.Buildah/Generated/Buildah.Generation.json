@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "buildah",
-  "toolVersion": "1.33.7",
+  "toolVersion": "1.42.1",
   "commandTreeSha256": "6e05611b293df560d3677b63b74487fe09cd87c09e0aeb7c85a94a72202e5e19",
-  "generatorSourceSha256": "9797615a03dd9c0eec07a4eff3c18a1cdc5275776bf9ae0a739fad929bbfa56f"
+  "generatorSourceSha256": "7483555eea6a86f3d8afb347054e08530d5e4b224ce73340c3826006b4e008a9"
 }

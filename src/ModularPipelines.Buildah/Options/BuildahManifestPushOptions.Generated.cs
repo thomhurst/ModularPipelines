@@ -28,9 +28,9 @@ public record BuildahManifestPushOptions : BuildahOptions
     public IEnumerable<string>? AddCompression { get; set; }
 
     /// <summary>
-    /// also push the images in the list
+    /// also push the images in the list (default true)
     /// </summary>
-    [CliFlag("--all")]
+    [CliOption("--all", Format = OptionFormat.EqualsSeparated)]
     public bool? All { get; set; }
 
     /// <summary>
@@ -93,6 +93,18 @@ public record BuildahManifestPushOptions : BuildahOptions
     /// </summary>
     [CliFlag("--remove-signatures")]
     public bool? RemoveSignatures { get; set; }
+
+    /// <summary>
+    /// number of times to retry in case of failure when performing push (default 3)
+    /// </summary>
+    [CliOption("--retry", Format = OptionFormat.EqualsSeparated)]
+    public int? Retry { get; set; }
+
+    /// <summary>
+    /// delay between retries in case of push failures
+    /// </summary>
+    [CliOption("--retry-delay", Format = OptionFormat.EqualsSeparated)]
+    public string? RetryDelay { get; set; }
 
     /// <summary>
     /// remove the manifest list if push succeeds

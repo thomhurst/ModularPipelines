@@ -13,7 +13,7 @@ using ModularPipelines.Buildah.Options;
 namespace ModularPipelines.Buildah.Options;
 
 /// <summary>
-/// Adds or updates information about an entry in a manifest list or image index.
+/// Adds or updates information about an image index or an entry in a manifest list or image index.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
@@ -39,6 +39,12 @@ public record BuildahManifestAnnotateOptions : BuildahOptions
     public string? Features { get; set; }
 
     /// <summary>
+    /// set annotations or artifact type for the index itself instead of for an entry in the index
+    /// </summary>
+    [CliFlag("--index")]
+    public bool? Index { get; set; }
+
+    /// <summary>
     /// override the OS of the specified image
     /// </summary>
     [CliOption("--os", Format = OptionFormat.EqualsSeparated)]
@@ -55,6 +61,12 @@ public record BuildahManifestAnnotateOptions : BuildahOptions
     /// </summary>
     [CliOption("--os-version", Format = OptionFormat.EqualsSeparated)]
     public string? OsVersion { get; set; }
+
+    /// <summary>
+    /// set a subject for the image index
+    /// </summary>
+    [CliOption("--subject", Format = OptionFormat.EqualsSeparated)]
+    public string? Subject { get; set; }
 
     /// <summary>
     /// override the Variant of the specified image

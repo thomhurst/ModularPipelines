@@ -49,6 +49,7 @@ Global options are rendered after the selected subcommand.
 | CLI option | Property | Availability | Description |
 | --- | --- | --- | --- |
 | `--cgroup-manager` | `CgroupManager` | All editions | cgroup manager (default "cgroupfs") |
+| `--imagestore` | `Imagestore` | All editions | storage imagestore |
 | `--log-level` | `LogLevel` | All editions | the log level to be used, one of "trace", "debug", "info", "warn", "error", "fatal", or "panic" (default "warn") |
 | `--registries-conf` | `RegistriesConf` | All editions | path to registries.conf file (not usually used) |
 | `--registries-conf-dir` | `RegistriesConfDir` | All editions | path to registries.conf.d directory (not usually used) |
@@ -57,6 +58,7 @@ Global options are rendered after the selected subcommand.
 | `--short-name-alias-conf` | `ShortNameAliasConf` | All editions | path to short name alias cache file (not usually used) |
 | `--storage-driver` | `StorageDriver` | All editions | storage-driver (default "overlay") |
 | `--storage-opt` | `StorageOpt` | All editions | storage driver option |
+| `--transient-store` | `TransientStore` | All editions | store some information in transient storage |
 | `--userns-gid-map` | `UsernsGidMap` | All editions | default ctrID:hostID:length GID mapping to use |
 | `--userns-uid-map` | `UsernsUidMap` | All editions | default ctrID:hostID:length UID mapping to use |
 
