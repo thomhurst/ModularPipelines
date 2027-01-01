@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "gradle",
-  "toolVersion": "9.9.3",
+  "toolVersion": "9.9.4",
   "commandTreeSha256": "0e687aaa28b03552c11dca346c7c8914e62b3e2ada613a7288c28c9e7e9ddeb4",
-  "generatorSourceSha256": "3ac24aa8b065ba12017f58a0bc16a569ed2a827815e12b57c194c2703b2c748b"
+  "generatorSourceSha256": "092d17bb7ef78f1fe4052c079327908f2f894dcaffaf13c1aeba05b26bca71f8"
 }
