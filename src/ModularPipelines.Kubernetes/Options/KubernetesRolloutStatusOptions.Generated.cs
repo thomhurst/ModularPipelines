@@ -9,25 +9,64 @@ using System.CodeDom.Compiler;
 using System.Diagnostics.CodeAnalysis;
 using ModularPipelines.Attributes;
 using ModularPipelines.Kubernetes.Options;
+using ModularPipelines;
+using System.ComponentModel.DataAnnotations;
 
 namespace ModularPipelines.Kubernetes.Options;
 
 /// <summary>
 /// Show the status of the rollout.
 /// </summary>
-/// <param name="TypeName">The TYPE NAME operand.</param>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
 [CliSubCommand("rollout", "status")]
-public record KubernetesRolloutStatusOptions(
-    [property: CliArgument(0, Phase = CommandLinePhase.EarlyOperand)] string? TypeName
-) : KubernetesOptions
+public record KubernetesRolloutStatusOptions : KubernetesOptions, IValidatableObject
 {
     /// <summary>
     /// Filename, directory, or URL to files identifying the resource to get from a server.
     /// </summary>
     [CliOption("--filename", ShortForm = "-f", Format = OptionFormat.EqualsSeparated)]
-    public IEnumerable<string>? Filename { get; set; }
+    public IEnumerable<string>? Filename
+    {
+        get;
+        set => field = value is { } values ? (object)values is global::System.Collections.Generic.IEnumerable<CliValuePair> valuePairs ? new __FilenameSnapshotCliValuePair(values, default(global::System.Collections.Immutable.ImmutableArray<CliValuePair>).Equals((object)valuePairs) ? global::System.Array.Empty<CliValuePair>() : valuePairs) : ((object)values is global::System.Collections.Generic.IEnumerable<char> ? values : ((object)values is global::System.Collections.Generic.IEnumerable<KeyValue> keyValues ? new __FilenameSnapshotKeyValue(values, default(global::System.Collections.Immutable.ImmutableArray<KeyValue>).Equals((object)keyValues) ? global::System.Array.Empty<KeyValue>() : keyValues) : (default(global::System.Collections.Immutable.ImmutableArray<string>).Equals((object)values) ? global::System.Array.Empty<string>() : global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Cast<string>(values))))) : default;
+    }
+
+    private sealed class __FilenameSnapshotKeyValue(
+        IEnumerable<string> source,
+        global::System.Collections.Generic.IEnumerable<KeyValue> values)
+        : IEnumerable<string>, global::System.Collections.Generic.IEnumerable<KeyValue>
+    {
+        private readonly KeyValue[] _values = global::System.Linq.Enumerable.ToArray(values);
+
+        global::System.Collections.Generic.IEnumerator<string>
+            global::System.Collections.Generic.IEnumerable<string>.GetEnumerator() => source.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() =>
+            ((global::System.Collections.IEnumerable)source).GetEnumerator();
+
+        global::System.Collections.Generic.IEnumerator<KeyValue>
+            global::System.Collections.Generic.IEnumerable<KeyValue>.GetEnumerator() =>
+                ((global::System.Collections.Generic.IEnumerable<KeyValue>)_values).GetEnumerator();
+    }
+
+    private sealed class __FilenameSnapshotCliValuePair(
+        IEnumerable<string> source,
+        global::System.Collections.Generic.IEnumerable<CliValuePair> values)
+        : IEnumerable<string>, global::System.Collections.Generic.IEnumerable<CliValuePair>
+    {
+        private readonly CliValuePair[] _values = global::System.Linq.Enumerable.ToArray(values);
+
+        global::System.Collections.Generic.IEnumerator<string>
+            global::System.Collections.Generic.IEnumerable<string>.GetEnumerator() => source.GetEnumerator();
+
+        global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() =>
+            ((global::System.Collections.IEnumerable)source).GetEnumerator();
+
+        global::System.Collections.Generic.IEnumerator<CliValuePair>
+            global::System.Collections.Generic.IEnumerable<CliValuePair>.GetEnumerator() =>
+                ((global::System.Collections.Generic.IEnumerable<CliValuePair>)_values).GetEnumerator();
+    }
 
     /// <summary>
     /// Process the kustomization directory. This flag can't be used together with -f or -R.
@@ -64,6 +103,161 @@ public record KubernetesRolloutStatusOptions(
     /// </summary>
     [CliFlag("--watch", ShortForm = "-w", NegatedName = "--watch=false")]
     public bool? Watch { get; set; }
+
+    /// <summary>
+    /// The TYPE operand.
+    /// </summary>
+    [CliArgument(0, Phase = CommandLinePhase.EarlyOperand)]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// The NAME operand.
+    /// </summary>
+    [CliArgument(1, Phase = CommandLinePhase.EarlyOperand)]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// The TYPE Or NAME operand.
+    /// </summary>
+    [CliArgument(2, Phase = CommandLinePhase.EarlyOperand)]
+    public string? TypeOrName { get; set; }
+
+    /// <inheritdoc />
+    IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
+    {
+        if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) ? 1 : 0) + (Kustomize is not null ? 1 : 0) + ((TypeOrName is not null || Type is not null || Name is not null) ? 1 : 0) > 1)
+        {
+            yield return new ValidationResult("At most one of Filename, Kustomize, or (TypeOrName, Type, or Name) may be specified.", [nameof(Filename), nameof(Kustomize), nameof(TypeOrName), nameof(Type), nameof(Name)]);
+        }
+        else if (Kustomize is not null && !(((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || !string.IsNullOrWhiteSpace(Kustomize) || !string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name)))
+        {
+            yield return new ValidationResult("Kustomize must not be blank.", [nameof(Kustomize)]);
+        }
+        else if (TypeOrName is not null && !(((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || !string.IsNullOrWhiteSpace(Kustomize) || !string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name)))
+        {
+            yield return new ValidationResult("TypeOrName must not be blank.", [nameof(TypeOrName)]);
+        }
+        else if (Type is not null && !(((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || !string.IsNullOrWhiteSpace(Kustomize) || !string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name)))
+        {
+            yield return new ValidationResult("Type must not be blank.", [nameof(Type)]);
+        }
+        else if (Name is not null && !(((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || !string.IsNullOrWhiteSpace(Kustomize) || !string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name)))
+        {
+            yield return new ValidationResult("Name must not be blank.", [nameof(Name)]);
+        }
+        if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && ((TypeOrName is not null ? 1 : 0) + ((Type is not null || Name is not null) ? 1 : 0) > 1))
+        {
+            yield return new ValidationResult("At most one of TypeOrName or (Type or Name) may be specified.", [nameof(TypeOrName), nameof(Type), nameof(Name)]);
+        }
+        else if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && (TypeOrName is not null && !(!string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name))))
+        {
+            yield return new ValidationResult("TypeOrName must not be blank.", [nameof(TypeOrName)]);
+        }
+        else if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && (Type is not null && !(!string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name))))
+        {
+            yield return new ValidationResult("Type must not be blank.", [nameof(Type)]);
+        }
+        else if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && (Name is not null && !(!string.IsNullOrWhiteSpace(TypeOrName) || !string.IsNullOrWhiteSpace(Type) || !string.IsNullOrWhiteSpace(Name))))
+        {
+            yield return new ValidationResult("Name must not be blank.", [nameof(Name)]);
+        }
+        if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && (TypeOrName is not null || Type is not null || Name is not null) && (Type is not null || Name is not null) && (!(!string.IsNullOrWhiteSpace(Type))))
+        {
+            yield return new ValidationResult("Type must be specified when other arguments in this group are specified.", [nameof(Type)]);
+        }
+        if ((((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || Kustomize is not null || TypeOrName is not null || Type is not null || Name is not null) && (TypeOrName is not null || Type is not null || Name is not null) && (Name is not null && !(!string.IsNullOrWhiteSpace(Name) && global::System.Text.RegularExpressions.Regex.IsMatch(Name!, "\\S", global::System.Text.RegularExpressions.RegexOptions.CultureInvariant, global::System.TimeSpan.FromSeconds(1)))))
+        {
+            yield return new ValidationResult("Name must have a valid value when supplied.", [nameof(Name)]);
+        }
+        if (!(((object?)Filename is global::System.Collections.Generic.IEnumerable<CliValuePair> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<CliValuePair>)(object)Filename, static item => item is not null) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<char> ? (object?)Filename is not string || !string.IsNullOrWhiteSpace(Filename?.ToString()) : ((object?)Filename is global::System.Collections.Generic.IEnumerable<KeyValue> ? global::System.Linq.Enumerable.Any((global::System.Collections.Generic.IEnumerable<KeyValue>)(object)Filename, static item => item is not null) : (Filename is not null && global::System.Linq.Enumerable.Any(global::System.Linq.Enumerable.Cast<object>((global::System.Collections.IEnumerable)(object)Filename), static item => item is not null))))) || !string.IsNullOrWhiteSpace(Kustomize) || (!string.IsNullOrWhiteSpace(TypeOrName) && global::System.Text.RegularExpressions.Regex.IsMatch(TypeOrName!, "\\A[^/\\s]+/[^/\\s]+\\z", global::System.Text.RegularExpressions.RegexOptions.CultureInvariant, global::System.TimeSpan.FromSeconds(1))) || !string.IsNullOrWhiteSpace(Type)) && !HasManualUsageInput())
+        {
+            yield return new ValidationResult("At least one complete usage alternative must be specified.", [nameof(Filename), nameof(Kustomize), nameof(TypeOrName), nameof(Type)]);
+        }
+        yield break;
+    }
+
+    private bool HasManualUsageInput()
+    {
+        // Recognize target tokens without trying to validate the full CLI syntax.
+        var optionsEnded = false;
+        using var tokens = GetManualUsageTokens().GetEnumerator();
+        while (tokens.MoveNext())
+        {
+            var argument = tokens.Current;
+            if (argument == "--")
+            {
+                optionsEnded = true;
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(argument))
+            {
+                continue;
+            }
+
+            if (optionsEnded || argument[0] != '-')
+            {
+                return true;
+            }
+
+            // A short flag can precede another switch in the same token.
+            var isShortSwitch = argument.Length >= 2 && argument[1] != '-';
+            var valueSeparator = argument.IndexOf('=');
+            var valueStart = isShortSwitch ? 2
+                : valueSeparator >= 0 ? valueSeparator : argument.Length;
+            var switchName = argument[..valueStart];
+            while (isShortSwitch && valueStart < argument.Length && argument[valueStart] != '='
+                && switchName is ("-R" or "-w"))
+            {
+                switchName = "-" + argument[valueStart];
+                valueStart++;
+            }
+
+            if (switchName is "--filename" or "-f" or "--kustomize" or "-k")
+            {
+                var value = valueStart == argument.Length
+                    ? (tokens.MoveNext() ? tokens.Current : null)
+                    : argument[(argument[valueStart] == '=' ? valueStart + 1 : valueStart)..];
+                if (!string.IsNullOrWhiteSpace(value) && value != "--")
+                {
+                    return true;
+                }
+            }
+            else if (valueStart == argument.Length && switchName is "--revision" or "--selector" or "-l" or "--timeout" or "--as" or "--as-group" or "--as-uid" or "--as-user-extra" or "--cache-dir" or "--certificate-authority" or "--client-certificate" or "--client-key" or "--cluster" or "--context" or "--kubeconfig" or "--kuberc" or "--log-flush-frequency" or "--namespace" or "-n" or "--password" or "--profile" or "--profile-output" or "--proxy-url" or "--request-timeout" or "--server" or "-s" or "--tls-server-name" or "--token" or "--user" or "--username" or "--v" or "-v" or "--vmodule")
+            {
+                _ = tokens.MoveNext();
+            }
+        }
+
+        return false;
+    }
+
+    private IEnumerable<string> GetManualUsageTokens()
+    {
+        if (AdditionalArguments is null)
+        {
+            return Arguments ?? [];
+        }
+
+        var additional = AdditionalArguments
+            .Where(static argument => argument is { IsGlobalOption: false })
+            .OrderBy(static argument => argument.Phase == CommandLinePhase.Terminal)
+            .ThenBy(static argument => argument.Phase)
+            .ToList();
+
+        // An explicit manual terminator moves Arguments ahead of late operands.
+        var manualIndex = additional.FindIndex(argument =>
+            argument.Phase == CommandLinePhase.Terminal
+            || (ArgumentsContainOptionTerminator && argument.Phase == CommandLinePhase.LateOperand));
+        if (manualIndex < 0)
+        {
+            manualIndex = additional.Count;
+        }
+
+        return additional.Take(manualIndex).Select(static argument => argument.Value)
+            .Concat(Arguments ?? [])
+            .Concat(additional.Skip(manualIndex).Select(static argument => argument.Value));
+    }
 
     /// <summary>Appends diagnostic members without exposing command option values.</summary>
     /// <param name="builder">The builder receiving the record members.</param>
