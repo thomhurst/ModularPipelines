@@ -22,6 +22,12 @@ namespace ModularPipelines.GitHub.Options;
 public record GhExtensionCreateOptions : GhOptions
 {
     /// <summary>
+    /// Git object hash algorithm for the extension repository: {sha1|sha256}
+    /// </summary>
+    [CliOption("--hash-algorithm", Format = OptionFormat.EqualsSeparated)]
+    public string? HashAlgorithm { get; set; }
+
+    /// <summary>
     /// Create a precompiled extension. Possible values: go, other
     /// </summary>
     [CliOption("--precompiled", Format = OptionFormat.EqualsSeparated)]

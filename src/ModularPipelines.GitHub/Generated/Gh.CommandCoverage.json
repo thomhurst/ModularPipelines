@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "toolName": "gh",
-  "toolVersion": "2.106.0",
+  "toolVersion": "2.107.0",
   "commandCount": 235,
   "commandTreeSha256": "a0e140b6c0bb3dc12fa7e9ffe03a9008f8e8cfc72053497bede2f2747cef1d7e",
   "commands": [

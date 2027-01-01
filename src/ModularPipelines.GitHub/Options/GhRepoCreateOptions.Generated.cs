@@ -57,6 +57,12 @@ public record GhRepoCreateOptions : GhOptions
     public string? Gitignore { get; set; }
 
     /// <summary>
+    /// Git object hash algorithm for the new repository: {sha1|sha256}
+    /// </summary>
+    [CliOption("--hash-algorithm", Format = OptionFormat.EqualsSeparated)]
+    public string? HashAlgorithm { get; set; }
+
+    /// <summary>
     /// Repository home page URL
     /// </summary>
     [CliOption("--homepage", ShortForm = "-h", Format = OptionFormat.EqualsSeparated)]
