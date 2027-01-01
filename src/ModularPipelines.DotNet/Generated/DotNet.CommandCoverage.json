@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "toolName": "dotnet",
-  "toolVersion": "11.0.100",
+  "toolVersion": "11.0.101",
   "commandCount": 100,
   "commandTreeSha256": "b1b62905dfd91a310620f78224236f61e207e5d588b7da7eb1f54113870b7648",
   "commands": [
