@@ -13,7 +13,7 @@ using ModularPipelines.Homebrew.Options;
 namespace ModularPipelines.Homebrew.Options;
 
 /// <summary>
-/// Generate the template files for a new tap.
+/// Generate a new tap with GitHub Actions workflows for testing formulae and casks.
 /// </summary>
 [GeneratedCode("ModularPipelines.OptionsGenerator", "2.0.0")]
 [ExcludeFromCodeCoverage]
@@ -21,7 +21,7 @@ namespace ModularPipelines.Homebrew.Options;
 public record BrewTapNewOptions : BrewOptions
 {
     /// <summary>
-    /// Generate the template files for a new tap.
+    /// Generate a new tap with GitHub Actions workflows for testing formulae and casks.
     /// </summary>
     /// <param name="UserOrRepo">The user Or repo operand.</param>
     public BrewTapNewOptions(

@@ -44,6 +44,12 @@ public record BrewBumpCaskPrOptions : BrewOptions
     public bool? DryRun { get; set; }
 
     /// <summary>
+    /// Write the proposed cask changes and pull request details as JSON in directory for publication in a separate step.
+    /// </summary>
+    [CliOption("--write-pr-to", Format = OptionFormat.EqualsSeparated)]
+    public string? WritePrTo { get; set; }
+
+    /// <summary>
     /// Make the expected file modifications without taking any Git actions.
     /// </summary>
     [CliFlag("--write-only")]

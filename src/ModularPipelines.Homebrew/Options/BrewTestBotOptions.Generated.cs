@@ -81,7 +81,7 @@ public record BrewTestBotOptions : BrewOptions
     public bool? Local { get; set; }
 
     /// <summary>
-    /// Use the Git repository of the given tap. Defaults to the core tap for syntax checking.
+    /// Use the given tap. Defaults to the current tap, or the core tap for syntax checking.
     /// </summary>
     [CliOption("--tap", Format = OptionFormat.EqualsSeparated)]
     public string? Tap { get; set; }
@@ -123,19 +123,19 @@ public record BrewTestBotOptions : BrewOptions
     public bool? Publish { get; set; }
 
     /// <summary>
-    /// Don't pass --online to brew audit and skip brew livecheck.
+    /// Skip online audit checks and livecheck, including for new packages.
     /// </summary>
     [CliFlag("--skip-online-checks")]
     public bool? SkipOnlineChecks { get; set; }
 
     /// <summary>
-    /// Don't pass --new to brew audit for new formulae.
+    /// Don't pass --new to brew audit for new packages.
     /// </summary>
     [CliFlag("--skip-new")]
     public bool? SkipNew { get; set; }
 
     /// <summary>
-    /// Don't pass --strict to brew audit for new formulae.
+    /// Don't pass --strict to brew audit for new packages.
     /// </summary>
     [CliFlag("--skip-new-strict")]
     public bool? SkipNewStrict { get; set; }
@@ -147,7 +147,7 @@ public record BrewTestBotOptions : BrewOptions
     public bool? SkipDependents { get; set; }
 
     /// <summary>
-    /// Don't test livecheck.
+    /// Skip livecheck for formulae and casks.
     /// </summary>
     [CliFlag("--skip-livecheck")]
     public bool? SkipLivecheck { get; set; }
@@ -174,6 +174,12 @@ public record BrewTestBotOptions : BrewOptions
     public bool? SkipRevisionAudit { get; set; }
 
     /// <summary>
+    /// Skip the listed brew audit methods for formulae and casks.
+    /// </summary>
+    [CliOption("--except", Format = OptionFormat.EqualsSeparated)]
+    public string? Except { get; set; }
+
+    /// <summary>
     /// Only run the pre-cleanup step. Needs --cleanup, except in GitHub Actions.
     /// </summary>
     [CliFlag("--only-cleanup-before")]
@@ -198,16 +204,28 @@ public record BrewTestBotOptions : BrewOptions
     public bool? Stable { get; set; }
 
     /// <summary>
+    /// Only fetch, audit and test changed or named casks.
+    /// </summary>
+    [CliFlag("--only-casks")]
+    public bool? OnlyCasks { get; set; }
+
+    /// <summary>
+    /// With --only-casks, fetch and audit casks without installing them.
+    /// </summary>
+    [CliFlag("--skip-install")]
+    public bool? SkipInstall { get; set; }
+
+    /// <summary>
     /// Only run the formulae steps.
     /// </summary>
     [CliFlag("--only-formulae")]
     public bool? OnlyFormulae { get; set; }
 
     /// <summary>
-    /// Only run the formulae detection steps.
+    /// Only detect added, modified and deleted formulae and casks.
     /// </summary>
-    [CliFlag("--only-formulae-detect")]
-    public bool? OnlyFormulaeDetect { get; set; }
+    [CliFlag("--only-packages-detect")]
+    public bool? OnlyPackagesDetect { get; set; }
 
     /// <summary>
     /// Only run the formulae dependents steps.
@@ -228,22 +246,34 @@ public record BrewTestBotOptions : BrewOptions
     public bool? OnlyCleanupAfter { get; set; }
 
     /// <summary>
-    /// Use these testing formulae rather than running the formulae detection steps.
+    /// Use these testing formulae rather than running package detection.
     /// </summary>
     [CliOption("--testing-formulae", Format = OptionFormat.EqualsSeparated)]
     public string? TestingFormulae { get; set; }
 
     /// <summary>
-    /// Use these added formulae rather than running the formulae detection steps.
+    /// Use these added formulae rather than running package detection.
     /// </summary>
     [CliOption("--added-formulae", Format = OptionFormat.EqualsSeparated)]
     public string? AddedFormulae { get; set; }
 
     /// <summary>
-    /// Use these deleted formulae rather than running the formulae detection steps. --skipped-or-failed-formulae Use these skipped or failed formulae from formulae steps for a formulae dependents step.
+    /// Use these deleted formulae rather than running package detection.
     /// </summary>
     [CliOption("--deleted-formulae", Format = OptionFormat.EqualsSeparated)]
     public string? DeletedFormulae { get; set; }
+
+    /// <summary>
+    /// Use these testing casks rather than running package detection.
+    /// </summary>
+    [CliOption("--testing-casks", Format = OptionFormat.EqualsSeparated)]
+    public string? TestingCasks { get; set; }
+
+    /// <summary>
+    /// Treat these testing casks as newly added. --skipped-or-failed-formulae Use these skipped or failed formulae from formulae steps for a formulae dependents step.
+    /// </summary>
+    [CliOption("--added-casks", Format = OptionFormat.EqualsSeparated)]
+    public string? AddedCasks { get; set; }
 
     /// <summary>
     /// Use these tested formulae from formulae steps for a formulae dependents step.
