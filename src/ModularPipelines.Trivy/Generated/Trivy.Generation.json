@@ -3,5 +3,5 @@
   "toolName": "trivy",
   "toolVersion": "0.75.0",
   "commandTreeSha256": "0bd0140c9a6c333fc5fdc85a5da490ba0459d299178abc50af7866d3ab9730ee",
-  "generatorSourceSha256": "486fc151a098879894ba76cfe043e1f3c41695a1d5224e9d574c79f5b25a751c"
+  "generatorSourceSha256": "f932aa408ead20299228835489acbf0c2cb54e3dfb3930860ec4f82ff93279ae"
 }
