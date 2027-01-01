@@ -513,7 +513,7 @@ public record PodmanFarmBuildOptions : PodmanOptions
     /// scan working container using command in scanner image
     /// </summary>
     [CliOption("--sbom-scanner-command", Format = OptionFormat.EqualsSeparated)]
-    public string? SbomScannerCommand { get; set; }
+    public IEnumerable<string>? SbomScannerCommand { get; set; }
 
     /// <summary>
     /// scan working container using scanner command from image
