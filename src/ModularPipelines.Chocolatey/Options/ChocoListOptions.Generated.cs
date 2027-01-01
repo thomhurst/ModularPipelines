@@ -54,13 +54,13 @@ public record ChocoListOptions : ChocoOptions
     public string? Version { get; set; }
 
     /// <summary>
-    /// Page - the 'page' of results to return. Defaults to return all results.
+    /// Page - the 'page' of results to return. Defaults to return all results. OBSOLETE - will be removed in v3.0.0.
     /// </summary>
     [CliOption("--page", Format = OptionFormat.EqualsSeparated)]
     public string? Page { get; set; }
 
     /// <summary>
-    /// Page Size - the amount of package results to return per page. Defaults to 25.
+    /// Page Size - the amount of package results to return per page. Defaults to 25. OBSOLETE - will be removed in v3.0.0.
     /// </summary>
     [CliOption("--page-size", Format = OptionFormat.EqualsSeparated)]
     public string? PageSize { get; set; }

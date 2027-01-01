@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "toolName": "choco",
-  "toolVersion": "2.7.5",
+  "toolVersion": "2.8.0",
   "commandTreeSha256": "dbe8fe8a94432faaf1b5dd5f654b165f5722a9fd59318ccb9d8ce3681cafb72c",
-  "generatorSourceSha256": "14ba4101c2447295fa885a42942a5c12e563788c5baf1bbc032ccfcea3a9ca25"
+  "generatorSourceSha256": "513e4f6900ee8291dc88a2a75c380049e353fdac0c5f6035ee5cc4447ef77caf"
 }
